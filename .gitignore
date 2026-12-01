@@ -39,3 +39,6 @@ turbo/.env
 .env
 .vercel
 .env*
+
+# Supabase CLI local link state
+supabase/.temp
