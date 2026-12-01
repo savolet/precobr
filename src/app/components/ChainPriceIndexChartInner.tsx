@@ -78,7 +78,7 @@ export default function ChainPriceIndexChartInner({ refreshKey, region }: { refr
           setErrorMsg(result.message);
           setData([]);
         } else {
-          setData((result.data as ChainPriceIndexRow[]) ?? []);
+          setData((result.data as unknown as ChainPriceIndexRow[]) ?? []);
         }
         setLoading(false);
       })

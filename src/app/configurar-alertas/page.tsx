@@ -128,7 +128,7 @@ function emptyForm() {
     target_type: 'product' as PriceThreshold['target_type'],
     product_id: '',
     category: '',
-    threshold_type: 'pct\' as \'pct\' | \'brl',
+    threshold_type: 'pct' as 'pct' | 'brl',
     threshold_value: '5',
   };
 }

@@ -25,6 +25,7 @@ import {
   Send,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import CatalogoRealSection from './CatalogoRealSection';
 import {
   fetchScanHistory,
   fetchScanHealth,
@@ -1318,6 +1319,8 @@ export default function AdminScanMonitorPage() {
               </div>
             </div>
           </div>
+
+          <CatalogoRealSection />
         </div>
       </RoleGuard>
     </AppLayout>

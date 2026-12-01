@@ -264,7 +264,7 @@ export default function ExportarRelatoriosPage() {
     });
     supabase.from('products').select('category').not('category', 'is', null).then(({ data }) => {
       if (data) {
-        const cats = [...new Set(data.map((p) => p.category as string))].sort();
+        const cats: string[] = Array.from(new Set<string>(data.map((p) => p.category as string))).sort();
         setAvailableCategories(cats);
       }
     });

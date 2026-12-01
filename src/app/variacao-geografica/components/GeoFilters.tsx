@@ -70,8 +70,8 @@ export default function GeoFilters({
       }
 
       if (categoriesRes.data) {
-        const uniqueCats = Array.from(
-          new Set(
+        const uniqueCats: string[] = Array.from(
+          new Set<string>(
             categoriesRes.data
               .map((p) => (p.category as string | null)?.trim())
               .filter((c): c is string => !!c)

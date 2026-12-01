@@ -486,7 +486,6 @@ const CNPJ_CHAIN_MAP: Record<string, { id: string; name: string }> = {
   '06057223': { id: 'chain-gpa', name: 'Grupo Pão de Açúcar' },          // GPA
   '47508411': { id: 'chain-gpa', name: 'Grupo Pão de Açúcar' },          // GPA alt
   '03814780': { id: 'chain-atacadao', name: 'Atacadão' },                // Atacadão
-  '75315333': { id: 'chain-assai', name: 'Assaí Atacadista' },           // Assaí alt
 };
 
 // Fuzzy name matching for chains not in CNPJ map

@@ -14,7 +14,7 @@ interface NavItem {
   icon: React.ReactNode;
   badge?: number;
   group?: string;
-  minRole?: 'viewer' | 'analyst' | 'admin';
+  minRole?: 'viewer' | 'analyst' | 'admin' | 'master_admin';
 }
 
 const ROLE_LEVELS = { viewer: 0, analyst: 1, admin: 2, master_admin: 3 };
@@ -618,6 +618,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                   <div key={item.id} className="relative group/nav px-2">
                     <Link
                       href={item.href}
+                      title={item.label}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 mb-0.5 ${
                         isActive
                           ? 'bg-primary/10 text-primary' :'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -625,7 +626,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     >
                       <span className="flex-shrink-0">{item.icon}</span>
                       {!collapsed && (
-                        <span className="flex-1 truncate">{item.label}</span>
+                        <span className="flex-1 min-w-0 leading-tight break-words">{item.label}</span>
                       )}
                       {!collapsed && item.badge !== undefined && (
                         <span
