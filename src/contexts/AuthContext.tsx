@@ -209,7 +209,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           avatar_url: metadata?.avatarUrl || '',
           role: metadata?.role || 'viewer',
         },
-        emailRedirectTo: `https://precobr.com.br/auth/callback`
+        emailRedirectTo: oauthCallbackUrl()
       }
     });
     if (error) throw error;
@@ -222,11 +222,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return data;
   };
 
+  // The PKCE code verifier is stored per-origin when the OAuth flow starts, so the
+  // callback MUST return to the same origin that initiated the login. A hardcoded
+  // production URL breaks login from localhost / www / preview hosts with
+  // "both auth code and code verifier should be non-empty".
+  const oauthCallbackUrl = () => {
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : 'https://precobr.com.br';
+    return `${origin}/auth/callback`;
+  };
+
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `https://precobr.com.br/auth/callback`,
+        redirectTo: oauthCallbackUrl(),
       },
     });
     if (error) throw error;
@@ -236,7 +246,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'github',
       options: {
-        redirectTo: `https://precobr.com.br/auth/callback`,
+        redirectTo: oauthCallbackUrl(),
       },
     });
     if (error) throw error;
@@ -246,7 +256,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'azure',
       options: {
-        redirectTo: `https://precobr.com.br/auth/callback`,
+        redirectTo: oauthCallbackUrl(),
       },
     });
     if (error) throw error;
@@ -292,7 +302,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
       options: {
-        redirectTo: `https://precobr.com.br/auth/callback`,
+        redirectTo: oauthCallbackUrl(),
       },
     });
     if (error) throw error;
@@ -302,7 +312,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'apple',
       options: {
-        redirectTo: `https://precobr.com.br/auth/callback`,
+        redirectTo: oauthCallbackUrl(),
       },
     });
     if (error) throw error;
@@ -312,7 +322,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'facebook',
       options: {
-        redirectTo: `https://precobr.com.br/auth/callback`,
+        redirectTo: oauthCallbackUrl(),
       },
     });
     if (error) throw error;
