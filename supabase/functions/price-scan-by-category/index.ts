@@ -77,7 +77,15 @@ const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 
 // ─── Price scan constants ───
 
-const PRICE_SORT = 'OrderByNameASC';
+// Only MAX_PAGES_PER_PATH * PAGE_SIZE items per category are read, so a fixed sort would never reach the tail of
+// large categories. The order rotates daily (A-Z, Z-A, best sellers) to cover both ends and the popular items.
+const PRICE_SORTS = ['OrderByNameASC', 'OrderByNameDESC', 'OrderByTopSaleDESC'] as const;
+function priceSortForToday(): string {
+  const now = new Date();
+  const start = Date.UTC(now.getUTCFullYear(), 0, 0);
+  const doy = Math.floor((now.getTime() - start) / 86_400_000);
+  return PRICE_SORTS[doy % PRICE_SORTS.length];
+}
 const MAX_PAGES_PER_PATH = 5;
 const DONE_WINDOW_HOURS = 20;
 const TOTAL_CHUNKS = 20;
@@ -297,7 +305,7 @@ function buildLeafPaths(tree: CategoryNode[]): LeafPath[] {
 // ─── STEP 6: page fetch ───
 
 async function fetchPage(host: string, idPath: string, from: number): Promise<VtexProduct[]> {
-  const url = `https://${host}/api/catalog_system/pub/products/search?fq=C:/${idPath}/&O=${PRICE_SORT}&_from=${from}&_to=${from + PAGE_SIZE - 1}`;
+  const url = `https://${host}/api/catalog_system/pub/products/search?fq=C:/${idPath}/&O=${priceSortForToday()}&_from=${from}&_to=${from + PAGE_SIZE - 1}`;
   const res = await fetch(url, { headers: BROWSER_HEADERS, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   if (res.status === 401 || res.status === 403 || res.status === 429) throw new Error(`BLOCKED:${res.status}`);
   if (res.status >= 500) throw new Error(`HTTP${res.status}`);
