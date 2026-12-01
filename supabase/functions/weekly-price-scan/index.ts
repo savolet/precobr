@@ -1118,6 +1118,10 @@ async function checkPriceThresholds(
     if (!thresholds || thresholds.length === 0) return;
 
     const alerts: Array<Record<string, unknown>> = [];
+    // General inflation: mean % change across every item with a previous price in this scan
+    // (decreases included, so it is a real average and not only the increases).
+    let pctSum = 0;
+    let pctCount = 0;
     for (const sp of scraped) {
       const product = products.get(sp.productId);
       const oldPrice = previous.get(`${sp.productId}::${sp.chainId}`);
@@ -1125,6 +1129,8 @@ async function checkPriceThresholds(
 
       const changePct = ((sp.price - oldPrice) / oldPrice) * 100;
       const changeBrl = sp.price - oldPrice;
+      pctSum += changePct;
+      pctCount += 1;
       if (changePct <= 0) continue;
 
       for (const t of thresholds) {
@@ -1151,6 +1157,28 @@ async function checkPriceThresholds(
           change_pct: Math.round(changePct * 100) / 100,
           change_brl: Math.round(changeBrl * 100) / 100,
           threshold_type: t.threshold_type,
+          threshold_value: Number(t.threshold_value),
+          dismissed: false,
+        });
+      }
+    }
+
+    if (pctCount >= 30) {
+      const avgPct = pctSum / pctCount;
+      for (const t of thresholds) {
+        if (t.target_type !== 'inflation' || t.threshold_type !== 'pct') continue;
+        if (avgPct < Number(t.threshold_value)) continue;
+        alerts.push({
+          threshold_id: t.id,
+          product_id: null,
+          product_name: 'Inflação geral',
+          chain_id: null,
+          chain_name: null,
+          old_price: null,
+          new_price: 0,
+          change_pct: Math.round(avgPct * 100) / 100,
+          change_brl: null,
+          threshold_type: 'pct',
           threshold_value: Number(t.threshold_value),
           dismissed: false,
         });

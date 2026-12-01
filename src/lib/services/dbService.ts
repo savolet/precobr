@@ -1157,7 +1157,7 @@ export async function fetchPriceThresholds() {
 
 export async function createPriceThreshold(threshold: {
   label: string;
-  target_type: 'product' | 'category';
+  target_type: 'product' | 'category' | 'inflation';
   product_id: string | null;
   product_name: string | null;
   category: string | null;
