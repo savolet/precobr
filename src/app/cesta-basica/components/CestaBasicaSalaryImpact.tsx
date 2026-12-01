@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { useCestaBasicaData, computeBasketTotal, inflationPct, LoadingSkeleton, ErrorState } from './cestaBasicaUtils.tsx';
+import { useCestaBasicaData, computeBasketTotal, inflationPct, LoadingSkeleton, ErrorState } from './cestaBasicaUtils';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts';
 import { Wallet, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react';
 import Icon from '@/components/ui/AppIcon';

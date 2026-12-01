@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { useCestaBasicaData, computeBasketTotal, inflationPct, InflationBadge, LoadingSkeleton, ErrorState } from './cestaBasicaUtils.tsx';
+import { useCestaBasicaData, computeBasketTotal, inflationPct, InflationBadge, LoadingSkeleton, ErrorState } from './cestaBasicaUtils';
 import { ShoppingCart } from 'lucide-react';
 
 export default function CestaBasicaInflationPanel() {

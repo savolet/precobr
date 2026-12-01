@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { useCestaBasicaData, computeBasketTotal, inflationPct, LoadingSkeleton, ErrorState } from './cestaBasicaUtils.tsx';
+import { useCestaBasicaData, computeBasketTotal, inflationPct, LoadingSkeleton, ErrorState } from './cestaBasicaUtils';
 import { ChevronDown, ChevronUp, ArrowUpDown } from 'lucide-react';
 import { buildFullProductName, buildPriceContext } from '@/lib/priceContext';
 

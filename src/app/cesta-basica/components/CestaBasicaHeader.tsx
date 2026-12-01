@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { ShoppingBasket, Calendar, Info, RefreshCw, Download, FileText } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { useCestaBasicaData, computeBasketTotal } from './cestaBasicaUtils.tsx';
+import { useCestaBasicaData, computeBasketTotal } from './cestaBasicaUtils';
 import { exportCestaBasicaCSV, exportCestaBasicaPDF } from '@/lib/exportData';
 
 const SALARIO_MINIMO = 1518.0;
