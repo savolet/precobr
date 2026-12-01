@@ -276,7 +276,7 @@ export default function DashboardHeader({ subtitle, onScanComplete, onManualRefr
           title={
             canTriggerScan
               ? 'Iniciar nova varredura manual'
-              : 'Apenas Admin e Master Admin podem iniciar varreduras'
+              : 'Apenas o Master Admin pode iniciar varreduras manuais'
           }
         >
           <RefreshCw

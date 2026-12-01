@@ -409,7 +409,7 @@ export default function MonitorScanPage() {
               <button
                 onClick={triggerGlobalScan}
                 disabled={globalTriggerRunning || loading || !canTriggerScan}
-                title={canTriggerScan ? undefined : 'Apenas Admin e Master Admin podem iniciar varreduras'}
+                title={canTriggerScan ? undefined : 'Apenas o Master Admin pode iniciar varreduras manuais'}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Zap size={13} className={globalTriggerRunning ? 'animate-pulse' : ''} />
@@ -525,7 +525,7 @@ export default function MonitorScanPage() {
                                 onClick={() => triggerChainScan(chain)}
                                 disabled={isRunning || globalTriggerRunning || !canTriggerScan}
                                 className="flex items-center gap-1 px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                                title={canTriggerScan ? `Disparar varredura para ${chain.short_name ?? chain.name}` : 'Apenas Admin e Master Admin podem iniciar varreduras'}
+                                title={canTriggerScan ? `Disparar varredura para ${chain.short_name ?? chain.name}` : 'Apenas o Master Admin pode iniciar varreduras manuais'}
                               >
                                 <Play size={10} />
                                 {isRunning ? 'Executando' : 'Disparar'}

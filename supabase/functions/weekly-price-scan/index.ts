@@ -1343,9 +1343,12 @@ Deno.serve(async (req: Request) => {
     }
 
     {
-      const { data: roleOk } = await supabase.rpc('has_min_role', { min_role: 'admin' });
+      // Manual start = Master Admin only. The cron path (valid secret) runs as the scanner service user (role admin).
+      const { data: roleOk } = await supabase.rpc('has_min_role', { min_role: isCronCall ? 'admin' : 'master_admin' });
       if (roleOk !== true) {
-        const reason = 'Forbidden: apenas Admin e Master Admin podem executar varreduras';
+        const reason = isCronCall
+          ? 'Forbidden: usuário de serviço sem role admin'
+          : 'Forbidden: apenas o Master Admin pode iniciar varreduras manuais';
         if (isCronCall) await logRun(supabase, 'error', `${reason} (usuário de serviço sem role admin)`);
         return jsonRes({ error: reason }, 403);
       }

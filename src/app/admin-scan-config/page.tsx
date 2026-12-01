@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   Settings2,
   RefreshCw,
@@ -95,6 +96,7 @@ function AdminScanConfigContent() {
   const [smsAlertsEnabled, setSmsAlertsEnabled] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const { canTriggerScan } = useAuth();
   const [running, setRunning] = useState(false);
   const [showDayDropdown, setShowDayDropdown] = useState(false);
   const [showHourDropdown, setShowHourDropdown] = useState(false);
@@ -252,7 +254,7 @@ function AdminScanConfigContent() {
               {saved ? <CheckCircle2 size={16} /> : <Save size={16} />}
               {saving ? 'Salvando...' : saved ? 'Salvo!' : 'Salvar Configurações'}
             </button>
-            <button onClick={handleRunNow} disabled={running} className="btn-secondary">
+            <button onClick={handleRunNow} disabled={running || !canTriggerScan} title={canTriggerScan ? undefined : "Apenas o Master Admin pode iniciar varreduras manuais"} className="btn-secondary">
               <Play size={16} />
               {running ? 'Iniciando...' : 'Executar Agora'}
             </button>

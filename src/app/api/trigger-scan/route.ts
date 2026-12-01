@@ -36,9 +36,9 @@ export async function POST() {
     const { data: profileRows } = await supabase.rpc('get_my_profile');
     const role = Array.isArray(profileRows) ? profileRows[0]?.role : undefined;
 
-    if (role !== 'admin' && role !== 'master_admin') {
+    if (role !== 'master_admin') {
       return NextResponse.json(
-        { error: 'Forbidden: apenas Admin e Master Admin podem iniciar varreduras' },
+        { error: 'Forbidden: apenas o Master Admin pode iniciar varreduras manuais' },
         { status: 403 }
       );
     }

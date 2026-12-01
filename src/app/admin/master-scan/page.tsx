@@ -342,7 +342,7 @@ export default function MasterScanDashboardPage() {
 
   return (
     <AppLayout>
-      <RoleGuard minRole="admin">
+      <RoleGuard minRole="master_admin">
         <div className="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-xl mx-auto space-y-6">
 
           {/* ── Header ── */}

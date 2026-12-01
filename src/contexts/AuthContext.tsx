@@ -197,7 +197,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const canManageAlerts = isAnalyst;
   const canManageUsers = isAdmin;
   const canExport = isAnalyst;
-  const canTriggerScan = isAdmin;
+  const canTriggerScan = isMasterAdmin;
 
   const signUp = async (email: string, password: string, metadata: any = {}) => {
     const { data, error } = await supabase.auth.signUp({

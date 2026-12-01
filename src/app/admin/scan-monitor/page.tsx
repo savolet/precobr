@@ -265,7 +265,7 @@ export default function AdminScanMonitorPage() {
   const [closingStale, setClosingStale] = useState(false);
   const [runChainDetails, setRunChainDetails] = useState<ChainDetailRow[]>([]);
   const [runChainDetailsLabel, setRunChainDetailsLabel] = useState<string>('');
-  const { isMasterAdmin } = useAuth();
+  const { isMasterAdmin, canTriggerScan } = useAuth();
   const [backfilling, setBackfilling] = useState(false);
   const [backfillResult, setBackfillResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [backfillProgress, setBackfillProgress] = useState<{ percent: number; label: string } | null>(null);
@@ -662,7 +662,7 @@ export default function AdminScanMonitorPage() {
               </button>
               <button
                 onClick={triggerGlobalScan}
-                disabled={globalRunning || loading}
+                disabled={globalRunning || loading || !canTriggerScan}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
               >
                 <Zap size={13} className={globalRunning ? 'animate-pulse' : ''} />
@@ -1015,7 +1015,7 @@ export default function AdminScanMonitorPage() {
                               )}
                               <button
                                 onClick={(e) => { e.stopPropagation(); triggerChainScan(chain); }}
-                                disabled={isRunning || globalRunning}
+                                disabled={isRunning || globalRunning || !canTriggerScan}
                                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors disabled:opacity-40"
                               >
                                 <Play size={10} />
@@ -1260,7 +1260,7 @@ export default function AdminScanMonitorPage() {
                   })()}
                   <button
                     onClick={() => triggerChainScan(selectedChain)}
-                    disabled={triggerStates.find((r) => r.chainId === selectedChain.id)?.status === 'running' || globalRunning}
+                    disabled={triggerStates.find((r) => r.chainId === selectedChain.id)?.status === 'running' || globalRunning || !canTriggerScan}
                     className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                   >
                     <Play size={11} />

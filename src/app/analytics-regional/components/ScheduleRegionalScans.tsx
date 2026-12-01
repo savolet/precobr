@@ -227,7 +227,7 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
                     type="button"
                     onClick={() => handleRunNow(sched)}
                     disabled={runningId === sched.id || sched.status === 'running' || !canTriggerScan}
-                    title={canTriggerScan ? undefined : 'Apenas Admin e Master Admin podem iniciar varreduras'}
+                    title={canTriggerScan ? undefined : 'Apenas o Master Admin pode iniciar varreduras manuais'}
                     className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-medium hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                   >
                     {runningId === sched.id ? <Loader2 size={11} className="animate-spin" /> : <Play size={11} />}

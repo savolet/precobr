@@ -935,7 +935,7 @@ function AdminGerenciarContent() {
 
                 <button
                   onClick={handleRunNow}
-                  disabled={running || enabledCount === 0}
+                  disabled={running || enabledCount === 0 || !isMasterAdmin}
                   className="btn-primary w-full py-3 text-base font-semibold disabled:opacity-50 transition-all"
                 >
                   {running ? (
@@ -1072,7 +1072,7 @@ function AdminGerenciarContent() {
 
                 <button
                   onClick={handleVarreduraCompleta}
-                  disabled={varreduraRunning || enabledCount === 0 || scanProgress?.status === 'running'}
+                  disabled={!isMasterAdmin || varreduraRunning || enabledCount === 0 || scanProgress?.status === 'running'}
                   className="w-full py-3 text-base font-semibold rounded-xl flex items-center justify-center gap-2 transition-all bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {varreduraRunning ? (
