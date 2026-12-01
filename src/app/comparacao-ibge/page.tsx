@@ -10,6 +10,7 @@ import DivergenceChart from './components/DivergenceChart';
 import QuarterlyEvolutionChart from './components/QuarterlyEvolutionChart';
 import MethodologyPanel from './components/MethodologyPanel';
 import IbgeReferenceEditor from './components/IbgeReferenceEditor';
+import VariacaoIpcaSection from './components/VariacaoIpcaSection';
 import DataErrorState from '@/components/ui/DataErrorState';
 import {
   EconomicStrata,
@@ -107,6 +108,10 @@ export default function ComparacaoIbgePage() {
                     selectedStrata={selectedStrata}
                     selectedQuarter={selectedQuarter}
                   />
+                </div>
+
+                <div className="mt-5">
+                  <VariacaoIpcaSection />
                 </div>
 
                 <div className="mt-5">
