@@ -7,23 +7,19 @@ import { Download } from 'lucide-react';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { type SupabaseErrorKind } from '@/lib/supabaseValidation';
 
-/** "05/03" from an ISO timestamp, deterministic (no locale/timezone dependency in render). */
-function ddmm(iso: string | null): string {
-  if (!iso) return '';
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  return m ? `${m[3]}/${m[2]}` : '';
-}
-
-const staleLabel = (iso: string | null) => `Dados de ${ddmm(iso)}, desatualizados`;
+// Presentation rules live in a unit-tested module (tests/inflationKpiLogic.test.ts) instead of being copied here.
+import { formatKpiValue, staleLabel } from '@/lib/inflationKpiLogic';
 
 function buildKpiData(kpis: DashboardKPIs) {
   const staleNote = kpis.kpiIsStale && kpis.kpiComputedAt ? ` · ${staleLabel(kpis.kpiComputedAt)}` : '';
-  const fmt = (v: number | null) =>
-    v === null ? 'Sem dados suficientes' : v >= 0 ? `+${v.toFixed(2)}%` : `${v.toFixed(2)}%`;
+  const fmt = (v: number | null) => formatKpiValue({ value: v, spanDays: null, partial: false });
   const fmtAnnual = () =>
-    kpis.annualInsufficient
-      ? `Histórico insuficiente (${kpis.annualSpanDays ?? 0} dias)`
-      : fmt(kpis.annualInflation);
+    formatKpiValue({
+      value: kpis.annualInflation,
+      spanDays: kpis.annualSpanDays ?? null,
+      partial: false,
+      insufficient: kpis.annualInsufficient,
+    });
   const partialBadge = (partial: boolean, span: number | null) =>
     partial ? `Parcial · ${span ?? 0} dias de histórico` : undefined;
   const fmtDelta = (v: number | null) => (v === null ? 0 : Math.round(v * 100) / 100);
