@@ -213,7 +213,20 @@ export default function RegionalAlertRules({
   async function handleDelete(id: string) {
     try {
       const supabase = createClient();
-      await supabase.from('price_thresholds').delete().eq('id', id);
+      // Without checking `error`, a row-level-security denial still removed the rule from the screen and said "removido".
+      const { error, count } = await supabase
+        .from('price_thresholds')
+        .delete({ count: 'exact' })
+        .eq('id', id);
+      if (error || !count) {
+        showToast(
+          'error',
+          error
+            ? `Erro ao remover alerta: ${error.message}`
+            : 'Sem permissão para remover este alerta.'
+        );
+        return;
+      }
       setAlerts((prev) => prev.filter((a) => a.id !== id));
       showToast('success', 'Alerta removido.');
     } catch {
@@ -224,7 +237,19 @@ export default function RegionalAlertRules({
   async function handleToggle(alert: RegionalAlert) {
     try {
       const supabase = createClient();
-      await supabase.from('price_thresholds').update({ active: !alert.active }).eq('id', alert.id);
+      const { error, count } = await supabase
+        .from('price_thresholds')
+        .update({ active: !alert.active }, { count: 'exact' })
+        .eq('id', alert.id);
+      if (error || !count) {
+        showToast(
+          'error',
+          error
+            ? `Erro ao atualizar alerta: ${error.message}`
+            : 'Sem permissão para alterar este alerta.'
+        );
+        return;
+      }
       setAlerts((prev) => prev.map((a) => (a.id === alert.id ? { ...a, active: !a.active } : a)));
     } catch {
       showToast('error', 'Erro ao atualizar alerta.');
@@ -465,8 +490,12 @@ export default function RegionalAlertRules({
           {alerts.map((alert) => {
             const statesStr = extractStates(alert.label);
             const cleanName = cleanLabel(alert.label);
+            // The spread rule is stored as target_type 'inflation' (the table has no 'spread'): map it back for display.
+            const storedType = String(alert.target_type);
             const targetInfo =
-              TARGET_TYPES.find((t) => t.key === alert.target_type) ?? TARGET_TYPES[1];
+              TARGET_TYPES.find(
+                (t) => t.key === (storedType === 'inflation' ? 'spread' : storedType)
+              ) ?? TARGET_TYPES[1];
             return (
               <div
                 key={alert.id}

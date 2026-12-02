@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import { formatSignedPct } from '@/lib/formatPct';
 import {
   AlertTriangle,
@@ -128,11 +129,23 @@ export default function AnomalyTable({
 
   const updateStatus = async (id: string, newStatus: AnomalyStatus) => {
     setUpdatingId(id);
-    await supabase
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { error: updateError } = await supabase
       .from('anomaly_detections')
-      .update({ anomaly_status: newStatus, reviewed_at: new Date().toISOString() })
+      .update({
+        anomaly_status: newStatus,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: user?.id ?? null,
+      })
       .eq('id', id);
     setUpdatingId(null);
+    if (updateError) {
+      // An RLS denial used to look like success: the list refreshed and nothing had changed.
+      toast.error(`Não foi possível atualizar a anomalia: ${updateError.message}`);
+      return;
+    }
     onRefresh();
   };
 
