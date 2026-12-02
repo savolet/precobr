@@ -148,7 +148,7 @@ function ConfirmDialog({ mode, group, canonicalId, isSaving, onConfirm, onCancel
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               {isMerge
-                ? 'Esta ação irá unificar as variantes no produto canônico selecionado.'
+                ? 'Esta ação registra a decisão de unificar as variantes no produto canônico selecionado. A fusão efetiva no catálogo ainda não é aplicada automaticamente.'
                 : 'Este grupo será marcado como descartado e não aparecerá nas pendências.'}
             </p>
           </div>

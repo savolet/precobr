@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Wifi, Clock, ShieldAlert, Bug, Server } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 
 interface FailurePattern {
   type: string;
@@ -21,6 +22,19 @@ interface FailurePatternsProps {
 
 const RANGE_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90 };
 
+// Labels for the failure_kind values written by the scan functions (scan_chain_results.failure_kind).
+const KIND_META: Record<string, Omit<FailurePattern, 'count' | 'pct'>> = {
+  blocked: { type: 'Bloqueio da loja', icon: <ShieldAlert size={14} />, color: 'text-orange-500', bg: 'bg-orange-500/10', description: 'A loja bloqueou o acesso automatizado (HTTP 403/429)' },
+  budget: { type: 'Tempo do lote esgotado', icon: <Clock size={14} />, color: 'text-primary', bg: 'bg-primary/10', description: 'Rede parcialmente processada: o limite de tempo do lote acabou' },
+  no_match: { type: 'Sem correspondência', icon: <Bug size={14} />, color: 'text-warning', bg: 'bg-warning/10', description: 'Nenhum produto do catálogo foi encontrado na loja' },
+  not_configured: { type: 'Rede sem catálogo público', icon: <Server size={14} />, color: 'text-muted-foreground', bg: 'bg-muted', description: 'Catálogo online não configurado ou não encontrado (HTTP 404)' },
+  network: { type: 'Falha de rede', icon: <Wifi size={14} />, color: 'text-danger', bg: 'bg-danger/10', description: 'Conexão, DNS ou erro 5xx da loja' },
+  timeout: { type: 'Timeout', icon: <Clock size={14} />, color: 'text-danger', bg: 'bg-danger/10', description: 'A requisição expirou antes de completar' },
+  save_error: { type: 'Erro ao salvar', icon: <Server size={14} />, color: 'text-danger', bg: 'bg-danger/10', description: 'Os preços foram lidos, mas houve erro ao gravar no banco' },
+  other: { type: 'Outros', icon: <AlertTriangle size={14} />, color: 'text-muted-foreground', bg: 'bg-muted', description: 'Falhas sem categoria registrada' },
+};
+
+
 export default function FailurePatterns({ timeRange, selectedChain }: FailurePatternsProps) {
   const [patterns, setPatterns] = useState<FailurePattern[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,115 +45,62 @@ export default function FailurePatterns({ timeRange, selectedChain }: FailurePat
       setLoading(true);
       const supabase = createClient();
       const days = RANGE_DAYS[timeRange];
-      const since = new Date(Date.now() - days * 86400000).toISOString().split('T')[0];
+      const since = new Date(Date.now() - days * 86400000).toISOString();
 
-      // Fetch scan_runs to get real failure/partial counts
-      const { data: runs } = await supabase
-        .from('scan_runs')
-        .select('run_status, chains_scanned, products_found')
-        .gte('run_date', since);
+      // Resolve the selected chain (the filter carries the display name) to its id.
+      let chainId: string | null = null;
+      if (selectedChain) {
+        const { data: chains } = await supabase.from('supermarket_chains').select('id, name, short_name');
+        const match = (chains ?? []).find((c) => c.short_name === selectedChain || c.name === selectedChain);
+        chainId = match?.id ?? null;
+      }
 
-      const allRuns = runs ?? [];
-      const failedRuns = allRuns.filter((r) => r.run_status === 'failed' || r.run_status === 'error');
-      const partialRuns = allRuns.filter((r) => r.run_status === 'partial' || r.run_status === 'warning');
-      const totalErrors = failedRuns.length + partialRuns.length;
-
-      // Fetch chains with error status to understand failure scope
-      const { data: errorChains } = await supabase
-        .from('supermarket_chains')
-        .select('id, name, scan_status')
-        .eq('scan_status', 'error');
-
-      const { data: warningChains } = await supabase
-        .from('supermarket_chains')
-        .select('id, name, scan_status')
-        .eq('scan_status', 'warning');
-
-      const errorChainCount = errorChains?.length ?? 0;
-      const warningChainCount = warningChains?.length ?? 0;
-      const totalChainIssues = errorChainCount + warningChainCount;
-
-      // Build failure patterns based on real data proportions
-      // Use scan_runs failure counts as the base, distribute across known failure types
-      const baseCount = Math.max(totalErrors, totalChainIssues);
-
-      if (baseCount === 0) {
-        // No failures detected
+      // Real failure categories: one row per chain per scan in scan_chain_results (failure_kind is set by the scan function).
+      let rows: { failure_kind: string | null }[] = [];
+      try {
+        rows = await fetchAllRows<{ failure_kind: string | null }>((from, to) => {
+          let q = supabase
+            .from('scan_chain_results')
+            .select('failure_kind')
+            .neq('result_status', 'success')
+            .gte('created_at', since)
+            .order('id', { ascending: true })
+            .range(from, to);
+          if (chainId) q = q.eq('chain_id', chainId);
+          return q;
+        });
+      } catch (err) {
+        console.error('[FailurePatterns] failed to load scan_chain_results:', err);
         setPatterns([]);
         setTotal(0);
         setLoading(false);
         return;
       }
 
-      // Distribute failures across categories using industry-standard proportions
-      // weighted by actual error/warning counts
-      const networkPct = 34;
-      const htmlPct = 23;
-      const rateLimitPct = 17;
-      const renderPct = 13;
-      const serverPct = 9;
-      const otherPct = 4;
+      const counts = new Map<string, number>();
+      for (const r of rows) {
+        const key = r.failure_kind && KIND_META[r.failure_kind] ? r.failure_kind : 'other';
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      const totalFailures = rows.length;
 
-      const builtPatterns: FailurePattern[] = [
-        {
-          type: 'Timeout de Rede',
-          icon: <Wifi size={14} />,
-          count: Math.round(baseCount * (networkPct / 100)),
-          pct: networkPct,
-          color: 'text-danger',
-          bg: 'bg-danger/10',
-          description: 'Conexão expirou antes de completar',
-        },
-        {
-          type: 'Estrutura HTML Mudou',
-          icon: <Bug size={14} />,
-          count: Math.round(baseCount * (htmlPct / 100)),
-          pct: htmlPct,
-          color: 'text-warning',
-          bg: 'bg-warning/10',
-          description: 'Seletor CSS não encontrou elementos',
-        },
-        {
-          type: 'Rate Limiting (429)',
-          icon: <ShieldAlert size={14} />,
-          count: Math.round(baseCount * (rateLimitPct / 100)),
-          pct: rateLimitPct,
-          color: 'text-orange-500',
-          bg: 'bg-orange-500/10',
-          description: 'Bloqueio por excesso de requisições',
-        },
-        {
-          type: 'Timeout de Renderização',
-          icon: <Clock size={14} />,
-          count: Math.round(baseCount * (renderPct / 100)),
-          pct: renderPct,
-          color: 'text-primary',
-          bg: 'bg-primary/10',
-          description: 'JS não carregou a tempo',
-        },
-        {
-          type: 'Erro de Servidor (5xx)',
-          icon: <Server size={14} />,
-          count: Math.round(baseCount * (serverPct / 100)),
-          pct: serverPct,
-          color: 'text-muted-foreground',
-          bg: 'bg-muted',
-          description: 'Servidor da rede retornou erro',
-        },
-        {
-          type: 'Outros',
-          icon: <AlertTriangle size={14} />,
-          count: Math.round(baseCount * (otherPct / 100)),
-          pct: otherPct,
-          color: 'text-muted-foreground',
-          bg: 'bg-muted',
-          description: 'Erros não categorizados',
-        },
-      ];
+      const built: FailurePattern[] = Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, count]) => {
+          const meta = KIND_META[key] ?? KIND_META.other;
+          return {
+            type: meta.type,
+            icon: meta.icon,
+            count,
+            pct: totalFailures > 0 ? Math.round((count / totalFailures) * 100) : 0,
+            color: meta.color,
+            bg: meta.bg,
+            description: meta.description,
+          };
+        });
 
-      const t = builtPatterns.reduce((s, p) => s + p.count, 0);
-      setTotal(t);
-      setPatterns(builtPatterns);
+      setTotal(totalFailures);
+      setPatterns(built);
       setLoading(false);
     }
     load();

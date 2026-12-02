@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, XCircle, AlertTriangle, ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
   BarChart,
   Bar,
@@ -47,21 +48,15 @@ export default function ScraperSuccessRates({ timeRange, selectedChain, onChainS
       setLoading(true);
       const supabase = createClient();
       const days = RANGE_DAYS[timeRange];
-      const since = new Date(Date.now() - days * 86400000).toISOString().split('T')[0];
+      const since = new Date(Date.now() - days * 86400000).toISOString();
 
-      // Fetch chains and their scan status from supermarket_chains
+      // Real per-chain outcomes: scan_chain_results has one row per chain per scan.
       const { data: chains } = await supabase
         .from('supermarket_chains')
-        .select('id, name, short_name, scan_status, coverage_rate, enabled')
+        .select('id, name, short_name')
         .eq('enabled', true)
         .order('stores', { ascending: false })
         .limit(12);
-
-      // Fetch scan_runs for the period to get aggregate counts
-      const { data: runs } = await supabase
-        .from('scan_runs')
-        .select('run_status, chains_scanned, run_date')
-        .gte('run_date', since);
 
       if (!chains || chains.length === 0) {
         setData([]);
@@ -69,41 +64,47 @@ export default function ScraperSuccessRates({ timeRange, selectedChain, onChainS
         return;
       }
 
-      const totalRuns = runs?.length ?? 0;
+      const chainIds = chains.map((c) => c.id);
+      let rows: { chain_id: string; result_status: string }[] = [];
+      try {
+        rows = await fetchAllRows<{ chain_id: string; result_status: string }>((from, to) =>
+          supabase
+            .from('scan_chain_results')
+            .select('chain_id, result_status')
+            .in('chain_id', chainIds)
+            .gte('created_at', since)
+            .order('id', { ascending: true })
+            .range(from, to)
+        );
+      } catch (err) {
+        console.error('[ScraperSuccessRates] failed to load scan_chain_results:', err);
+      }
 
-      // Build per-chain rates using scan_status from supermarket_chains
-      // and distributing scan_runs proportionally
-      const result: ChainRate[] = chains.map((c) => {
-        // Use coverage_rate as the success proxy (0-100)
-        const coverageRate = Number(c.coverage_rate ?? 0);
-        // Estimate total scans this chain participated in
-        const total = Math.max(1, Math.round(totalRuns * 0.8));
+      const tally = new Map<string, { success: number; partial: number; failed: number }>();
+      for (const r of rows) {
+        const t = tally.get(r.chain_id) ?? { success: 0, partial: 0, failed: 0 };
+        if (r.result_status === 'success') t.success++;
+        else if (r.result_status === 'warning') t.partial++;
+        else t.failed++;
+        tally.set(r.chain_id, t);
+      }
 
-        let successRate: number;
-        if (c.scan_status === 'success') {
-          successRate = Math.min(100, Math.max(75, coverageRate));
-        } else if (c.scan_status === 'warning') {
-          successRate = Math.min(74, Math.max(40, coverageRate));
-        } else {
-          // error
-          successRate = Math.min(39, Math.max(0, coverageRate));
-        }
-
-        const success = Math.round(total * (successRate / 100));
-        const remaining = total - success;
-        const failed = c.scan_status === 'error' ? Math.round(remaining * 0.7) : Math.round(remaining * 0.3);
-        const partial = remaining - failed;
-
-        return {
-          chain: c.short_name || c.name,
-          chainId: c.id,
-          success,
-          partial: Math.max(0, partial),
-          failed: Math.max(0, failed),
-          total,
-          rate: successRate,
-        };
-      });
+      // Chains without any scan in the period are omitted instead of being shown with an invented rate.
+      const result: ChainRate[] = chains
+        .filter((c) => tally.has(c.id))
+        .map((c) => {
+          const t = tally.get(c.id)!;
+          const total = t.success + t.partial + t.failed;
+          return {
+            chain: c.short_name || c.name,
+            chainId: c.id,
+            success: t.success,
+            partial: t.partial,
+            failed: t.failed,
+            total,
+            rate: total > 0 ? Math.round((t.success / total) * 100) : 0,
+          };
+        });
 
       setData(result.sort((a, b) => b.rate - a.rate));
       setLoading(false);

@@ -292,7 +292,7 @@ export default function DetectorDuplicadosPage() {
       setSelectedGroup((prev) =>
         prev?.id === groupId ? { ...prev, status: 'merged', canonicalProductId: canonicalId } : prev
       );
-      showToast('Produto unificado e decisão salva com sucesso.', 'success');
+      showToast('Decisão de unificação registrada. Os produtos ainda não foram fundidos no catálogo.', 'success');
     } catch {
       showToast('Erro ao salvar decisão. Tente novamente.', 'error');
     } finally {

@@ -13,7 +13,7 @@ import {
   Bell,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { addToWatchlist, removeFromWatchlist, isInWatchlist, fetchProductById, fetchChainPricesForProduct, type ProductDetail } from '@/lib/services/dbService';
+import { addToWatchlist, removeFromWatchlist, isInWatchlist, fetchProductById, fetchChainPricesForProduct, fetchProductPriceHistory, type ProductDetail } from '@/lib/services/dbService';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEngagement } from '@/lib/featureEngagement';
 
@@ -90,13 +90,43 @@ export default function ProductDetailHeader() {
     setWatchlistLoading(false);
   };
 
+  // No per-product alert backend exists yet: say so instead of pretending an alert was created.
   const handleAlert = () => {
-    setAlertSet((a) => !a);
-    toast?.success(alertSet ? 'Alerta de preço removido' : 'Alerta configurado — você será notificado quando o preço cair');
+    toast?.info('Alertas por produto ainda não estão disponíveis. Use "Salvar na lista de observação".');
   };
 
-  const handleExport = () => {
-    toast?.success('Histórico de preços exportado em Excel');
+  // Real export: weekly average price per chain for the last 52 weeks, as CSV (opens in Excel).
+  const handleExport = async () => {
+    try {
+      const points = await fetchProductPriceHistory(productId, 52);
+      if (!points || points.length === 0) {
+        toast?.error('Sem histórico de preços para exportar');
+        return;
+      }
+      const headers = Array.from(new Set(points.flatMap((p) => Object.keys(p))));
+      const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(cell).join(';'), ...points.map((p) => headers.map((h) => cell(p[h])).join(';'))];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `precobr_historico_${productId}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast?.success('Histórico de preços exportado (CSV)');
+    } catch (e) {
+      console.error('[ProductDetailHeader] export failed:', e);
+      toast?.error('Não foi possível exportar o histórico');
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast?.success('Link copiado para a área de transferência');
+    } catch {
+      toast?.error('Não foi possível copiar o link');
+    }
   };
 
   const avgPrice = product?.avg_price ?? null;
@@ -283,22 +313,20 @@ export default function ProductDetailHeader() {
               alertSet
                 ? 'bg-primary/10 border-primary/30 text-primary' :'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
-            title={alertSet ? 'Remover alerta de preço' : 'Configurar alerta de preço'}
+            title="Alertas por produto: em breve"
           >
             <Bell size={16} fill={alertSet ? 'currentColor' : 'none'} />
           </button>
           <button
             onClick={handleExport}
             className="btn-secondary"
-            title="Exportar histórico de preços em Excel"
+            title="Exportar histórico de preços (CSV, abre no Excel)"
           >
             <Download size={14} />
             Exportar
           </button>
           <button
-            onClick={() => {
-              toast?.success('Link copiado para a área de transferência');
-            }}
+            onClick={handleShare}
             className="btn-ghost"
             title="Compartilhar link deste produto"
           >
