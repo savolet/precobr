@@ -1,3 +1,6 @@
+-- NOTA DE SEGURANÇA (2026-12-02): as senhas literais que existiam neste arquivo foram removidas do repositório público.
+-- Em um ambiente novo as contas recebem senha ALEATÓRIA (defina a senha pelo painel do Supabase). Produção não é afetada:
+-- esta migração já foi aplicada e o histórico do git ainda contém o texto antigo, por isso as senhas foram rotacionadas.
 -- ============================================================
 -- Master Admin Role: max 2 users, scan progress tracking
 -- ============================================================
@@ -139,12 +142,12 @@ BEGIN
     phone_change_token, phone_change_sent_at
   ) VALUES
     (master1_uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-     'master1@precobrdb.com', crypt('[REDACTED_SEE_EXPORT]', gen_salt('bf', 10)), now(), now(), now(),
+     'master1@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
      jsonb_build_object('full_name', 'Master Admin 1', 'role', 'master_admin'),
      jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'master_admin'),
      false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null),
     (master2_uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-     'master2@precobrdb.com', crypt('[REDACTED_SEE_EXPORT]', gen_salt('bf', 10)), now(), now(), now(),
+     'master2@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
      jsonb_build_object('full_name', 'Master Admin 2', 'role', 'master_admin'),
      jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'master_admin'),
      false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null)

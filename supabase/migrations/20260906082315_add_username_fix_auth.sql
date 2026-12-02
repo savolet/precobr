@@ -1,3 +1,6 @@
+-- NOTA DE SEGURANÇA (2026-12-02): as senhas literais que existiam neste arquivo foram removidas do repositório público.
+-- Em um ambiente novo as contas recebem senha ALEATÓRIA (defina a senha pelo painel do Supabase). Produção não é afetada:
+-- esta migração já foi aplicada e o histórico do git ainda contém o texto antigo, por isso as senhas foram rotacionadas.
 -- ============================================================
 -- Add username column to user_profiles + fix demo auth users
 -- ============================================================
@@ -54,7 +57,7 @@ BEGIN
       phone_change_token, phone_change_sent_at
     ) VALUES (
       admin_id, '00000000-0000-0000-0000-000000000000', 'authenticated',
-      'admin@precobrdb.com', crypt('admin123', gen_salt('bf', 10)), now(), now(), now(),
+      'admin@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
       jsonb_build_object('full_name', 'Admin PrecoBR', 'role', 'admin', 'username', 'Admin'),
       jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'admin'),
       false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null
@@ -62,7 +65,7 @@ BEGIN
   ELSE
     -- Update password and confirm email for existing user
     UPDATE auth.users SET
-      encrypted_password = crypt('admin123', gen_salt('bf', 10)),
+      encrypted_password = crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)),
       email_confirmed_at = COALESCE(email_confirmed_at, now()),
       raw_user_meta_data = jsonb_build_object('full_name', 'Admin PrecoBR', 'role', 'admin', 'username', 'Admin'),
       raw_app_meta_data = jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'admin'),
@@ -84,14 +87,14 @@ BEGIN
       phone_change_token, phone_change_sent_at
     ) VALUES (
       analyst_id, '00000000-0000-0000-0000-000000000000', 'authenticated',
-      'analista@precobrdb.com', crypt('analista123', gen_salt('bf', 10)), now(), now(), now(),
+      'analista@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
       jsonb_build_object('full_name', 'Carlos Mendes', 'role', 'analyst', 'username', 'analista'),
       jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'analyst'),
       false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null
     );
   ELSE
     UPDATE auth.users SET
-      encrypted_password = crypt('analista123', gen_salt('bf', 10)),
+      encrypted_password = crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)),
       email_confirmed_at = COALESCE(email_confirmed_at, now()),
       raw_user_meta_data = jsonb_build_object('full_name', 'Carlos Mendes', 'role', 'analyst', 'username', 'analista'),
       raw_app_meta_data = jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'analyst'),
@@ -113,14 +116,14 @@ BEGIN
       phone_change_token, phone_change_sent_at
     ) VALUES (
       viewer_id, '00000000-0000-0000-0000-000000000000', 'authenticated',
-      'viewer@precobrdb.com', crypt('viewer123', gen_salt('bf', 10)), now(), now(), now(),
+      'viewer@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
       jsonb_build_object('full_name', 'Stakeholder Viewer', 'role', 'viewer', 'username', 'viewer'),
       jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'viewer'),
       false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null
     );
   ELSE
     UPDATE auth.users SET
-      encrypted_password = crypt('viewer123', gen_salt('bf', 10)),
+      encrypted_password = crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)),
       email_confirmed_at = COALESCE(email_confirmed_at, now()),
       raw_user_meta_data = jsonb_build_object('full_name', 'Stakeholder Viewer', 'role', 'viewer', 'username', 'viewer'),
       raw_app_meta_data = jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'viewer'),

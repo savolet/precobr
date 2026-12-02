@@ -1,3 +1,6 @@
+-- NOTA DE SEGURANÇA (2026-12-02): as senhas literais que existiam neste arquivo foram removidas do repositório público.
+-- Em um ambiente novo as contas recebem senha ALEATÓRIA (defina a senha pelo painel do Supabase). Produção não é afetada:
+-- esta migração já foi aplicada e o histórico do git ainda contém o texto antigo, por isso as senhas foram rotacionadas.
 -- ============================================================
 -- RBAC: user_profiles + role-based access control
 -- ============================================================
@@ -167,17 +170,17 @@ BEGIN
     phone_change_token, phone_change_sent_at
   ) VALUES
     (admin_uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
-     'admin@precobrdb.com', crypt('[REDACTED_SEE_EXPORT]', gen_salt('bf', 10)), now(), now(), now(),
+     'admin@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
      jsonb_build_object('full_name', 'Admin PrecoBR', 'role', 'admin'),
      jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'admin'),
      false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null),
     (analyst_uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
-     'analista@precobrdb.com', crypt('analista123', gen_salt('bf', 10)), now(), now(), now(),
+     'analista@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
      jsonb_build_object('full_name', 'Carlos Mendes', 'role', 'analyst'),
      jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'analyst'),
      false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null),
     (viewer_uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
-     'viewer@precobrdb.com', crypt('viewer123', gen_salt('bf', 10)), now(), now(), now(),
+     'viewer@precobrdb.com', crypt(encode(gen_random_bytes(18), 'hex'), gen_salt('bf', 10)), now(), now(), now(),
      jsonb_build_object('full_name', 'Stakeholder Viewer', 'role', 'viewer'),
      jsonb_build_object('provider', 'email', 'providers', ARRAY['email']::TEXT[], 'role', 'viewer'),
      false, false, '', null, '', null, '', '', null, '', 0, '', null, null, '', '', null)
