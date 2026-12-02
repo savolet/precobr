@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -44,10 +45,15 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
       setLoading(true);
       const supabase = createClient();
 
-      const { data: chainPrices, error } = await supabase
-        .from('chain_prices')
-        .select('chain_id, price, price_change, supermarket_chains(id, name, short_name, color, stores)')
-        .eq('in_stock', true);
+      // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
+      const { data: chainPrices, error } = await fetchAllRowsResult<any>((from, to) =>
+        supabase
+          .from('chain_prices')
+          .select('chain_id, price, price_change, supermarket_chains(id, name, short_name, color, stores)')
+          .eq('in_stock', true)
+          .order('id', { ascending: true })
+          .range(from, to)
+      );
 
       if (error) {
         console.log('GeoRegionMap error:', error.message);

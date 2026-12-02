@@ -71,11 +71,12 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
           .from('salary_basket_monthly_snapshots')
           .select('snapshot_month, avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value')
           .eq('basket_id', basketId)
-          .order('snapshot_month', { ascending: true })
+          // Newest 12 months (ascending + limit returned the OLDEST 12), shown oldest -> newest.
+          .order('snapshot_month', { ascending: false })
           .limit(12);
 
         if (err) throw new Error(err.message);
-        setSnapshots(data ?? []);
+        setSnapshots([...(data ?? [])].reverse());
       } catch (e: unknown) {
         setError((e as Error).message);
       } finally {

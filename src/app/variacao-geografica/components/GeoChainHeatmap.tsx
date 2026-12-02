@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { createClient } from '@/lib/supabase/client';
 import DataErrorState from '@/components/ui/DataErrorState';
@@ -63,16 +64,17 @@ export default function GeoChainHeatmap({ selectedState, selectedChain, refreshK
     setErrorMsg(null);
     const supabase = createClient();
 
-    let query = supabase
-      .from('chain_prices')
-      .select('chain_id, price, products(category), supermarket_chains(id, name, short_name, color)')
-      .eq('in_stock', true);
-
-    if (selectedChain !== 'all') {
-      query = query.eq('chain_id', selectedChain);
-    }
-
-    const { data, error } = await query;
+    // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
+    const { data, error } = await fetchAllRowsResult<any>((from, to) => {
+      let q = supabase
+        .from('chain_prices')
+        .select('chain_id, price, products(category), supermarket_chains(id, name, short_name, color)')
+        .eq('in_stock', true)
+        .order('id', { ascending: true })
+        .range(from, to);
+      if (selectedChain !== 'all') q = q.eq('chain_id', selectedChain);
+      return q;
+    });
 
     if (error) {
       setErrorKind(classifyError(error));

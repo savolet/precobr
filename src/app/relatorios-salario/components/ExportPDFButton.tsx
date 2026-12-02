@@ -78,7 +78,8 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
           .from('salary_basket_monthly_snapshots')
           .select('snapshot_month, avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value')
           .eq('basket_id', basketId)
-          .order('snapshot_month', { ascending: true })
+          // Newest 6 months (ascending + limit returned the OLDEST 6); reversed below to oldest -> newest.
+          .order('snapshot_month', { ascending: false })
           .limit(6),
         supabase
           .from('salary_basket_monthly_snapshots')
@@ -90,7 +91,7 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
       ]);
 
       const items = (itemsRes.data ?? []) as unknown as BasketItem[];
-      const snapshots: Snapshot[] = snapshotsRes.data ?? [];
+      const snapshots: Snapshot[] = [...(snapshotsRes.data ?? [])].reverse();
       const latestSnapshot = summaryRes.data;
 
       // Compute avg prices

@@ -29,3 +29,18 @@ export async function fetchAllRows<T>(
   }
   return out;
 }
+
+/**
+ * Same as fetchAllRows but returns the `{ data, error }` shape used by supabase-js, so call sites that
+ * already branch on `error` keep working after switching from a single (truncated) request.
+ */
+export async function fetchAllRowsResult<T>(
+  buildPage: (from: number, to: number) => PromiseLike<PageResult<T>>,
+  maxRows = 100_000
+): Promise<{ data: T[] | null; error: { message: string; code?: string } | null }> {
+  try {
+    return { data: await fetchAllRows<T>(buildPage, maxRows), error: null };
+  } catch (e) {
+    return { data: null, error: { message: (e as Error).message } };
+  }
+}

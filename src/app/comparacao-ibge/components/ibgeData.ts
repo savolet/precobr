@@ -3,6 +3,7 @@
 // IBGE/IPCA prices: admin-managed table ibge_reference_prices (per quarter).
 
 import { createClient } from '@/lib/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 
 export interface EconomicStrata {
   id: string;
@@ -162,9 +163,11 @@ export async function fetchStrata(): Promise<EconomicStrata[]> {
 
 export async function fetchAvailableQuarters(): Promise<string[]> {
   const supabase = createClient();
-  const { data, error } = await supabase.from('ibge_reference_prices').select('quarter');
-  if (error) throw new Error(error.message);
-  const set = new Set<string>((data ?? []).map((r: { quarter: string }) => r.quarter));
+  // Paginated: one row per item x strata x quarter grows past the ~1000-row PostgREST cap over time.
+  const data = await fetchAllRows<{ quarter: string }>((from, to) =>
+    supabase.from('ibge_reference_prices').select('quarter').order('quarter').order('item_id').range(from, to)
+  );
+  const set = new Set<string>(data.map((r) => r.quarter));
   set.add(getCurrentQuarterLabel());
   return sortQuarters(Array.from(set));
 }

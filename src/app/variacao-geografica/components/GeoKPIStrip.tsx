@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { MapPin, TrendingUp, TrendingDown, BarChart2, Building2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import DataErrorState from '@/components/ui/DataErrorState';
@@ -43,10 +44,15 @@ export default function GeoKPIStrip({ refreshKey }: GeoKPIStripProps) {
         .from('products')
         .select('avg_price, price_spread, min_price, max_price, cheapest_chain, most_expensive_chain')
         .eq('product_status', 'tracked'),
-      supabase
-        .from('chain_prices')
-        .select('chain_id, price, supermarket_chains(name, short_name)')
-        .eq('in_stock', true),
+      // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
+      fetchAllRowsResult<any>((from, to) =>
+        supabase
+          .from('chain_prices')
+          .select('chain_id, price, supermarket_chains(name, short_name)')
+          .eq('in_stock', true)
+          .order('id', { ascending: true })
+          .range(from, to)
+      ),
     ]);
 
     // Surface the first real error encountered
