@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { formatSignedPct } from '@/lib/formatPct';
 import {
   AlertTriangle,
   Zap,
@@ -237,7 +238,7 @@ export default function AnomalyTable({
                       <span
                         className={`font-bold tabular-nums ${row.pct_deviation > 30 ? 'text-danger' : row.pct_deviation > 15 ? 'text-warning' : 'text-foreground'}`}
                       >
-                        +{Number(row.pct_deviation).toFixed(1)}%
+                        {formatSignedPct(Number(row.pct_deviation))}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right text-muted-foreground tabular-nums">

@@ -79,8 +79,10 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
     <div className="bg-card border border-border rounded-xl overflow-hidden">
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Participação de Mercado</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Top 10 marcas por participação</p>
+          <h2 className="text-sm font-semibold text-foreground">Presença no Catálogo</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Top 10 marcas (parte dos produtos rastreados; não é participação de vendas)
+          </p>
         </div>
         <div className="flex gap-1 bg-muted rounded-lg p-0.5">
           {(['products', 'price'] as const).map((m) => (
@@ -93,7 +95,7 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              {m === 'products' ? 'Produtos' : 'Preço Médio'}
+              {m === 'products' ? 'Nº de produtos' : 'Preço médio relativo'}
             </button>
           ))}
         </div>

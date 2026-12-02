@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { formatSignedPct } from '@/lib/formatPct';
 import {
   Zap,
   RefreshCw,
@@ -255,7 +256,8 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${sev.bg}`}
                       >
-                        <TrendingUp size={10} />+{spike.pct_change}%
+                        <TrendingUp size={10} />
+                        {formatSignedPct(Number(spike.pct_change))}
                       </span>
                       <span className={`text-xs px-1.5 py-0.5 rounded border ${sev.bg}`}>
                         {sev.label}

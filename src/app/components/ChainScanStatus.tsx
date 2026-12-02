@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { formatSignedPct } from '@/lib/formatPct';
 import { CheckCircle2, AlertTriangle, XCircle, Clock } from 'lucide-react';
 import { fetchChains, fetchScanHistory } from '@/lib/services/dbService';
 
@@ -119,7 +120,7 @@ export default function ChainScanStatus({ refreshKey }: { refreshKey?: number })
           <div>
             <p className="metric-label text-xs">Inflação média</p>
             <p className="text-sm font-bold text-danger mt-0.5 tabular-nums">
-              +{(latestScan.avg_inflation ?? 0).toFixed(2)}%
+              {formatSignedPct(latestScan.avg_inflation ?? 0, 2)}
             </p>
           </div>
         </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatSignedPct } from '@/lib/formatPct';
 import { TrendingUp, TrendingDown, Minus, X } from 'lucide-react';
 import { buildFullProductName, buildPriceContext } from '@/lib/priceContext';
 
@@ -69,7 +70,7 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
               >
                 <span className="text-xs font-medium text-foreground">{b.brand}</span>
                 <span className="text-xs font-bold text-danger">
-                  +{(b.avg_yearly_change ?? 0).toFixed(1)}%
+                  {formatSignedPct(b.avg_yearly_change ?? 0)}
                 </span>
               </div>
             ))}

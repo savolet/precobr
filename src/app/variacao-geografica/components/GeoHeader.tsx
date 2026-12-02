@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { MapPin, RefreshCw, Download } from 'lucide-react';
+import { MapPin, RefreshCw } from 'lucide-react';
 
 interface GeoHeaderProps {
   onRefresh: () => void;
@@ -25,10 +25,6 @@ export default function GeoHeader({ onRefresh }: GeoHeaderProps) {
         <button onClick={onRefresh} className="btn-ghost" title="Atualizar dados">
           <RefreshCw size={15} />
           <span className="hidden sm:inline">Atualizar</span>
-        </button>
-        <button className="btn-secondary">
-          <Download size={15} />
-          <span className="hidden sm:inline">Exportar</span>
         </button>
       </div>
     </div>

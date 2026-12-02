@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import { formatSignedPct } from '@/lib/formatPct';
 import AppLayout from '@/components/AppLayout';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -67,7 +68,8 @@ function WeeklyBadge({ pct }: { pct: number | null }) {
   if (pct > 0.1)
     return (
       <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-danger bg-danger/10 px-1.5 py-0.5 rounded-full">
-        <TrendingUp size={10} />+{pct.toFixed(1)}%
+        <TrendingUp size={10} />
+        {formatSignedPct(pct)}
       </span>
     );
   if (pct < -0.1)

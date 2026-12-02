@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { formatSignedPct } from '@/lib/formatPct';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import {
@@ -590,7 +591,7 @@ function AlertasPrecoContent() {
                       </span>
                       {a.change_pct !== null && (
                         <span className="text-xs bg-danger/10 text-danger px-2 py-0.5 rounded-full font-semibold">
-                          +{Number(a.change_pct).toFixed(1)}%
+                          {formatSignedPct(Number(a.change_pct))}
                         </span>
                       )}
                       {a.change_brl !== null && (
