@@ -22,9 +22,14 @@ export type AuditAction =
   | 'regional_alert_created'
   | 'regional_chain_added'
   | 'regional_inventory_populated'
-  | 'regional_scan_triggered';
+  | 'regional_scan_triggered'
+  | 'user_role_changed'
+  | 'user_active_toggled'
+  | 'user_created'
+  | 'user_deleted';
 
 export type AuditEntityType =
+  | 'user'
   | 'price_threshold'
   | 'threshold_alert'
   | 'report'

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { parseBrNumber } from '@/lib/parseBrNumber';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRole } from '@/hooks/useRole';
@@ -88,11 +89,13 @@ export default function IbgeReferenceEditor({
       if (!auth?.user) throw new Error('Não autenticado');
 
       const rows = Object.entries(values)
-        .filter(([, v]) => v.trim() !== '' && !Number.isNaN(Number(v.replace(',', '.'))))
+        .filter(
+          ([, v]) => v.trim() !== '' && Number.isFinite(parseBrNumber(v)) && parseBrNumber(v) > 0
+        )
         .map(([itemId, v]) => ({
           quarter,
           item_id: itemId,
-          ibge_price: Number(v.replace(',', '.')),
+          ibge_price: parseBrNumber(v),
           source_note: note.trim() || null,
           updated_by: auth.user.id,
           updated_at: new Date().toISOString(),
@@ -117,11 +120,13 @@ export default function IbgeReferenceEditor({
         if (error) throw new Error(error.message);
       }
 
-      if (ipca.trim() !== '' && !Number.isNaN(Number(ipca.replace(',', '.')))) {
+      if (ipca.trim() !== '' && Number.isFinite(parseBrNumber(ipca.replace(/^-/, '')))) {
         const { error } = await supabase.from('ibge_quarterly_ipca').upsert(
           {
             quarter,
-            ipca_pct: Number(ipca.replace(',', '.')),
+            ipca_pct: ipca.trim().startsWith('-')
+              ? -parseBrNumber(ipca.replace(/^-/, ''))
+              : parseBrNumber(ipca),
             source_note: note.trim() || null,
             updated_by: auth.user.id,
             updated_at: new Date().toISOString(),

@@ -114,12 +114,16 @@ export default function BasketOptimizationResults({ budget }: Props) {
       };
     })
     .filter((c) => c.total > 0)
-    .sort((a, b) => a.total - b.total);
+    // A chain that prices fewer items has a lower sum for the wrong reason, so coverage comes first:
+    // chains with full coverage are ranked by price, partial ones follow (and never win "Mais Barata").
+    .sort((a, b) => b.coverage - a.coverage || a.total - b.total);
 
   if (ranked.length > 0) ranked[0].isBest = true;
 
   const bestChain = ranked[0];
-  const worstChain = ranked[ranked.length - 1];
+  // Savings are only meaningful between chains that cover the same share of the basket.
+  const comparable = ranked.filter((r) => bestChain && r.coverage === bestChain.coverage);
+  const worstChain = comparable[comparable.length - 1];
   const maxSavings = bestChain && worstChain ? worstChain.total - bestChain.total : 0;
 
   return (

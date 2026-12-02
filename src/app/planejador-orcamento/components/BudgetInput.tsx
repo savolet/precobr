@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { parseBrNumber } from '@/lib/parseBrNumber';
 import { Wallet, ArrowRight, RotateCcw, DollarSign } from 'lucide-react';
 import { SALARIO_MINIMO } from '@/lib/constants';
 
@@ -66,8 +67,7 @@ export default function BudgetInput({ onSubmit, onReset, submitted, budget }: Pr
   }
 
   function parseInput(raw: string): number {
-    const cleaned = raw.replace(/\./g, '').replace(',', '.');
-    return parseFloat(cleaned);
+    return parseBrNumber(raw);
   }
 
   function handleSubmit() {

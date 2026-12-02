@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
+import { logAuditEvent } from '@/lib/auditLogger';
 import { errorMessage } from '@/lib/errors';
 import { useAuth } from '@/contexts/AuthContext';
 import AppLayout from '@/components/AppLayout';
@@ -150,8 +152,17 @@ function AdminUsersContent() {
       .from('user_profiles')
       .update({ role: newRole, updated_at: new Date().toISOString() })
       .eq('id', userId);
-    if (!error) {
+    if (error) {
+      // The database trigger refuses promotions/changes the caller is not allowed to make: say so instead of failing silently.
+      toast.error(`Não foi possível alterar o papel: ${error.message}`);
+    } else {
       setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
+      void logAuditEvent({
+        action: 'user_role_changed',
+        entity_type: 'user',
+        entity_id: userId,
+        details: { new_role: newRole },
+      });
     }
     setSaving(null);
   };
@@ -162,8 +173,16 @@ function AdminUsersContent() {
       .from('user_profiles')
       .update({ is_active: !current, updated_at: new Date().toISOString() })
       .eq('id', userId);
-    if (!error) {
+    if (error) {
+      toast.error(`Não foi possível alterar o status: ${error.message}`);
+    } else {
       setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, is_active: !current } : u)));
+      void logAuditEvent({
+        action: 'user_active_toggled',
+        entity_type: 'user',
+        entity_id: userId,
+        details: { is_active: !current },
+      });
     }
     setSaving(null);
   };
@@ -284,7 +303,7 @@ function AdminUsersContent() {
       setInviteResult({
         ok,
         msg: ok
-          ? `Convite enviado para ${inviteEmail}`
+          ? `E-mail de aviso enviado para ${inviteEmail}. Isto NÃO cria a conta nem aplica o papel "${ROLE_CONFIG[inviteRole].label}": use "Criar usuário" para isso.`
           : 'Falha ao enviar convite. Verifique a chave RESEND_API_KEY.',
       });
       if (ok) {

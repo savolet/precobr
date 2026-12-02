@@ -83,6 +83,12 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
+      if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return jsonError('E-mail inválido', 400);
+      }
+      if (typeof password !== 'string' || password.length < 8 || password.length > 72) {
+        return jsonError('A senha deve ter entre 8 e 72 caracteres', 400);
+      }
 
       // Create auth user
       const { data: newUser, error: createError } = await adminClient.auth.admin.createUser({
@@ -113,6 +119,16 @@ Deno.serve(async (req) => {
           updated_at: new Date().toISOString(),
         }, { onConflict: 'id' });
       }
+
+      // Trusted audit trail (written with the service role, so the caller cannot forge or skip it).
+      await adminClient.from('audit_logs').insert({
+        user_id: callerUser.id,
+        user_email: callerUser.email ?? null,
+        action: 'user_created',
+        entity_type: 'user',
+        entity_id: newUser?.user?.id ?? null,
+        details: { role, created_email_domain: String(email).split('@')[1] ?? null },
+      });
 
       return new Response(JSON.stringify({ success: true, userId: newUser?.user?.id }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -172,6 +188,15 @@ Deno.serve(async (req) => {
 
       // Also remove from user_profiles explicitly (in case cascade didn't fire)
       await adminClient.from('user_profiles').delete().eq('id', userId);
+
+      await adminClient.from('audit_logs').insert({
+        user_id: callerUser.id,
+        user_email: callerUser.email ?? null,
+        action: 'user_deleted',
+        entity_type: 'user',
+        entity_id: userId,
+        details: { deleted_role: target?.role ?? null },
+      });
 
       return new Response(JSON.stringify({ success: true }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

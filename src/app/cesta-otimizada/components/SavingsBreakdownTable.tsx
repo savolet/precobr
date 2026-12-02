@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatBRL } from '@/lib/formatBRL';
 import { BarChart3, TrendingDown, ChevronDown, ChevronUp } from 'lucide-react';
 import { ShoppingListItem } from '../page';
 
@@ -30,6 +31,7 @@ interface ItemSavingStep {
   step: number;
   itemName: string;
   category: string;
+  unit: string;
   qty: number;
   prices: { chainName: string; chainColor: string; price: number; subtotal: number }[];
   cheapestChainName: string;
@@ -83,6 +85,7 @@ export default function SavingsBreakdownTable({
         step: idx + 1,
         itemName: item.name,
         category: item.category,
+        unit: item.unit,
         qty: item.quantity,
         prices: itemPrices,
         cheapestChainName: cheapest.chainName,
@@ -110,7 +113,7 @@ export default function SavingsBreakdownTable({
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20">
             <TrendingDown size={11} className="text-success" />
             <span className="text-xs font-bold text-success">
-              Até R$ {totalPotentialSaving.toFixed(2)} de diferença entre redes
+              Até {formatBRL(totalPotentialSaving)} de diferença entre redes
             </span>
           </div>
         )}
@@ -121,19 +124,19 @@ export default function SavingsBreakdownTable({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 pb-4 border-b border-border">
           <div className="rounded-xl bg-muted/30 border border-border p-3.5 text-center">
             <div className="text-lg font-bold tabular-nums text-foreground">
-              R$ {bestSingleTotal.toFixed(2)}
+              {formatBRL(bestSingleTotal)}
             </div>
             <div className="text-xs text-muted-foreground mt-0.5">Melhor rede única</div>
           </div>
           <div className="rounded-xl bg-success/5 border border-success/20 p-3.5 text-center">
             <div className="text-lg font-bold tabular-nums text-success">
-              R$ {multiTotal.toFixed(2)}
+              {formatBRL(multiTotal)}
             </div>
             <div className="text-xs text-muted-foreground mt-0.5">Estratégia multi-rede</div>
           </div>
           <div className="rounded-xl bg-accent/5 border border-accent/20 p-3.5 text-center">
             <div className="text-lg font-bold tabular-nums text-accent">
-              R$ {multiVsSingle > 0 ? multiVsSingle.toFixed(2) : '0,00'}
+              {multiVsSingle > 0 ? formatBRL(multiVsSingle) : formatBRL(0)}
             </div>
             <div className="text-xs text-muted-foreground mt-0.5">
               Economia adicional multi-rede
@@ -169,7 +172,7 @@ export default function SavingsBreakdownTable({
                       {step.itemName}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {step.qty % 1 === 0 ? step.qty : step.qty.toFixed(1)} {step.category}
+                      {step.qty % 1 === 0 ? step.qty : step.qty.toFixed(1)} {step.unit}
                     </span>
                   </div>
                   <div className="col-span-3">
@@ -179,7 +182,7 @@ export default function SavingsBreakdownTable({
                   </div>
                   <div className="col-span-2 text-right">
                     <span className="text-sm font-bold tabular-nums text-success">
-                      R$ {step.cheapestPrice.toFixed(2)}
+                      {formatBRL(step.cheapestPrice)}
                     </span>
                   </div>
                   <div className="col-span-2 text-right flex items-center justify-end gap-1">

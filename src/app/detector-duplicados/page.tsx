@@ -39,8 +39,10 @@ function Toast({ toast, onClose }: { toast: ToastType; onClose: () => void }) {
 function normalizeProductName(name: string): string {
   return name
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // strip accents: açúcar -> acucar (the old [^\w] regex deleted the letters)
+    .replace(/[^a-z0-9\s]/g, '')
     .replace(/\s+/g, ' ')
-    .replace(/[^\w\s]/g, '')
     .trim();
 }
 
@@ -92,8 +94,9 @@ function detectDuplicateGroups(
 
   // Build a map of past decisions keyed by group_id
   const decisionMap = new Map<string, PastDecision>();
+  // Decisions come newest first: keep the first one seen per group (the old code let the OLDEST overwrite it).
   for (const d of pastDecisions) {
-    decisionMap.set(d.group_id, d);
+    if (!decisionMap.has(d.group_id)) decisionMap.set(d.group_id, d);
   }
 
   for (let i = 0; i < products.length; i++) {
@@ -256,6 +259,14 @@ export default function DetectorDuplicadosPage() {
           .range(from, to)
       ),
     ]);
+
+    const failed = productsRes.error ?? decisionsRes.error ?? chainPricesRes.error;
+    if (failed) {
+      console.error('[detector-duplicados] load failed:', failed.message);
+      showToast(`Erro ao carregar os produtos: ${failed.message}`, 'error');
+      setLoading(false);
+      return;
+    }
 
     const products: RawProduct[] = productsRes.data ?? [];
     const decisions: PastDecision[] = (decisionsRes.data ?? []) as PastDecision[];
