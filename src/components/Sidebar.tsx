@@ -81,7 +81,6 @@ const navItems: NavItem[] = [
     label: 'Produtos',
     href: '/product-price-detail',
     icon: <Package size={18} />,
-    badge: 47,
     group: 'principal',
     minRole: 'viewer',
   },

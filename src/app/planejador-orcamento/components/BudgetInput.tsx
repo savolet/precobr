@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import { Wallet, ArrowRight, RotateCcw, DollarSign } from 'lucide-react';
+import { SALARIO_MINIMO } from '@/lib/constants';
 
-const SALARIO_MINIMO = 1518.0;
 
 const QUICK_OPTIONS = [
   { label: '1 SM', value: SALARIO_MINIMO * 1, color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30' },

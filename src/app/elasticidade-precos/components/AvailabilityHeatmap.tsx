@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { createClient } from '@/lib/supabase/client';
 import { Loader2 } from 'lucide-react';
 
@@ -41,12 +42,11 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
 
       const [chainsRes, pricesRes, productsRes] = await Promise.all([
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true).order('name'),
-        supabase
-          .from('chain_prices')
-          .select('price, scanned_at, product_id, chain_id, products(category)')
-          .gte('scanned_at', since)
-          .limit(5000),
-        supabase.from('products').select('id, category').limit(500),
+        fetchAllRows<any>((from, to) =>
+            supabase.from('chain_prices').select('price, scanned_at, product_id, chain_id, products(category)').gte('scanned_at', since).order('id', { ascending: true }).range(from, to), 20_000)
+            .then((data) => ({ data, error: null }))
+            .catch(() => ({ data: [] as any[], error: null })),
+        fetchAllRows<any>((from, to) => supabase.from('products').select('id, category').order('id', { ascending: true }).range(from, to)).then((data) => ({ data, error: null })).catch(() => ({ data: [] as any[], error: null })),
       ]);
 
       const chains = chainsRes.data ?? [];

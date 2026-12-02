@@ -517,7 +517,43 @@ function buildEmailHtml(params: {
 
 // ─── Main Handler ─────────────────────────────────────────────────────────────
 
+
+// ── Authorization (added after the 2026-12 audit) ──────────────────────────────
+// Only the cron job (valid x-scan-secret) or a logged-in admin / master_admin may send e-mails.
+// The public anon key alone is NOT enough.
+function __safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function authorizeCaller(req: Request): Promise<Response | null> {
+  const secret = Deno.env.get("SCAN_CRON_SECRET") ?? "";
+  const provided = req.headers.get("x-scan-secret") ?? "";
+  if (secret && provided && __safeEqual(provided, secret)) return null;
+
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const url = Deno.env.get("SUPABASE_URL");
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  if (url && anon && authHeader.startsWith("Bearer ")) {
+    const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
+    const { data: { user } } = await userClient.auth.getUser();
+    if (user) {
+      const { data: ok } = await userClient.rpc("has_min_role", { min_role: "admin" });
+      if (ok === true) return null;
+    }
+  }
+  return new Response(JSON.stringify({ error: "Unauthorized" }), {
+    status: 401,
+    headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
+  });
+}
+
 serve(async (req) => {
+  if (req.method !== "OPTIONS") {
+    const __deny = await authorizeCaller(req);
+    if (__deny) return __deny;
+  }
   if (req.method === "OPTIONS") {
     return new Response("ok", {
       headers: {

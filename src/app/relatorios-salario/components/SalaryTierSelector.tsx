@@ -1,7 +1,7 @@
 import React from 'react';
 import { Wallet } from 'lucide-react';
+import { SALARIO_MINIMO } from '@/lib/constants';
 
-const SALARIO_MINIMO = 1518.0;
 
 const TIERS = [
   { value: 1, label: '1 SM', salary: SALARIO_MINIMO * 1, color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30' },

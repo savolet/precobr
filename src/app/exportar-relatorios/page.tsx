@@ -20,6 +20,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { trackEngagement } from '@/lib/featureEngagement';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 // ── Types ─────────────────────────────────────────────────────
 interface FilterState {
@@ -476,12 +477,12 @@ export default function ExportarRelatoriosPage() {
         <tbody>
           ${topMovers.slice(0, 30).map((p, i) => `
             <tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
-              <td style="padding:5px 8px;"><strong>${p.name}</strong><br><small style="color:#6b7280">${p.brand ?? ''}</small></td>
-              <td style="padding:5px 8px;color:#6b7280">${p.category ?? '—'}</td>
-              <td style="padding:5px 8px;text-align:right;font-weight:600;">R$ ${(p.avg_price ?? 0).toFixed(2)}</td>
-              <td style="padding:5px 8px;text-align:right;color:${(p.weekly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'};font-weight:600;">${fmtPct(p.weekly_change)}</td>
-              <td style="padding:5px 8px;text-align:right;color:${(p.monthly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'}">${fmtPct(p.monthly_change)}</td>
-              <td style="padding:5px 8px;text-align:right;color:${(p.yearly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'}">${fmtPct(p.yearly_change)}</td>
+              <td style="padding:5px 8px;"><strong>${escapeHtml(p.name)}</strong><br><small style="color:#6b7280">${escapeHtml(p.brand ?? '')}</small></td>
+              <td style="padding:5px 8px;color:#6b7280">${escapeHtml(p.category ?? '—')}</td>
+              <td style="padding:5px 8px;text-align:right;font-weight:600;">R$ ${escapeHtml((p.avg_price ?? 0).toFixed(2))}</td>
+              <td style="padding:5px 8px;text-align:right;color:${(p.weekly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'};font-weight:600;">${escapeHtml(fmtPct(p.weekly_change))}</td>
+              <td style="padding:5px 8px;text-align:right;color:${(p.monthly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'}">${escapeHtml(fmtPct(p.monthly_change))}</td>
+              <td style="padding:5px 8px;text-align:right;color:${(p.yearly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'}">${escapeHtml(fmtPct(p.yearly_change))}</td>
               <td style="padding:5px 8px;text-align:right;color:#6b7280">${(p.price_spread ?? 0).toFixed(1)}%</td>
             </tr>`).join('')}
         </tbody>
@@ -501,10 +502,10 @@ export default function ExportarRelatoriosPage() {
             const hasIpca = r.ipca !== null && r.ipca !== undefined;
             const diff = hasIpca ? Number(r.inflacao) - Number(r.ipca) : 0;
             return `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
-              <td style="padding:5px 8px;">${r.week_label ?? r.week_date}</td>
+              <td style="padding:5px 8px;">${escapeHtml(r.week_label ?? r.week_date)}</td>
               <td style="padding:5px 8px;text-align:right;font-weight:600;color:#1e40af">${Number(r.inflacao).toFixed(2)}%</td>
-              <td style="padding:5px 8px;text-align:right;color:#d97706">${hasIpca ? Number(r.ipca).toFixed(2) + '%' : '—'}</td>
-              <td style="padding:5px 8px;text-align:right;font-weight:600;color:${diff > 0 ? '#dc2626' : '#16a34a'}">${hasIpca ? (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' pp' : '—'}</td>
+              <td style="padding:5px 8px;text-align:right;color:#d97706">${escapeHtml(hasIpca ? Number(r.ipca).toFixed(2) + '%' : '—')}</td>
+              <td style="padding:5px 8px;text-align:right;font-weight:600;color:${diff > 0 ? '#dc2626' : '#16a34a'}">${escapeHtml(hasIpca ? (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' pp' : '—')}</td>
             </tr>`;
           }).join('')}
         </tbody>
@@ -522,10 +523,10 @@ export default function ExportarRelatoriosPage() {
         <tbody>
           ${chainData.map((c, i) => `
             <tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
-              <td style="padding:5px 8px;font-weight:600;">${c.chain_name}</td>
+              <td style="padding:5px 8px;font-weight:600;">${escapeHtml(c.chain_name)}</td>
               <td style="padding:5px 8px;text-align:right;">${c.avg_price > 0 ? `R$ ${c.avg_price.toFixed(2)}` : '—'}</td>
-              <td style="padding:5px 8px;text-align:right;">${c.product_count > 0 ? c.product_count : '—'}</td>
-              <td style="padding:5px 8px;text-align:right;">${c.price_index != null ? c.price_index.toFixed(1) : '—'}</td>
+              <td style="padding:5px 8px;text-align:right;">${escapeHtml(c.product_count > 0 ? c.product_count : '—')}</td>
+              <td style="padding:5px 8px;text-align:right;">${escapeHtml(c.price_index != null ? c.price_index.toFixed(1) : '—')}</td>
             </tr>`).join('')}
         </tbody>
       </table>` : '';
@@ -545,21 +546,21 @@ export default function ExportarRelatoriosPage() {
         <tbody>
           ${scanHistory.slice(0, 200).map((s, i) => `
             <tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
-              <td style="padding:5px 8px;">${fmtScanDate(s.finished_at || s.created_at)}</td>
-              <td style="padding:5px 8px;font-weight:600;">${s.chain_name}</td>
-              <td style="padding:5px 8px;color:#6b7280">${s.status ?? '—'}</td>
-              <td style="padding:5px 8px;text-align:right;">${s.products_found ?? 0}</td>
-              <td style="padding:5px 8px;text-align:right;">${s.price_changes ?? 0}</td>
+              <td style="padding:5px 8px;">${escapeHtml(fmtScanDate(s.finished_at || s.created_at))}</td>
+              <td style="padding:5px 8px;font-weight:600;">${escapeHtml(s.chain_name)}</td>
+              <td style="padding:5px 8px;color:#6b7280">${escapeHtml(s.status ?? '—')}</td>
+              <td style="padding:5px 8px;text-align:right;">${escapeHtml(s.products_found ?? 0)}</td>
+              <td style="padding:5px 8px;text-align:right;">${escapeHtml(s.price_changes ?? 0)}</td>
               <td style="padding:5px 8px;text-align:right;">${s.coverage_rate != null ? `${Number(s.coverage_rate).toFixed(1)}%` : '—'}</td>
-              <td style="padding:5px 8px;text-align:right;">${fmtDurationMs(s.duration_ms)}</td>
+              <td style="padding:5px 8px;text-align:right;">${escapeHtml(fmtDurationMs(s.duration_ms))}</td>
             </tr>`).join('')}
         </tbody>
       </table>` : '';
 
     const filterSummary = [
-      `Período: ${filters.dateFrom} → ${filters.dateTo}`,
-      filters.chains.length > 0 ? `Redes: ${filters.chains.join(', ')}` : 'Redes: Todas',
-      filters.categories.length > 0 ? `Categorias: ${filters.categories.join(', ')}` : 'Categorias: Todas',
+      `Período: ${escapeHtml(filters.dateFrom)} → ${escapeHtml(filters.dateTo)}`,
+      filters.chains.length > 0 ? `Redes: ${escapeHtml(filters.chains.join(', '))}` : 'Redes: Todas',
+      filters.categories.length > 0 ? `Categorias: ${escapeHtml(filters.categories.join(', '))}` : 'Categorias: Todas',
     ].join(' &nbsp;|&nbsp; ');
 
     const html = `
@@ -573,7 +574,7 @@ export default function ExportarRelatoriosPage() {
 </style>
 </head><body>
   <h1>📋 Relatório de Inteligência de Preços — PrecoBR</h1>
-  <p class="meta">Gerado em: ${generatedAt}</p>
+  <p class="meta">Gerado em: ${escapeHtml(generatedAt)}</p>
   <div class="filter-bar">${filterSummary}</div>
   ${topMoversHTML}
   ${inflationHTML}

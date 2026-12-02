@@ -5,8 +5,8 @@ import { ShoppingBasket, Calendar, Info, RefreshCw, Download, FileText } from 'l
 import { createClient } from '@/lib/supabase/client';
 import { useCestaBasicaData, computeBasketTotal } from './cestaBasicaUtils';
 import { exportCestaBasicaCSV, exportCestaBasicaPDF } from '@/lib/exportData';
+import { SALARIO_MINIMO, salarioMinimoLabel } from '@/lib/constants';
 
-const SALARIO_MINIMO = 1518.0;
 const SALARY_MULTIPLES = [1, 1.5, 2, 3, 5];
 const STATUS_LABELS: Record<string, string> = {
   critical: 'Crítico',
@@ -167,7 +167,7 @@ export default function CestaBasicaHeader() {
             </>
           )}
           <Info size={13} />
-          <span>Salário mínimo: R$ 1.518,00</span>
+          <span>Salário mínimo: {salarioMinimoLabel()}</span>
         </div>
       </div>
     </div>

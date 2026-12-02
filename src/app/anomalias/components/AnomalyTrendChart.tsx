@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { createClient } from '@/lib/supabase/client';
 import { Loader2 } from 'lucide-react';
@@ -51,11 +52,21 @@ export default function AnomalyTrendChart({ timeRange, refreshKey }: AnomalyTren
       const since = new Date();
       since.setDate(since.getDate() - DAYS[timeRange]);
 
-      const { data: rows } = await supabase
-        .from('anomaly_detections')
-        .select('detected_at, severity')
-        .gte('detected_at', since.toISOString())
-        .order('detected_at', { ascending: true });
+      // Paginated: a single PostgREST response is capped at ~1000 rows (ascending order dropped the newest).
+      let rows: { detected_at: string; severity: string }[] = [];
+      try {
+        rows = await fetchAllRows<{ detected_at: string; severity: string }>((from, to) =>
+          supabase
+            .from('anomaly_detections')
+            .select('detected_at, severity')
+            .gte('detected_at', since.toISOString())
+            .order('detected_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(from, to)
+        );
+      } catch (err) {
+        console.error('[AnomalyTrendChart] failed to load anomalies:', err);
+      }
 
       const buckets = buildBuckets(timeRange);
       const points: ChartPoint[] = buckets.map((b) => {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
@@ -27,7 +28,7 @@ import {
   Lock,
 } from 'lucide-react';
 
-type AppRole = 'viewer' | 'analyst' | 'admin';
+type AppRole = 'viewer' | 'analyst' | 'admin' | 'master_admin';
 
 interface UserProfile {
   id: string;
@@ -58,6 +59,12 @@ const ROLE_CONFIG: Record<AppRole, { label: string; color: string; icon: React.R
     icon: <ShieldCheck size={13} />,
     description: 'Gerencia usuários e exportações',
   },
+  master_admin: {
+    label: 'Master Admin',
+    color: 'text-destructive bg-destructive/10 border-destructive/20',
+    icon: <ShieldCheck size={13} />,
+    description: 'Controle total, inclusive varreduras manuais e papéis de admin',
+  },
 };
 
 export default function AdminUsersPage() {
@@ -72,6 +79,11 @@ export default function AdminUsersPage() {
 
 function AdminUsersContent() {
   const supabase = createClient();
+  const { isMasterAdmin } = useAuth();
+  // Só o Master Admin atribui admin/master_admin (o banco também bloqueia, via trigger).
+  const assignableRoles: AppRole[] = isMasterAdmin
+    ? ['viewer', 'analyst', 'admin', 'master_admin']
+    : ['viewer', 'analyst'];
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -515,7 +527,7 @@ function AdminUsersContent() {
                           </button>
                           {openDropdown === user.id && (
                             <div className="absolute top-full left-0 mt-1 z-50 bg-card border border-border rounded-lg shadow-lg overflow-hidden min-w-[140px]">
-                              {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).map(([r, c]) => (
+                              {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).filter(([role]) => assignableRoles.includes(role)).map(([r, c]) => (
                                 <button
                                   key={r}
                                   onClick={() => updateRole(user.id, r)}
@@ -692,7 +704,7 @@ function AdminUsersContent() {
                   Papel
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).map(([r, cfg]) => (
+                  {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).filter(([role]) => assignableRoles.includes(role)).map(([r, cfg]) => (
                     <button
                       key={r}
                       onClick={() => setCreateRole(r)}
@@ -797,7 +809,7 @@ function AdminUsersContent() {
                   Papel
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).map(([r, cfg]) => (
+                  {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).filter(([role]) => assignableRoles.includes(role)).map(([r, cfg]) => (
                     <button
                       key={r}
                       onClick={() => setInviteRole(r)}

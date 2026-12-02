@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { trackEngagement } from '@/lib/featureEngagement';
+import { SALARIO_MINIMO } from '@/lib/constants';
 
-const SALARIO_MINIMO = 1518.0;
 
 interface Props {
   basketId: string;

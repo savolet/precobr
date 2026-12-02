@@ -5,6 +5,7 @@ import { FileDown, FileText, Loader2, CheckCircle2, MapPin, BarChart2, TrendingU
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { fetchAllRows } from '@/lib/fetchAllRows';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 interface ExportRegionalReportProps {
   selectedStates: string[];
@@ -175,10 +176,10 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
             <th style="padding:6px 10px;text-align:right;">Valor</th>
           </tr></thead>
           <tbody>
-            <tr style="background:#f9fafb;"><td style="padding:5px 10px;">Redes Monitoradas</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${chains.length}</td></tr>
-            <tr><td style="padding:5px 10px;">Lojas Totais</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${totalStores.toLocaleString('pt-BR')}</td></tr>
-            <tr style="background:#f9fafb;"><td style="padding:5px 10px;">Preço Médio Regional</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${avgPrice > 0 ? fmtBRL(avgPrice) : '—'}</td></tr>
-            <tr><td style="padding:5px 10px;">Estados Selecionados</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${selectedStates.length}</td></tr>
+            <tr style="background:#f9fafb;"><td style="padding:5px 10px;">Redes Monitoradas</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${escapeHtml(chains.length)}</td></tr>
+            <tr><td style="padding:5px 10px;">Lojas Totais</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${escapeHtml(totalStores.toLocaleString('pt-BR'))}</td></tr>
+            <tr style="background:#f9fafb;"><td style="padding:5px 10px;">Preço Médio Regional</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${escapeHtml(avgPrice > 0 ? fmtBRL(avgPrice) : '—')}</td></tr>
+            <tr><td style="padding:5px 10px;">Estados Selecionados</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${escapeHtml(selectedStates.length)}</td></tr>
           </tbody>
         </table>` : '';
 
@@ -192,9 +193,9 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
           </tr></thead>
           <tbody>
             ${chains.map((c, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
-              <td style="padding:5px 10px;font-weight:600;">${c.name}</td>
-              <td style="padding:5px 10px;font-family:monospace;color:#6b7280;">${c.state}</td>
-              <td style="padding:5px 10px;text-align:right;">${c.stores ?? 0}</td>
+              <td style="padding:5px 10px;font-weight:600;">${escapeHtml(c.name)}</td>
+              <td style="padding:5px 10px;font-family:monospace;color:#6b7280;">${escapeHtml(c.state)}</td>
+              <td style="padding:5px 10px;text-align:right;">${escapeHtml(c.stores ?? 0)}</td>
             </tr>`).join('')}
           </tbody>
         </table>` : '';
@@ -211,11 +212,11 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
           </tr></thead>
           <tbody>
             ${prices.slice(0, 100).map((p, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
-              <td style="padding:5px 10px;">${p.product_name || '—'}</td>
-              <td style="padding:5px 10px;color:#6b7280;">${p.category || '—'}</td>
-              <td style="padding:5px 10px;">${p.chain_name}</td>
-              <td style="padding:5px 10px;font-family:monospace;color:#6b7280;">${p.state}</td>
-              <td style="padding:5px 10px;text-align:right;font-weight:600;">R$ ${p.price.toFixed(2)}</td>
+              <td style="padding:5px 10px;">${escapeHtml(p.product_name || '—')}</td>
+              <td style="padding:5px 10px;color:#6b7280;">${escapeHtml(p.category || '—')}</td>
+              <td style="padding:5px 10px;">${escapeHtml(p.chain_name)}</td>
+              <td style="padding:5px 10px;font-family:monospace;color:#6b7280;">${escapeHtml(p.state)}</td>
+              <td style="padding:5px 10px;text-align:right;font-weight:600;">R$ ${escapeHtml(p.price.toFixed(2))}</td>
             </tr>`).join('')}
           </tbody>
         </table>` : '';
@@ -230,8 +231,8 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
 </style>
 </head><body>
   <h1>📋 Relatório Regional — PrecoBR</h1>
-  <p class="meta">Gerado em: ${generatedAt}</p>
-  <div class="states-bar">📍 Estados: ${statesStr}</div>
+  <p class="meta">Gerado em: ${escapeHtml(generatedAt)}</p>
+  <div class="states-bar">📍 Estados: ${escapeHtml(statesStr)}</div>
   ${kpisHTML}
   ${chainsHTML}
   ${priceHTML}

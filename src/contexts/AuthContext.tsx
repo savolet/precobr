@@ -73,10 +73,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return profileData.role;
     }
     // No profile row — fall back to session JWT metadata
+    // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
     const metaRole =
-      sessionData?.user?.user_metadata?.role ||
       sessionData?.user?.app_metadata?.role ||
-      sessionData?.user?.raw_user_meta_data?.role ||
       sessionData?.user?.raw_app_meta_data?.role;
     if (metaRole === 'admin' || metaRole === 'analyst' || metaRole === 'master_admin') {
       return metaRole as AppRole;
@@ -125,11 +124,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
 
       // Source 3: JWT / auth metadata
+      // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
       const metaRole =
         sessionUser?.app_metadata?.role ||
-        sessionUser?.user_metadata?.role ||
-        sessionUser?.raw_app_meta_data?.role ||
-        sessionUser?.raw_user_meta_data?.role;
+        sessionUser?.raw_app_meta_data?.role;
 
       const base = rpcRow ?? tableRow;
       const finalRole = pickHighest(rpcRow?.role, tableRow?.role, metaRole);
@@ -207,7 +205,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         data: {
           full_name: metadata?.fullName || '',
           avatar_url: metadata?.avatarUrl || '',
-          role: metadata?.role || 'viewer',
+          // Never send a client-chosen role: new accounts are always viewers (roles are server-managed).
         },
         emailRedirectTo: oauthCallbackUrl()
       }

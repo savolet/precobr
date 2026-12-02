@@ -5,9 +5,9 @@ import { useCestaBasicaData, computeBasketTotal, inflationPct, LoadingSkeleton, 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts';
 import { Wallet, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react';
 import Icon from '@/components/ui/AppIcon';
+import { SALARIO_MINIMO } from '@/lib/constants';
 
 
-const SALARIO_MINIMO = 1518.0;
 const SALARY_MULTIPLES = [1, 1.5, 2, 3, 5];
 
 interface SalaryRow {

@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 
 function isSchemaError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -1506,6 +1507,8 @@ export async function fetchChainPriceIndex(region?: string | null): Promise<Chai
         .from('chain_prices')
         .select('chain_id, price, product_id')
         .eq('in_stock', true)
+        .order('product_id', { ascending: true }) // deterministic sample (was unordered)
+        .order('chain_id', { ascending: true })
         .limit(30 * 50), // fetch enough rows to get 30 distinct products across chains
     ]);
 
@@ -2030,23 +2033,27 @@ export async function fetchProductPriceHistory(productId: string, weeks = 12): P
     const since = new Date();
     since.setDate(since.getDate() - weeks * 7);
 
-    const [chainsRes, pricesRes] = await Promise.all([
+    // Paginated: PostgREST caps a single response at ~1000 rows, which silently dropped the newest prices.
+    const [chainsRes, prices] = await Promise.all([
       supabase
         .from('supermarket_chains')
         .select('id, short_name, name')
         .eq('enabled', true),
-      supabase
-        .from('chain_price_history')
-        .select('chain_id, price, scanned_at')
-        .eq('product_id', productId)
-        .gte('scanned_at', since.toISOString())
-        .order('scanned_at', { ascending: true }),
+      fetchAllRows<{ chain_id: string; price: number; scanned_at: string }>((from, to) =>
+        supabase
+          .from('chain_price_history')
+          .select('chain_id, price, scanned_at')
+          .eq('product_id', productId)
+          .gte('scanned_at', since.toISOString())
+          .order('scanned_at', { ascending: true })
+          .order('chain_id', { ascending: true })
+          .range(from, to)
+      ),
     ]);
 
-    if (chainsRes.error || pricesRes.error) return null;
+    if (chainsRes.error) return null;
 
     const chains = chainsRes.data ?? [];
-    const prices = pricesRes.data ?? [];
 
     if (prices.length === 0) return null;
 

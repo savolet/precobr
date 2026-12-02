@@ -1,6 +1,8 @@
 'use client';
 
 import type { DashboardKPIs } from './services/dbService';
+import { salarioMinimoLabel } from '@/lib/constants';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 export type ExportFormat = 'csv' | 'excel';
 
@@ -166,10 +168,10 @@ export function exportPriceDataset(
 
   // Excel: generate a simple HTML table that Excel can open natively
   const headers = Object.keys(rows[0] ?? {}) as (keyof ExportRow)[];
-  const headerCells = headers.map(h => `<th style="background:#1e3a5f;color:#fff;font-weight:bold;border:1px solid #ccc;padding:6px 10px;">${h}</th>`).join('');
+  const headerCells = headers.map(h => `<th style="background:#1e3a5f;color:#fff;font-weight:bold;border:1px solid #ccc;padding:6px 10px;">${escapeHtml(h)}</th>`).join('');
   const dataRows = rows.map((row, i) => {
     const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    const cells = headers.map(h => `<td style="border:1px solid #ddd;padding:5px 10px;background:${bg};">${row[h]}</td>`).join('');
+    const cells = headers.map(h => `<td style="border:1px solid #ddd;padding:5px 10px;background:${bg};">${escapeHtml(row[h])}</td>`).join('');
     return `<tr>${cells}</tr>`;
   }).join('');
 
@@ -296,10 +298,10 @@ export function exportDashboardPDF(
     const diffColor = diff !== null && diff > 0 ? '#dc2626' : '#16a34a';
     return `
       <tr>
-        <td>${row.week}</td>
+        <td>${escapeHtml(row.week)}</td>
         <td style="text-align:right;font-weight:600;color:#1e40af">${row.PrecoBR.toFixed(2)}%</td>
-        <td style="text-align:right;color:#d97706">${row.IPCA === null ? '—' : row.IPCA.toFixed(2) + '%'}</td>
-        <td style="text-align:right;font-weight:600;color:${diffColor}">${diff === null ? '—' : (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' pp'}</td>
+        <td style="text-align:right;color:#d97706">${escapeHtml(row.IPCA === null ? '—' : row.IPCA.toFixed(2) + '%')}</td>
+        <td style="text-align:right;font-weight:600;color:${diffColor}">${escapeHtml(diff === null ? '—' : (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' pp')}</td>
       </tr>`;
   }).join('');
 
@@ -308,10 +310,10 @@ export function exportDashboardPDF(
     const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
     return `
       <tr style="background:${bg}">
-        <td><strong>${p.name}</strong><br><small style="color:#6b7280">${p.brand}</small></td>
-        <td>${p.category}</td>
-        <td style="text-align:right;font-family:monospace">${p.ean}</td>
-        <td style="text-align:right;font-weight:600">${fmtBRL(p.avgPrice)}</td>
+        <td><strong>${escapeHtml(p.name)}</strong><br><small style="color:#6b7280">${escapeHtml(p.brand)}</small></td>
+        <td>${escapeHtml(p.category)}</td>
+        <td style="text-align:right;font-family:monospace">${escapeHtml(p.ean)}</td>
+        <td style="text-align:right;font-weight:600">${escapeHtml(fmtBRL(p.avgPrice))}</td>
         <td style="text-align:right;font-weight:700;color:${wColor}">${p.weeklyChange >= 0 ? '+' : ''}${p.weeklyChange.toFixed(1)}%</td>
         <td style="text-align:right">${p.monthlyChange >= 0 ? '+' : ''}${p.monthlyChange.toFixed(1)}%</td>
         <td style="text-align:right">${p.yearlyChange >= 0 ? '+' : ''}${p.yearlyChange.toFixed(1)}%</td>
@@ -367,9 +369,9 @@ export function exportDashboardPDF(
   <div class="kpi-grid">
     ${kpiRows.map(([label, value, note]) => `
     <div class="kpi-card">
-      <div class="label">${label}</div>
-      <div class="value">${value}</div>
-      ${note ? `<div class="note">${note}</div>` : ''}
+      <div class="label">${escapeHtml(label)}</div>
+      <div class="value">${escapeHtml(value)}</div>
+      ${note ? `<div class="note">${escapeHtml(note)}</div>` : ''}
     </div>`).join('')}
   </div>
 </div>
@@ -414,7 +416,7 @@ export function exportDashboardPDF(
 
 <div class="footer">
   <span>PrecoBR — Sistema de Inteligência de Preços · Dados: varreduras de redes varejistas</span>
-  <span>Relatório gerado em ${generatedAt}</span>
+  <span>Relatório gerado em ${escapeHtml(generatedAt)}</span>
 </div>
 
 <script>window.onload = function() { window.print(); }</script>
@@ -494,7 +496,7 @@ export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
   const generatedAt = data.generatedAt;
   const timestamp = new Date().toISOString().slice(0, 10);
 
-  const chainHeaders = data.chains.map(c => `<th>${c}</th>`).join('');
+  const chainHeaders = data.chains.map(c => `<th>${escapeHtml(c)}</th>`).join('');
   const itemRows = data.items.map((item, i) => {
     const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
     const chainCells = data.chains.map(c => {
@@ -502,12 +504,12 @@ export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
       return `<td style="text-align:right">${p != null ? `R$ ${p.toFixed(2)}` : '—'}</td>`;
     }).join('');
     return `<tr style="background:${bg}">
-      <td><strong>${item.name}</strong></td>
-      <td>${item.category}</td>
-      <td>${item.unit}</td>
-      <td style="text-align:right">R$ ${item.avgPrice.toFixed(2)}</td>
-      <td style="text-align:right">R$ ${item.minPrice.toFixed(2)}</td>
-      <td style="text-align:right">R$ ${item.maxPrice.toFixed(2)}</td>
+      <td><strong>${escapeHtml(item.name)}</strong></td>
+      <td>${escapeHtml(item.category)}</td>
+      <td>${escapeHtml(item.unit)}</td>
+      <td style="text-align:right">R$ ${escapeHtml(item.avgPrice.toFixed(2))}</td>
+      <td style="text-align:right">R$ ${escapeHtml(item.minPrice.toFixed(2))}</td>
+      <td style="text-align:right">R$ ${escapeHtml(item.maxPrice.toFixed(2))}</td>
       ${chainCells}
     </tr>`;
   }).join('');
@@ -516,12 +518,12 @@ export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
     const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
     const statusColor = row.status === 'Crítico' ? '#dc2626' : row.status === 'Elevado' ? '#d97706' : row.status === 'Moderado' ? '#0369a1' : '#059669';
     return `<tr style="background:${bg}">
-      <td><strong>${row.label}</strong></td>
-      <td style="text-align:right">R$ ${row.salary.toFixed(2)}</td>
-      <td style="text-align:right">R$ ${row.basketCost.toFixed(2)}</td>
+      <td><strong>${escapeHtml(row.label)}</strong></td>
+      <td style="text-align:right">R$ ${escapeHtml(row.salary.toFixed(2))}</td>
+      <td style="text-align:right">R$ ${escapeHtml(row.basketCost.toFixed(2))}</td>
       <td style="text-align:right;font-weight:600">${row.pct.toFixed(1)}%</td>
-      <td style="text-align:right">R$ ${row.remaining.toFixed(2)}</td>
-      <td style="color:${statusColor};font-weight:600">${row.status}</td>
+      <td style="text-align:right">R$ ${escapeHtml(row.remaining.toFixed(2))}</td>
+      <td style="color:${statusColor};font-weight:600">${escapeHtml(row.status)}</td>
     </tr>`;
   }).join('');
 
@@ -547,12 +549,12 @@ export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
 </head>
 <body>
 <h1>🛒 Cesta Básica — PrecoBR</h1>
-<p class="meta">Relatório gerado em ${generatedAt} · 13 itens DIEESE · Salário mínimo: R$ 1.518,00</p>
+<p class="meta">Relatório gerado em ${generatedAt} · 13 itens DIEESE · Salário mínimo: ${escapeHtml(salarioMinimoLabel())}</p>
 
 <div class="kpi-grid">
-  <div class="kpi"><div class="kpi-label">Custo Médio da Cesta</div><div class="kpi-value">R$ ${data.avgBasketCost.toFixed(2)}</div></div>
-  <div class="kpi"><div class="kpi-label">Rede Mais Barata</div><div class="kpi-value">${data.cheapestChain}</div></div>
-  <div class="kpi"><div class="kpi-label">Menor Total</div><div class="kpi-value">R$ ${data.cheapestTotal.toFixed(2)}</div></div>
+  <div class="kpi"><div class="kpi-label">Custo Médio da Cesta</div><div class="kpi-value">R$ ${escapeHtml(data.avgBasketCost.toFixed(2))}</div></div>
+  <div class="kpi"><div class="kpi-label">Rede Mais Barata</div><div class="kpi-value">${escapeHtml(data.cheapestChain)}</div></div>
+  <div class="kpi"><div class="kpi-label">Menor Total</div><div class="kpi-value">R$ ${escapeHtml(data.cheapestTotal.toFixed(2))}</div></div>
 </div>
 
 <h2>Preços por Produto e Rede</h2>
@@ -658,10 +660,10 @@ export function exportIbgePDF(data: IbgeExportData) {
     const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
     const divColor = s.divergencePct > 10 ? '#dc2626' : s.divergencePct > 7 ? '#d97706' : '#059669';
     return `<tr style="background:${bg}">
-      <td><strong>${s.strataLabel}</strong></td>
-      <td style="text-align:right">R$ ${s.totalPrecobr.toFixed(2)}</td>
-      <td style="text-align:right">R$ ${s.totalIbge.toFixed(2)}</td>
-      <td style="text-align:right;font-weight:600;color:${divColor}">R$ ${s['divergenceR$'].toFixed(2)}</td>
+      <td><strong>${escapeHtml(s.strataLabel)}</strong></td>
+      <td style="text-align:right">R$ ${escapeHtml(s.totalPrecobr.toFixed(2))}</td>
+      <td style="text-align:right">R$ ${escapeHtml(s.totalIbge.toFixed(2))}</td>
+      <td style="text-align:right;font-weight:600;color:${divColor}">R$ ${escapeHtml(s['divergenceR$'].toFixed(2))}</td>
       <td style="text-align:right;font-weight:600;color:${divColor}">${s.divergencePct.toFixed(2)}%</td>
     </tr>`;
   }).join('');
@@ -671,16 +673,16 @@ export function exportIbgePDF(data: IbgeExportData) {
       const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
       const divColor = item.divergencePct > 12 ? '#dc2626' : item.divergencePct > 8 ? '#d97706' : '#059669';
       return `<tr style="background:${bg}">
-        <td>${item.name}</td>
-        <td>${item.category}</td>
-        <td>${item.unit}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.category)}</td>
+        <td>${escapeHtml(item.unit)}</td>
         <td style="text-align:right">${item.ibgeWeight.toFixed(1)}%</td>
-        <td style="text-align:right">R$ ${item.precobrPrice.toFixed(2)}</td>
-        <td style="text-align:right">R$ ${item.ibgePrice.toFixed(2)}</td>
+        <td style="text-align:right">R$ ${escapeHtml(item.precobrPrice.toFixed(2))}</td>
+        <td style="text-align:right">R$ ${escapeHtml(item.ibgePrice.toFixed(2))}</td>
         <td style="text-align:right;font-weight:600;color:${divColor}">${item.divergencePct.toFixed(2)}%</td>
       </tr>`;
     }).join('');
-    return `<h2>${s.strataLabel} — ${s.quarter}</h2>
+    return `<h2>${s.strataLabel} — ${escapeHtml(s.quarter)}</h2>
     <table>
       <thead><tr><th>Produto</th><th>Categoria</th><th>Unidade</th><th>Peso IBGE</th><th>PrecoBR</th><th>IBGE</th><th>Divergência</th></tr></thead>
       <tbody>${itemRows}</tbody>
@@ -691,10 +693,10 @@ export function exportIbgePDF(data: IbgeExportData) {
     const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
     const impactColor = m.impact === 'alto' ? '#dc2626' : m.impact === 'médio' ? '#d97706' : '#059669';
     return `<tr style="background:${bg}">
-      <td><strong>${m.dimension}</strong></td>
-      <td>${m.precobr}</td>
-      <td>${m.ibge}</td>
-      <td style="color:${impactColor};font-weight:600;text-transform:capitalize">${m.impact}</td>
+      <td><strong>${escapeHtml(m.dimension)}</strong></td>
+      <td>${escapeHtml(m.precobr)}</td>
+      <td>${escapeHtml(m.ibge)}</td>
+      <td style="color:${impactColor};font-weight:600;text-transform:capitalize">${escapeHtml(m.impact)}</td>
     </tr>`;
   }).join('');
 
@@ -716,8 +718,8 @@ export function exportIbgePDF(data: IbgeExportData) {
 </style>
 </head>
 <body>
-<h1>⚖️ Comparação PrecoBR × IBGE — ${data.selectedQuarter}</h1>
-<p class="meta">Relatório gerado em ${generatedAt} · Estrato: ${data.selectedStrata === 'all' ? 'Todos os estratos' : data.selectedStrata}</p>
+<h1>⚖️ Comparação PrecoBR × IBGE — ${escapeHtml(data.selectedQuarter)}</h1>
+<p class="meta">Relatório gerado em ${generatedAt} · Estrato: ${escapeHtml(data.selectedStrata === 'all' ? 'Todos os estratos' : data.selectedStrata)}</p>
 <div class="info-box">
   O IBGE estratifica a população em classes A–E com base na POF. A cesta PrecoBR usa a média dos preços coletados nas varreduras das redes; a cesta IBGE usa os preços de referência IPCA cadastrados.
 </div>

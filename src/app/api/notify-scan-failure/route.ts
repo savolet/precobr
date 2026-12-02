@@ -1,16 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { escapeHtml } from '@/lib/escapeHtml';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { chainId, chainName, scanStatus, coverageRate, lastScanAt, triggeredBy } = body;
+    const supabase = await createClient();
 
-    if (!chainId || !chainName) {
-      return NextResponse.json({ error: 'chainId and chainName are required' }, { status: 400 });
+    // Only logged-in admins / master admins may trigger failure e-mails (they go to all admins).
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const { data: profileRows } = await supabase.rpc('get_my_profile');
+    const callerRole = Array.isArray(profileRows) ? profileRows[0]?.role : undefined;
+    if (callerRole !== 'admin' && callerRole !== 'master_admin') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const supabase = await createClient();
+    const body = await req.json();
+    const { chainId, scanStatus, coverageRate, lastScanAt } = body;
+    // Untrusted text that ends up inside the e-mail HTML: always escaped.
+    const chainName = escapeHtml(body.chainName);
+    const triggeredBy = body.triggeredBy ? escapeHtml(body.triggeredBy) : '';
+
+    if (!chainId || !body.chainName) {
+      return NextResponse.json({ error: 'chainId and chainName are required' }, { status: 400 });
+    }
 
     // Fetch admin/analyst emails to notify
     const { data: recipients, error: recipientsError } = await supabase
@@ -43,7 +60,8 @@ export async function POST(req: NextRequest) {
 
     const statusLabel =
       scanStatus === 'error' || scanStatus === 'failed' ? 'Erro' :
-      scanStatus === 'partial'|| scanStatus === 'warning' ? 'Parcial' : scanStatus ??'Falha';
+      scanStatus === 'partial'|| scanStatus === 'warning' ? 'Parcial' : escapeHtml(scanStatus ?? 'Falha');
+    const coverageLabel = coverageRate != null && Number.isFinite(Number(coverageRate)) ? `${Number(coverageRate)}%` : '—';
 
     const emailHtml = `
 <!DOCTYPE html>
@@ -97,7 +115,7 @@ export async function POST(req: NextRequest) {
                       <span style="color:#6b7280;font-size:13px;">Cobertura atual</span>
                     </td>
                     <td style="padding:6px 0;border-bottom:1px solid #fecaca;text-align:right;">
-                      <strong style="color:#dc2626;font-size:13px;">${coverageRate != null ? `${coverageRate}%` : '—'}</strong>
+                      <strong style="color:#dc2626;font-size:13px;">${coverageLabel}</strong>
                     </td>
                   </tr>
                   <tr>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { createClient } from '@/lib/supabase/client';
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { AlertCircle, Loader2 } from 'lucide-react';
@@ -59,19 +60,18 @@ export default function ElasticityScatterChart({ selectedCategory, selectedChain
         const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
         const halfWay = new Date(Date.now() - (days / 2) * 24 * 60 * 60 * 1000).toISOString();
 
-        let query = supabase
-          .from('chain_prices')
-          .select('price, scanned_at, product_id, chain_id, products(name, category), supermarket_chains(name)')
-          .gte('scanned_at', since)
-          .order('scanned_at', { ascending: true })
-          .limit(3000);
-
-        if (selectedChain !== 'all') {
-          query = query.eq('chain_id', selectedChain);
-        }
-
-        const { data: rows, error: err } = await query;
-        if (err) throw err;
+        // Paginated (PostgREST caps one response at ~1000 rows; the old .limit(3000) silently truncated).
+        const rows = await fetchAllRows<any>((from, to) => {
+          let q = supabase
+            .from('chain_prices')
+            .select('price, scanned_at, product_id, chain_id, products(name, category), supermarket_chains(name)')
+            .gte('scanned_at', since)
+            .order('scanned_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(from, to);
+          if (selectedChain !== 'all') q = q.eq('chain_id', selectedChain);
+          return q;
+        }, 20_000);
 
         const filtered = (rows ?? []).filter((r) => {
           if (selectedCategory === 'all') return true;

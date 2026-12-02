@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { AlertTriangle, AlertCircle, CheckCircle2, Eye, TrendingUp, Zap } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { TimeRange } from '../page';
@@ -32,10 +33,20 @@ export default function AnomalyKPIStrip({ timeRange, refreshKey }: AnomalyKPIStr
       const since = new Date();
       since.setDate(since.getDate() - DAYS[timeRange]);
 
-      const { data: rows } = await supabase
-        .from('anomaly_detections')
-        .select('anomaly_status, severity, pct_deviation')
-        .gte('detected_at', since.toISOString());
+      // Paginated: a single PostgREST response is capped at ~1000 rows, which made these totals wrong.
+      let rows: { anomaly_status: string; severity: string; pct_deviation: number }[] | null = null;
+      try {
+        rows = await fetchAllRows<{ anomaly_status: string; severity: string; pct_deviation: number }>((from, to) =>
+          supabase
+            .from('anomaly_detections')
+            .select('anomaly_status, severity, pct_deviation')
+            .gte('detected_at', since.toISOString())
+            .order('id', { ascending: true })
+            .range(from, to)
+        );
+      } catch (err) {
+        console.error('[AnomalyKPIStrip] failed to load anomalies:', err);
+      }
 
       if (rows) {
         setData({

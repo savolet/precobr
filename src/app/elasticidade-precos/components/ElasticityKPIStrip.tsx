@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { TrendingUp, TrendingDown, Activity, ShoppingCart, Layers } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -31,13 +32,12 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
       const [pricesRes, chainsRes, productsRes] = await Promise.all([
-        supabase
-          .from('chain_prices')
-          .select('price, product_id, chain_id')
-          .gte('scanned_at', since)
-          .limit(5000),
+        fetchAllRows<any>((from, to) =>
+            supabase.from('chain_prices').select('price, product_id, chain_id').gte('scanned_at', since).order('id', { ascending: true }).range(from, to), 20_000)
+            .then((data) => ({ data, error: null }))
+            .catch(() => ({ data: [] as any[], error: null })),
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true),
-        supabase.from('products').select('id, name').limit(500),
+        fetchAllRows<any>((from, to) => supabase.from('products').select('id, name').order('id', { ascending: true }).range(from, to)).then((data) => ({ data, error: null })).catch(() => ({ data: [] as any[], error: null })),
       ]);
 
       const prices = pricesRes.data ?? [];

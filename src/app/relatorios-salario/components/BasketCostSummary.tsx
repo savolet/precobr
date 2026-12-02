@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { TrendingUp, AlertTriangle, CheckCircle, Wallet, RefreshCw } from 'lucide-react';
+import { SALARIO_MINIMO } from '@/lib/constants';
 
-const SALARIO_MINIMO = 1518.0;
 
 interface Snapshot {
   avg_total_cost: number;

@@ -78,11 +78,9 @@ export async function middleware(request: NextRequest) {
     role = profile?.role as string | undefined;
   }
 
-  // Also check JWT metadata as fallback
-  const metaRole =
-    session.user.user_metadata?.role ||
-    session.user.app_metadata?.role ||
-    null;
+  // Fallback: only app_metadata (written by the server). user_metadata is user-editable
+  // (supabase.auth.updateUser) and must never grant a role.
+  const metaRole = session.user.app_metadata?.role || null;
 
   const effectiveRole = role && role !== 'viewer' ? role : metaRole ?? role ?? 'viewer';
 
