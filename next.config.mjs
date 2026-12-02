@@ -13,7 +13,8 @@ const nextConfig = {
   },
 
   eslint: {
-    ignoreDuringBuilds: true,
+    // Lint errors now fail the build (0 errors today; ~360 warnings stay visible). Was true while the tree had ~5.5k errors.
+    ignoreDuringBuilds: false,
   },
 
   images: {

@@ -32,6 +32,8 @@
       }
     ],
     "@typescript-eslint/no-explicit-any": "warn",
+    // Cosmetic only (apostrophes/quotes in JSX text render fine); kept as a warning so it stays visible without blocking the build.
+    "react/no-unescaped-entities": "warn",
     "no-console": [
       "warn",
       {
