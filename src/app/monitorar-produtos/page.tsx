@@ -400,7 +400,7 @@ export default function MonitorarProdutosPage() {
               )}
               {productSearch.trim() && !searchingProducts && productResults.length === 0 && (
                 <p className="text-xs text-muted-foreground mt-3 text-center py-4">
-                  Nenhum produto encontrado para "{productSearch}".{' '}
+                  Nenhum produto encontrado para &quot;{productSearch}&quot;.{' '}
                   <Link href="/busca" className="text-primary hover:underline">
                     Busca avançada →
                   </Link>

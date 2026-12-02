@@ -21,7 +21,6 @@ import {
   Zap,
   RefreshCw,
 } from 'lucide-react';
-import Icon from '@/components/ui/AppIcon';
 
 // ── Types ─────────────────────────────────────────────────────
 interface EmailTemplate {

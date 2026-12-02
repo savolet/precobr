@@ -219,7 +219,7 @@ function TrilhaAuditoriaContent() {
 
       const { data, error } = await query;
       if (error) {
-        console.log('audit_logs load error:', error.message);
+        console.info('audit_logs load error:', error.message);
         setLoading(false);
         return;
       }
@@ -233,7 +233,7 @@ function TrilhaAuditoriaContent() {
       ].sort();
       setUniqueUsers(users);
     } catch (e) {
-      console.log('audit_logs exception:', e);
+      console.info('audit_logs exception:', e);
     } finally {
       setLoading(false);
     }

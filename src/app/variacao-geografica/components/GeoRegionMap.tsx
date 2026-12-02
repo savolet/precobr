@@ -62,7 +62,7 @@ export default function GeoRegionMap({
       );
 
       if (error) {
-        console.log('GeoRegionMap error:', error.message);
+        console.info('GeoRegionMap error:', error.message);
         setLoading(false);
         return;
       }

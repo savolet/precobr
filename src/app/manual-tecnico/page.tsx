@@ -1003,8 +1003,8 @@ Agendamento: todo dia às 06:00 UTC (exceto quarta-feira)`}</pre>
             <code>src/app/api/trigger-full-scan/route.ts</code>
           </p>
           <p className="text-sm text-muted-foreground mb-4">
-            O botão <strong>"Varredura Global"</strong> (telas Gerenciar, Master Scan, Monitor de
-            Varreduras e Scan Monitor) executa a varredura completa do catálogo em{' '}
+            O botão <strong>&quot;Varredura Global&quot;</strong> (telas Gerenciar, Master Scan,
+            Monitor de Varreduras e Scan Monitor) executa a varredura completa do catálogo em{' '}
             <strong>10 chunks sequenciais</strong>, orquestrados pelo navegador do administrador.
           </p>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
@@ -1514,7 +1514,8 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
             </li>
             <li>
               <strong>Seleção de colunas:</strong> Todas as queries usam{' '}
-              <code>select('col1, col2')</code> em vez de <code>select('*')</code>.
+              <code>select(&apos;col1, col2&apos;)</code> em vez de{' '}
+              <code>select(&apos;*&apos;)</code>.
             </li>
             <li>
               <strong>Limite em chain_prices:</strong> Cap de 5.000 registros na query de KPIs para
@@ -2322,7 +2323,7 @@ export async function updateSubscriptionGateStatus(open: boolean): Promise<void>
             </li>
             <li>
               Registra a ação na tabela <code>audit_logs</code> com o campo{' '}
-              <code>action = 'subscription_gate_toggle'</code>
+              <code>action = &apos;subscription_gate_toggle&apos;</code>
             </li>
             <li>Exibe feedback visual (toast) confirmando a alteração</li>
           </ul>
@@ -2637,7 +2638,7 @@ supabase.from('chains')
           </div>
           <h3 className="text-base font-semibold mb-3">Auditoria</h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            Toda adição de rede e toda operação de "Popular" são registradas em{' '}
+            Toda adição de rede e toda operação de &quot;Popular&quot; são registradas em{' '}
             <code>audit_logs</code> com as actions <code>regional_chain_added</code> e{' '}
             <code>regional_inventory_populated</code>, respectivamente, incluindo o{' '}
             <code>user_id</code> do operador responsável.
@@ -2779,9 +2780,9 @@ notifyStatus[chainId] = 'idle' | 'sending' | 'sent' | 'error'`}</pre>
 
           <h3 className="text-base font-semibold mb-3">Navegação — Sidebar</h3>
           <p className="text-sm text-muted-foreground">
-            Item <strong>"Monitor de Varreduras"</strong> adicionado ao grupo{' '}
+            Item <strong>&quot;Monitor de Varreduras&quot;</strong> adicionado ao grupo{' '}
             <strong>Configurações</strong> em <code>src/components/Sidebar.tsx</code> com{' '}
-            <code>minRole: 'admin'</code> e rota <code>/admin/scan-monitor</code>.
+            <code>minRole: &apos;admin&apos;</code> e rota <code>/admin/scan-monitor</code>.
           </p>
         </section>
 
@@ -2977,11 +2978,11 @@ return { success: true, notified: admins.length }`}</pre>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
             <li>Cabeçalho com logo PrecoBR e cor de alerta (vermelho)</li>
             <li>
-              Título: <em>"⚠️ Falha na Varredura — [Nome da Rede]"</em>
+              Título: <em>&quot;⚠️ Falha na Varredura — [Nome da Rede]&quot;</em>
             </li>
             <li>Tabela com: Rede, Status, Cobertura, Último Scan</li>
             <li>
-              Botão CTA: <em>"Ver Monitor de Varreduras"</em> → link para{' '}
+              Botão CTA: <em>&quot;Ver Monitor de Varreduras&quot;</em> → link para{' '}
               <code>/admin/scan-monitor</code>
             </li>
             <li>Rodapé com data/hora do envio</li>
@@ -3264,16 +3265,16 @@ const filteredProducts = monitoredProducts
           <h3 className="text-base font-semibold mb-3">Persistência de Alertas</h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
             Os alertas de preço configurados no Monitor de Produtos são salvos na tabela{' '}
-            <code>price_thresholds</code> com <code>target_type = 'product'</code> e{' '}
-            <code>threshold_type = 'brl'</code>. Cada produto pode ter até dois limiares: um para
-            preço mínimo e um para preço máximo.
+            <code>price_thresholds</code> com <code>target_type = &apos;product&apos;</code> e{' '}
+            <code>threshold_type = &apos;brl&apos;</code>. Cada produto pode ter até dois limiares:
+            um para preço mínimo e um para preço máximo.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Navegação — Sidebar</h3>
           <p className="text-sm text-muted-foreground">
-            Item <strong>"Monitor de Produtos"</strong> adicionado ao grupo{' '}
+            Item <strong>&quot;Monitor de Produtos&quot;</strong> adicionado ao grupo{' '}
             <strong>Principal</strong> em <code>src/components/Sidebar.tsx</code> com{' '}
-            <code>minRole: 'analyst'</code> e rota <code>/monitorar-produtos</code>.
+            <code>minRole: &apos;analyst&apos;</code> e rota <code>/monitorar-produtos</code>.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Migrações Relacionadas</h3>

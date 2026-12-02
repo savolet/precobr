@@ -590,7 +590,7 @@ export function exportCestaBasicaCSV(data: CestaBasicaExportData) {
 
 export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
   const generatedAt = data.generatedAt;
-  const timestamp = new Date().toISOString().slice(0, 10);
+  const _timestamp = new Date().toISOString().slice(0, 10);
 
   const chainHeaders = data.chains.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
   const itemRows = data.items
@@ -776,7 +776,7 @@ export function exportIbgeCSV(data: IbgeExportData) {
 
 export function exportIbgePDF(data: IbgeExportData) {
   const generatedAt = data.generatedAt;
-  const timestamp = new Date().toISOString().slice(0, 10);
+  const _timestamp = new Date().toISOString().slice(0, 10);
 
   const summaryRows = data.strataBaskets
     .map((s, i) => {

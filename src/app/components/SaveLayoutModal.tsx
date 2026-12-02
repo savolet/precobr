@@ -52,7 +52,7 @@ interface SaveLayoutModalProps {
     config: DashboardLayoutConfig,
     role: string | null,
     region: string | null
-  ) => Promise<any>;
+  ) => Promise<unknown>;
   initialName?: string;
   initialConfig?: DashboardLayoutConfig;
   initialRole?: string | null;

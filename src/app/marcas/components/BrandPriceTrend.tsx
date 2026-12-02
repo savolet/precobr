@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus, X } from 'lucide-react';
-import Icon from '@/components/ui/AppIcon';
 import { buildFullProductName, buildPriceContext } from '@/lib/priceContext';
 
 interface BrandDetail {

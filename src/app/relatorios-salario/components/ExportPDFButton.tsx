@@ -226,7 +226,7 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
       y += 5;
 
       // Table header
-      const colWidths = [65, 28, 22, 22, 23];
+      const _colWidths = [65, 28, 22, 22, 23];
       const colX = [marginL, marginL + 65, marginL + 93, marginL + 115, marginL + 137];
       const headers = ['Produto', 'Categoria', 'Qtd.', 'Preço Unit.', 'Total'];
 

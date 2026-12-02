@@ -470,7 +470,7 @@ export default function ManualOperacionalPage() {
               cadastrados
             </li>
             <li>
-              Clique em <strong>"Entrar"</strong>
+              Clique em <strong>&quot;Entrar&quot;</strong>
             </li>
             <li>O sistema verificará suas credenciais via Supabase Auth</li>
             <li>Após autenticação bem-sucedida, você será redirecionado ao Dashboard</li>
@@ -488,8 +488,8 @@ export default function ManualOperacionalPage() {
           </p>
           <h3 className="text-base font-semibold mt-4 mb-3">Logout</h3>
           <p className="text-sm text-muted-foreground">
-            Clique no botão <strong>"Sair"</strong> (ícone de saída) na parte inferior da sidebar. A
-            sessão é encerrada e você é redirecionado para a tela de login.
+            Clique no botão <strong>&quot;Sair&quot;</strong> (ícone de saída) na parte inferior da
+            sidebar. A sessão é encerrada e você é redirecionado para a tela de login.
           </p>
         </section>
 
@@ -782,8 +782,8 @@ export default function ManualOperacionalPage() {
           <h3 className="text-base font-semibold mb-3">Layouts Personalizados</h3>
           <p className="text-sm text-muted-foreground">
             Analistas e admins podem salvar configurações personalizadas do dashboard (quais KPIs,
-            gráficos e widgets exibir). Use o botão <strong>"Salvar Layout"</strong> no cabeçalho do
-            dashboard e o seletor de layouts para alternar entre configurações salvas.
+            gráficos e widgets exibir). Use o botão <strong>&quot;Salvar Layout&quot;</strong> no
+            cabeçalho do dashboard e o seletor de layouts para alternar entre configurações salvas.
           </p>
         </section>
 
@@ -970,7 +970,7 @@ export default function ManualOperacionalPage() {
               Acesse <strong>Alertas de Preço</strong> na sidebar (grupo Sistema)
             </li>
             <li>
-              Clique em <strong>"Novo Alerta"</strong>
+              Clique em <strong>&quot;Novo Alerta&quot;</strong>
             </li>
             <li>
               Selecione o <strong>produto</strong> a monitorar
@@ -987,7 +987,7 @@ export default function ManualOperacionalPage() {
               Insira um <strong>número de telefone</strong> para notificação SMS (opcional)
             </li>
             <li>
-              Clique em <strong>"Criar Alerta"</strong>
+              Clique em <strong>&quot;Criar Alerta&quot;</strong>
             </li>
           </ol>
           <h3 className="text-base font-semibold mb-3">Gerenciar Alertas Existentes</h3>
@@ -1028,8 +1028,8 @@ export default function ManualOperacionalPage() {
           <h3 className="text-base font-semibold mb-3">Ações Disponíveis</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
             <li>
-              <strong>Dispensar alerta individual:</strong> Clique em "Dispensar" para marcar como
-              resolvido
+              <strong>Dispensar alerta individual:</strong> Clique em &quot;Dispensar&quot; para
+              marcar como resolvido
             </li>
             <li>
               <strong>Dispensar todos:</strong> Botão para dispensar todos os alertas não lidos de
@@ -1076,7 +1076,7 @@ export default function ManualOperacionalPage() {
                   <td className="p-3 border border-border">Percentual (%)</td>
                   <td className="p-3 border border-border">Categoria</td>
                   <td className="p-3 border border-border">
-                    Alertar se qualquer produto de "Grãos" subir mais de 8%
+                    Alertar se qualquer produto de &quot;Grãos&quot; subir mais de 8%
                   </td>
                 </tr>
                 <tr>
@@ -1090,7 +1090,7 @@ export default function ManualOperacionalPage() {
                   <td className="p-3 border border-border">Valor R$</td>
                   <td className="p-3 border border-border">Categoria</td>
                   <td className="p-3 border border-border">
-                    Alertar se qualquer "Laticínio" subir mais de R$ 0,50
+                    Alertar se qualquer &quot;Laticínio&quot; subir mais de R$ 0,50
                   </td>
                 </tr>
               </tbody>
@@ -1099,7 +1099,7 @@ export default function ManualOperacionalPage() {
           <h3 className="text-base font-semibold mb-3">Como Criar um Limiar</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5">
             <li>
-              Clique em <strong>"Novo Limiar"</strong>
+              Clique em <strong>&quot;Novo Limiar&quot;</strong>
             </li>
             <li>
               Defina um <strong>nome descritivo</strong> para o limiar
@@ -1114,7 +1114,7 @@ export default function ManualOperacionalPage() {
               Insira o <strong>valor do limiar</strong>
             </li>
             <li>
-              Clique em <strong>"Criar Limiar"</strong>
+              Clique em <strong>&quot;Criar Limiar&quot;</strong>
             </li>
           </ol>
         </section>
@@ -1166,7 +1166,7 @@ export default function ManualOperacionalPage() {
               Escolha o <strong>formato</strong>: CSV ou JSON
             </li>
             <li>
-              Clique em <strong>"Exportar"</strong>
+              Clique em <strong>&quot;Exportar&quot;</strong>
             </li>
             <li>O arquivo será baixado automaticamente pelo navegador</li>
           </ol>
@@ -1276,15 +1276,15 @@ export default function ManualOperacionalPage() {
           </div>
           <h3 className="text-base font-semibold mb-3">Executar Varredura Manual</h3>
           <p className="text-sm text-muted-foreground mb-6">
-            Clique em <strong>"Executar Varredura Agora"</strong> para iniciar uma varredura
-            imediata fora do agendamento. O progresso é exibido em tempo real via toast
+            Clique em <strong>&quot;Executar Varredura Agora&quot;</strong> para iniciar uma
+            varredura imediata fora do agendamento. O progresso é exibido em tempo real via toast
             notification.
           </p>
           <h3 className="text-base font-semibold mb-3">Varredura Global</h3>
           <p className="text-sm text-muted-foreground mb-3">
-            O botão <strong>"Varredura Global"</strong> (disponível em Gerenciar, Master Scan,
-            Monitor de Varreduras e Scan Monitor) executa a varredura completa de todo o catálogo em{' '}
-            <strong>10 etapas (chunks) sequenciais</strong>.
+            O botão <strong>&quot;Varredura Global&quot;</strong> (disponível em Gerenciar, Master
+            Scan, Monitor de Varreduras e Scan Monitor) executa a varredura completa de todo o
+            catálogo em <strong>10 etapas (chunks) sequenciais</strong>.
           </p>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
             <li>
@@ -1293,7 +1293,8 @@ export default function ManualOperacionalPage() {
             </li>
             <li>A varredura completa leva vários minutos; mantenha a aba aberta até o término</li>
             <li>
-              Use o botão <strong>"Parar"</strong> para interromper a varredura a qualquer momento
+              Use o botão <strong>&quot;Parar&quot;</strong> para interromper a varredura a qualquer
+              momento
             </li>
             <li>
               Se terminar em poucos segundos, verifique o Monitor de Varreduras: pode indicar falha
@@ -1321,7 +1322,7 @@ export default function ManualOperacionalPage() {
           <h3 className="text-base font-semibold mb-3">Convidar Novo Usuário</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>
-              Clique em <strong>"Convidar Usuário"</strong>
+              Clique em <strong>&quot;Convidar Usuário&quot;</strong>
             </li>
             <li>
               Insira o <strong>email</strong> do novo usuário
@@ -1333,7 +1334,7 @@ export default function ManualOperacionalPage() {
               Selecione o <strong>role inicial</strong> (viewer, analyst ou admin)
             </li>
             <li>
-              Clique em <strong>"Enviar Convite"</strong>
+              Clique em <strong>&quot;Enviar Convite&quot;</strong>
             </li>
             <li>O usuário receberá um email com link para definir sua senha</li>
           </ol>
@@ -1420,7 +1421,7 @@ export default function ManualOperacionalPage() {
           </p>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5">
             <li>
-              No Dashboard, clique em <strong>"Salvar Layout"</strong> no cabeçalho
+              No Dashboard, clique em <strong>&quot;Salvar Layout&quot;</strong> no cabeçalho
             </li>
             <li>Dê um nome ao layout e marque os KPIs, gráficos e widgets desejados</li>
             <li>
@@ -1450,7 +1451,9 @@ export default function ManualOperacionalPage() {
               <tbody className="text-muted-foreground">
                 <tr>
                   <td className="p-3 border border-border">Limiar disparado</td>
-                  <td className="p-3 border border-border">⚠️ "[Produto]" ultrapassou o limiar</td>
+                  <td className="p-3 border border-border">
+                    ⚠️ &quot;[Produto]&quot; ultrapassou o limiar
+                  </td>
                   <td className="p-3 border border-border text-amber-500">Âmbar</td>
                 </tr>
                 <tr className="bg-muted/20">
@@ -1570,7 +1573,7 @@ export default function ManualOperacionalPage() {
             <li>
               Verifique se as variáveis de ambiente estão configuradas (SUPABASE_SERVICE_ROLE_KEY)
             </li>
-            <li>Execute uma varredura manual clicando em "Executar Varredura Agora"</li>
+            <li>Execute uma varredura manual clicando em &quot;Executar Varredura Agora&quot;</li>
             <li>Se persistir, verifique os logs da Edge Function no painel Supabase</li>
           </ol>
           <h3 className="text-base font-semibold mb-3 text-red-500">
@@ -1582,7 +1585,7 @@ export default function ManualOperacionalPage() {
               Secrets
             </li>
             <li>
-              Acesse <strong>Templates de Email</strong> e use "Enviar Email de Teste"
+              Acesse <strong>Templates de Email</strong> e use &quot;Enviar Email de Teste&quot;
             </li>
             <li>Verifique o dashboard do Resend (resend.com) para logs de envio</li>
           </ol>
@@ -1898,7 +1901,7 @@ export default function ManualOperacionalPage() {
               Acesse <strong>Watchlist</strong> na sidebar
             </li>
             <li>
-              Clique em <strong>"Adicionar Produto"</strong>
+              Clique em <strong>&quot;Adicionar Produto&quot;</strong>
             </li>
             <li>Busque e selecione o produto desejado</li>
             <li>
@@ -2003,7 +2006,7 @@ export default function ManualOperacionalPage() {
               Adicione os <strong>produtos</strong> que deseja comprar com as quantidades
             </li>
             <li>
-              Clique em <strong>"Otimizar"</strong>
+              Clique em <strong>&quot;Otimizar&quot;</strong>
             </li>
             <li>O sistema calculará a combinação de redes que minimiza o custo total</li>
             <li>Visualize o breakdown de economia por rede e produto</li>
@@ -2603,7 +2606,7 @@ export default function ManualOperacionalPage() {
             <li>Selecione os componentes a incluir</li>
             <li>Escolha o formato (PNG ou PDF)</li>
             <li>
-              Clique em <strong>"Exportar"</strong>
+              Clique em <strong>&quot;Exportar&quot;</strong>
             </li>
             <li>O arquivo será baixado automaticamente</li>
           </ol>
@@ -2872,7 +2875,7 @@ export default function ManualOperacionalPage() {
             <li>
               No painel de Agendamento, clique em <strong>Novo</strong>
             </li>
-            <li>Informe um nome descritivo (ex: "Varredura Nordeste Semanal")</li>
+            <li>Informe um nome descritivo (ex: &quot;Varredura Nordeste Semanal&quot;)</li>
             <li>Escolha a frequência: Diária, Semanal ou Manual</li>
             <li>
               Clique em <strong>Criar Agendamento</strong>
@@ -2881,8 +2884,8 @@ export default function ManualOperacionalPage() {
           <h3 className="text-base font-semibold mb-3">Disparar Varredura Imediata</h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
             Para executar uma varredura imediatamente (independente do agendamento), clique no botão{' '}
-            <strong>Executar</strong> ao lado do agendamento desejado. O status mudará para "Em
-            andamento" e o histórico será atualizado ao concluir.
+            <strong>Executar</strong> ao lado do agendamento desejado. O status mudará para &quot;Em
+            andamento&quot; e o histórico será atualizado ao concluir.
           </p>
           <div className="border border-blue-500/30 bg-blue-500/10 rounded-lg p-4">
             <p className="text-sm text-blue-600 leading-relaxed">
@@ -2943,8 +2946,8 @@ export default function ManualOperacionalPage() {
           <div className="border border-border rounded-lg p-4 bg-muted/30">
             <p className="text-xs font-semibold text-foreground mb-2">Busca no Inventário</p>
             <p className="text-sm text-muted-foreground">
-              Use o campo de busca para filtrar redes por nome, código de estado (ex: "RS") ou
-              cidade sede. A busca é em tempo real e não requer confirmação.
+              Use o campo de busca para filtrar redes por nome, código de estado (ex:
+              &quot;RS&quot;) ou cidade sede. A busca é em tempo real e não requer confirmação.
             </p>
           </div>
         </section>
@@ -3008,8 +3011,8 @@ export default function ManualOperacionalPage() {
           </p>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
             <li>
-              <strong>Disparar varredura individual:</strong> Botão "Executar" ao lado de cada rede
-              inicia uma varredura imediata apenas para aquela rede via{' '}
+              <strong>Disparar varredura individual:</strong> Botão &quot;Executar&quot; ao lado de
+              cada rede inicia uma varredura imediata apenas para aquela rede via{' '}
               <code>POST /api/trigger-scan</code>
             </li>
             <li>
@@ -3019,8 +3022,8 @@ export default function ManualOperacionalPage() {
               <span className="text-red-500 font-semibold">error</span>
             </li>
             <li>
-              <strong>Notificar stakeholders:</strong> Botão "Notificar" aparece inline em redes com
-              status error/failed para enviar email imediato sem sair da página
+              <strong>Notificar stakeholders:</strong> Botão &quot;Notificar&quot; aparece inline em
+              redes com status error/failed para enviar email imediato sem sair da página
             </li>
             <li>
               <strong>Selecionar rede para detalhes:</strong> Clique em qualquer rede para abrir o
@@ -3037,9 +3040,9 @@ export default function ManualOperacionalPage() {
             <li>Data e hora da última varredura</li>
             <li>Gráfico de barras com histórico de cobertura das últimas varreduras</li>
             <li>
-              Botão <strong>"Notificar Stakeholders por E-mail"</strong> (visível apenas quando
-              status é error/failed) — envia email HTML via Resend para todos os usuários admin e
-              master_admin
+              Botão <strong>&quot;Notificar Stakeholders por E-mail&quot;</strong> (visível apenas
+              quando status é error/failed) — envia email HTML via Resend para todos os usuários
+              admin e master_admin
             </li>
             <li>Alerta vermelho destacando o status de falha quando aplicável</li>
           </ul>
@@ -3059,8 +3062,8 @@ export default function ManualOperacionalPage() {
 
           <h3 className="text-base font-semibold mb-3">Notificação de Falha por Email</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Ao clicar em "Notificar" (inline na lista) ou "Notificar Stakeholders por E-mail" (no
-            painel de detalhes), o sistema:
+            Ao clicar em &quot;Notificar&quot; (inline na lista) ou &quot;Notificar Stakeholders por
+            E-mail&quot; (no painel de detalhes), o sistema:
           </p>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>
@@ -3077,7 +3080,7 @@ export default function ManualOperacionalPage() {
           <h3 className="text-base font-semibold mb-3">Acesso e Navegação</h3>
           <p className="text-sm text-muted-foreground">
             O Monitor de Varreduras está acessível no grupo <strong>Configurações</strong> da
-            sidebar com o item <strong>"Monitor de Varreduras"</strong>. Requer role{' '}
+            sidebar com o item <strong>&quot;Monitor de Varreduras&quot;</strong>. Requer role{' '}
             <strong>Admin</strong> ou <strong>Master Admin</strong>.
           </p>
         </section>
@@ -3215,14 +3218,20 @@ export default function ManualOperacionalPage() {
               <span className="text-red-500 font-semibold">failed</span>
             </li>
             <li>
-              Clique no botão <strong>"Notificar"</strong> inline na linha da rede, <em>ou</em>
+              Clique no botão <strong>&quot;Notificar&quot;</strong> inline na linha da rede,{' '}
+              <em>ou</em>
             </li>
             <li>
               Selecione a rede para abrir o painel de detalhes e clique em{' '}
-              <strong>"Notificar Stakeholders por E-mail"</strong>
+              <strong>&quot;Notificar Stakeholders por E-mail&quot;</strong>
             </li>
-            <li>Aguarde a confirmação — o botão exibe "Enviando..." durante o processo</li>
-            <li>Ao concluir, o botão exibe "Enviado ✓" (verde) ou "Erro" (vermelho)</li>
+            <li>
+              Aguarde a confirmação — o botão exibe &quot;Enviando...&quot; durante o processo
+            </li>
+            <li>
+              Ao concluir, o botão exibe &quot;Enviado ✓&quot; (verde) ou &quot;Erro&quot;
+              (vermelho)
+            </li>
           </ol>
 
           <h3 className="text-base font-semibold mb-3">Conteúdo do Email Enviado</h3>
@@ -3431,12 +3440,12 @@ export default function ManualOperacionalPage() {
               Acesse <strong>Monitor de Produtos</strong> na sidebar (grupo Principal)
             </li>
             <li>
-              Clique em <strong>"Adicionar Produto"</strong> para abrir o painel de busca
+              Clique em <strong>&quot;Adicionar Produto&quot;</strong> para abrir o painel de busca
             </li>
             <li>Digite o nome do produto e selecione-o na lista de resultados</li>
             <li>O produto aparece na lista de monitoramento com preço atual e variação</li>
             <li>
-              Clique em <strong>"Configurar Alerta"</strong> no card do produto
+              Clique em <strong>&quot;Configurar Alerta&quot;</strong> no card do produto
             </li>
             <li>
               Defina o <strong>preço mínimo</strong> e/ou <strong>preço máximo</strong> em R$
@@ -3491,7 +3500,7 @@ export default function ManualOperacionalPage() {
           <h3 className="text-base font-semibold mb-3">Acesso e Navegação</h3>
           <p className="text-sm text-muted-foreground">
             O Monitor de Produtos está acessível no grupo <strong>Principal</strong> da sidebar com
-            o item <strong>"Monitor de Produtos"</strong>. Requer role mínimo{' '}
+            o item <strong>&quot;Monitor de Produtos&quot;</strong>. Requer role mínimo{' '}
             <strong>Analyst</strong>.
           </p>
         </section>

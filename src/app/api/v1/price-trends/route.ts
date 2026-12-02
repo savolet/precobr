@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
         },
       }
     );
-  } catch (e: unknown) {
+  } catch (_e: unknown) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

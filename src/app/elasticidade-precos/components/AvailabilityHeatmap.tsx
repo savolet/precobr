@@ -38,7 +38,7 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
       setLoading(true);
       const days = DAYS[timeRange];
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-      const halfWay = new Date(Date.now() - (days / 2) * 24 * 60 * 60 * 1000).toISOString();
+      const _halfWay = new Date(Date.now() - (days / 2) * 24 * 60 * 60 * 1000).toISOString();
 
       const [chainsRes, pricesRes, productsRes] = await Promise.all([
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true).order('name'),
@@ -112,7 +112,7 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
       setLoading(false);
     }
     load();
-  }, [selectedCategory, timeRange, refreshKey]);
+  }, [selectedCategory, timeRange, refreshKey, supabase]);
 
   return (
     <div className="card p-5">

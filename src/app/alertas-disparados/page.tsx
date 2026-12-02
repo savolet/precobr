@@ -109,7 +109,7 @@ function AlertasDisparadosContent() {
         .limit(200);
 
       if (error) {
-        console.log('loadAlerts error:', error.message);
+        console.info('loadAlerts error:', error.message);
         return;
       }
 
@@ -127,7 +127,7 @@ function AlertasDisparadosContent() {
       setDbConnected(true);
       setLastRefresh(new Date());
     } catch (e) {
-      console.log('loadAlerts exception:', e);
+      console.info('loadAlerts exception:', e);
     } finally {
       setLoading(false);
     }

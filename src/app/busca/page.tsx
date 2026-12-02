@@ -200,7 +200,7 @@ async function addExternalProductsToDB(
 
 function BuscaContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const _router = useRouter();
   const initialQ = searchParams.get('q') ?? '';
 
   const [query, setQuery] = useState(initialQ);

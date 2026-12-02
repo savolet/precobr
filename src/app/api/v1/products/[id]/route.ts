@@ -39,7 +39,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         },
       }
     );
-  } catch (e: unknown) {
+  } catch (_e: unknown) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

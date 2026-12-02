@@ -49,7 +49,7 @@ export async function fetchLayouts(userId: string): Promise<DashboardLayout[]> {
     .order('created_at', { ascending: true });
 
   if (error) {
-    console.log('fetchLayouts error:', error.message);
+    console.info('fetchLayouts error:', error.message);
     return [];
   }
   return (data ?? []).map(rowToLayout);
@@ -74,7 +74,7 @@ export async function saveLayout(
       .select()
       .single();
     if (error) {
-      console.log('saveLayout update error:', error.message);
+      console.info('saveLayout update error:', error.message);
       return null;
     }
     return rowToLayout(data);
@@ -93,7 +93,7 @@ export async function saveLayout(
     .select()
     .single();
   if (error) {
-    console.log('saveLayout insert error:', error.message);
+    console.info('saveLayout insert error:', error.message);
     return null;
   }
   return rowToLayout(data);
@@ -107,7 +107,7 @@ export async function deleteLayout(userId: string, layoutId: string): Promise<bo
     .eq('id', layoutId)
     .eq('user_id', userId);
   if (error) {
-    console.log('deleteLayout error:', error.message);
+    console.info('deleteLayout error:', error.message);
     return false;
   }
   return true;
@@ -129,7 +129,7 @@ export async function setDefaultLayout(userId: string, layoutId: string): Promis
     .eq('user_id', userId);
 
   if (error) {
-    console.log('setDefaultLayout error:', error.message);
+    console.info('setDefaultLayout error:', error.message);
     return false;
   }
   return true;

@@ -86,7 +86,7 @@ function fmtPct(v: number | null | undefined) {
   return `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 }
 
-function rowsToCSV(rows: Record<string, string>[]): string {
+function _rowsToCSV(rows: Record<string, string>[]): string {
   if (!rows.length) return '';
   const headers = Object.keys(rows[0]);
   const headerLine = headers.map((h) => `"${h}"`).join(';');
@@ -377,7 +377,7 @@ export default function ExportarRelatoriosPage() {
           .order('stores', { ascending: false });
         if (chains) {
           setChainData(
-            chains.map((c, i) => ({
+            chains.map((c, _i) => ({
               chain_id: c.id,
               chain_name: c.name,
               avg_price: 0,
@@ -504,7 +504,7 @@ export default function ExportarRelatoriosPage() {
   // ── PDF Export ────────────────────────────────────────────────
   const handleExportPDF = async () => {
     setExporting('pdf');
-    const ts = new Date().toLocaleDateString('pt-BR');
+    const _ts = new Date().toLocaleDateString('pt-BR');
     const generatedAt = new Date().toLocaleString('pt-BR');
 
     const topMoversHTML =

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { errorMessage } from '@/lib/errors';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import AppLogo from '@/components/ui/AppLogo';
@@ -27,8 +28,8 @@ export default function RecuperarSenhaPage() {
       });
       if (resetError) throw resetError;
       setSent(true);
-    } catch (err: any) {
-      setError(err?.message || 'Erro ao enviar e-mail. Tente novamente.');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Erro ao enviar e-mail. Tente novamente.'));
     } finally {
       setSubmitting(false);
     }

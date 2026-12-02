@@ -301,7 +301,7 @@ export default function DeteccaoCartelPage() {
     } finally {
       setLoading(false);
     }
-  }, [severityFilter, statusFilter, categoryFilter]);
+  }, [severityFilter, statusFilter, categoryFilter, supabase]);
 
   useEffect(() => {
     fetchAlerts();

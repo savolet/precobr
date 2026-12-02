@@ -223,7 +223,7 @@ export default function PrevisaoDemandaPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     load();
@@ -237,13 +237,13 @@ export default function PrevisaoDemandaPage() {
   });
 
   // KPIs
-  const criticalCount = forecasts.filter((f) => f.peak_risk === 'critical').length;
-  const highCount = forecasts.filter((f) => f.peak_risk === 'high').length;
-  const avgConfidence =
+  const _criticalCount = forecasts.filter((f) => f.peak_risk === 'critical').length;
+  const _highCount = forecasts.filter((f) => f.peak_risk === 'high').length;
+  const _avgConfidence =
     forecasts.length > 0
       ? ((forecasts.reduce((s, f) => s + f.confidence, 0) / forecasts.length) * 100).toFixed(0)
       : '0';
-  const nextHoliday = holidays[0];
+  const _nextHoliday = holidays[0];
 
   // Chart data — risk distribution
   const riskDist = ['low', 'medium', 'high', 'critical'].map((r) => ({

@@ -57,7 +57,7 @@ export default function AnomalyFilters({
         if (error) console.error('[AnomalyFilters] failed to load chains:', error.message);
         setChains(data ?? []);
       });
-  }, []);
+  }, [supabase]);
 
   return (
     <div className="card p-5 space-y-5">

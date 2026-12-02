@@ -20,7 +20,6 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { Wallet, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react';
-import Icon from '@/components/ui/AppIcon';
 import { SALARIO_MINIMO } from '@/lib/constants';
 
 const SALARY_MULTIPLES = [1, 1.5, 2, 3, 5];

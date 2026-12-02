@@ -63,7 +63,7 @@ export default function ProductScanHistory() {
 
       <div className="flex flex-col gap-3">
         {history.map((scan, idx) => {
-          const isFirst = idx === 0;
+          const _isFirst = idx === 0;
           const isUp = scan.change != null && scan.change > 0;
           const isDown = scan.change != null && scan.change < 0;
           return (

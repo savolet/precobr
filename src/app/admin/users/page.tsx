@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { errorMessage } from '@/lib/errors';
 import { useAuth } from '@/contexts/AuthContext';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
@@ -200,8 +201,8 @@ function AdminUsersContent() {
         setUsers((prev) => prev.filter((u) => u.id !== userId));
         setDeleteConfirmId(null);
       }
-    } catch (err: any) {
-      setDeleteError(err.message || 'Erro inesperado');
+    } catch (err: unknown) {
+      setDeleteError(errorMessage(err, 'Erro inesperado'));
     }
     setDeleting(null);
   };
@@ -238,8 +239,8 @@ function AdminUsersContent() {
           setCreateResult(null);
         }, 1500);
       }
-    } catch (err: any) {
-      setCreateResult({ ok: false, msg: err.message || 'Erro inesperado' });
+    } catch (err: unknown) {
+      setCreateResult({ ok: false, msg: errorMessage(err, 'Erro inesperado') });
     }
     setCreating(false);
   };

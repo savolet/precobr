@@ -27,7 +27,7 @@ interface DashboardClientProps {
 export default function DashboardClient({ headerSubtitle }: DashboardClientProps) {
   const { refreshKey, lastScanAt, lastScanEvent, manualRefresh } = useRealtimeScanRefresh();
   const { user, role, region: userRegion } = useAuth();
-  const { track } = useEngagementTracking();
+  const { track: _track } = useEngagementTracking();
   const {
     layouts,
     activeLayout,

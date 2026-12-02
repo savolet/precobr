@@ -28,7 +28,7 @@ interface ExportSection {
   rows?: number;
 }
 
-interface KPISnapshot {
+interface _KPISnapshot {
   avgPrice: number;
   weeklyInflation: number;
   monthlyInflation: number;
@@ -83,7 +83,7 @@ function fmtPct(v: number | null | undefined) {
   return `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
 }
 
-function rowsToCSV(rows: Record<string, string>[]): string {
+function _rowsToCSV(rows: Record<string, string>[]): string {
   if (!rows.length) return '';
   const headers = Object.keys(rows[0]);
   const headerLine = headers.map((h) => `"${h}"`).join(';');

@@ -195,7 +195,7 @@ export default function InflacaoDiariaPage() {
   }, [refreshKey]);
 
   const displayList = tab === 'spikes' ? spikes : drops;
-  const avgSpike =
+  const _avgSpike =
     spikes.length > 0 ? spikes.reduce((s, p) => s + p.weeklyChange, 0) / spikes.length : 0;
 
   return (

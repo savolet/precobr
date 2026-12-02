@@ -88,6 +88,7 @@ export default function RegionalChainsTable({
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey/mountKey re-create this callback on purpose: it is the realtime/manual refresh trigger
   }, [selectedStates, refreshKey]);
 
   useEffect(() => {

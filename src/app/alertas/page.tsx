@@ -101,7 +101,7 @@ function AlertasContent() {
         .limit(500);
 
       if (error) {
-        console.log('loadAlerts error:', error.message);
+        console.info('loadAlerts error:', error.message);
         return;
       }
 
@@ -120,7 +120,7 @@ function AlertasContent() {
       setDbConnected(true);
       setLastRefresh(new Date());
     } catch (e) {
-      console.log('loadAlerts exception:', e);
+      console.info('loadAlerts exception:', e);
     } finally {
       setLoading(false);
     }

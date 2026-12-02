@@ -33,7 +33,7 @@ export default function ElasticityFilters({
       setChains(chainRes.data ?? []);
     }
     load();
-  }, []);
+  }, [supabase]);
 
   return (
     <div className="card p-4 flex items-center gap-4 flex-wrap">

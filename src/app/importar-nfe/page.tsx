@@ -801,7 +801,8 @@ export default function ImportarNFePage() {
                     uma vez
                   </li>
                   <li>
-                    Selecione os produtos cujos preços deseja importar e clique em "Importar Preços"
+                    Selecione os produtos cujos preços deseja importar e clique em &quot;Importar
+                    Preços&quot;
                   </li>
                   <li>
                     Os preços são salvos com CNPJ, município e data de emissão para análise regional

@@ -124,7 +124,7 @@ export default function ElasticityScatterChart({
         }
 
         // Total unique product+chain combos (for availability denominator)
-        const totalCombos = groups.size;
+        const _totalCombos = groups.size;
 
         const points: ScatterPoint[] = [];
         for (const [, g] of groups) {
@@ -155,7 +155,7 @@ export default function ElasticityScatterChart({
       setLoading(false);
     }
     load();
-  }, [selectedCategory, selectedChain, timeRange, refreshKey]);
+  }, [selectedCategory, selectedChain, timeRange, refreshKey, supabase]);
 
   // Split into quadrants for coloring
   const risingLow = data.filter((d) => d.priceChange > 0 && d.availability < 60);

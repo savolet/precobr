@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -96,6 +96,7 @@ export default function ChainPriceIndexChartInner({
         setData([]);
         setLoading(false);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey/mountKey re-create this callback on purpose: it is the realtime/manual refresh trigger
   }, [refreshKey, region]);
 
   useEffect(() => {

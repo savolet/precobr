@@ -147,6 +147,7 @@ export default function RegionalAlertRules({
       );
       load();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load is re-created every render; the effect must run only when a new realtime alert fires
   }, [lastAlertFired]);
 
   function validateForm(): string {

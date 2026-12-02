@@ -187,7 +187,7 @@ export default function PrevisaoPrecosPage() {
       setLoadingProducts(false);
     }
     load();
-  }, []);
+  }, [supabase]);
 
   const filteredProducts = products.filter((p) =>
     p.name.toLowerCase().includes(productSearch.toLowerCase())
@@ -330,6 +330,7 @@ export default function PrevisaoPrecosPage() {
         targetChainId
       );
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuild the chart only when the chain or forecasts change, not on every price history update
   }, [selectedChainId, forecasts]);
 
   const displayedForecast =

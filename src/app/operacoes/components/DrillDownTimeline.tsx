@@ -113,11 +113,7 @@ function StatusDot({ status }: { status: string | null }) {
 
 type FilterStatus = 'all' | 'success' | 'partial' | 'error';
 
-export default function DrillDownTimeline({
-  timeRange,
-  selectedChain,
-  onChainSelect,
-}: DrillDownTimelineProps) {
+export default function DrillDownTimeline({ timeRange }: DrillDownTimelineProps) {
   const [scans, setScans] = useState<ScanEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);

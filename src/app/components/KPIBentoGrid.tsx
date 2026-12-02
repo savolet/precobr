@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import KPICard from './KPICard';
 import { fetchDashboardKPIs, type DashboardKPIs } from '@/lib/services/dbService';
 import { Download } from 'lucide-react';
@@ -193,6 +193,7 @@ export default function KPIBentoGrid({
         setKpis(null);
         setLoading(false);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey/mountKey re-create this callback on purpose: it is the realtime/manual refresh trigger
   }, [refreshKey, region]);
 
   useEffect(() => {

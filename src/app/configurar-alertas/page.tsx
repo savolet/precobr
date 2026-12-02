@@ -106,7 +106,7 @@ async function updatePriceThreshold(
     .select()
     .single();
   if (error) {
-    console.log('updatePriceThreshold error:', error.message);
+    console.info('updatePriceThreshold error:', error.message);
     return null;
   }
   return data;

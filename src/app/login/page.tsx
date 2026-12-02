@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { errorMessage } from '@/lib/errors';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppLogo from '@/components/ui/AppLogo';
@@ -71,8 +72,8 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await signIn(email.trim(), password);
-    } catch (err: any) {
-      const msg = err?.message || '';
+    } catch (err: unknown) {
+      const msg = errorMessage(err, '');
       if (msg.includes('Invalid login credentials') || msg.includes('invalid_credentials')) {
         setError('E-mail ou senha incorretos. Verifique seus dados e tente novamente.');
       } else if (msg.includes('Email not confirmed')) {
@@ -91,8 +92,8 @@ export default function LoginPage() {
     setGoogleLoading(true);
     try {
       await signInWithGoogle();
-    } catch (err: any) {
-      setError(err?.message || 'Erro ao entrar com Google. Tente novamente.');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Erro ao entrar com Google. Tente novamente.'));
       setGoogleLoading(false);
     }
   };
@@ -102,8 +103,8 @@ export default function LoginPage() {
     setMicrosoftLoading(true);
     try {
       await signInWithMicrosoft();
-    } catch (err: any) {
-      setError(err?.message || 'Erro ao entrar com Microsoft. Tente novamente.');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Erro ao entrar com Microsoft. Tente novamente.'));
       setMicrosoftLoading(false);
     }
   };
@@ -113,8 +114,8 @@ export default function LoginPage() {
     setLinkedinLoading(true);
     try {
       await signInWithLinkedIn();
-    } catch (err: any) {
-      setError(err?.message || 'Erro ao entrar com LinkedIn. Tente novamente.');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Erro ao entrar com LinkedIn. Tente novamente.'));
       setLinkedinLoading(false);
     }
   };
@@ -124,8 +125,8 @@ export default function LoginPage() {
     setFacebookLoading(true);
     try {
       await signInWithFacebook();
-    } catch (err: any) {
-      setError(err?.message || 'Erro ao entrar com Facebook. Tente novamente.');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Erro ao entrar com Facebook. Tente novamente.'));
       setFacebookLoading(false);
     }
   };

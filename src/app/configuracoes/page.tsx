@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { errorMessage } from '@/lib/errors';
 import AppLayout from '@/components/AppLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient } from '@/lib/supabase/client';
@@ -303,8 +304,8 @@ export default function ConfiguracoesPage() {
         setPasswordStatus('idle');
         setShowPasswordSection(false);
       }, 2500);
-    } catch (err: any) {
-      setPasswordError(err?.message ?? 'Erro ao alterar senha.');
+    } catch (err: unknown) {
+      setPasswordError(errorMessage(err, 'Erro ao alterar senha.'));
       setPasswordStatus('error');
     }
   }

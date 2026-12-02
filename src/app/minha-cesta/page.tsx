@@ -438,7 +438,8 @@ export default function MinhaCestaPage() {
             <h3 className="text-sm font-semibold text-gray-300 mb-3">Histórico de Custo Mensal</h3>
             {snapshots.length === 0 ? (
               <p className="text-sm text-gray-500">
-                Nenhum registro ainda. Clique em "Registrar mês" para salvar o custo atual.
+                Nenhum registro ainda. Clique em &quot;Registrar mês&quot; para salvar o custo
+                atual.
               </p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
@@ -560,7 +561,7 @@ export default function MinhaCestaPage() {
                   <ShoppingCart size={32} className="mx-auto mb-2 text-gray-600" />
                   <p className="text-sm text-gray-500">Sua cesta está vazia.</p>
                   <p className="text-xs text-gray-600 mt-1">
-                    Clique em "Adicionar" para incluir produtos.
+                    Clique em &quot;Adicionar&quot; para incluir produtos.
                   </p>
                 </div>
               ) : (

@@ -454,7 +454,7 @@ export default function RegionalChainInventory({
               <Store size={28} className="text-muted-foreground mb-2" />
               <p className="text-sm font-medium text-foreground">Nenhuma rede encontrada</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Adicione redes ou clique em "Popular" para carregar do banco de dados
+                Adicione redes ou clique em &quot;Popular&quot; para carregar do banco de dados
               </p>
             </div>
           ) : (

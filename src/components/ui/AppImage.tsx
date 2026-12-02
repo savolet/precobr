@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useMemo, memo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import Image from 'next/image';
 
 interface AppImageProps {
@@ -19,7 +19,7 @@ interface AppImageProps {
   fallbackSrc?: string;
   loading?: 'lazy' | 'eager';
   unoptimized?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 const AppImage = memo(function AppImage({
@@ -43,6 +43,14 @@ const AppImage = memo(function AppImage({
   const [imageSrc, setImageSrc] = useState(src);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+
+  // The component keeps the src in state (for the fallback image). Without this, a new `src` prop was ignored
+  // after the first render, so the old picture stayed on screen.
+  useEffect(() => {
+    setImageSrc(src);
+    setIsLoading(true);
+    setHasError(false);
+  }, [src]);
 
   const isExternalUrl = useMemo(
     () => typeof imageSrc === 'string' && imageSrc.startsWith('http'),
@@ -114,6 +122,7 @@ const AppImage = memo(function AppImage({
       <div className="relative" style={{ width: '100%', height: '100%' }}>
         <Image
           {...imageProps}
+          alt={alt}
           fill
           sizes={sizes || '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'}
           style={{ objectFit: 'cover' }}
@@ -124,7 +133,14 @@ const AppImage = memo(function AppImage({
   }
 
   return (
-    <Image {...imageProps} width={width || 400} height={height || 300} sizes={sizes} {...props} />
+    <Image
+      {...imageProps}
+      alt={alt}
+      width={width || 400}
+      height={height || 300}
+      sizes={sizes}
+      {...props}
+    />
   );
 });
 

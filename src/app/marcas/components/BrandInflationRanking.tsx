@@ -30,7 +30,7 @@ type SortKey =
   | 'product_count';
 
 function ChangeCell({ value }: { value: number }) {
-  const abs = Math.abs(value);
+  const _abs = Math.abs(value);
   if (value > 1.5)
     return (
       <span className="inline-flex items-center gap-0.5 text-danger font-semibold text-xs">

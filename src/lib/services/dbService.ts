@@ -29,12 +29,12 @@ export async function fetchChains() {
       .order('stores', { ascending: false });
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchChains error:', error.message);
+      console.info('fetchChains error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchChains schema error:', (e as Error).message);
+    console.info('fetchChains schema error:', (e as Error).message);
     return null;
   }
 }
@@ -45,7 +45,7 @@ export async function updateChainEnabled(chainId: string, enabled: boolean) {
     .from('supermarket_chains')
     .update({ enabled, updated_at: new Date().toISOString() })
     .eq('id', chainId);
-  if (error) console.log('updateChainEnabled error:', error.message);
+  if (error) console.info('updateChainEnabled error:', error.message);
 }
 
 // ── Manual Product Insert ─────────────────────────────────────
@@ -73,7 +73,7 @@ export async function insertManualProduct(product: {
     .select()
     .single();
   if (error) {
-    console.log('insertManualProduct error:', error.message);
+    console.info('insertManualProduct error:', error.message);
     return null;
   }
   return data;
@@ -90,12 +90,12 @@ export async function fetchTopMovers(limit = 10) {
       .limit(limit);
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchTopMovers error:', error.message);
+      console.info('fetchTopMovers error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchTopMovers schema error:', (e as Error).message);
+    console.info('fetchTopMovers schema error:', (e as Error).message);
     return null;
   }
 }
@@ -111,12 +111,12 @@ export async function fetchScanHistory(limit = 5) {
       .limit(limit);
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchScanHistory error:', error.message);
+      console.info('fetchScanHistory error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchScanHistory schema error:', (e as Error).message);
+    console.info('fetchScanHistory schema error:', (e as Error).message);
     return null;
   }
 }
@@ -149,12 +149,12 @@ export async function fetchScanHealth(staleHours = 48): Promise<ScanHealth | nul
       p_chain_runs: 3,
     });
     if (error) {
-      console.log('fetchScanHealth error:', error.message);
+      console.info('fetchScanHealth error:', error.message);
       return null;
     }
     return (data as ScanHealth) ?? null;
   } catch (e: unknown) {
-    console.log('fetchScanHealth schema error:', (e as Error).message);
+    console.info('fetchScanHealth schema error:', (e as Error).message);
     return null;
   }
 }
@@ -163,7 +163,7 @@ export async function closeStaleScanRuns(): Promise<number> {
   const supabase = createClient();
   const { data, error } = await supabase.rpc('close_stale_scan_runs');
   if (error) {
-    console.log('closeStaleScanRuns error:', error.message);
+    console.info('closeStaleScanRuns error:', error.message);
     return 0;
   }
   return Number(data ?? 0);
@@ -221,7 +221,7 @@ export async function fetchLatestScanRunProducts(
       .limit(15);
     if (runsError) {
       if (isSchemaError(runsError)) throw runsError;
-      console.log('fetchLatestScanRunProducts runs error:', runsError.message);
+      console.info('fetchLatestScanRunProducts runs error:', runsError.message);
       return null;
     }
     if (!runs || runs.length === 0) return { run: null, products: [] };
@@ -241,7 +241,7 @@ export async function fetchLatestScanRunProducts(
     );
     if (resultsError) {
       if (isSchemaError(resultsError)) throw resultsError;
-      console.log('fetchLatestScanRunProducts results error:', resultsError.message);
+      console.info('fetchLatestScanRunProducts results error:', resultsError.message);
       return null;
     }
 
@@ -307,7 +307,7 @@ export async function fetchLatestScanRunProducts(
     }
     if (pricesError) {
       if (isSchemaError(pricesError)) throw pricesError;
-      console.log('fetchLatestScanRunProducts prices error:', pricesError.message);
+      console.info('fetchLatestScanRunProducts prices error:', pricesError.message);
       return null;
     }
 
@@ -353,7 +353,7 @@ export async function fetchLatestScanRunProducts(
     const productRows = productsRes.flatMap((r) => r.data ?? []);
     if (productsError) {
       if (isSchemaError(productsError)) throw productsError;
-      console.log('fetchLatestScanRunProducts products error:', productsError.message);
+      console.info('fetchLatestScanRunProducts products error:', productsError.message);
       return null;
     }
     const chainName = new Map(
@@ -392,7 +392,7 @@ export async function fetchLatestScanRunProducts(
     products.sort((a, b) => Math.abs(b.weekly_change ?? 0) - Math.abs(a.weekly_change ?? 0));
     return { run: runInfo, products: products.slice(0, limit) };
   } catch (e: unknown) {
-    console.log('fetchLatestScanRunProducts schema error:', (e as Error).message);
+    console.info('fetchLatestScanRunProducts schema error:', (e as Error).message);
     return null;
   }
 }
@@ -412,7 +412,7 @@ export async function insertScanRun(payload: {
     avg_inflation: 0,
     run_status: 'running',
   });
-  if (error) console.log('insertScanRun error:', error.message);
+  if (error) console.info('insertScanRun error:', error.message);
   return !error;
 }
 
@@ -462,12 +462,12 @@ export async function fetchScanChainResults(runId: string): Promise<ScanChainRes
       .order('chain_name', { ascending: true });
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchScanChainResults error:', error.message);
+      console.info('fetchScanChainResults error:', error.message);
       return [];
     }
     return (data ?? []).map((r) => mapScanChainResult(r as Record<string, unknown>));
   } catch (e: unknown) {
-    console.log('fetchScanChainResults schema error:', (e as Error).message);
+    console.info('fetchScanChainResults schema error:', (e as Error).message);
     return [];
   }
 }
@@ -483,7 +483,7 @@ export async function fetchLatestChainResults(): Promise<Record<string, ScanChai
       .limit(600);
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchLatestChainResults error:', error.message);
+      console.info('fetchLatestChainResults error:', error.message);
       return {};
     }
     const latest: Record<string, ScanChainResult> = {};
@@ -493,7 +493,7 @@ export async function fetchLatestChainResults(): Promise<Record<string, ScanChai
     }
     return latest;
   } catch (e: unknown) {
-    console.log('fetchLatestChainResults schema error:', (e as Error).message);
+    console.info('fetchLatestChainResults schema error:', (e as Error).message);
     return {};
   }
 }
@@ -511,12 +511,12 @@ export async function fetchInflationMetrics(limit = 52) {
       .limit(limit);
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchInflationMetrics error:', error.message);
+      console.info('fetchInflationMetrics error:', error.message);
       return null;
     }
     return data ? [...data].reverse() : data;
   } catch (e: unknown) {
-    console.log('fetchInflationMetrics schema error:', (e as Error).message);
+    console.info('fetchInflationMetrics schema error:', (e as Error).message);
     return null;
   }
 }
@@ -761,7 +761,7 @@ export async function fetchInflationCoverage(): Promise<InflationCoverage | null
   try {
     const { data, error } = await supabase.rpc('get_inflation_coverage');
     if (error) {
-      console.log('fetchInflationCoverage error:', error.message);
+      console.info('fetchInflationCoverage error:', error.message);
       return null;
     }
     const row = (Array.isArray(data) ? data[0] : data) as {
@@ -776,7 +776,7 @@ export async function fetchInflationCoverage(): Promise<InflationCoverage | null
       newestObservation: row.newest_observation ?? null,
     };
   } catch (e: unknown) {
-    console.log('fetchInflationCoverage schema error:', (e as Error).message);
+    console.info('fetchInflationCoverage schema error:', (e as Error).message);
     return null;
   }
 }
@@ -792,7 +792,7 @@ export async function fetchLastSuccessfulScan(): Promise<LastSuccessfulScan | nu
   try {
     const { data, error } = await supabase.rpc('get_last_successful_scan');
     if (error) {
-      console.log('fetchLastSuccessfulScan error:', error.message);
+      console.info('fetchLastSuccessfulScan error:', error.message);
       return null;
     }
     const row = (Array.isArray(data) ? data[0] : data) as {
@@ -807,7 +807,7 @@ export async function fetchLastSuccessfulScan(): Promise<LastSuccessfulScan | nu
       lastRunReason: row.last_run_reason ?? null,
     };
   } catch (e: unknown) {
-    console.log('fetchLastSuccessfulScan schema error:', (e as Error).message);
+    console.info('fetchLastSuccessfulScan schema error:', (e as Error).message);
     return null;
   }
 }
@@ -823,12 +823,12 @@ export async function fetchScanConfig() {
       .maybeSingle();
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchScanConfig error:', error.message);
+      console.info('fetchScanConfig error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchScanConfig schema error:', (e as Error).message);
+    console.info('fetchScanConfig schema error:', (e as Error).message);
     return null;
   }
 }
@@ -845,7 +845,7 @@ export async function saveScanConfig(config: {
   const { error } = await supabase
     .from('scan_config')
     .upsert({ id: 1, ...config, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-  if (error) console.log('saveScanConfig error:', error.message);
+  if (error) console.info('saveScanConfig error:', error.message);
   return !error;
 }
 
@@ -881,7 +881,7 @@ export async function fetchScanGlobalSettings(): Promise<ScanGlobalSettings | nu
     .eq('id', 1)
     .maybeSingle();
   if (error) {
-    console.log('fetchScanGlobalSettings error:', error.message);
+    console.info('fetchScanGlobalSettings error:', error.message);
     return null;
   }
   if (!data) return null;
@@ -905,7 +905,7 @@ export async function saveScanGlobalSettings(
     .from('scan_global_settings')
     .upsert({ id: 1, ...settings, updated_at: new Date().toISOString() }, { onConflict: 'id' });
   if (error) {
-    console.log('saveScanGlobalSettings error:', error.message);
+    console.info('saveScanGlobalSettings error:', error.message);
     return { ok: false, error: error.message };
   }
   return { ok: true };
@@ -919,7 +919,7 @@ export async function fetchChainScanPreferences(): Promise<ChainScanPreference[]
       'chain_id, use_global_interval, interval_hours, priority, alert_drop_pct, alert_min_coverage_pct, alerts_enabled'
     );
   if (error) {
-    console.log('fetchChainScanPreferences error:', error.message);
+    console.info('fetchChainScanPreferences error:', error.message);
     return null;
   }
   return (data ?? []).map((r) => ({
@@ -945,7 +945,7 @@ export async function saveChainScanPreferences(
     { onConflict: 'chain_id' }
   );
   if (error) {
-    console.log('saveChainScanPreferences error:', error.message);
+    console.info('saveChainScanPreferences error:', error.message);
     return { ok: false, error: error.message };
   }
   return { ok: true };
@@ -990,7 +990,7 @@ export async function fetchChainStoreConfigs(): Promise<ChainStoreConfig[] | nul
       'chain_id, store_url, scraper_type, scraper_options, is_active, request_delay_ms, max_requests, notes, last_test_status, last_test_at, last_test_message'
     );
   if (error) {
-    console.log('fetchChainStoreConfigs error:', error.message);
+    console.info('fetchChainStoreConfigs error:', error.message);
     return null;
   }
   return (data ?? []).map((r) => ({
@@ -1032,7 +1032,7 @@ export async function saveChainStoreConfigs(
     { onConflict: 'chain_id' }
   );
   if (error) {
-    console.log('saveChainStoreConfigs error:', error.message);
+    console.info('saveChainStoreConfigs error:', error.message);
     return { ok: false, error: error.message };
   }
   return { ok: true };
@@ -1120,12 +1120,12 @@ export async function fetchSubscriptionGateStatus(): Promise<boolean> {
       .eq('id', 1)
       .maybeSingle();
     if (error) {
-      console.log('fetchSubscriptionGateStatus error:', error.message);
+      console.info('fetchSubscriptionGateStatus error:', error.message);
       return false;
     }
     return data?.accept_new_subscribers ?? false;
   } catch (e: unknown) {
-    console.log('fetchSubscriptionGateStatus schema error:', (e as Error).message);
+    console.info('fetchSubscriptionGateStatus schema error:', (e as Error).message);
     return false;
   }
 }
@@ -1139,7 +1139,7 @@ export async function updateSubscriptionGateStatus(open: boolean): Promise<boole
       { onConflict: 'id' }
     );
   if (error) {
-    console.log('updateSubscriptionGateStatus error:', error.message);
+    console.info('updateSubscriptionGateStatus error:', error.message);
     return false;
   }
   return true;
@@ -1156,12 +1156,12 @@ export async function fetchPriceAlerts() {
       .order('created_at', { ascending: false });
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchPriceAlerts error:', error.message);
+      console.info('fetchPriceAlerts error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchPriceAlerts schema error:', (e as Error).message);
+    console.info('fetchPriceAlerts schema error:', (e as Error).message);
     return null;
   }
 }
@@ -1179,7 +1179,7 @@ export async function createPriceAlert(alert: {
     .select()
     .single();
   if (error) {
-    console.log('createPriceAlert error:', error.message);
+    console.info('createPriceAlert error:', error.message);
     return null;
   }
   return data;
@@ -1188,7 +1188,7 @@ export async function createPriceAlert(alert: {
 export async function deletePriceAlert(id: string) {
   const supabase = createClient();
   const { error } = await supabase.from('price_alerts').delete().eq('id', id);
-  if (error) console.log('deletePriceAlert error:', error.message);
+  if (error) console.info('deletePriceAlert error:', error.message);
   return !error;
 }
 
@@ -1202,12 +1202,12 @@ export async function fetchPriceThresholds() {
       .order('created_at', { ascending: false });
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchPriceThresholds error:', error.message);
+      console.info('fetchPriceThresholds error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchPriceThresholds schema error:', (e as Error).message);
+    console.info('fetchPriceThresholds schema error:', (e as Error).message);
     return null;
   }
 }
@@ -1228,7 +1228,7 @@ export async function createPriceThreshold(threshold: {
     .select()
     .single();
   if (error) {
-    console.log('createPriceThreshold error:', error.message);
+    console.info('createPriceThreshold error:', error.message);
     return null;
   }
   return data;
@@ -1237,7 +1237,7 @@ export async function createPriceThreshold(threshold: {
 export async function deletePriceThreshold(id: string) {
   const supabase = createClient();
   const { error } = await supabase.from('price_thresholds').delete().eq('id', id);
-  if (error) console.log('deletePriceThreshold error:', error.message);
+  if (error) console.info('deletePriceThreshold error:', error.message);
   return !error;
 }
 
@@ -1247,7 +1247,7 @@ export async function togglePriceThreshold(id: string, active: boolean) {
     .from('price_thresholds')
     .update({ active, updated_at: new Date().toISOString() })
     .eq('id', id);
-  if (error) console.log('togglePriceThreshold error:', error.message);
+  if (error) console.info('togglePriceThreshold error:', error.message);
   return !error;
 }
 
@@ -1266,12 +1266,12 @@ export async function fetchThresholdAlerts(includeAll = true) {
     const { data, error } = await query;
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchThresholdAlerts error:', error.message);
+      console.info('fetchThresholdAlerts error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchThresholdAlerts schema error:', (e as Error).message);
+    console.info('fetchThresholdAlerts schema error:', (e as Error).message);
     return null;
   }
 }
@@ -1296,7 +1296,7 @@ export async function dismissThresholdAlert(id: string) {
     .from('threshold_alerts')
     .update({ dismissed: true })
     .eq('id', id);
-  if (error) console.log('dismissThresholdAlert error:', error.message);
+  if (error) console.info('dismissThresholdAlert error:', error.message);
   return !error;
 }
 
@@ -1311,12 +1311,12 @@ export async function fetchProducts(limit = 200) {
       .limit(limit);
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchProducts error:', error.message);
+      console.info('fetchProducts error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchProducts schema error:', (e as Error).message);
+    console.info('fetchProducts schema error:', (e as Error).message);
     return null;
   }
 }
@@ -1415,7 +1415,7 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
           .range(from, from + PAGE - 1);
         if (pErr) {
           if (isSchemaError(pErr)) throw pErr;
-          console.log('fetchDashboardKPIs avg price error:', pErr.message);
+          console.info('fetchDashboardKPIs avg price error:', pErr.message);
           break;
         }
         for (const p of page ?? []) {
@@ -1443,11 +1443,11 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
     if (totalRes.error && isSchemaError(totalRes.error)) throw totalRes.error;
     if (chainError) {
       if (isSchemaError(chainError)) throw chainError;
-      console.log('fetchDashboardKPIs chains error:', chainError.message);
+      console.info('fetchDashboardKPIs chains error:', chainError.message);
     }
     if (kpiRes.error) {
       if (isSchemaError(kpiRes.error)) throw kpiRes.error;
-      console.log('fetchDashboardKPIs inflation rpc error:', kpiRes.error.message);
+      console.info('fetchDashboardKPIs inflation rpc error:', kpiRes.error.message);
     }
 
     const kpiRow = (
@@ -1544,7 +1544,7 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
       ),
     };
   } catch (e: unknown) {
-    console.log('fetchDashboardKPIs error:', (e as Error).message);
+    console.info('fetchDashboardKPIs error:', (e as Error).message);
     return null;
   }
 }
@@ -1591,7 +1591,7 @@ export async function fetchChainPriceIndex(
 
     if (chainsRes.error) {
       if (isSchemaError(chainsRes.error)) throw chainsRes.error;
-      console.log('fetchChainPriceIndex chains error:', chainsRes.error.message);
+      console.info('fetchChainPriceIndex chains error:', chainsRes.error.message);
       return null;
     }
 
@@ -1671,7 +1671,7 @@ export async function fetchChainPriceIndex(
 
     return result;
   } catch (e: unknown) {
-    console.log('fetchChainPriceIndex error:', (e as Error).message);
+    console.info('fetchChainPriceIndex error:', (e as Error).message);
     return null;
   }
 }
@@ -1704,12 +1704,12 @@ export async function fetchWatchlist(): Promise<WatchlistItem[] | null> {
       .order('added_at', { ascending: false });
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchWatchlist error:', error.message);
+      console.info('fetchWatchlist error:', error.message);
       return null;
     }
     return data;
   } catch (e: unknown) {
-    console.log('fetchWatchlist schema error:', (e as Error).message);
+    console.info('fetchWatchlist schema error:', (e as Error).message);
     return null;
   }
 }
@@ -1732,7 +1732,7 @@ export async function addToWatchlist(item: {
     .select()
     .single();
   if (error) {
-    console.log('addToWatchlist error:', error.message);
+    console.info('addToWatchlist error:', error.message);
     return null;
   }
   return data;
@@ -1750,7 +1750,7 @@ export async function removeFromWatchlist(productId: string): Promise<boolean> {
     .eq('user_id', user.id)
     .eq('product_id', productId);
   if (error) {
-    console.log('removeFromWatchlist error:', error.message);
+    console.info('removeFromWatchlist error:', error.message);
     return false;
   }
   return true;
@@ -1796,7 +1796,7 @@ export async function updateWatchlistAlert(
     .eq('user_id', user.id)
     .eq('product_id', productId);
   if (error) {
-    console.log('updateWatchlistAlert error:', error.message);
+    console.info('updateWatchlistAlert error:', error.message);
     return false;
   }
   return true;
@@ -1819,7 +1819,7 @@ export async function dismissWatchlistAlert(productId: string): Promise<boolean>
     .eq('user_id', user.id)
     .eq('product_id', productId);
   if (error) {
-    console.log('dismissWatchlistAlert error:', error.message);
+    console.info('dismissWatchlistAlert error:', error.message);
     return false;
   }
   return true;
@@ -1926,12 +1926,12 @@ export async function fetchChainPricesForProduct(
 
     if (chainsRes.error) {
       if (isSchemaError(chainsRes.error)) throw chainsRes.error;
-      console.log('fetchChainPricesForProduct chains error:', chainsRes.error.message);
+      console.info('fetchChainPricesForProduct chains error:', chainsRes.error.message);
       return null;
     }
     if (pricesRes.error) {
       if (isSchemaError(pricesRes.error)) throw pricesRes.error;
-      console.log('fetchChainPricesForProduct prices error:', pricesRes.error.message);
+      console.info('fetchChainPricesForProduct prices error:', pricesRes.error.message);
       return null;
     }
 
@@ -1969,7 +1969,7 @@ export async function fetchChainPricesForProduct(
 
     return result.sort((a, b) => a.price - b.price);
   } catch (e: unknown) {
-    console.log('fetchChainPricesForProduct error:', (e as Error).message);
+    console.info('fetchChainPricesForProduct error:', (e as Error).message);
     return null;
   }
 }
@@ -2008,12 +2008,12 @@ export async function fetchProductById(productId: string): Promise<ProductDetail
       .maybeSingle();
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchProductById error:', error.message);
+      console.info('fetchProductById error:', error.message);
       return null;
     }
     return data as ProductDetail | null;
   } catch (e: unknown) {
-    console.log('fetchProductById schema error:', (e as Error).message);
+    console.info('fetchProductById schema error:', (e as Error).message);
     return null;
   }
 }
@@ -2058,7 +2058,7 @@ export async function fetchProductScanHistory(
 
     if (error) {
       if (isSchemaError(error)) throw error;
-      console.log('fetchProductScanHistory error:', error.message);
+      console.info('fetchProductScanHistory error:', error.message);
       return null;
     }
 
@@ -2106,7 +2106,7 @@ export async function fetchProductScanHistory(
 
     return result;
   } catch (e: unknown) {
-    console.log('fetchProductScanHistory schema error:', (e as Error).message);
+    console.info('fetchProductScanHistory schema error:', (e as Error).message);
     return null;
   }
 }
@@ -2186,7 +2186,7 @@ export async function fetchProductPriceHistory(
 
     return result;
   } catch (e: unknown) {
-    console.log('fetchProductPriceHistory error:', (e as Error).message);
+    console.info('fetchProductPriceHistory error:', (e as Error).message);
     return null;
   }
 }
@@ -2221,7 +2221,7 @@ export async function fetchTopAlerts(): Promise<TopAlertInfo | null> {
       })),
     };
   } catch (e: unknown) {
-    console.log('fetchTopAlerts error:', (e as Error).message);
+    console.info('fetchTopAlerts error:', (e as Error).message);
     return null;
   }
 }

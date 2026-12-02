@@ -8,7 +8,7 @@ import { exportCestaBasicaCSV, exportCestaBasicaPDF } from '@/lib/exportData';
 import { SALARIO_MINIMO, salarioMinimoLabel } from '@/lib/constants';
 
 const SALARY_MULTIPLES = [1, 1.5, 2, 3, 5];
-const STATUS_LABELS: Record<string, string> = {
+const _STATUS_LABELS: Record<string, string> = {
   critical: 'Crítico',
   warning: 'Elevado',
   moderate: 'Moderado',

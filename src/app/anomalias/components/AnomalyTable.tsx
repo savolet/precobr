@@ -118,7 +118,8 @@ export default function AnomalyTable({
       setRows((data ?? []) as unknown as AnomalyRow[]);
     }
     setLoading(false);
-  }, [timeRange, severityFilter, statusFilter, chainFilter, refreshKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey re-creates the callback on purpose (realtime refresh trigger)
+  }, [timeRange, severityFilter, statusFilter, chainFilter, refreshKey, supabase]);
 
   useEffect(() => {
     load();

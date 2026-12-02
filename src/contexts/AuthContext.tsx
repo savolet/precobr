@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import type { Session, User, AuthResponse, AuthTokenResponsePassword } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 
 export type AppRole = 'viewer' | 'analyst' | 'admin' | 'master_admin';
@@ -15,8 +16,8 @@ interface UserProfile {
 }
 
 interface AuthContextValue {
-  user: any;
-  session: any;
+  user: User | null;
+  session: Session | null;
   loading: boolean;
   profile: UserProfile | null;
   role: AppRole | null;
@@ -29,8 +30,12 @@ interface AuthContextValue {
   canManageUsers: boolean;
   canExport: boolean;
   canTriggerScan: boolean;
-  signUp: (email: string, password: string, metadata?: any) => Promise<any>;
-  signIn: (email: string, password: string) => Promise<any>;
+  signUp: (
+    email: string,
+    password: string,
+    metadata?: { fullName?: string; avatarUrl?: string }
+  ) => Promise<AuthResponse['data']>;
+  signIn: (email: string, password: string) => Promise<AuthTokenResponsePassword['data']>;
   signInWithGoogle: () => Promise<void>;
   signInWithGitHub: () => Promise<void>;
   signInWithMicrosoft: () => Promise<void>;
@@ -39,7 +44,7 @@ interface AuthContextValue {
   signInWithApple: () => Promise<void>;
   signInWithFacebook: () => Promise<void>;
   signOut: () => Promise<void>;
-  getCurrentUser: () => Promise<any>;
+  getCurrentUser: () => Promise<User | null>;
   isEmailVerified: () => boolean;
   getUserProfile: () => Promise<UserProfile | null>;
   refreshProfile: () => Promise<void>;
@@ -56,8 +61,8 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<any>(null);
-  const [session, setSession] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   // Use a stable client reference — createClient() is already memoized
@@ -67,15 +72,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
    * Derive the best available role for a user.
    * Priority: user_profiles.role (always trusted if profile exists) > session JWT metadata > 'viewer'
    */
-  const resolveRole = (profileData: UserProfile | null, sessionData: any): AppRole => {
+  const _resolveRole = (profileData: UserProfile | null, sessionData: Session | null): AppRole => {
     // If profile row exists, always trust its role — this is the admin-controlled source of truth
     if (profileData?.role) {
       return profileData.role;
     }
     // No profile row — fall back to session JWT metadata
     // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
-    const metaRole =
-      sessionData?.user?.app_metadata?.role || sessionData?.user?.raw_app_meta_data?.role;
+    const metaRole = sessionData?.user?.app_metadata?.role;
     if (metaRole === 'admin' || metaRole === 'analyst' || metaRole === 'master_admin') {
       return metaRole as AppRole;
     }
@@ -83,7 +87,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const fetchProfile = useCallback(
-    async (userId: string, currentSession?: any) => {
+    async (userId: string, currentSession?: Session | null) => {
       const validRoles: AppRole[] = ['viewer', 'analyst', 'admin', 'master_admin'];
       const rank = (r: unknown): number => {
         const idx = validRoles.indexOf(r as AppRole);
@@ -101,18 +105,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const sessionUser = currentSession?.user;
 
         // Source 1: SECURITY DEFINER RPC
-        let rpcRow: any = null;
+        let rpcRow: Partial<UserProfile> | null = null;
         try {
           const { data, error } = await supabase.rpc('get_my_profile');
           if (!error && data && data.length > 0) rpcRow = data[0];
-          else if (error)
-            console.warn('[AuthContext] get_my_profile RPC error:', (error as any).message);
+          else if (error) console.warn('[AuthContext] get_my_profile RPC error:', error.message);
         } catch (e) {
           console.warn('[AuthContext] get_my_profile RPC threw:', e);
         }
 
         // Source 2: direct table read (works when RLS allows own-row select)
-        let tableRow: any = null;
+        let tableRow: Partial<UserProfile> | null = null;
         try {
           const { data } = await supabase
             .from('user_profiles')
@@ -126,7 +129,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         // Source 3: JWT / auth metadata
         // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
-        const metaRole = sessionUser?.app_metadata?.role || sessionUser?.raw_app_meta_data?.role;
+        // (raw_app_meta_data is a database column, never a field of the client-side user object.)
+        const metaRole = sessionUser?.app_metadata?.role;
 
         const base = rpcRow ?? tableRow;
         const finalRole = pickHighest(rpcRow?.role, tableRow?.role, metaRole);
@@ -200,7 +204,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const canExport = isAnalyst;
   const canTriggerScan = isMasterAdmin;
 
-  const signUp = async (email: string, password: string, metadata: any = {}) => {
+  const signUp = async (
+    email: string,
+    password: string,
+    metadata: { fullName?: string; avatarUrl?: string } = {}
+  ) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -291,7 +299,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (!result?.ok) {
         throw new Error(result?.message || 'Falha ao iniciar o login com LinkedIn.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof Error && err.message) throw err;
       throw new Error('Falha ao iniciar o login com LinkedIn.');
     }

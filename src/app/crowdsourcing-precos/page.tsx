@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { errorMessage } from '@/lib/errors';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
@@ -161,13 +162,13 @@ export default function CrowdsourcingPrecosPage() {
         .limit(50);
       if (error) throw error;
       setReports(data ?? []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setReports([]);
-      setLoadError(err?.message || 'Não foi possível carregar os reportes.');
+      setLoadError(errorMessage(err, 'Não foi possível carregar os reportes.'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     load();
@@ -202,8 +203,8 @@ export default function CrowdsourcingPrecosPage() {
       setShowForm(false);
       setTimeout(() => setSubmitSuccess(false), 4000);
       load();
-    } catch (err: any) {
-      setSubmitError(err?.message || 'Não foi possível salvar o reporte. Tente novamente.');
+    } catch (err: unknown) {
+      setSubmitError(errorMessage(err, 'Não foi possível salvar o reporte. Tente novamente.'));
     } finally {
       setSubmitting(false);
     }

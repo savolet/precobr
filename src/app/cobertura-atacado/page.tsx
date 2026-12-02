@@ -290,7 +290,7 @@ export default function CoberturaAtacadoPage() {
     });
 
   const avgSavings = PRODUCTS.reduce((sum, p) => sum + p.savingsPct, 0) / PRODUCTS.length;
-  const totalSavings = PRODUCTS.reduce((sum, p) => sum + p.savings, 0);
+  const _totalSavings = PRODUCTS.reduce((sum, p) => sum + p.savings, 0);
   const bestChain = WHOLESALE_CHAINS.reduce(
     (best, c) => (c.avgSavings > best.avgSavings ? c : best),
     WHOLESALE_CHAINS[0]

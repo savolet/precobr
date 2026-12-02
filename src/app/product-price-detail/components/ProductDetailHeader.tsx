@@ -39,7 +39,7 @@ export default function ProductDetailHeader() {
   const [loading, setLoading] = useState(true);
   const [watchlisted, setWatchlisted] = useState(false);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
-  const [alertSet, setAlertSet] = useState(false);
+  const [alertSet, _setAlertSet] = useState(false);
 
   useEffect(() => {
     setLoading(true);

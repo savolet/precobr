@@ -65,11 +65,7 @@ function CustomTooltip({ active, payload, label, chainMeta }: CustomTooltipProps
   );
 }
 
-export default function GeoChainHeatmap({
-  selectedState,
-  selectedChain,
-  refreshKey,
-}: GeoChainHeatmapProps) {
+export default function GeoChainHeatmap({ selectedChain, refreshKey }: GeoChainHeatmapProps) {
   const [chartData, setChartData] = useState<ChainCategoryData[]>([]);
   const [chainMeta, setChainMeta] = useState<Record<string, ChainMeta>>({});
   const [visibleChains, setVisibleChains] = useState<string[]>([]);
@@ -161,6 +157,7 @@ export default function GeoChainHeatmap({
     setChainMeta(metaMap);
     setVisibleChains(allChainIds);
     setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey/mountKey re-create this callback on purpose: it is the realtime/manual refresh trigger
   }, [selectedChain, refreshKey]);
 
   useEffect(() => {

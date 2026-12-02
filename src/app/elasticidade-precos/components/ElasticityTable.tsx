@@ -154,7 +154,7 @@ export default function ElasticityTable({
       setLoading(false);
     }
     load();
-  }, [selectedCategory, selectedChain, timeRange, refreshKey]);
+  }, [selectedCategory, selectedChain, timeRange, refreshKey, supabase]);
 
   const sorted = [...rows].sort((a, b) => {
     const av = a[sortKey] as number | string;

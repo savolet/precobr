@@ -97,7 +97,7 @@ export default function AnomalyTrendChart({ timeRange, refreshKey }: AnomalyTren
       setLoading(false);
     }
     load();
-  }, [timeRange, refreshKey]);
+  }, [timeRange, refreshKey, supabase]);
 
   return (
     <div className="card p-5">

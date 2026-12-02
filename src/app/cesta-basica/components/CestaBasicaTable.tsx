@@ -194,7 +194,7 @@ export default function CestaBasicaTable() {
                     const isMostExpensive =
                       maxPrice !== null && cp.price === maxPrice && validPrices.length > 1;
                     // Build price context for this cell
-                    const ctx = buildPriceContext(null, 1);
+                    const _ctx = buildPriceContext(null, 1);
                     return (
                       <td key={chain.id} className="px-3 py-3 text-right tabular-nums">
                         <span

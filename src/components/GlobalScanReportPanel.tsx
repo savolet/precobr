@@ -3,7 +3,6 @@
 import React from 'react';
 import { CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { FAILURE_KIND_LABELS, type GlobalScanSummary } from '@/lib/services/globalScan';
-import Icon from '@/components/ui/AppIcon';
 import ChainDetailTable from '@/components/ChainDetailTable';
 
 interface GlobalScanReportPanelProps {

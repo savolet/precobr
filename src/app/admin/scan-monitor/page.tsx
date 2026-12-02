@@ -620,7 +620,7 @@ export default function AdminScanMonitorPage() {
     .slice(0, 12);
 
   // Completion rate history from scan_runs (real outcome, no invented percentages)
-  const completionHistory = scanRuns
+  const _completionHistory = scanRuns
     .slice(0, 10)
     .reverse()
     .map((r, i) => ({

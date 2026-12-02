@@ -20,7 +20,6 @@ import {
   Info,
   ShieldCheck,
 } from 'lucide-react';
-import Icon from '@/components/ui/AppIcon';
 
 interface ChecklistItem {
   id: string;
@@ -440,8 +439,8 @@ export default function DeployGuidePage() {
                     </h3>
                     <p className="text-xs text-muted-foreground mb-2">
                       No painel Supabase, vá em <em>Authentication → Users → Add user</em>. Depois,
-                      no <em>Table Editor → user_profiles</em>, defina <code>role = 'admin'</code>{' '}
-                      para esse usuário.
+                      no <em>Table Editor → user_profiles</em>, defina{' '}
+                      <code>role = &apos;admin&apos;</code> para esse usuário.
                     </p>
                     <InfoBox type="warning">
                       Sem um usuário com role <code>admin</code>, nenhuma conta terá acesso às telas

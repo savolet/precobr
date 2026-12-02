@@ -70,7 +70,7 @@ export default function AnomalyKPIStrip({ timeRange, refreshKey }: AnomalyKPIStr
       setLoading(false);
     }
     load();
-  }, [timeRange, refreshKey]);
+  }, [timeRange, refreshKey, supabase]);
 
   const kpis = [
     {

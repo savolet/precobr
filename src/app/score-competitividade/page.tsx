@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
@@ -80,7 +80,7 @@ const CATEGORIES = [
   'Congelados',
 ];
 
-const SCORE_COLORS = ['#22c55e', '#84cc16', '#eab308', '#f97316', '#ef4444'];
+const _SCORE_COLORS = ['#22c55e', '#84cc16', '#eab308', '#f97316', '#ef4444'];
 
 function getScoreColor(score: number): string {
   if (score >= 80) return '#22c55e';
@@ -160,7 +160,7 @@ export default function ScoreCompetitividadePage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedState, selectedCategory]);
+  }, [selectedState, selectedCategory, supabase]);
 
   useEffect(() => {
     fetchScores();

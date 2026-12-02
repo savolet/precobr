@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, AlertOctagon } from 'lucide-react';
 import { fetchLastSuccessfulScan, type LastSuccessfulScan } from '@/lib/services/dbService';
-import Icon from '@/components/ui/AppIcon';
 
 const STALE_AFTER_DAYS = 8;
 

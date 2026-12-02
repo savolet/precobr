@@ -624,8 +624,8 @@ export default function CursoPage() {
           <div>
             <h2 className="text-2xl font-extrabold mb-2">Pronto para começar?</h2>
             <p className="text-blue-100 text-sm max-w-md">
-              Crie sua conta gratuita e acesse o PrecoBR agora. As aulas marcadas como "Grátis"
-              estão disponíveis sem login.
+              Crie sua conta gratuita e acesse o PrecoBR agora. As aulas marcadas como
+              &quot;Grátis&quot; estão disponíveis sem login.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">

@@ -131,7 +131,7 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
       setLoading(false);
     }
     load();
-  }, [timeRange, refreshKey]);
+  }, [timeRange, refreshKey, supabase]);
 
   if (loading) {
     return (
