@@ -682,7 +682,7 @@ export function exportIbgePDF(data: IbgeExportData) {
         <td style="text-align:right;font-weight:600;color:${divColor}">${item.divergencePct.toFixed(2)}%</td>
       </tr>`;
     }).join('');
-    return `<h2>${s.strataLabel} — ${escapeHtml(s.quarter)}</h2>
+    return `<h2>${escapeHtml(s.strataLabel)} — ${escapeHtml(s.quarter)}</h2>
     <table>
       <thead><tr><th>Produto</th><th>Categoria</th><th>Unidade</th><th>Peso IBGE</th><th>PrecoBR</th><th>IBGE</th><th>Divergência</th></tr></thead>
       <tbody>${itemRows}</tbody>

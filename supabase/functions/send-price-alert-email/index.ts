@@ -17,10 +17,11 @@ function __safeEqual(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-async function authorizeCaller(req: Request): Promise<Response | null> {
+type __Caller = { deny: Response | null; level: "cron" | "admin" | "analyst" | "none"; email?: string };
+async function authorizeCaller(req: Request): Promise<__Caller> {
   const secret = Deno.env.get("SCAN_CRON_SECRET") ?? "";
   const provided = req.headers.get("x-scan-secret") ?? "";
-  if (secret && provided && __safeEqual(provided, secret)) return null;
+  if (secret && provided && __safeEqual(provided, secret)) return { deny: null, level: "cron" };
 
   const authHeader = req.headers.get("Authorization") ?? "";
   const url = Deno.env.get("SUPABASE_URL");
@@ -29,20 +30,34 @@ async function authorizeCaller(req: Request): Promise<Response | null> {
     const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
     const { data: { user } } = await userClient.auth.getUser();
     if (user) {
-      const { data: ok } = await userClient.rpc("has_min_role", { min_role: "admin" });
-      if (ok === true) return null;
+      const { data: isAdmin } = await userClient.rpc("has_min_role", { min_role: "admin" });
+      if (isAdmin === true) return { deny: null, level: "admin", email: user.email ?? undefined };
+      // Analysts trigger threshold-breach e-mails from the alerts screen, but may only notify THEMSELVES
+      // (they cannot read other users' e-mails through RLS either); this blocks use as a spam relay.
+      const { data: isAnalyst } = await userClient.rpc("has_min_role", { min_role: "analyst" });
+      if (isAnalyst === true) return { deny: null, level: "analyst", email: user.email ?? undefined };
     }
   }
-  return new Response(JSON.stringify({ error: "Unauthorized" }), {
-    status: 401,
-    headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
-  });
+  return {
+    deny: new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
+    }),
+    level: "none",
+  };
+}
+
+function esc(v: unknown): string {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 serve(async (req) => {
+  let __caller: __Caller = { deny: null, level: "none" };
   if (req.method !== "OPTIONS") {
-    const __deny = await authorizeCaller(req);
-    if (__deny) return __deny;
+    __caller = await authorizeCaller(req);
+    if (__caller.deny) return __caller.deny;
   }
   // ✅ CORS preflight
   if (req.method === "OPTIONS") {
@@ -69,6 +84,13 @@ serve(async (req) => {
       thresholdValue,
       thresholdType, // "pct" | "brl"
     } = body;
+
+    if (__caller.level === "analyst" && String(recipientEmail ?? "").toLowerCase() !== String(__caller.email ?? "").toLowerCase()) {
+      return new Response(JSON.stringify({ error: "Forbidden: analistas só podem enviar para o próprio e-mail" }), {
+        status: 403,
+        headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
+      });
+    }
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) {
@@ -108,7 +130,7 @@ serve(async (req) => {
         <!-- Body -->
         <tr>
           <td style="padding:32px;">
-            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${recipientName}</strong>` : ""},</p>
+            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${esc(recipientName)}</strong>` : ""},</p>
             <p style="margin:0 0 24px;color:#374151;font-size:15px;">
               Um limiar de preço foi atingido para o produto monitorado:
             </p>
@@ -116,8 +138,8 @@ serve(async (req) => {
             <table width="100%" cellpadding="0" cellspacing="0" style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;margin-bottom:24px;">
               <tr>
                 <td style="padding:20px 24px;">
-                  <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#111827;">${productName}</p>
-                  ${chainName ? `<p style="margin:0 0 16px;font-size:13px;color:#6b7280;">Rede: ${chainName}</p>` : ""}
+                  <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#111827;">${esc(productName)}</p>
+                  ${chainName ? `<p style="margin:0 0 16px;font-size:13px;color:#6b7280;">Rede: ${esc(chainName)}</p>` : ""}
                   <table width="100%" cellpadding="0" cellspacing="0">
                     <tr>
                       <td style="width:33%;text-align:center;padding:12px;background:#ffffff;border-radius:6px;margin-right:8px;">
@@ -181,14 +203,14 @@ serve(async (req) => {
         </tr>
         <tr>
           <td style="padding:32px;">
-            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${recipientName}</strong>` : ""},</p>
+            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${esc(recipientName)}</strong>` : ""},</p>
             <p style="margin:0 0 24px;color:#374151;font-size:15px;">
-              O produto <strong>${productName}</strong>${chainName ? ` na rede <strong>${chainName}</strong>` : ""} atingiu o limiar de variação configurado.
+              O produto <strong>${esc(productName)}</strong>${chainName ? ` na rede <strong>${esc(chainName)}</strong>` : ""} atingiu o limiar de variação configurado.
             </p>
             <table width="100%" cellpadding="0" cellspacing="0" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;margin-bottom:24px;">
               <tr>
                 <td style="padding:20px 24px;">
-                  <p style="margin:0 0 12px;font-size:16px;font-weight:700;color:#111827;">${productName}</p>
+                  <p style="margin:0 0 12px;font-size:16px;font-weight:700;color:#111827;">${esc(productName)}</p>
                   <p style="margin:0;font-size:14px;color:#374151;">
                     Variação detectada: <strong style="color:#2563eb;">${formatPct(changePct)}</strong>
                     (limiar: ${formatPct(thresholdValue)})
