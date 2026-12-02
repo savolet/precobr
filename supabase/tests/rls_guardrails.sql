@@ -51,3 +51,18 @@ where pg_get_functiondef('public.handle_new_user()'::regprocedure) ~* 'raw_user_
 select 'privileged_without_app_metadata' as aviso, up.role
 from public.user_profiles up join auth.users au on au.id = up.id
 where up.role in ('admin','master_admin') and (au.raw_app_meta_data->>'role') is distinct from up.role::text;
+
+-- 9) políticas cujo NOME promete um papel (admin/analyst/master) mas cuja condição não confere papel nem dono
+select 'policy_name_promises_role' as violacao, tablename, policyname
+from pg_policies
+where schemaname = 'public'
+  and policyname ~* '(admin|analyst|master)'
+  and coalesce(qual,'') !~* '(has_min_role|user_profiles|scan_progress_is|service_role)'
+  and coalesce(with_check,'') !~* '(has_min_role|user_profiles|scan_progress_is|service_role)';
+
+-- 10) leitura aberta (true) a usuários logados em tabelas com dado de pessoa
+select 'open_read_personal_table' as violacao, tablename, policyname
+from pg_policies
+where schemaname = 'public' and cmd = 'SELECT' and coalesce(qual,'true') = 'true'
+  and roles::text !~ '(service_role)'
+  and tablename in ('nfe_imports','nfe_product_prices','monthly_email_subscriptions','price_alerts','user_profiles','audit_logs','api_keys','export_logs','supplier_products','watchlist');
