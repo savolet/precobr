@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { isBlockedHostName, isPrivateAddress } from '@/lib/netGuard';
 
 const BROWSER_HEADERS: Record<string, string> = {
   'User-Agent':
@@ -124,44 +125,9 @@ class BlockedError extends Error {
 // The probe fetches a URL typed by an admin. It must never reach the server's own network: loopback, private ranges,
 // link-local (cloud metadata at 169.254.169.254) and internal-looking names are refused, and every redirect hop is
 // re-validated (a public host can answer 302 -> http://169.254.169.254/...).
-const BLOCKED_HOST_SUFFIXES = [
-  '.local',
-  '.localhost',
-  '.internal',
-  '.lan',
-  '.home.arpa',
-  '.intranet',
-  '.corp',
-];
-
-function isPrivateAddress(ip: string): boolean {
-  const v = ip.toLowerCase();
-  if (isIP(v) === 6) {
-    if (v === '::1' || v === '::') return true;
-    if (/^(fc|fd|fe[89ab])/.test(v)) return true;
-    const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    return mapped ? isPrivateAddress(mapped[1]) : false;
-  }
-  const p = v.split('.').map(Number);
-  if (p.length !== 4 || p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
-  const [a, b] = p;
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    (a === 192 && b === 0) ||
-    (a === 198 && (b === 18 || b === 19)) ||
-    a >= 224
-  );
-}
-
 async function assertPublicHost(hostname: string): Promise<void> {
   const h = hostname.toLowerCase();
-  if (h === 'localhost' || BLOCKED_HOST_SUFFIXES.some((suffix) => h.endsWith(suffix))) {
+  if (isBlockedHostName(h)) {
     throw new Error('Host não permitido');
   }
   if (isIP(h)) {
