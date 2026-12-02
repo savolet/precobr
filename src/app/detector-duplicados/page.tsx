@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import DuplicateHeader from './components/DuplicateHeader';
@@ -214,20 +215,29 @@ export default function DetectorDuplicadosPage() {
     setLoading(true);
     const supabase = createClient();
 
+    // Paginated and without archived products: the old .limit(500) silently ignored products beyond the first 500,
+    // and products archived by a merge must not come back as duplicates.
     const [productsRes, decisionsRes, chainPricesRes] = await Promise.all([
-      supabase
-        .from('products')
-        .select('id, name, brand, ean, unit, category, avg_price')
-        .order('name')
-        .limit(500),
+      fetchAllRowsResult<RawProduct>((from, to) =>
+        supabase
+          .from('products')
+          .select('id, name, brand, ean, unit, category, avg_price')
+          .neq('product_status', 'archived')
+          .order('name')
+          .order('id')
+          .range(from, to)
+      ),
       supabase
         .from('duplicate_merge_decisions')
         .select('group_id, action, canonical_product_id, confidence, match_reasons, product_name, decided_at')
         .order('decided_at', { ascending: false }),
-      supabase
-        .from('chain_prices')
-        .select('product_id, chain_id, supermarket_chains(name)')
-        .limit(5000),
+      fetchAllRowsResult<any>((from, to) =>
+        supabase
+          .from('chain_prices')
+          .select('product_id, chain_id, supermarket_chains(name)')
+          .order('id')
+          .range(from, to)
+      ),
     ]);
 
     const products: RawProduct[] = productsRes.data ?? [];
@@ -283,7 +293,19 @@ export default function DetectorDuplicadosPage() {
   const handleMerge = async (groupId: string, canonicalId: string) => {
     setIsSaving(true);
     try {
-      await persistDecision(groupId, 'merged', canonicalId);
+      const group = groups.find((g) => g.id === groupId);
+      const duplicateIds = (group?.products ?? []).map((p) => p.id).filter((id) => id !== canonicalId);
+      if (duplicateIds.length === 0) throw new Error('Nenhum duplicado para unificar');
+      // The database function re-points prices/alerts/watchlists to the canonical product in ONE transaction,
+      // archives the duplicates and records the decision (duplicate_merge_decisions + audit_logs).
+      const { data: mergeResult, error: mergeError } = await createClient().rpc('merge_products', {
+        p_canonical: canonicalId,
+        p_duplicates: duplicateIds,
+        p_group_id: groupId,
+      });
+      if (mergeError) throw mergeError;
+      const tables = (mergeResult?.tables ?? {}) as Record<string, { moved: number; dropped: number }>;
+      const movedRows = Object.values(tables).reduce((sum, t) => sum + (t.moved ?? 0), 0);
       setGroups((prev) =>
         prev.map((g) =>
           g.id === groupId ? { ...g, status: 'merged', canonicalProductId: canonicalId } : g
@@ -292,9 +314,10 @@ export default function DetectorDuplicadosPage() {
       setSelectedGroup((prev) =>
         prev?.id === groupId ? { ...prev, status: 'merged', canonicalProductId: canonicalId } : prev
       );
-      showToast('Decisão de unificação registrada. Os produtos ainda não foram fundidos no catálogo.', 'success');
-    } catch {
-      showToast('Erro ao salvar decisão. Tente novamente.', 'error');
+      showToast(`Produtos unificados: ${duplicateIds.length} arquivado(s), ${movedRows} registro(s) movido(s) para o produto canônico.`, 'success');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : (e as { message?: string })?.message;
+      showToast(`Erro ao unificar produtos${msg ? `: ${msg}` : '. Tente novamente.'}`, 'error');
     } finally {
       setIsSaving(false);
     }
