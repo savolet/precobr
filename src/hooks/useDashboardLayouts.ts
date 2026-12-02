@@ -65,12 +65,18 @@ export function useDashboardLayouts() {
   const loadLayouts = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
-    const data = await fetchLayouts(user.id);
-    setLayouts(data);
-    // Auto-select best layout for user's role+region
-    const best = pickBestLayout(data, role, region);
-    setActiveLayout(best);
-    setLoading(false);
+    try {
+      const data = await fetchLayouts(user.id);
+      setLayouts(data);
+      // Auto-select best layout for user's role+region
+      const best = pickBestLayout(data, role, region);
+      setActiveLayout(best);
+    } catch (err) {
+      // Without this, a failed fetch left `loading` stuck at true forever.
+      console.error('[useDashboardLayouts] failed to load layouts:', err);
+    } finally {
+      setLoading(false);
+    }
   }, [user?.id, role, region]);
 
   useEffect(() => {

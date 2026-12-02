@@ -561,6 +561,7 @@ const ROLE_BADGE: Record<string, { label: string; color: string }> = {
   viewer: { label: 'Viewer', color: 'text-muted-foreground bg-muted' },
   analyst: { label: 'Analista', color: 'text-primary bg-primary/10' },
   admin: { label: 'Admin', color: 'text-accent bg-accent/10' },
+  master_admin: { label: 'Master Admin', color: 'text-destructive bg-destructive/10' },
 };
 
 interface SidebarProps {

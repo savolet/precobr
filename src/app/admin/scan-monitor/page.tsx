@@ -366,7 +366,7 @@ export default function AdminScanMonitorPage() {
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase
-      .channel('admin-scan-monitor')
+      .channel(`admin-scan-monitor-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'scan_runs' }, () => {
         loadData();
       })

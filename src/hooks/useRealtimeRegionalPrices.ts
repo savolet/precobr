@@ -67,7 +67,7 @@ export function useRealtimeRegionalPrices(selectedStates: string[] = []) {
     const supabase = createClient();
 
     const channel = supabase
-      .channel('regional-prices-realtime')
+      .channel(`regional-prices-realtime-${Math.random().toString(36).slice(2, 8)}`)
 
       // ── New chain price record inserted (scan pushed new data) ──────────────
       .on(

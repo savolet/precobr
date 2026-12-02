@@ -111,7 +111,7 @@ function AlertasContent() {
 
     const supabase = createClient();
     const channel = supabase
-      .channel('alertas_page_realtime')
+      .channel(`alertas_page_realtime-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'threshold_alerts' }, (payload) => {
         if (payload.eventType === 'INSERT') {
           const newRow = payload.new as TriggeredAlert;

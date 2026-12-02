@@ -191,7 +191,9 @@ export default function DashboardClient({ headerSubtitle }: DashboardClientProps
         </div>
       </div>
 
+      {/* key: the modal copies its props into state on first mount, so remount it per layout and per open */}
       <SaveLayoutModal
+        key={`${editingLayout?.id ?? 'new'}-${modalOpen ? 'open' : 'closed'}`}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSave={handleSave}

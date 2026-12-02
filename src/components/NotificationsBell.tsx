@@ -27,16 +27,30 @@ export default function NotificationsBell() {
 
   useEffect(() => {
     async function load() {
-      const data = await fetchThresholdAlerts(false);
-      if (data) {
-        setAlerts((data as ThresholdAlert[]).filter((a) => !a.dismissed));
+      try {
+        const data = await fetchThresholdAlerts(false);
+        if (data) {
+          setAlerts((data as ThresholdAlert[]).filter((a) => !a.dismissed));
+        }
+      } catch (err) {
+        console.error('[NotificationsBell] failed to load alerts:', err);
+      } finally {
+        setLoaded(true);
       }
-      setLoaded(true);
     }
     load();
-    // Poll every 60s for new alerts
-    const interval = setInterval(load, 60000);
-    return () => clearInterval(interval);
+    // Poll every 60s, but not while the tab is hidden (saves requests), and refresh when it becomes visible again.
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') load();
+    }, 60000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 
   useEffect(() => {

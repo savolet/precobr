@@ -137,7 +137,7 @@ function AlertasDisparadosContent() {
 
     const supabase = createClient();
     const channel = supabase
-      .channel('threshold_alerts_realtime')
+      .channel(`threshold_alerts_realtime-${Math.random().toString(36).slice(2, 8)}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'threshold_alerts' },

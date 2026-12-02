@@ -235,7 +235,7 @@ export default function MasterScanDashboardPage() {
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase
-      .channel('master-scan-dashboard')
+      .channel(`master-scan-dashboard-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'scan_runs' }, () => loadData())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'scan_progress' }, () => loadData())
       .subscribe();

@@ -58,7 +58,7 @@ export function useRealtimeScanRefresh() {
     };
 
     const channel = supabase
-      .channel('scan-refresh-channel')
+      .channel(`scan-refresh-channel-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'scan_runs' }, (payload) => {
         const row = payload.new as {
           id?: string;

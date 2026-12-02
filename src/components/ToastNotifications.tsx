@@ -39,7 +39,7 @@ export function useRealtimeToasts() {
     const supabase = createClient();
 
     const channel = supabase
-      .channel('realtime-toast-notifications')
+      .channel(`realtime-toast-notifications-${Math.random().toString(36).slice(2, 8)}`)
       // Threshold breach — alertas_disparados INSERT
       .on(
         'postgres_changes',

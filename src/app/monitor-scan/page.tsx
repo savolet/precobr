@@ -215,7 +215,7 @@ export default function MonitorScanPage() {
     const supabase = createClient();
     let debounce: ReturnType<typeof setTimeout> | null = null;
     const channel = supabase
-      .channel('monitor-scan-chain-results')
+      .channel(`monitor-scan-chain-results-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'scan_chain_results' }, () => {
         if (debounce) clearTimeout(debounce);
         debounce = setTimeout(() => loadData(), 1500);
