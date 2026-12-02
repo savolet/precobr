@@ -211,7 +211,7 @@ export default function MasterScanDashboardPage() {
       supabase
         .from('supermarket_chains')
         .select(
-          'id, name, short_name, scan_status, last_scan_at:last_scan, coverage_rate, enabled, stores, region'
+          'id, name, short_name, scan_status, last_scan_at:last_scan, coverage_rate, enabled, stores, region:coverage_region'
         )
         .order('stores', { ascending: false }),
       supabase

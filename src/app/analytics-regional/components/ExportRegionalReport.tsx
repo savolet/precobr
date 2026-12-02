@@ -88,7 +88,7 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         (from, to) =>
           supabase
             .from('chain_prices')
-            .select('chain_name, price, products(name, category), supermarket_chains!inner(state)')
+            .select('price, products(name, category), supermarket_chains!inner(name, state)')
             .eq('in_stock', true)
             .in('supermarket_chains.state', selectedStates)
             .order('id')
@@ -111,7 +111,7 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
     for (let i = 0; i < rawPrices.length; i++) {
       const r = rawPrices[i];
       prices.push({
-        chain_name: (r.chain_name as string) ?? '',
+        chain_name: ((r.supermarket_chains as Record<string, unknown>)?.name as string) ?? '',
         price: Number(r.price),
         product_name: ((r.products as Record<string, unknown>)?.name as string) ?? '',
         category: ((r.products as Record<string, unknown>)?.category as string) ?? '',

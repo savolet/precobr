@@ -21,6 +21,7 @@ import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { trackEngagement } from '@/lib/featureEngagement';
 import { escapeHtml } from '@/lib/escapeHtml';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 
 // ── Types ─────────────────────────────────────────────────────
 interface FilterState {
@@ -332,13 +333,41 @@ export default function ExportarRelatoriosPage() {
 
     // Chain Comparison — aggregate from chain_prices
     if (sections.has('chain-comparison')) {
-      let q = supabase
-        .from('chain_prices')
-        .select('chain_id, chain_name, price, product_id')
-        .gte('scanned_at', filters.dateFrom)
-        .lte('scanned_at', filters.dateTo + 'T23:59:59');
-      if (filters.chains.length > 0) q = q.in('chain_name', filters.chains);
-      const { data } = await q;
+      // chain_prices has no chain_name column (the old query failed and the section stayed empty): the name comes from
+      // the supermarket_chains join, and the rows are paged because one response is capped at ~1000.
+      const priceRows = await fetchAllRows<{
+        chain_id: string;
+        price: number;
+        product_id: string;
+        supermarket_chains:
+          | { name: string; short_name: string | null }
+          | { name: string; short_name: string | null }[]
+          | null;
+      }>((from, to) =>
+        supabase
+          .from('chain_prices')
+          .select('chain_id, price, product_id, supermarket_chains(name, short_name)')
+          .gte('scanned_at', filters.dateFrom)
+          .lte('scanned_at', filters.dateTo + 'T23:59:59')
+          .order('id', { ascending: true })
+          .range(from, to)
+      ).catch((e) => {
+        console.error('[exportar-relatorios] chain comparison load failed:', e);
+        return [];
+      });
+      const data = priceRows
+        .map((r) => {
+          const ch = Array.isArray(r.supermarket_chains)
+            ? r.supermarket_chains[0]
+            : r.supermarket_chains;
+          return {
+            chain_id: r.chain_id,
+            chain_name: ch?.short_name || ch?.name || r.chain_id,
+            price: r.price,
+            product_id: r.product_id,
+          };
+        })
+        .filter((r) => filters.chains.length === 0 || filters.chains.includes(r.chain_name));
 
       if (data && data.length > 0) {
         const byChain: Record<string, { name: string; prices: number[]; products: Set<string> }> =
@@ -394,7 +423,7 @@ export default function ExportarRelatoriosPage() {
       let q = supabase
         .from('scan_chain_results')
         .select(
-          'id, chain_name, status, products_found, price_changes, coverage_rate, duration_ms, finished_at, created_at'
+          'id, chain_name, status:result_status, products_found, price_changes, coverage_rate, duration_ms, finished_at, created_at'
         )
         .gte('finished_at', filters.dateFrom)
         .lte('finished_at', filters.dateTo + 'T23:59:59')

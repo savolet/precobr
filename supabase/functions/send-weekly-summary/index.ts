@@ -142,59 +142,87 @@ async function fetchTopMovers(supabase: ReturnType<typeof createClient>): Promis
 }
 
 async function fetchInflationMetrics(supabase: ReturnType<typeof createClient>): Promise<InflationMetric[]> {
-  const { data } = await supabase
+  // inflation_metrics has one row per WEEK (week_date, week_label, inflacao, ipca, produtos). The old query asked for
+  // category/current_index/previous_index/change_pct/period, columns that do not exist, so the error was swallowed and
+  // this section of the e-mail was always empty.
+  const { data, error } = await supabase
     .from("inflation_metrics")
-    .select("category, current_index, previous_index, change_pct, period")
-    .order("change_pct", { ascending: false })
+    .select("week_date, week_label, inflacao, ipca")
+    .order("week_date", { ascending: false })
     .limit(6);
 
+  if (error) {
+    console.error("fetchInflationMetrics failed:", error.message);
+    return [];
+  }
   if (!data || data.length === 0) return [];
-  return data as InflationMetric[];
+  return data.map((r: { week_date: string; week_label: string | null; inflacao: number | null; ipca: number | null }) => ({
+    category: `Semana ${r.week_label ?? r.week_date}`,
+    period: String(r.week_date),
+    current_index: r.ipca === null || r.ipca === undefined ? (null as unknown as number) : Number(r.ipca),
+    previous_index: 0,
+    change_pct: Number(r.inflacao ?? 0),
+  })) as InflationMetric[];
 }
 
 async function fetchWatchlistChanges(supabase: ReturnType<typeof createClient>): Promise<WatchlistChange[]> {
   // Get watchlist items with recent price changes
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  const { data: watchlistItems } = await supabase
+  const { data: watchlistItems, error: watchlistError } = await supabase
     .from("watchlist")
-    .select(`
-      user_id,
-      product_id,
-      chain_id,
-      products(name),
-      supermarket_chains(name),
-      user_profiles!watchlist_user_id_fkey(email, full_name)
-    `)
+    .select("user_id, product_id, product_name, user_profiles!watchlist_user_id_fkey(email, full_name)")
     .limit(100);
 
+  if (watchlistError) {
+    console.error("fetchWatchlistChanges failed:", watchlistError.message);
+    return [];
+  }
   if (!watchlistItems || watchlistItems.length === 0) return [];
+
+  const chainNames = new Map<string, string>();
+  {
+    const { data: chains } = await supabase.from("supermarket_chains").select("id, name, short_name");
+    for (const c of chains ?? []) chainNames.set(c.id as string, ((c.short_name as string) || (c.name as string)) ?? "Rede");
+  }
 
   const changes: WatchlistChange[] = [];
 
   for (const item of watchlistItems) {
-    const { data: prices } = await supabase
-      .from("chain_prices")
-      .select("price, scanned_at")
+    const { data: rows } = await supabase
+      .from("chain_price_history")
+      .select("chain_id, price, scanned_at")
       .eq("product_id", item.product_id)
-      .eq("chain_id", item.chain_id)
       .gte("scanned_at", since)
-      .order("scanned_at", { ascending: false })
-      .limit(2);
+      .order("scanned_at", { ascending: true })
+      .limit(500);
 
-    if (!prices || prices.length < 2) continue;
-    const newest = prices[0].price;
-    const oldest = prices[prices.length - 1].price;
-    if (oldest === 0) continue;
-    const change_pct = ((newest - oldest) / oldest) * 100;
+    // newest vs oldest price within the week, per chain; report the chain with the largest move
+    const perChain = new Map<string, { first: number; last: number }>();
+    for (const r of rows ?? []) {
+      const price = Number(r.price);
+      const cur = perChain.get(r.chain_id as string);
+      if (!cur) perChain.set(r.chain_id as string, { first: price, last: price });
+      else cur.last = price;
+    }
+    let best: { chain_id: string; first: number; last: number; pct: number } | null = null;
+    for (const [chain_id, v] of perChain) {
+      if (!v.first) continue;
+      const pct = ((v.last - v.first) / v.first) * 100;
+      if (!best || Math.abs(pct) > Math.abs(best.pct)) best = { chain_id, first: v.first, last: v.last, pct };
+    }
+    if (!best) continue;
+    const oldest = best.first;
+    const newest = best.last;
+    const change_pct = best.pct;
     if (Math.abs(change_pct) < 0.5) continue;
 
     const profile = item.user_profiles as { email: string; full_name: string | null } | null;
     if (!profile?.email) continue;
 
     changes.push({
-      product_name: (item.products as { name: string } | null)?.name ?? "Produto",
-      chain_name: (item.supermarket_chains as { name: string } | null)?.name ?? "Rede",
+      product_name: (item.product_name as string | null) ?? "Produto",
+      chain_name: chainNames.get(best.chain_id) ?? "Rede",
       old_price: oldest,
       new_price: newest,
       change_pct,
@@ -422,15 +450,15 @@ function buildEmailHtml(params: {
             <div style="border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
               <div style="background:#f8fafc;padding:14px 20px;border-bottom:1px solid #e2e8f0;">
                 <p style="margin:0;font-size:14px;font-weight:700;color:#0f172a;">📊 Métricas de Inflação</p>
-                <p style="margin:2px 0 0;font-size:12px;color:#64748b;">Índices de preço por categoria</p>
+                <p style="margin:2px 0 0;font-size:12px;color:#64748b;">Inflação semanal do PreçoBR e IPCA de referência</p>
               </div>
               <table width="100%" cellpadding="0" cellspacing="0">
                 <thead>
                   <tr style="background:#f8fafc;">
-                    <th style="padding:8px 12px;text-align:left;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Categoria</th>
-                    <th style="padding:8px 12px;text-align:center;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Período</th>
-                    <th style="padding:8px 12px;text-align:right;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Índice</th>
-                    <th style="padding:8px 12px;text-align:right;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Variação</th>
+                    <th style="padding:8px 12px;text-align:left;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Semana</th>
+                    <th style="padding:8px 12px;text-align:center;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Data</th>
+                    <th style="padding:8px 12px;text-align:right;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">IPCA</th>
+                    <th style="padding:8px 12px;text-align:right;font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">PreçoBR</th>
                   </tr>
                 </thead>
                 <tbody>${inflationRows}</tbody>

@@ -218,12 +218,12 @@ export default function PerfilPage() {
 
     const { data } = await supabase
       .from('watchlist')
-      .select('updated_at')
+      .select('added_at')
       .eq('user_id', user.id)
-      .order('updated_at', { ascending: false })
+      .order('added_at', { ascending: false })
       .limit(1)
       .single();
-    if (data?.updated_at) setLastSyncAt(data.updated_at);
+    if (data?.added_at) setLastSyncAt(data.added_at);
   }, [user, supabase]);
 
   useEffect(() => {

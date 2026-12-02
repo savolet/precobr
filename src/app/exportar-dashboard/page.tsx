@@ -243,7 +243,7 @@ export default function ExportarDashboardPage() {
             .select('inflacao, ipca')
             .order('week_date', { ascending: false })
             .limit(52),
-          supabase.from('products').select('id, weekly_change, new_products_flag').limit(5000),
+          supabase.from('products').select('id, weekly_change, product_status').limit(5000),
           supabase.from('supermarket_chains').select('id, enabled, scan_status'),
         ]);
 
@@ -254,12 +254,18 @@ export default function ExportarDashboardPage() {
 
         const avgPrice =
           prices.length > 0 ? prices.reduce((s, p) => s + Number(p.price), 0) / prices.length : 0;
+        // Weekly rates compound; the old code averaged them and labelled the result "% a.m." / "% a.a.".
+        const compound = (rows: { inflacao: number }[]) =>
+          (rows.reduce((acc, r) => acc * (1 + Number(r.inflacao) / 100), 1) - 1) * 100;
         const weeklyInfl = inflRows[0]?.inflacao ?? 0;
-        const monthlyInfl =
-          inflRows.slice(0, 4).reduce((s, r) => s + r.inflacao, 0) /
-          Math.max(inflRows.slice(0, 4).length, 1);
-        const annualInfl =
-          inflRows.reduce((s, r) => s + r.inflacao, 0) / Math.max(inflRows.length, 1);
+        const monthlyText =
+          inflRows.length >= 4
+            ? fmtPct(compound(inflRows.slice(0, 4)))
+            : `Histórico insuficiente (${inflRows.length} semanas)`;
+        const annualText =
+          inflRows.length >= 52
+            ? fmtPct(compound(inflRows.slice(0, 52)))
+            : `Histórico insuficiente (${inflRows.length} de 52 semanas)`;
         const enabledChains = chains.filter((c) => c.enabled);
         const activeChains = enabledChains.filter((c) => c.scan_status !== 'error').length;
 
@@ -267,8 +273,8 @@ export default function ExportarDashboardPage() {
         lines.push('"Indicador";"Valor";"Unidade"');
         lines.push(`"Preço Médio Nacional";"${fmtBRL(avgPrice)}";"R$"`);
         lines.push(`"Inflação Semanal";"${fmtPct(weeklyInfl)}";"% a.s."`);
-        lines.push(`"Inflação Mensal";"${fmtPct(monthlyInfl)}";"% a.m."`);
-        lines.push(`"Inflação Anual";"${fmtPct(annualInfl)}";"% a.a."`);
+        lines.push(`"Inflação Mensal (4 semanas compostas)";"${monthlyText}";"% a.m."`);
+        lines.push(`"Inflação Anual (52 semanas compostas)";"${annualText}";"% a.a."`);
         lines.push(`"Total de Produtos";"${products.length}";"unidades"`);
         lines.push(`"Redes Ativas";"${activeChains} / ${enabledChains.length}";"redes"`);
         lines.push('');
