@@ -89,9 +89,11 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
           trend: 'neutral',
         },
         {
-          label: 'Variação Média de Preço',
+          // Not a time series change: it is (max - min) / min of ALL prices seen for a product in the window,
+          // i.e. the spread across chains AND dates. Labelled as such to avoid being read as inflation.
+          label: 'Amplitude Média de Preço',
           value: `${avgVariation.toFixed(1)}%`,
-          sub: `no período de ${timeRange}`,
+          sub: `máx. vs mín. por produto (redes e datas) em ${timeRange}`,
           icon: <Activity size={18} />,
           trend: avgVariation > 5 ? 'up' : 'down',
         },

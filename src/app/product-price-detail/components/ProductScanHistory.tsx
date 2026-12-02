@@ -17,6 +17,9 @@ export default function ProductScanHistory() {
     fetchProductScanHistory(productId, 10).then((data) => {
       setHistory(data ?? []);
       setLoading(false);
+    }).catch((e) => {
+      console.error('[ProductScanHistory] load failed:', e);
+      setLoading(false);
     });
   }, [productId]);
 

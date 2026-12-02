@@ -47,8 +47,9 @@ export default function ComparacaoHeader({
         quarter: selectedQuarter,
         totalPrecobr: basket.totalPrecobr,
         totalIbge: basket.totalIbge,
-        divergencePct: basket.divergencePct ?? 0,
-        'divergenceR$': basket.divergenceR$ ?? 0,
+        // null (no IBGE reference for this quarter/strata) stays null: the export prints a label, not 0%.
+        divergencePct: basket.divergencePct,
+        'divergenceR$': basket.divergenceR$,
         items: basket.items
           .filter((i) => i.ibgePrice !== null && i.divergencePct !== null)
           .map((i) => ({

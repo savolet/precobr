@@ -49,6 +49,9 @@ export default function ChainPriceTable() {
       }
       setChainStateMap(stateMap);
       setLoading(false);
+    }).catch((e) => {
+      console.error('[ChainPriceTable] load failed:', e);
+      setLoading(false);
     });
   }, [productId, region]);
 

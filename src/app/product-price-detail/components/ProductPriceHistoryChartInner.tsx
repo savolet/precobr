@@ -100,6 +100,9 @@ export default function ProductPriceHistoryChartInner() {
       }
 
       setLoading(false);
+    }).catch((e) => {
+      console.error('[ProductPriceHistoryChartInner] load failed:', e);
+      setLoading(false);
     });
   }, [productId]);
 

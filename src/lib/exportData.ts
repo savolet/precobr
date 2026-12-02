@@ -598,8 +598,9 @@ export interface IbgeExportStrata {
   quarter: string;
   totalPrecobr: number;
   totalIbge: number;
-  divergencePct: number;
-  divergenceR$: number;
+  /** null = no IBGE reference prices for this strata/quarter (shown as "sem referência", never as 0%) */
+  divergencePct: number | null;
+  divergenceR$: number | null;
   items: IbgeExportBasketItem[];
 }
 
@@ -626,7 +627,7 @@ export function exportIbgeCSV(data: IbgeExportData) {
   lines.push(`"=== COMPARAÇÃO PRECOBR × IBGE — ${data.selectedQuarter} ==="`);
   lines.push('"Estrato";"Total PrecoBR (R$)";"Total IBGE (R$)";"Divergência (R$)";"Divergência (%)"');
   data.strataBaskets.forEach(s => {
-    lines.push(`"${s.strataLabel}";"${s.totalPrecobr.toFixed(2)}";"${s.totalIbge.toFixed(2)}";"${s['divergenceR$'].toFixed(2)}";"${s.divergencePct.toFixed(2)}%"`);
+    lines.push(`"${s.strataLabel}";"${s.totalPrecobr.toFixed(2)}";"${s.divergencePct === null ? 'sem referência' : s.totalIbge.toFixed(2)}";"${s['divergenceR$'] === null ? 'sem referência' : s['divergenceR$'].toFixed(2)}";"${s.divergencePct === null ? 'sem referência' : s.divergencePct.toFixed(2) + '%'}"`);
   });
   lines.push('');
 
@@ -658,13 +659,13 @@ export function exportIbgePDF(data: IbgeExportData) {
 
   const summaryRows = data.strataBaskets.map((s, i) => {
     const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    const divColor = s.divergencePct > 10 ? '#dc2626' : s.divergencePct > 7 ? '#d97706' : '#059669';
+    const divColor = s.divergencePct === null ? '#6b7280' : s.divergencePct > 10 ? '#dc2626' : s.divergencePct > 7 ? '#d97706' : '#059669';
     return `<tr style="background:${bg}">
       <td><strong>${escapeHtml(s.strataLabel)}</strong></td>
       <td style="text-align:right">R$ ${escapeHtml(s.totalPrecobr.toFixed(2))}</td>
-      <td style="text-align:right">R$ ${escapeHtml(s.totalIbge.toFixed(2))}</td>
-      <td style="text-align:right;font-weight:600;color:${divColor}">R$ ${escapeHtml(s['divergenceR$'].toFixed(2))}</td>
-      <td style="text-align:right;font-weight:600;color:${divColor}">${s.divergencePct.toFixed(2)}%</td>
+      <td style="text-align:right">${s.divergencePct === null ? 'sem referência' : 'R$ ' + escapeHtml(s.totalIbge.toFixed(2))}</td>
+      <td style="text-align:right;font-weight:600;color:${divColor}">${s['divergenceR$'] === null ? 'sem referência' : 'R$ ' + escapeHtml(s['divergenceR$'].toFixed(2))}</td>
+      <td style="text-align:right;font-weight:600;color:${divColor}">${s.divergencePct === null ? 'sem referência' : s.divergencePct.toFixed(2) + '%'}</td>
     </tr>`;
   }).join('');
 

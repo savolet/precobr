@@ -118,6 +118,9 @@ export default function ProductInflationBadges() {
         },
       ]);
       setLoading(false);
+    }).catch((e) => {
+      console.error('[ProductInflationBadges] load failed:', e);
+      setLoading(false);
     });
   }, [productId]);
 

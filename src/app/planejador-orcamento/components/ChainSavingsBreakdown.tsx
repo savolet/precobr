@@ -93,7 +93,9 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
     let bestPrice = Infinity;
     let worstPrice = 0;
 
-    for (const chain of chains) {
+    // Compare chains only on the same footing: a chain that prices fewer items of the category has a lower sum
+    // for the wrong reason, so only chains with the best coverage take part in the comparison.
+    const perChain = chains.map((chain) => {
       let catTotal = 0;
       let covered = 0;
       for (const item of catItems) {
@@ -103,13 +105,17 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
           covered++;
         }
       }
-      if (covered > 0) {
-        if (catTotal < bestPrice) {
-          bestPrice = catTotal;
-          bestChainName = chain.short_name || chain.name;
-        }
-        if (catTotal > worstPrice) worstPrice = catTotal;
+      return { chain, catTotal, covered };
+    });
+    const maxCovered = Math.max(0, ...perChain.map((c) => c.covered));
+
+    for (const { chain, catTotal, covered } of perChain) {
+      if (covered === 0 || covered < maxCovered) continue;
+      if (catTotal < bestPrice) {
+        bestPrice = catTotal;
+        bestChainName = chain.short_name || chain.name;
       }
+      if (catTotal > worstPrice) worstPrice = catTotal;
     }
 
     return {

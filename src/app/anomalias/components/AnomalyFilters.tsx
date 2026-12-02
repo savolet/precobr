@@ -53,7 +53,10 @@ export default function AnomalyFilters({
       .select('id, name, short_name')
       .eq('enabled', true)
       .order('name')
-      .then(({ data }) => setChains(data ?? []));
+      .then(({ data, error }) => {
+        if (error) console.error('[AnomalyFilters] failed to load chains:', error.message);
+        setChains(data ?? []);
+      });
   }, []);
 
   return (

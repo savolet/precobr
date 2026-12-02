@@ -58,6 +58,9 @@ export default function MarcasPage() {
         return;
       }
 
+      // The view is the primary source; if it fails (not just empty), say so in the console before using the fallback.
+      if (viewError) console.warn('[marcas] brand_analytics unavailable, using products fallback:', viewError.message);
+
       // Fallback: aggregate directly from products table
       const { data: products, error: prodError } = await supabase
         .from('products')

@@ -1,7 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
+import { fetchAllRows, fetchAllRowsResult } from '@/lib/fetchAllRows';
 
 function isSchemaError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -226,10 +226,15 @@ export async function fetchLatestScanRunProducts(
 
     // 2. Pick the most recent run that saved at least one price
     const runIds = runs.map((r) => r.id as string);
-    const { data: results, error: resultsError } = await supabase
-      .from('scan_chain_results')
-      .select('run_id, chain_id, prices_saved, products_found, started_at, finished_at')
-      .in('run_id', runIds);
+    // Paginated: 15 runs x up to ~80 chains can exceed the ~1000-row cap of a single PostgREST response.
+    const { data: results, error: resultsError } = await fetchAllRowsResult<Record<string, unknown>>((from, to) =>
+      supabase
+        .from('scan_chain_results')
+        .select('run_id, chain_id, prices_saved, products_found, started_at, finished_at')
+        .in('run_id', runIds)
+        .order('id', { ascending: true })
+        .range(from, to)
+    );
     if (resultsError) {
       if (isSchemaError(resultsError)) throw resultsError;
       console.log('fetchLatestScanRunProducts results error:', resultsError.message);
@@ -317,15 +322,24 @@ export async function fetchLatestScanRunProducts(
     const productIds = [...grouped.keys()];
 
     // 6. Product catalogue + chain names
-    const [{ data: productRows, error: productsError }, { data: chainRows }] = await Promise.all([
-      supabase
-        .from('products')
-        .select(
-          'id, name, brand, category, subcategory, ean, product_status, weekly_change, monthly_change, yearly_change'
+    // Product ids are fetched in chunks: a single .in() with 1000 ids makes a very long URL and silently dropped ids beyond 1000.
+    const productChunks: string[][] = [];
+    for (let i = 0; i < productIds.length; i += 200) productChunks.push(productIds.slice(i, i + 200));
+    const [productsRes, { data: chainRows }] = await Promise.all([
+      Promise.all(
+        productChunks.map((ids) =>
+          supabase
+            .from('products')
+            .select(
+              'id, name, brand, category, subcategory, ean, product_status, weekly_change, monthly_change, yearly_change'
+            )
+            .in('id', ids)
         )
-        .in('id', productIds.slice(0, 1000)),
+      ),
       supabase.from('supermarket_chains').select('id, name, short_name'),
     ]);
+    const productsError = productsRes.find((r) => r.error)?.error ?? null;
+    const productRows = productsRes.flatMap((r) => r.data ?? []);
     if (productsError) {
       if (isSchemaError(productsError)) throw productsError;
       console.log('fetchLatestScanRunProducts products error:', productsError.message);

@@ -17,6 +17,9 @@ export default function ProductCatalogInfo() {
     fetchProductById(productId).then((data) => {
       setProduct(data);
       setLoading(false);
+    }).catch((e) => {
+      console.error('[ProductCatalogInfo] load failed:', e);
+      setLoading(false);
     });
   }, [productId]);
 

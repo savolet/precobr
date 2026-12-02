@@ -55,6 +55,9 @@ export default function ProductDetailHeader() {
         setMostExpensiveChainName(prod.most_expensive_chain);
       }
       setLoading(false);
+    }).catch((e) => {
+      console.error('[ProductDetailHeader] load failed:', e);
+      setLoading(false);
     });
   }, [productId, region]);
 

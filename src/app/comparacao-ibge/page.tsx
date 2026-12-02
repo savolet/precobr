@@ -77,13 +77,15 @@ export default function ComparacaoIbgePage() {
               <div className="mt-5">
                 <DataErrorState message={error} onRetry={() => setReloadKey((k) => k + 1)} />
               </div>
-            ) : loading ? (
+            ) : loading && baskets.length === 0 ? (
+              // Skeleton only on the very first load; later reloads keep the screen mounted so the editor keeps its
+              // "saved" message and the charts do not flash.
               <div className="mt-5 space-y-4">
                 <div className="animate-pulse bg-muted rounded-xl h-24 w-full" />
                 <div className="animate-pulse bg-muted rounded-xl h-64 w-full" />
               </div>
             ) : (
-              <>
+              <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
                 <div className="mt-5">
                   <StrataSelector strata={strata} selected={selectedStrata} onChange={setSelectedStrata} />
                 </div>
@@ -125,7 +127,7 @@ export default function ComparacaoIbgePage() {
                 <div className="mt-5">
                   <MethodologyPanel />
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
