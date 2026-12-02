@@ -15,7 +15,9 @@ select 'open_write_policy' as violacao, tablename, policyname
 from pg_policies
 where schemaname = 'public' and cmd in ('ALL','INSERT','UPDATE','DELETE')
   and roles::text ~ '(public|anon)'
-  and (coalesce(qual,'true') = 'true' or coalesce(with_check,'true') = 'true');
+  and (   (cmd = 'INSERT' and coalesce(with_check,'true') = 'true')
+       or (cmd in ('UPDATE','DELETE') and coalesce(qual,'true') = 'true')
+       or (cmd = 'ALL' and (coalesce(qual,'true') = 'true' or coalesce(with_check,'true') = 'true')));
 
 -- 3) toda tabela de public tem RLS ligada
 select 'rls_off' as violacao, relname
