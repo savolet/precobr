@@ -1,14 +1,27 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { escapeLike, intParam, jsonFail, jsonOk, optionsResponse, sortParam } from '@/lib/api/v1';
+
+const SORTABLE = [
+  'name',
+  'brand',
+  'category',
+  'avg_price',
+  'weekly_change',
+  'monthly_change',
+  'yearly_change',
+  'price_spread',
+  'last_updated',
+] as const;
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || '';
     const category = searchParams.get('category') || '';
-    const limit = Math.min(parseInt(searchParams.get('limit') || '50'), 200);
-    const offset = parseInt(searchParams.get('offset') || '0');
-    const sort = searchParams.get('sort') || 'name';
+    const limit = intParam(searchParams.get('limit'), 50, 1, 200);
+    const offset = intParam(searchParams.get('offset'), 0, 0, 1_000_000);
+    const sort = sortParam(searchParams.get('sort'), SORTABLE, 'name');
     const order = searchParams.get('order') === 'desc' ? false : true;
 
     const supabase = await createClient();
@@ -19,11 +32,11 @@ export async function GET(request: NextRequest) {
         { count: 'exact' }
       )
       .eq('product_status', 'tracked')
-      .order(sort as 'name', { ascending: order })
+      .order(sort, { ascending: order })
       .range(offset, offset + limit - 1);
 
     if (search) {
-      query = query.ilike('name', `%${search}%`);
+      query = query.ilike('name', `%${escapeLike(search.slice(0, 80))}%`);
     }
     if (category) {
       query = query.eq('category', category);
@@ -31,41 +44,17 @@ export async function GET(request: NextRequest) {
 
     const { data, error, count } = await query;
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
+    if (error) return jsonFail('products', error);
 
-    return NextResponse.json(
-      {
-        data,
-        meta: {
-          total: count ?? 0,
-          limit,
-          offset,
-          returned: data?.length ?? 0,
-        },
-      },
-      {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-        },
-      }
-    );
-  } catch (_e: unknown) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return jsonOk({
+      data,
+      meta: { total: count ?? 0, limit, offset, returned: data?.length ?? 0 },
+    });
+  } catch (e: unknown) {
+    return jsonFail('products', e);
   }
 }
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  });
+  return optionsResponse();
 }

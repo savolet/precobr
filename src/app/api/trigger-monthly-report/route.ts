@@ -35,7 +35,13 @@ export async function POST(req: NextRequest) {
     }
 
     const payload: Record<string, unknown> = { manual: true };
-    if (preview_email) payload.preview_email = preview_email;
+    if (preview_email) {
+      const email = String(preview_email).trim();
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return NextResponse.json({ error: 'preview_email inválido' }, { status: 400 });
+      }
+      payload.preview_email = email;
+    }
 
     const res = await fetch(`${supabaseUrl}/functions/v1/send-monthly-report`, {
       method: 'POST',
@@ -46,9 +52,13 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify(payload),
     });
 
-    const data = await res.json();
-    return NextResponse.json(data, { status: res.ok ? 200 : 500 });
+    const data = await res
+      .json()
+      .catch(() => ({ error: 'Resposta inválida da função de relatório' }));
+    // 502: the upstream Edge Function failed (not this route).
+    return NextResponse.json(data, { status: res.ok ? 200 : 502 });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    console.error('[api/trigger-monthly-report]', error);
+    return NextResponse.json({ error: 'Erro interno ao gerar o relatório' }, { status: 500 });
   }
 }

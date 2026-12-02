@@ -1,47 +1,25 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { jsonFail, jsonOk, optionsResponse } from '@/lib/api/v1';
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     const supabase = await createClient();
 
+    // `revenue` (a free-text company figure) is deliberately not exposed by the public API.
     const { data, error } = await supabase
       .from('supermarket_chains')
-      .select(
-        'id, name, short_name, color, revenue, stores, last_scan, scan_status, coverage_rate, enabled'
-      )
-      .order('stores', { ascending: false });
+      .select('id, name, short_name, color, stores, last_scan, scan_status, coverage_rate, enabled')
+      .order('stores', { ascending: false })
+      .limit(500);
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
+    if (error) return jsonFail('chains', error);
 
-    return NextResponse.json(
-      {
-        data,
-        meta: { total: data?.length ?? 0 },
-      },
-      {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-        },
-      }
-    );
-  } catch (_e: unknown) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return jsonOk({ data, meta: { total: data?.length ?? 0 } });
+  } catch (e: unknown) {
+    return jsonFail('chains', e);
   }
 }
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  });
+  return optionsResponse();
 }

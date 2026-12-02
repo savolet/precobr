@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { jsonFail, jsonOk, optionsResponse } from '@/lib/api/v1';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -8,12 +9,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     const { data: product, error: productError } = await supabase
       .from('products')
-      .select('*')
+      .select(
+        'id, name, brand, category, subcategory, ean, unit, avg_price, weekly_change, monthly_change, yearly_change, min_price, max_price, cheapest_chain, most_expensive_chain, price_spread, scan_count, last_updated'
+      )
       .eq('id', id)
-      .single();
+      .maybeSingle();
 
-    if (productError || !product) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+    // A database failure is a 500; only a missing row is a 404 (it used to mask real errors as "not found").
+    if (productError) return jsonFail('products/[id]', productError);
+    if (!product) {
+      return NextResponse.json({ error: 'Produto não encontrado' }, { status: 404 });
     }
 
     const { data: prices, error: pricesError } = await supabase
@@ -23,34 +28,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .order('scanned_at', { ascending: false })
       .limit(50);
 
-    return NextResponse.json(
-      {
-        data: {
-          ...product,
-          chain_prices: pricesError ? [] : (prices ?? []),
-        },
+    return jsonOk({
+      data: {
+        ...product,
+        chain_prices: pricesError ? [] : (prices ?? []),
       },
-      {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-        },
-      }
-    );
-  } catch (_e: unknown) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    });
+  } catch (e: unknown) {
+    return jsonFail('products/[id]', e);
   }
 }
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  });
+  return optionsResponse();
 }

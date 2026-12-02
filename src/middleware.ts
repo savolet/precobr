@@ -35,7 +35,7 @@ export async function middleware(request: NextRequest) {
             request.cookies.set(name, value);
             response.cookies.set(name, value, {
               ...options,
-              sameSite: 'none',
+              sameSite: 'lax',
               secure: true,
             });
           });
@@ -44,49 +44,54 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // Refresh session if expired
+  // A redirect is a brand new response: copy the cookies Supabase just refreshed onto it,
+  // otherwise the rotated tokens are lost and the session churns.
+  const redirectTo = (url: URL) => {
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  };
+
+  // getUser() validates the token with the Auth server (getSession() only decodes the cookie, which can be forged).
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+  } = await supabase.auth.getUser();
 
   // Not authenticated → redirect to login
-  if (!session) {
+  if (!user) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('redirect', pathname);
-    return NextResponse.redirect(loginUrl);
+    return redirectTo(loginUrl);
   }
 
-  // Fetch user profile to get role (RPC bypasses RLS; direct query is a fallback)
-  let role: string | undefined;
+  // The database row is the source of truth for the role (revoking it in user_profiles must be enough).
+  let profileRow: { role?: string; is_active?: boolean } | undefined;
   try {
     const { data: rpcData } = await supabase.rpc('get_my_profile');
-    if (Array.isArray(rpcData) && rpcData.length > 0) {
-      role = rpcData[0]?.role as string | undefined;
-    }
+    if (Array.isArray(rpcData) && rpcData.length > 0) profileRow = rpcData[0];
   } catch {
-    // ignore and fall back
+    // fall back to the direct read below
   }
 
-  if (!role) {
+  if (!profileRow) {
     const { data: profile } = await supabase
       .from('user_profiles')
-      .select('role')
-      .eq('id', session.user.id)
-      .single();
-    role = profile?.role as string | undefined;
+      .select('role, is_active')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (profile) profileRow = profile;
   }
 
-  // Fallback: only app_metadata (written by the server). user_metadata is user-editable
-  // (supabase.auth.updateUser) and must never grant a role.
-  const metaRole = session.user.app_metadata?.role || null;
+  // Only when there is NO profile row at all do we look at app_metadata (written by the server).
+  // user_metadata is editable by the user and must never grant a role.
+  const effectiveRole = profileRow ? profileRow.role : (user.app_metadata?.role ?? 'viewer');
+  const isActive = profileRow ? profileRow.is_active !== false : true;
 
-  const effectiveRole = role && role !== 'viewer' ? role : (metaRole ?? role ?? 'viewer');
-
-  const isAllowed = effectiveRole === 'admin' || effectiveRole === 'master_admin';
+  const isAllowed = isActive && (effectiveRole === 'admin' || effectiveRole === 'master_admin');
 
   if (!isAllowed) {
-    // Redirect unauthorized users to dashboard
-    return NextResponse.redirect(new URL('/', request.url));
+    // Redirect unauthorized (or deactivated) users to the dashboard
+    return redirectTo(new URL('/', request.url));
   }
 
   return response;

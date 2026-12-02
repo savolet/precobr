@@ -50,7 +50,7 @@ interface AuthContextValue {
   refreshProfile: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue>({} as AuthContextValue);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -67,24 +67,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   // Use a stable client reference — createClient() is already memoized
   const supabase = useMemo(() => createClient(), []);
-
-  /**
-   * Derive the best available role for a user.
-   * Priority: user_profiles.role (always trusted if profile exists) > session JWT metadata > 'viewer'
-   */
-  const _resolveRole = (profileData: UserProfile | null, sessionData: Session | null): AppRole => {
-    // If profile row exists, always trust its role — this is the admin-controlled source of truth
-    if (profileData?.role) {
-      return profileData.role;
-    }
-    // No profile row — fall back to session JWT metadata
-    // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
-    const metaRole = sessionData?.user?.app_metadata?.role;
-    if (metaRole === 'admin' || metaRole === 'analyst' || metaRole === 'master_admin') {
-      return metaRole as AppRole;
-    }
-    return 'viewer';
-  };
 
   const fetchProfile = useCallback(
     async (userId: string, currentSession?: Session | null) => {
@@ -133,7 +115,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const metaRole = sessionUser?.app_metadata?.role;
 
         const base = rpcRow ?? tableRow;
-        const finalRole = pickHighest(rpcRow?.role, tableRow?.role, metaRole);
+        // user_profiles.role is the source of truth: revoking it must be enough. app_metadata is only a fallback
+        // for accounts that have no profile row yet (it used to be able to RAISE a demoted user's role again).
+        const finalRole: AppRole = base?.role ? pickHighest(base.role) : pickHighest(metaRole);
 
         if (!base && !sessionUser) return;
 
@@ -146,16 +130,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           is_active: base?.is_active ?? true,
           region: base?.region ?? null,
         });
-
-        // Self-heal: the auth metadata says a higher role than the DB row -> sync the DB
-        const dbRole = rpcRow?.role ?? tableRow?.role;
-        if (base && rank(finalRole) > rank(dbRole) && rank(metaRole) === rank(finalRole)) {
-          try {
-            await supabase.rpc('sync_my_role_from_metadata');
-          } catch {
-            // best effort only
-          }
-        }
       } catch (err) {
         console.warn('[AuthContext] fetchProfile unexpected error:', err);
       }
@@ -167,14 +141,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // getSession sets the initial session state.
     // If a session already exists (e.g. returning from OAuth callback),
     // we set loading=false here so AppLayout never sees loading=false + session=null.
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchProfile(session.user.id, session).finally(() => setLoading(false));
-      }
-      // If no session, leave loading=true — onAuthStateChange will resolve it.
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          fetchProfile(session.user.id, session).finally(() => setLoading(false));
+        }
+        // If no session, leave loading=true — onAuthStateChange will resolve it.
+      })
+      .catch((err) => {
+        console.error('[AuthContext] getSession failed:', err);
+        setLoading(false);
+      });
 
     const {
       data: { subscription },
@@ -352,7 +332,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return user;
   };
 
-  const isEmailVerified = () => user?.email_confirmed_at !== null;
+  const isEmailVerified = () => !!user?.email_confirmed_at;
 
   const getUserProfile = async (): Promise<UserProfile | null> => {
     if (!user) return null;

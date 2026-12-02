@@ -13,7 +13,7 @@ export const imageHosts = [
     },
     {
         protocol: 'https',
-        hostname: 'images.pixabay.com',
+        hostname: 'cdn.pixabay.com',
     },
     {
         protocol: 'https',

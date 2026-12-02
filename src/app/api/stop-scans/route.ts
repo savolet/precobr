@@ -104,12 +104,14 @@ export async function POST(req: NextRequest) {
   }
 
   // 3. Release chains left in a "running" state
-  await userSupabase
+  const { error: chainsResetError } = await userSupabase
     .from('supermarket_chains')
     .update({ scan_status: 'error' })
     .eq('scan_status', 'running');
+  if (chainsResetError)
+    console.error('[api/stop-scans] chain status reset failed:', chainsResetError.message);
 
-  await userSupabase.from('audit_logs').insert({
+  const { error: auditError } = await userSupabase.from('audit_logs').insert({
     user_id: user.id,
     action: 'scans_stopped',
     entity_type: 'scan_run',
@@ -119,6 +121,7 @@ export async function POST(req: NextRequest) {
       triggered_by: callerEmail,
     },
   });
+  if (auditError) console.error('[api/stop-scans] audit log failed:', auditError.message);
 
   return NextResponse.json({
     ok: true,

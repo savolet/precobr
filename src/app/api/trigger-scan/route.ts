@@ -86,6 +86,7 @@ export async function POST() {
     return NextResponse.json({ ok: true, data });
   } catch (err) {
     console.error('[trigger-scan] fetch error:', err);
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+    console.error('[api/trigger-scan]', err);
+    return NextResponse.json({ error: 'Erro interno ao iniciar a varredura' }, { status: 500 });
   }
 }

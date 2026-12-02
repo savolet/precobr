@@ -1,71 +1,78 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { jsonFail, jsonOk, optionsResponse } from '@/lib/api/v1';
 
-export async function GET(request: NextRequest) {
+/**
+ * GET /api/v1/basket
+ * The basic basket (13 items) with the average and cheapest in-stock price per item across chains.
+ * Rebuilt on the real tables (cesta_basica_items + cesta_basica_chain_prices): the previous version selected columns
+ * and a history table that do not exist and always answered HTTP 500.
+ *
+ * total_cost is the sum of the per-item average UNIT prices (the same figure the app shows). It does NOT apply the
+ * DIEESE monthly quantities, so it is an index of the items, not the cost of a full DIEESE basket.
+ */
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const type = searchParams.get('type') || 'basica'; // basica | ampliada | essencial
-    const limit = Math.min(parseInt(searchParams.get('limit') || '12'), 52);
-
     const supabase = await createClient();
 
-    // Fetch basket items
-    const { data: items, error: itemsError } = await supabase
-      .from('cesta_basica_items')
-      .select(
-        'product_name, category, unit, quantity, avg_price, monthly_change, cheapest_chain, cheapest_price'
-      )
-      .eq('basket_type', type)
-      .order('category');
+    const [itemsRes, pricesRes, chainsRes] = await Promise.all([
+      supabase
+        .from('cesta_basica_items')
+        .select('id, name, category, unit, quantity, sort_order')
+        .order('sort_order', { ascending: true }),
+      supabase
+        .from('cesta_basica_chain_prices')
+        .select('item_id, chain_id, price, in_stock')
+        .eq('in_stock', true),
+      supabase.from('supermarket_chains').select('id, name, short_name'),
+    ]);
 
-    if (itemsError) {
-      return NextResponse.json({ error: itemsError.message }, { status: 500 });
+    if (itemsRes.error) return jsonFail('basket', itemsRes.error);
+    if (pricesRes.error) return jsonFail('basket', pricesRes.error);
+
+    const chainName = new Map((chainsRes.data ?? []).map((c) => [c.id, c.short_name || c.name]));
+    const byItem = new Map<string, { chain_id: string; price: number }[]>();
+    for (const p of pricesRes.data ?? []) {
+      const list = byItem.get(p.item_id) ?? [];
+      list.push({ chain_id: p.chain_id, price: Number(p.price) });
+      byItem.set(p.item_id, list);
     }
 
-    // Fetch basket monthly history
-    const { data: history, error: historyError } = await supabase
-      .from('cesta_basica_history')
-      .select('month_date, month_label, total_cost, monthly_change_pct, basket_type')
-      .eq('basket_type', type)
-      .order('month_date', { ascending: false })
-      .limit(limit);
+    const items = (itemsRes.data ?? []).map((item) => {
+      const prices = byItem.get(item.id) ?? [];
+      const avg = prices.length ? prices.reduce((s, p) => s + p.price, 0) / prices.length : null;
+      const cheapest = prices.length ? prices.reduce((a, b) => (b.price < a.price ? b : a)) : null;
+      return {
+        name: item.name,
+        category: item.category,
+        unit: item.unit,
+        quantity: item.quantity,
+        avg_price: avg === null ? null : Math.round(avg * 100) / 100,
+        cheapest_price: cheapest ? cheapest.price : null,
+        cheapest_chain: cheapest ? (chainName.get(cheapest.chain_id) ?? null) : null,
+        chains_with_price: prices.length,
+      };
+    });
 
-    const totalCost =
-      items?.reduce((sum, item) => {
-        return sum + (item.avg_price ?? 0) * (item.quantity ?? 1);
-      }, 0) ?? 0;
+    const totalCost = items.reduce((sum, i) => sum + (i.avg_price ?? 0), 0);
 
-    return NextResponse.json(
+    return jsonOk(
       {
         data: {
-          basket_type: type,
-          total_cost: parseFloat(totalCost.toFixed(2)),
-          items_count: items?.length ?? 0,
-          items: items ?? [],
-          history: historyError ? [] : (history ?? []),
+          basket_type: 'basica',
+          total_cost: Math.round(totalCost * 100) / 100,
+          total_cost_basis:
+            'soma dos preços médios unitários dos itens (sem as quantidades mensais do DIEESE)',
+          items_count: items.length,
+          items,
         },
       },
-      {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
-          'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
-        },
-      }
+      600
     );
-  } catch (_e: unknown) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  } catch (e: unknown) {
+    return jsonFail('basket', e);
   }
 }
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  });
+  return optionsResponse();
 }

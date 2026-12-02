@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 
 const BROWSER_HEADERS: Record<string, string> = {
   'User-Agent':
@@ -118,6 +120,79 @@ class BlockedError extends Error {
   }
 }
 
+// ── SSRF guard ────────────────────────────────────────────────────────────────
+// The probe fetches a URL typed by an admin. It must never reach the server's own network: loopback, private ranges,
+// link-local (cloud metadata at 169.254.169.254) and internal-looking names are refused, and every redirect hop is
+// re-validated (a public host can answer 302 -> http://169.254.169.254/...).
+const BLOCKED_HOST_SUFFIXES = [
+  '.local',
+  '.localhost',
+  '.internal',
+  '.lan',
+  '.home.arpa',
+  '.intranet',
+  '.corp',
+];
+
+function isPrivateAddress(ip: string): boolean {
+  const v = ip.toLowerCase();
+  if (isIP(v) === 6) {
+    if (v === '::1' || v === '::') return true;
+    if (/^(fc|fd|fe[89ab])/.test(v)) return true;
+    const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    return mapped ? isPrivateAddress(mapped[1]) : false;
+  }
+  const p = v.split('.').map(Number);
+  if (p.length !== 4 || p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = p;
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  );
+}
+
+async function assertPublicHost(hostname: string): Promise<void> {
+  const h = hostname.toLowerCase();
+  if (h === 'localhost' || BLOCKED_HOST_SUFFIXES.some((suffix) => h.endsWith(suffix))) {
+    throw new Error('Host não permitido');
+  }
+  if (isIP(h)) {
+    if (isPrivateAddress(h)) throw new Error('Endereço não permitido');
+    return;
+  }
+  const addresses = await lookup(h, { all: true });
+  if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address))) {
+    throw new Error('O host resolve para um endereço interno');
+  }
+}
+
+/** fetch() with redirects followed by hand (max 4 hops), validating the destination host at every hop. */
+async function safeFetch(url: string, init: RequestInit): Promise<Response> {
+  let current = url;
+  for (let hop = 0; hop <= 4; hop++) {
+    const parsed = new URL(current);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')
+      throw new Error('Protocolo não permitido');
+    await assertPublicHost(parsed.hostname);
+    const res = await fetch(current, { ...init, redirect: 'manual' });
+    const location = res.headers.get('location');
+    if (res.status >= 300 && res.status < 400 && location) {
+      current = new URL(location, current).toString();
+      continue;
+    }
+    return res;
+  }
+  throw new Error('Redirecionamentos demais');
+}
+
 interface FetchedPage {
   html: string;
   status: number;
@@ -130,11 +205,10 @@ async function fetchPage(
   headers: Record<string, string> = HTML_HEADERS
 ): Promise<FetchedPage> {
   const started = Date.now();
-  const res = await fetch(url, {
+  const res = await safeFetch(url, {
     headers,
     signal: AbortSignal.timeout(12000),
     cache: 'no-store',
-    redirect: 'follow',
   });
   if (isBlocked(res.status)) throw new BlockedError(res.status);
   const text = res.ok ? (await res.text()).slice(0, MAX_HTML_BYTES) : '';
@@ -307,7 +381,7 @@ async function validateMagento(
   try {
     const gql = `{ products(search: ${JSON.stringify(term)}, pageSize: 10) { items { name url_key url_suffix price_range { minimum_price { final_price { value } } } } } }`;
     const started = Date.now();
-    const res = await fetch(`https://${host}/graphql`, {
+    const res = await safeFetch(`https://${host}/graphql`, {
       method: 'POST',
       headers: { ...HTML_HEADERS, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ query: gql }),
@@ -824,6 +898,14 @@ export async function POST(request: NextRequest) {
   const host = toHost(String(body.storeUrl ?? ''));
   if (!chainId || !host || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host)) {
     return NextResponse.json({ error: 'URL da loja inválida' }, { status: 400 });
+  }
+  try {
+    await assertPublicHost(host);
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : 'URL da loja inválida' },
+      { status: 400 }
+    );
   }
   const term =
     String(body.term ?? '')
