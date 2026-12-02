@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { csvCell } from '@/lib/csv';
 import {
   FileDown,
   FileText,
@@ -141,10 +142,10 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
           prices.length > 0 ? prices.reduce((s, p) => s + p.price, 0) / prices.length : 0;
         lines.push('"=== KPIs REGIONAIS ==="');
         lines.push('"Métrica";"Valor"');
-        lines.push(`"Redes Monitoradas";"${chains.length}"`);
-        lines.push(`"Lojas Totais";"${totalStores}"`);
-        lines.push(`"Preço Médio Regional";"${avgPrice > 0 ? fmtBRL(avgPrice) : '—'}"`);
-        lines.push(`"Estados Selecionados";"${selectedStates.length}"`);
+        lines.push(`"Redes Monitoradas";${csvCell(chains.length)}`);
+        lines.push(`"Lojas Totais";${csvCell(totalStores)}`);
+        lines.push(`"Preço Médio Regional";${csvCell(avgPrice > 0 ? fmtBRL(avgPrice) : '—')}`);
+        lines.push(`"Estados Selecionados";${csvCell(selectedStates.length)}`);
         lines.push('');
       }
 
@@ -152,7 +153,7 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         lines.push('"=== REDES POR ESTADO ==="');
         lines.push('"Rede";"Estado";"Lojas"');
         chains.forEach((c) => {
-          lines.push(`"${c.name}";"${c.state}";"${c.stores ?? 0}"`);
+          lines.push(`${csvCell(c.name)};${csvCell(c.state)};${csvCell(c.stores ?? 0)}`);
         });
         lines.push('');
       }

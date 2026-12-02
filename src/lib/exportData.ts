@@ -1,6 +1,7 @@
 'use client';
 
 import type { DashboardKPIs } from './services/dbService';
+import { csvCell } from '@/lib/csv';
 import { salarioMinimoLabel } from '@/lib/constants';
 import { escapeHtml } from '@/lib/escapeHtml';
 
@@ -149,8 +150,8 @@ export function buildExportRowsFromLive(
 function rowsToCSV(rows: Record<string, string>[]): string {
   if (rows.length === 0) return '';
   const headers = Object.keys(rows[0]);
-  const headerLine = headers.map((h) => `"${h}"`).join(';');
-  const dataLines = rows.map((row) => headers.map((h) => `"${row[h] ?? ''}"`).join(';'));
+  const headerLine = headers.map((h) => `${csvCell(h)}`).join(';');
+  const dataLines = rows.map((row) => headers.map((h) => `${csvCell(row[h] ?? '')}`).join(';'));
   // Add BOM for Excel UTF-8 compatibility
   return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
 }
@@ -258,7 +259,7 @@ export function exportDashboardCSV(
   // Section 1: KPIs
   lines.push('"=== KPIs DO PAINEL ==="');
   lines.push('"Indicador";"Valor";"Status";"Dias de histórico";"Pares"');
-  lines.push(`"Média Nacional (R$)";"${kpis.avgPrice.toFixed(2)}";"";"";""`);
+  lines.push(`"Média Nacional (R$)";${csvCell(kpis.avgPrice.toFixed(2))};"";"";""`);
   const csvPct = (v: number | null) => (v === null ? 'Sem dados suficientes' : v.toFixed(2));
   const csvStatus = (v: number | null, partial: boolean, insufficient = false) =>
     insufficient
@@ -273,18 +274,18 @@ export function exportDashboardCSV(
     ? `Histórico insuficiente (${kpis.annualSpanDays ?? 0} dias)`
     : csvPct(kpis.annualInflation);
   lines.push(
-    `"Inflação Semanal (%)";"${csvPct(kpis.weeklyInflation)}";"${csvStatus(kpis.weeklyInflation, kpis.weeklyPartial)}";"${csvSpan(kpis.weeklySpanDays)}";"${kpis.weeklySamples}"`
+    `"Inflação Semanal (%)";${csvCell(csvPct(kpis.weeklyInflation))};${csvCell(csvStatus(kpis.weeklyInflation, kpis.weeklyPartial))};${csvCell(csvSpan(kpis.weeklySpanDays))};${csvCell(kpis.weeklySamples)}`
   );
   lines.push(
-    `"Inflação Mensal (%)";"${csvPct(kpis.monthlyInflation)}";"${csvStatus(kpis.monthlyInflation, kpis.monthlyPartial)}";"${csvSpan(kpis.monthlySpanDays)}";"${kpis.monthlySamples}"`
+    `"Inflação Mensal (%)";${csvCell(csvPct(kpis.monthlyInflation))};${csvCell(csvStatus(kpis.monthlyInflation, kpis.monthlyPartial))};${csvCell(csvSpan(kpis.monthlySpanDays))};${csvCell(kpis.monthlySamples)}`
   );
   lines.push(
-    `"Inflação Anual (%)";"${annualCsvValue}";"${csvStatus(kpis.annualInflation, kpis.annualPartial, kpis.annualInsufficient)}";"${csvSpan(kpis.annualSpanDays)}";"${kpis.annualSamples}"`
+    `"Inflação Anual (%)";${csvCell(annualCsvValue)};${csvCell(csvStatus(kpis.annualInflation, kpis.annualPartial, kpis.annualInsufficient))};${csvCell(csvSpan(kpis.annualSpanDays))};${csvCell(kpis.annualSamples)}`
   );
-  lines.push(`"Novos Produtos (semana)";"${kpis.newProductsThisWeek}";"";"";""`);
-  lines.push(`"Total de Produtos";"${kpis.totalProducts}";"";"";""`);
-  lines.push(`"Cadeias Ativas";"${kpis.activeChains}";"";"";""`);
-  lines.push(`"Total de Cadeias";"${kpis.totalChains}";"";"";""`);
+  lines.push(`"Novos Produtos (semana)";${csvCell(kpis.newProductsThisWeek)};"";"";""`);
+  lines.push(`"Total de Produtos";${csvCell(kpis.totalProducts)};"";"";""`);
+  lines.push(`"Cadeias Ativas";${csvCell(kpis.activeChains)};"";"";""`);
+  lines.push(`"Total de Cadeias";${csvCell(kpis.totalChains)};"";"";""`);
   lines.push('');
 
   // Section 2: Inflation Trends
@@ -548,7 +549,7 @@ export function exportCestaBasicaCSV(data: CestaBasicaExportData) {
 
   // Section 1: Basket prices per chain
   lines.push('"=== PREÇOS DA CESTA BÁSICA POR REDE ==="');
-  const chainHeaders = data.chains.map((c) => `"${c}"`).join(';');
+  const chainHeaders = data.chains.map((c) => `${csvCell(c)}`).join(';');
   lines.push(
     `"Produto";"Categoria";"Unidade";"Qtd";"Preço Médio (R$)";"Preço Mín (R$)";"Preço Máx (R$)";${chainHeaders}`
   );
@@ -567,7 +568,7 @@ export function exportCestaBasicaCSV(data: CestaBasicaExportData) {
 
   // Section 2: Salary impact
   lines.push('"=== IMPACTO SALARIAL DA CESTA BÁSICA ==="');
-  lines.push(`"Custo Médio da Cesta (R$)";"${data.avgBasketCost.toFixed(2)}"`);
+  lines.push(`"Custo Médio da Cesta (R$)";${csvCell(data.avgBasketCost.toFixed(2))}`);
   lines.push(`"Rede Mais Barata";"${data.cheapestChain} — R$ ${data.cheapestTotal.toFixed(2)}"`);
   lines.push('');
   lines.push(
@@ -579,7 +580,7 @@ export function exportCestaBasicaCSV(data: CestaBasicaExportData) {
     );
   });
   lines.push('');
-  lines.push(`"Gerado em";"${data.generatedAt}"`);
+  lines.push(`"Gerado em";${csvCell(data.generatedAt)}`);
 
   downloadFile(
     lines.join('\r\n'),
@@ -762,10 +763,12 @@ export function exportIbgeCSV(data: IbgeExportData) {
   lines.push('"=== DIVERGÊNCIAS METODOLÓGICAS ==="');
   lines.push('"Dimensão";"PrecoBR";"IBGE/IPCA";"Impacto"');
   data.methodology.forEach((m) => {
-    lines.push(`"${m.dimension}";"${m.precobr}";"${m.ibge}";"${m.impact}"`);
+    lines.push(
+      `${csvCell(m.dimension)};${csvCell(m.precobr)};${csvCell(m.ibge)};${csvCell(m.impact)}`
+    );
   });
   lines.push('');
-  lines.push(`"Gerado em";"${data.generatedAt}"`);
+  lines.push(`"Gerado em";${csvCell(data.generatedAt)}`);
 
   downloadFile(
     lines.join('\r\n'),

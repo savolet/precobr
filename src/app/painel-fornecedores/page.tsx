@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { csvCell } from '@/lib/csv';
 import AppLayout from '@/components/AppLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -554,7 +555,7 @@ export default function PainelFornecedoresPage() {
         p.maxPrice.toFixed(2),
         `${p.coverageCount}/${p.totalChains}`,
       ]
-        .map((c) => `"${String(c).replace(/"/g, '""')}"`)
+        .map((c) => `${csvCell(String(c).replace(/"/g, '""'))}`)
         .join(',')
     );
     const blob = new Blob([`\uFEFF${[header.join(','), ...lines].join('\n')}`], {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { csvCell } from '@/lib/csv';
 import Link from 'next/link';
 import {
   ArrowUpDown,
@@ -171,7 +172,7 @@ export default function TopMoversTable({
       (p.price_spread ?? 0).toFixed(2),
       p.product_status ?? 'active',
     ]);
-    const csv = [headers, ...rows].map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
+    const csv = [headers, ...rows].map((r) => r.map((c) => `${csvCell(c)}`).join(',')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

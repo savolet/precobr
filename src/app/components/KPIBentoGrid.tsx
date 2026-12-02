@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { csvCell } from '@/lib/csv';
 import KPICard from './KPICard';
 import { fetchDashboardKPIs, type DashboardKPIs } from '@/lib/services/dbService';
 import { Download } from 'lucide-react';
@@ -271,7 +272,7 @@ export default function KPIBentoGrid({
       ['Cadeias Ativas', String(data.activeChains), '', '', '', '', '', ''],
       ['Total de Cadeias', String(data.totalChains), '', '', '', '', '', ''],
     ];
-    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
+    const csv = rows.map((r) => r.map((c) => `${csvCell(c)}`).join(',')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

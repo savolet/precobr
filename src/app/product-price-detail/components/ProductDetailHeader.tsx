@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { csvCell } from '@/lib/csv';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -116,7 +117,7 @@ export default function ProductDetailHeader() {
         return;
       }
       const headers = Array.from(new Set(points.flatMap((p) => Object.keys(p))));
-      const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const cell = csvCell;
       const lines = [
         headers.map(cell).join(';'),
         ...points.map((p) => headers.map((h) => cell(p[h])).join(';')),

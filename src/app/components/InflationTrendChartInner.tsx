@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { csvCell } from '@/lib/csv';
 import {
   AreaChart,
   Area,
@@ -145,7 +146,7 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
         r.IPCA === null ? '' : (r.PrecoBR - r.IPCA).toFixed(2),
       ]),
     ];
-    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
+    const csv = rows.map((r) => r.map((c) => `${csvCell(c)}`).join(',')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

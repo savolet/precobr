@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { csvCell } from '@/lib/csv';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { createClient } from '@/lib/supabase/client';
 import { Loader2, TrendingUp, TrendingDown, Minus, Download } from 'lucide-react';
@@ -182,7 +183,7 @@ export default function ElasticityTable({
     const body = sorted
       .map(
         (r) =>
-          `"${r.productName}","${r.category}","${r.chainName}",${r.minPrice.toFixed(2)},${r.maxPrice.toFixed(2)},${r.avgPrice.toFixed(2)},${r.priceChange.toFixed(2)},${r.availability.toFixed(1)},${r.elasticityScore.toFixed(2)}`
+          `${csvCell(r.productName)},${csvCell(r.category)},${csvCell(r.chainName)},${r.minPrice.toFixed(2)},${r.maxPrice.toFixed(2)},${r.avgPrice.toFixed(2)},${r.priceChange.toFixed(2)},${r.availability.toFixed(1)},${r.elasticityScore.toFixed(2)}`
       )
       .join('\n');
     const blob = new Blob([BOM + header + body], { type: 'text/csv;charset=utf-8;' });

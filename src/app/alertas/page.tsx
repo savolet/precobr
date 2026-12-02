@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { csvCell } from '@/lib/csv';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import {
@@ -324,7 +325,7 @@ function AlertasContent() {
         escape(statusLabel(a)),
       ].join(',')
     );
-    const csv = BOM + [headers.map((h) => `"${h}"`).join(','), ...rows].join('\n');
+    const csv = BOM + [headers.map((h) => `${csvCell(h)}`).join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
