@@ -235,7 +235,16 @@ export default function PrevisaoPrecosPage() {
 
       // Build chart data for selected chain (or first chain)
       const targetChainId = selectedChainId === 'all' ? (results[0]?.chain_id ?? '') : selectedChainId;
-      buildChartData(data, results, targetChainId);
+      // buildChartData reads `scan_date`; the query returns `scanned_at` (passing raw rows made scan_date undefined).
+      buildChartData(
+        data.map((r) => ({
+          price: Number(r.price),
+          scan_date: r.scanned_at ? String(r.scanned_at).split('T')[0] : '',
+          chain_id: r.chain_id,
+        })),
+        results,
+        targetChainId
+      );
     } catch (e) {
       setError('Erro ao buscar dados. Tente novamente.');
       console.error(e);

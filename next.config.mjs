@@ -7,7 +7,9 @@ const nextConfig = {
   allowedDevOrigins: ['precobr1178.builtwithrocket.new', '*.builtwithrocket.new'],
 
   typescript: {
-    ignoreBuildErrors: true,
+    // Type errors now fail the build (was true; hid real bugs such as the previsao-precos chart crash).
+    // The tree is currently clean (tsc --noEmit = 0 errors).
+    ignoreBuildErrors: false,
   },
 
   eslint: {

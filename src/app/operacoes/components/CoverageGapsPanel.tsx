@@ -118,7 +118,9 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
 
       const chainCategoryActual: Record<string, Record<string, Set<string>>> = {};
       for (const cp of chainPrices) {
-        const cat = (cp.products as { category: string | null } | null)?.category ?? 'Outros';
+        // The join can come back as an object or a one-element array depending on the relation shape.
+        const prod = (Array.isArray(cp.products) ? cp.products[0] : cp.products) as { category: string | null } | null | undefined;
+        const cat = prod?.category ?? 'Outros';
         if (!chainCategoryActual[cp.chain_id]) chainCategoryActual[cp.chain_id] = {};
         if (!chainCategoryActual[cp.chain_id][cat]) chainCategoryActual[cp.chain_id][cat] = new Set();
         chainCategoryActual[cp.chain_id][cat].add(cp.product_id);

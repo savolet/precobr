@@ -1,8 +1,11 @@
 import { createBrowserClient } from '@supabase/ssr';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
-let client: ReturnType<typeof createBrowserClient> | null = null;
+// Explicit type: ReturnType<typeof createBrowserClient> collapsed to an untyped client, which made every
+// callback parameter (realtime payloads, .map/.filter on query results) an implicit any.
+let client: SupabaseClient | null = null;
 
-export function createClient() {
+export function createClient(): SupabaseClient {
   if (client) return client;
   client = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
