@@ -41,19 +41,22 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Check caller is admin via user_profiles
-    const { data: callerProfile, error: profileError } = await callerClient
-      .from('user_profiles')
-      .select('role')
-      .eq('id', callerUser.id)
-      .single();
-
-    if (profileError || !callerProfile || callerProfile.role !== 'admin') {
+    // Caller must be admin or master_admin (has_min_role reads the DB role; the old check accepted ONLY 'admin',
+    // which locked the Master Admin out once the last plain admin was removed).
+    const { data: isAdmin, error: roleError } = await callerClient.rpc('has_min_role', { min_role: 'admin' });
+    if (roleError || isAdmin !== true) {
       return new Response(JSON.stringify({ error: 'Forbidden: admin role required' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    const { data: isMaster } = await callerClient.rpc('has_min_role', { min_role: 'master_admin' });
+    const callerIsMaster = isMaster === true;
+    const jsonError = (message: string, status: number) =>
+      new Response(JSON.stringify({ error: message }), {
+        status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
 
     // Use service role client for admin operations
     const adminClient = createClient(
@@ -66,7 +69,13 @@ Deno.serve(async (req) => {
     const { action } = body;
 
     if (action === 'createUser') {
-      const { email, password, fullName, role } = body;
+      const { email, password, fullName } = body;
+      const ALLOWED_ROLES = ['viewer', 'analyst', 'admin', 'master_admin'];
+      const role: string = ALLOWED_ROLES.includes(body.role) ? body.role : 'viewer';
+      // Only the Master Admin may create admin / master_admin accounts.
+      if ((role === 'admin' || role === 'master_admin') && !callerIsMaster) {
+        return jsonError('Forbidden: apenas o Master Admin pode criar administradores', 403);
+      }
 
       if (!email || !password) {
         return new Response(JSON.stringify({ error: 'Email and password are required' }), {
@@ -82,7 +91,6 @@ Deno.serve(async (req) => {
         email_confirm: true,
         user_metadata: {
           full_name: fullName || '',
-          role: role || 'viewer',
         },
       });
 
@@ -99,7 +107,7 @@ Deno.serve(async (req) => {
           id: newUser.user.id,
           email,
           full_name: fullName || '',
-          role: role || 'viewer',
+          role,
           is_active: true,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
@@ -127,6 +135,29 @@ Deno.serve(async (req) => {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
+      }
+
+      // Look at the target first: protects privileged accounts and the scanner service user.
+      const { data: target } = await adminClient
+        .from('user_profiles')
+        .select('role, email')
+        .eq('id', userId)
+        .maybeSingle();
+      const scanEmail = (Deno.env.get('SCAN_USER_EMAIL') ?? '').toLowerCase();
+      if (target?.email && scanEmail && String(target.email).toLowerCase() === scanEmail) {
+        return jsonError('Esta é a conta de serviço das varreduras (SCAN_USER_EMAIL) e não pode ser excluída', 400);
+      }
+      if ((target?.role === 'admin' || target?.role === 'master_admin') && !callerIsMaster) {
+        return jsonError('Forbidden: apenas o Master Admin pode excluir administradores', 403);
+      }
+      if (target?.role === 'master_admin') {
+        const { count } = await adminClient
+          .from('user_profiles')
+          .select('id', { count: 'exact', head: true })
+          .eq('role', 'master_admin');
+        if ((count ?? 0) <= 1) {
+          return jsonError('Não é possível excluir o último Master Admin', 400);
+        }
       }
 
       // Delete from auth.users (cascades to user_profiles via FK)
