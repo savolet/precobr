@@ -32,7 +32,20 @@ const STATUS_LABEL: Record<ComparisonRow['status'], { text: string; cls: string 
   sem_dado_ibge: { text: 'IBGE ainda não publicou', cls: 'bg-muted text-muted-foreground' },
 };
 
-const MONTHS_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MONTHS_PT = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+];
 
 function monthLabel(iso: string): string {
   const [y, m] = iso.split('-');
@@ -62,7 +75,11 @@ export default function VariacaoIpcaSection() {
     try {
       const supabase = createClient();
       const [monthsQ, mapsQ] = await Promise.all([
-        supabase.from('ibge_ipca_monthly').select('month').eq('item_code', '0').order('month', { ascending: false }),
+        supabase
+          .from('ibge_ipca_monthly')
+          .select('month')
+          .eq('item_code', '0')
+          .order('month', { ascending: false }),
         supabase.from('ibge_item_map').select('ibge_code, ibge_name, status').order('ibge_name'),
       ]);
       if (monthsQ.error) throw new Error(monthsQ.error.message);
@@ -72,7 +89,7 @@ export default function VariacaoIpcaSection() {
       setMonths(available);
       setMaps((mapsQ.data as MapRow[] | null) ?? []);
 
-      const current = selected && available.includes(selected) ? selected : available[0] ?? null;
+      const current = selected && available.includes(selected) ? selected : (available[0] ?? null);
       setMonth(current);
       if (!current) {
         setRows([]);
@@ -111,16 +128,22 @@ export default function VariacaoIpcaSection() {
   const confirmedCount = maps.filter((m) => m.status === 'confirmed').length;
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="variacao-ipca-title">
+    <section
+      className="rounded-xl border border-border bg-card p-5"
+      aria-labelledby="variacao-ipca-title"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
             <TrendingUp size={18} className="text-primary" />
           </div>
           <div>
-            <h2 id="variacao-ipca-title" className="text-base font-bold text-foreground">Variação mensal vs IPCA</h2>
+            <h2 id="variacao-ipca-title" className="text-base font-bold text-foreground">
+              Variação mensal vs IPCA
+            </h2>
             <p className="text-xs text-muted-foreground">
-              Variação de preço do mesmo item, na mesma rede, comparada à variação do IPCA por subitem (IBGE, tabela 7060)
+              Variação de preço do mesmo item, na mesma rede, comparada à variação do IPCA por
+              subitem (IBGE, tabela 7060)
             </p>
           </div>
         </div>
@@ -133,7 +156,9 @@ export default function VariacaoIpcaSection() {
               className="text-xs border border-border rounded-lg bg-background px-2 py-1.5"
             >
               {months.map((m) => (
-                <option key={m} value={m}>{monthLabel(m)}</option>
+                <option key={m} value={m}>
+                  {monthLabel(m)}
+                </option>
               ))}
             </select>
           )}
@@ -149,17 +174,25 @@ export default function VariacaoIpcaSection() {
         </div>
       </div>
 
-      {error && <p role="alert" className="text-xs text-danger mb-3">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-danger mb-3">
+          {error}
+        </p>
+      )}
 
       {!loading && months.length === 0 && !error && (
         <p className="text-xs text-muted-foreground">
-          Ainda não há dados do IPCA no banco. A sincronização roda entre os dias 11 e 20 de cada mês.
+          Ainda não há dados do IPCA no banco. A sincronização roda entre os dias 11 e 20 de cada
+          mês.
         </p>
       )}
 
       {months.length > 0 && confirmedCount === 0 && !loading && (
         <p className="text-xs text-muted-foreground mb-3">
-          Nenhum item foi confirmado ainda. {isAdmin ? 'Confirme os mapeamentos abaixo para ver a comparação.' : 'Um administrador precisa confirmar os mapeamentos.'}
+          Nenhum item foi confirmado ainda.{' '}
+          {isAdmin
+            ? 'Confirme os mapeamentos abaixo para ver a comparação.'
+            : 'Um administrador precisa confirmar os mapeamentos.'}
         </p>
       )}
 
@@ -184,16 +217,30 @@ export default function VariacaoIpcaSection() {
                   <tr key={r.ibge_code} className="border-b border-border/60">
                     <td className="py-2 pr-3 text-foreground">{r.ibge_name}</td>
                     <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">
-                      {r.ibge_weight_pct === null ? '—' : `${r.ibge_weight_pct.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}%`}
+                      {r.ibge_weight_pct === null
+                        ? '—'
+                        : `${r.ibge_weight_pct.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}%`}
                     </td>
-                    <td className="py-2 pr-3 text-right tabular-nums font-medium text-foreground">{fmtPct(r.ibge_variation_pct)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums font-medium text-foreground">{fmtPct(r.our_variation_pct)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">{r.pairs} / {r.chains}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums font-medium text-foreground">
+                      {fmtPct(r.ibge_variation_pct)}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums font-medium text-foreground">
+                      {fmtPct(r.our_variation_pct)}
+                    </td>
                     <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">
-                      {r.avg_span_days === null ? '—' : `${r.avg_span_days.toLocaleString('pt-BR')} d`}
+                      {r.pairs} / {r.chains}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">
+                      {r.avg_span_days === null
+                        ? '—'
+                        : `${r.avg_span_days.toLocaleString('pt-BR')} d`}
                     </td>
                     <td className="py-2">
-                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${badge.cls}`}>{badge.text}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${badge.cls}`}
+                      >
+                        {badge.text}
+                      </span>
                     </td>
                   </tr>
                 );
@@ -204,9 +251,10 @@ export default function VariacaoIpcaSection() {
       )}
 
       <p className="mt-3 text-[11px] text-muted-foreground">
-        O IPCA mede um mês de referência completo com especificações próprias de produto; o PreçoBR usa só leituras do mesmo
-        item (EAN) na mesma rede, com no mínimo 20 pares de 3 redes. &quot;Janela parcial&quot; significa que o intervalo
-        observado é menor que 25 dias. O mapeamento é feito pelo nome do produto, não pela especificação do IBGE.
+        O IPCA mede um mês de referência completo com especificações próprias de produto; o PreçoBR
+        usa só leituras do mesmo item (EAN) na mesma rede, com no mínimo 20 pares de 3 redes.
+        &quot;Janela parcial&quot; significa que o intervalo observado é menor que 25 dias. O
+        mapeamento é feito pelo nome do produto, não pela especificação do IBGE.
       </p>
 
       {isAdmin && maps.length > 0 && (
@@ -222,7 +270,11 @@ export default function VariacaoIpcaSection() {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="text-muted-foreground mr-1">
-                    {m.status === 'confirmed' ? 'confirmado' : m.status === 'rejected' ? 'rejeitado' : 'proposto'}
+                    {m.status === 'confirmed'
+                      ? 'confirmado'
+                      : m.status === 'rejected'
+                        ? 'rejeitado'
+                        : 'proposto'}
                   </span>
                   <button
                     type="button"

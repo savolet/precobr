@@ -163,7 +163,12 @@ function LojasScrapersContent() {
   }, []);
 
   const dirtyIds = useMemo(
-    () => chains.filter((c) => original[c.id] && configs[c.id] && !sameConfig(configs[c.id], original[c.id])).map((c) => c.id),
+    () =>
+      chains
+        .filter(
+          (c) => original[c.id] && configs[c.id] && !sameConfig(configs[c.id], original[c.id])
+        )
+        .map((c) => c.id),
     [chains, configs, original]
   );
 
@@ -182,17 +187,26 @@ function LojasScrapersContent() {
     const q = search.trim().toLowerCase();
     return chains.filter((c) => {
       const cfg = configs[c.id];
-      if (q && !c.name.toLowerCase().includes(q) && !c.short_name.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q)) {
+      if (
+        q &&
+        !c.name.toLowerCase().includes(q) &&
+        !c.short_name.toLowerCase().includes(q) &&
+        !c.id.toLowerCase().includes(q)
+      ) {
         return false;
       }
       if (filter === 'configured') return isConfigured(cfg);
       if (filter === 'missing') return !isConfigured(cfg);
-      if (filter === 'failing') return cfg?.last_test_status === 'blocked' || cfg?.last_test_status === 'error';
+      if (filter === 'failing')
+        return cfg?.last_test_status === 'blocked' || cfg?.last_test_status === 'error';
       return true;
     });
   }, [chains, configs, search, filter]);
 
-  const selectedIds = useMemo(() => chains.filter((c) => selected.has(c.id)).map((c) => c.id), [chains, selected]);
+  const selectedIds = useMemo(
+    () => chains.filter((c) => selected.has(c.id)).map((c) => c.id),
+    [chains, selected]
+  );
   const selectedTestable = useMemo(
     () => selectedIds.filter((id) => isConfigured(configs[id])),
     [selectedIds, configs]
@@ -258,7 +272,9 @@ function LojasScrapersContent() {
     }
     if (Object.keys(patch).length === 0) return;
     bulkUpdate(patch);
-    setBulkNotice(`Valores aplicados a ${selectedIds.length} rede(s). Clique em Salvar para confirmar.`);
+    setBulkNotice(
+      `Valores aplicados a ${selectedIds.length} rede(s). Clique em Salvar para confirmar.`
+    );
     setBulkDelay('');
     setBulkLimit('');
     setTimeout(() => setBulkNotice(null), 4000);
@@ -345,7 +361,11 @@ function LojasScrapersContent() {
     // make sure the row exists before the API persists the test result
     if (dirtyIds.includes(chainId)) {
       const res = await saveChainStoreConfigs([cfg]);
-      if (res.ok) setOriginal((prev) => ({ ...prev, [chainId]: JSON.parse(JSON.stringify(cfg)) as ChainStoreConfig }));
+      if (res.ok)
+        setOriginal((prev) => ({
+          ...prev,
+          [chainId]: JSON.parse(JSON.stringify(cfg)) as ChainStoreConfig,
+        }));
     }
     const result = await testChainStoreConfig(
       chainId,
@@ -382,7 +402,9 @@ function LojasScrapersContent() {
 
   async function testAllConfigured() {
     setTestingAll(true);
-    const ids = chains.filter((c) => isConfigured(configs[c.id]) && configs[c.id].is_active).map((c) => c.id);
+    const ids = chains
+      .filter((c) => isConfigured(configs[c.id]) && configs[c.id].is_active)
+      .map((c) => c.id);
     const PARALLEL = 4;
     for (let i = 0; i < ids.length; i += PARALLEL) {
       await Promise.all(ids.slice(i, i + PARALLEL).map((id) => runTest(id)));
@@ -429,8 +451,8 @@ function LojasScrapersContent() {
             <h1 className="page-title">Lojas e Scrapers por Rede</h1>
           </div>
           <p className="text-sm text-muted-foreground max-w-2xl">
-            Defina o endereço da loja online e o tipo de scraper de cada rede. As varreduras diária e semanal usam
-            estas configurações para buscar preços diretamente nas lojas.
+            Defina o endereço da loja online e o tipo de scraper de cada rede. As varreduras diária
+            e semanal usam estas configurações para buscar preços diretamente nas lojas.
           </p>
         </div>
         <div className="flex items-end gap-2 flex-wrap">
@@ -469,7 +491,8 @@ function LojasScrapersContent() {
 
       {saved && (
         <div className="card p-3 flex items-center gap-2 text-success text-sm">
-          <CheckCircle2 size={16} /> Configurações salvas. A próxima varredura já usará os novos endereços.
+          <CheckCircle2 size={16} /> Configurações salvas. A próxima varredura já usará os novos
+          endereços.
         </div>
       )}
       {saveError && (
@@ -529,7 +552,11 @@ function LojasScrapersContent() {
               disabled={!!bulkProgress || selectedTestable.length === 0}
               className="btn-secondary inline-flex items-center gap-2 text-sm disabled:opacity-50"
             >
-              {bulkProgress ? <Loader2 size={14} className="animate-spin" /> : <PlugZap size={14} />}
+              {bulkProgress ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <PlugZap size={14} />
+              )}
               Validar selecionadas ({selectedTestable.length})
             </button>
             <div className="flex items-end gap-2">
@@ -608,7 +635,10 @@ function LojasScrapersContent() {
             ))}
           </div>
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               type="text"
               value={search}
@@ -682,216 +712,260 @@ function LojasScrapersContent() {
                 const isTesting = !!testing[chain.id];
                 const hasUrl = !!cfg.store_url?.trim();
                 const statusCls =
-                  cfg.last_test_status === 'ok' ?'text-success'
-                    : cfg.last_test_status === 'blocked' ?'text-warning'
-                      : cfg.last_test_status === 'error' ?'text-danger' :'text-muted-foreground';
+                  cfg.last_test_status === 'ok'
+                    ? 'text-success'
+                    : cfg.last_test_status === 'blocked'
+                      ? 'text-warning'
+                      : cfg.last_test_status === 'error'
+                        ? 'text-danger'
+                        : 'text-muted-foreground';
                 const statusLabel =
-                  cfg.last_test_status === 'ok' ?'OK'
-                    : cfg.last_test_status === 'blocked' ?'Bloqueada'
-                      : cfg.last_test_status === 'error' ?'Erro' :'Não testada';
+                  cfg.last_test_status === 'ok'
+                    ? 'OK'
+                    : cfg.last_test_status === 'blocked'
+                      ? 'Bloqueada'
+                      : cfg.last_test_status === 'error'
+                        ? 'Erro'
+                        : 'Não testada';
                 return (
                   <React.Fragment key={chain.id}>
-                  <tr
-                    className={`border-t border-border ${dirty ? 'bg-primary/5' : ''} ${
-                      selected.has(chain.id) ? 'bg-primary/10' : ''
-                    }`}
-                  >
-                    <td className="px-4 py-3">
-                      <input
-                        type="checkbox"
-                        checked={selected.has(chain.id)}
-                        onChange={() => toggleOne(chain.id)}
-                        className="w-4 h-4 accent-primary"
-                        aria-label={`Selecionar ${chain.short_name}`}
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: chain.color }}
-                        />
-                        <div className="min-w-0">
-                          <div className="font-medium text-foreground truncate">{chain.short_name}</div>
-                          <div className="text-xs text-muted-foreground truncate">{chain.name}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
+                    <tr
+                      className={`border-t border-border ${dirty ? 'bg-primary/5' : ''} ${
+                        selected.has(chain.id) ? 'bg-primary/10' : ''
+                      }`}
+                    >
+                      <td className="px-4 py-3">
                         <input
-                          type="text"
-                          value={cfg.store_url ?? ''}
-                          onChange={(e) => update(chain.id, { store_url: e.target.value })}
-                          placeholder="www.exemplo.com.br"
-                          className="input-base py-1.5 text-sm"
-                          aria-label={`URL da loja ${chain.short_name}`}
+                          type="checkbox"
+                          checked={selected.has(chain.id)}
+                          onChange={() => toggleOne(chain.id)}
+                          className="w-4 h-4 accent-primary"
+                          aria-label={`Selecionar ${chain.short_name}`}
                         />
-                        {hasUrl && (
-                          <a
-                            href={`https://${cfg.store_url!.trim().replace(/^https?:\/\//i, '')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1.5 text-muted-foreground hover:text-primary"
-                            aria-label="Abrir loja"
-                          >
-                            <ExternalLink size={14} />
-                          </a>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <select
-                        value={cfg.scraper_type}
-                        onChange={(e) => update(chain.id, { scraper_type: e.target.value as ScraperType })}
-                        className="input-base py-1.5 text-sm"
-                        aria-label={`Scraper ${chain.short_name}`}
-                      >
-                        {(Object.keys(SCRAPER_LABELS) as ScraperType[]).map((k) => (
-                          <option key={k} value={k}>
-                            {SCRAPER_LABELS[k]}
-                          </option>
-                        ))}
-                      </select>
-                      {OPTION_SCRAPERS.includes(cfg.scraper_type) && (
-                        <button
-                          type="button"
-                          onClick={() => setExpanded((p) => ({ ...p, [chain.id]: !p[chain.id] }))}
-                          className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                        >
-                          {expanded[chain.id] ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                          Opções do parser
-                        </button>
-                      )}
-                      {OPTION_SCRAPERS.includes(cfg.scraper_type) && expanded[chain.id] && (
-                        <div className="mt-2 space-y-1.5 min-w-[260px]">
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
+                            style={{ backgroundColor: chain.color }}
+                          />
+                          <div className="min-w-0">
+                            <div className="font-medium text-foreground truncate">
+                              {chain.short_name}
+                            </div>
+                            <div className="text-xs text-muted-foreground truncate">
+                              {chain.name}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
                           <input
                             type="text"
-                            value={cfg.scraper_options?.search_path ?? ''}
-                            onChange={(e) => updateOption(chain.id, 'search_path', e.target.value)}
-                            placeholder="Caminho de busca, ex.: /busca?q={q}"
-                            className="input-base py-1 text-xs font-mono"
-                            aria-label="Caminho de busca"
+                            value={cfg.store_url ?? ''}
+                            onChange={(e) => update(chain.id, { store_url: e.target.value })}
+                            placeholder="www.exemplo.com.br"
+                            className="input-base py-1.5 text-sm"
+                            aria-label={`URL da loja ${chain.short_name}`}
                           />
-                          {REGEX_SCRAPERS.includes(cfg.scraper_type) && (
-                            <>
-                              <input
-                                type="text"
-                                value={cfg.scraper_options?.item_regex ?? ''}
-                                onChange={(e) => updateOption(chain.id, 'item_regex', e.target.value)}
-                                placeholder="Regex do bloco do produto (opcional)"
-                                className="input-base py-1 text-xs font-mono"
-                                aria-label="Regex do bloco do produto"
-                              />
-                              <input
-                                type="text"
-                                value={cfg.scraper_options?.name_regex ?? ''}
-                                onChange={(e) => updateOption(chain.id, 'name_regex', e.target.value)}
-                                placeholder='Regex do nome, ex.: class="name">([^<]+)<'
-                                className="input-base py-1 text-xs font-mono"
-                                aria-label="Regex do nome"
-                              />
-                              <input
-                                type="text"
-                                value={cfg.scraper_options?.price_regex ?? ''}
-                                onChange={(e) => updateOption(chain.id, 'price_regex', e.target.value)}
-                                placeholder="Regex do preço, ex.: R\$\s*([\d.,]+)"
-                                className="input-base py-1 text-xs font-mono"
-                                aria-label="Regex do preço"
-                              />
-                              <input
-                                type="text"
-                                value={cfg.scraper_options?.link_regex ?? ''}
-                                onChange={(e) => updateOption(chain.id, 'link_regex', e.target.value)}
-                                placeholder='Regex do link (opcional), ex.: href="([^"]+)"'
-                                className="input-base py-1 text-xs font-mono"
-                                aria-label="Regex do link"
-                              />
-                            </>
+                          {hasUrl && (
+                            <a
+                              href={`https://${cfg.store_url!.trim().replace(/^https?:\/\//i, '')}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-1.5 text-muted-foreground hover:text-primary"
+                              aria-label="Abrir loja"
+                            >
+                              <ExternalLink size={14} />
+                            </a>
                           )}
                         </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <input
-                        type="number"
-                        min={0}
-                        max={10000}
-                        step={50}
-                        value={cfg.request_delay_ms}
-                        onChange={(e) =>
-                          update(chain.id, {
-                            request_delay_ms: Math.min(10000, Math.max(0, Number(e.target.value) || 0)),
-                          })
-                        }
-                        className="input-base py-1.5 text-sm !w-24"
-                        aria-label="Atraso entre requisições"
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <input
-                        type="number"
-                        min={1}
-                        max={1000}
-                        value={cfg.max_requests}
-                        onChange={(e) =>
-                          update(chain.id, {
-                            max_requests: Math.min(1000, Math.max(1, Number(e.target.value) || 1)),
-                          })
-                        }
-                        className="input-base py-1.5 text-sm !w-20"
-                        aria-label="Máximo de requisições"
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <input
-                        type="checkbox"
-                        checked={cfg.is_active}
-                        onChange={(e) => update(chain.id, { is_active: e.target.checked })}
-                        className="w-4 h-4 accent-primary"
-                        aria-label={`Ativar scraper ${chain.short_name}`}
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className={`text-xs font-medium ${statusCls}`}>{statusLabel}</div>
-                      {cfg.last_test_message && (
-                        <div
-                          className="text-xs text-muted-foreground max-w-[220px] truncate"
-                          title={cfg.last_test_message}
+                      </td>
+                      <td className="px-4 py-3">
+                        <select
+                          value={cfg.scraper_type}
+                          onChange={(e) =>
+                            update(chain.id, { scraper_type: e.target.value as ScraperType })
+                          }
+                          className="input-base py-1.5 text-sm"
+                          aria-label={`Scraper ${chain.short_name}`}
                         >
-                          {cfg.last_test_message}
-                        </div>
-                      )}
-                      {details[chain.id] && (
+                          {(Object.keys(SCRAPER_LABELS) as ScraperType[]).map((k) => (
+                            <option key={k} value={k}>
+                              {SCRAPER_LABELS[k]}
+                            </option>
+                          ))}
+                        </select>
+                        {OPTION_SCRAPERS.includes(cfg.scraper_type) && (
+                          <button
+                            type="button"
+                            onClick={() => setExpanded((p) => ({ ...p, [chain.id]: !p[chain.id] }))}
+                            className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                          >
+                            {expanded[chain.id] ? (
+                              <ChevronUp size={12} />
+                            ) : (
+                              <ChevronDown size={12} />
+                            )}
+                            Opções do parser
+                          </button>
+                        )}
+                        {OPTION_SCRAPERS.includes(cfg.scraper_type) && expanded[chain.id] && (
+                          <div className="mt-2 space-y-1.5 min-w-[260px]">
+                            <input
+                              type="text"
+                              value={cfg.scraper_options?.search_path ?? ''}
+                              onChange={(e) =>
+                                updateOption(chain.id, 'search_path', e.target.value)
+                              }
+                              placeholder="Caminho de busca, ex.: /busca?q={q}"
+                              className="input-base py-1 text-xs font-mono"
+                              aria-label="Caminho de busca"
+                            />
+                            {REGEX_SCRAPERS.includes(cfg.scraper_type) && (
+                              <>
+                                <input
+                                  type="text"
+                                  value={cfg.scraper_options?.item_regex ?? ''}
+                                  onChange={(e) =>
+                                    updateOption(chain.id, 'item_regex', e.target.value)
+                                  }
+                                  placeholder="Regex do bloco do produto (opcional)"
+                                  className="input-base py-1 text-xs font-mono"
+                                  aria-label="Regex do bloco do produto"
+                                />
+                                <input
+                                  type="text"
+                                  value={cfg.scraper_options?.name_regex ?? ''}
+                                  onChange={(e) =>
+                                    updateOption(chain.id, 'name_regex', e.target.value)
+                                  }
+                                  placeholder='Regex do nome, ex.: class="name">([^<]+)<'
+                                  className="input-base py-1 text-xs font-mono"
+                                  aria-label="Regex do nome"
+                                />
+                                <input
+                                  type="text"
+                                  value={cfg.scraper_options?.price_regex ?? ''}
+                                  onChange={(e) =>
+                                    updateOption(chain.id, 'price_regex', e.target.value)
+                                  }
+                                  placeholder="Regex do preço, ex.: R\$\s*([\d.,]+)"
+                                  className="input-base py-1 text-xs font-mono"
+                                  aria-label="Regex do preço"
+                                />
+                                <input
+                                  type="text"
+                                  value={cfg.scraper_options?.link_regex ?? ''}
+                                  onChange={(e) =>
+                                    updateOption(chain.id, 'link_regex', e.target.value)
+                                  }
+                                  placeholder='Regex do link (opcional), ex.: href="([^"]+)"'
+                                  className="input-base py-1 text-xs font-mono"
+                                  aria-label="Regex do link"
+                                />
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <input
+                          type="number"
+                          min={0}
+                          max={10000}
+                          step={50}
+                          value={cfg.request_delay_ms}
+                          onChange={(e) =>
+                            update(chain.id, {
+                              request_delay_ms: Math.min(
+                                10000,
+                                Math.max(0, Number(e.target.value) || 0)
+                              ),
+                            })
+                          }
+                          className="input-base py-1.5 text-sm !w-24"
+                          aria-label="Atraso entre requisições"
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <input
+                          type="number"
+                          min={1}
+                          max={1000}
+                          value={cfg.max_requests}
+                          onChange={(e) =>
+                            update(chain.id, {
+                              max_requests: Math.min(
+                                1000,
+                                Math.max(1, Number(e.target.value) || 1)
+                              ),
+                            })
+                          }
+                          className="input-base py-1.5 text-sm !w-20"
+                          aria-label="Máximo de requisições"
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={cfg.is_active}
+                          onChange={(e) => update(chain.id, { is_active: e.target.checked })}
+                          className="w-4 h-4 accent-primary"
+                          aria-label={`Ativar scraper ${chain.short_name}`}
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className={`text-xs font-medium ${statusCls}`}>{statusLabel}</div>
+                        {cfg.last_test_message && (
+                          <div
+                            className="text-xs text-muted-foreground max-w-[220px] truncate"
+                            title={cfg.last_test_message}
+                          >
+                            {cfg.last_test_message}
+                          </div>
+                        )}
+                        {details[chain.id] && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailsOpen((p) => ({ ...p, [chain.id]: !p[chain.id] }))
+                            }
+                            className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                          >
+                            {detailsOpen[chain.id] ? (
+                              <ChevronUp size={12} />
+                            ) : (
+                              <ChevronDown size={12} />
+                            )}
+                            Diagnóstico
+                          </button>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
                         <button
                           type="button"
-                          onClick={() => setDetailsOpen((p) => ({ ...p, [chain.id]: !p[chain.id] }))}
-                          className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                          onClick={() => runTest(chain.id)}
+                          disabled={!hasUrl || isTesting || cfg.scraper_type === 'none'}
+                          className="btn-secondary inline-flex items-center gap-1.5 text-xs disabled:opacity-50"
                         >
-                          {detailsOpen[chain.id] ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                          Diagnóstico
+                          {isTesting ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <PlugZap size={13} />
+                          )}
+                          Validar
                         </button>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => runTest(chain.id)}
-                        disabled={!hasUrl || isTesting || cfg.scraper_type === 'none'}
-                        className="btn-secondary inline-flex items-center gap-1.5 text-xs disabled:opacity-50"
-                      >
-                        {isTesting ? <Loader2 size={13} className="animate-spin" /> : <PlugZap size={13} />}
-                        Validar
-                      </button>
-                    </td>
-                  </tr>
-                  {details[chain.id] && detailsOpen[chain.id] && (
-                    <tr className="border-t border-border bg-muted/20">
-                      <td colSpan={9} className="px-6 py-4">
-                        <ValidationDetails data={details[chain.id]} />
                       </td>
                     </tr>
-                  )}
+                    {details[chain.id] && detailsOpen[chain.id] && (
+                      <tr className="border-t border-border bg-muted/20">
+                        <td colSpan={9} className="px-6 py-4">
+                          <ValidationDetails data={details[chain.id]} />
+                        </td>
+                      </tr>
+                    )}
                   </React.Fragment>
                 );
               })}
@@ -901,11 +975,11 @@ function LojasScrapersContent() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Redes sem URL ou com scraper &quot;Sem scraper&quot; aparecem como &quot;sem dados&quot; nas varreduras —
-        nenhum preço simulado é gerado. A validação executa os seletores/regex reais do parser escolhido (VTEX,
-        Magento, regex ou específico da rede) contra a URL da loja usando o termo de validação, e mostra qual regex
-        ou seletor falhou, com amostra dos produtos extraídos. Lojas que bloqueiam acesso automatizado aparecem como
-        &quot;Bloqueada&quot;.
+        Redes sem URL ou com scraper &quot;Sem scraper&quot; aparecem como &quot;sem dados&quot; nas
+        varreduras — nenhum preço simulado é gerado. A validação executa os seletores/regex reais do
+        parser escolhido (VTEX, Magento, regex ou específico da rede) contra a URL da loja usando o
+        termo de validação, e mostra qual regex ou seletor falhou, com amostra dos produtos
+        extraídos. Lojas que bloqueiam acesso automatizado aparecem como &quot;Bloqueada&quot;.
       </p>
     </div>
   );
@@ -933,7 +1007,10 @@ function ValidationDetails({ data }: { data: StoreTestDetails }) {
       </div>
       <ul className="space-y-1">
         {data.checks.map((c, i) => (
-          <li key={`${c.label}-${i}`} className={`flex items-start gap-2 text-xs ${levelCls(c.level)}`}>
+          <li
+            key={`${c.label}-${i}`}
+            className={`flex items-start gap-2 text-xs ${levelCls(c.level)}`}
+          >
             <span className="mt-0.5 flex-shrink-0">{levelIcon(c.level)}</span>
             <span>
               <span className="font-medium">{c.label}:</span>{' '}
@@ -956,8 +1033,13 @@ function ValidationDetails({ data }: { data: StoreTestDetails }) {
               {data.samples.map((s, i) => (
                 <tr key={`${s.name}-${i}`} className="border-t border-border">
                   <td className="py-1 pr-4 text-foreground">{s.name}</td>
-                  <td className="py-1 pr-4 text-foreground whitespace-nowrap">R$ {s.price.toFixed(2).replace('.', ',')}</td>
-                  <td className="py-1 text-muted-foreground font-mono truncate max-w-[280px]" title={s.url}>
+                  <td className="py-1 pr-4 text-foreground whitespace-nowrap">
+                    R$ {s.price.toFixed(2).replace('.', ',')}
+                  </td>
+                  <td
+                    className="py-1 text-muted-foreground font-mono truncate max-w-[280px]"
+                    title={s.url}
+                  >
                     {s.url}
                   </td>
                 </tr>

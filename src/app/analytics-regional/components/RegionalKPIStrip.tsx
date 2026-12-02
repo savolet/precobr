@@ -52,9 +52,8 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
       const prices = priceRows.filter((p) => chainIds.has(p.chain_id));
 
       const totalStores = chains.reduce((s, c) => s + (c.stores ?? 0), 0);
-      const avgPrice = prices.length > 0
-        ? prices.reduce((s, p) => s + Number(p.price), 0) / prices.length
-        : 0;
+      const avgPrice =
+        prices.length > 0 ? prices.reduce((s, p) => s + Number(p.price), 0) / prices.length : 0;
 
       // Price spread: max avg - min avg per chain
       const byChain: Record<string, number[]> = {};
@@ -62,10 +61,10 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
         if (!byChain[p.chain_id]) byChain[p.chain_id] = [];
         byChain[p.chain_id].push(Number(p.price));
       }
-      const chainAvgs = Object.values(byChain).map((arr) => arr.reduce((s, v) => s + v, 0) / arr.length);
-      const spread = chainAvgs.length > 1
-        ? Math.max(...chainAvgs) - Math.min(...chainAvgs)
-        : 0;
+      const chainAvgs = Object.values(byChain).map(
+        (arr) => arr.reduce((s, v) => s + v, 0) / arr.length
+      );
+      const spread = chainAvgs.length > 1 ? Math.max(...chainAvgs) - Math.min(...chainAvgs) : 0;
 
       setKpis([
         {
@@ -104,7 +103,9 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
     }
   }, [selectedStates, refreshKey]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   if (loading) {
     return (
@@ -128,9 +129,7 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
               <p className="text-2xl font-bold text-foreground mt-1 tabular-nums">{kpi.value}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{kpi.sub}</p>
             </div>
-            <div className={`p-2 rounded-lg bg-muted ${kpi.color}`}>
-              {kpi.icon}
-            </div>
+            <div className={`p-2 rounded-lg bg-muted ${kpi.color}`}>{kpi.icon}</div>
           </div>
         </div>
       ))}

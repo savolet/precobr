@@ -132,11 +132,13 @@ export function InflationBadge({ pct, label }: InflationBadgeProps) {
         isUp
           ? 'bg-danger/10 text-danger'
           : isDown
-          ? 'bg-success/10 text-success' :'bg-muted text-muted-foreground'
+            ? 'bg-success/10 text-success'
+            : 'bg-muted text-muted-foreground'
       }`}
     >
       {isUp ? <TrendingUp size={10} /> : isDown ? <TrendingDown size={10} /> : <Minus size={10} />}
-      {pct > 0 ? '+' : ''}{pct.toFixed(2)}% {label}
+      {pct > 0 ? '+' : ''}
+      {pct.toFixed(2)}% {label}
     </span>
   );
 }

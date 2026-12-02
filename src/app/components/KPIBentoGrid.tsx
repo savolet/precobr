@@ -11,7 +11,8 @@ import { type SupabaseErrorKind } from '@/lib/supabaseValidation';
 import { formatKpiValue, staleLabel } from '@/lib/inflationKpiLogic';
 
 function buildKpiData(kpis: DashboardKPIs) {
-  const staleNote = kpis.kpiIsStale && kpis.kpiComputedAt ? ` · ${staleLabel(kpis.kpiComputedAt)}` : '';
+  const staleNote =
+    kpis.kpiIsStale && kpis.kpiComputedAt ? ` · ${staleLabel(kpis.kpiComputedAt)}` : '';
   const fmt = (v: number | null) => formatKpiValue({ value: v, spanDays: null, partial: false });
   const fmtAnnual = () =>
     formatKpiValue({
@@ -27,7 +28,8 @@ function buildKpiData(kpis: DashboardKPIs) {
     v: number | null,
     danger: number,
     warn: number,
-    okLevel: 'success' | 'neutral' = 'success' ):'danger' | 'warning' | 'success' | 'neutral' =>
+    okLevel: 'success' | 'neutral' = 'success'
+  ): 'danger' | 'warning' | 'success' | 'neutral' =>
     v === null ? 'neutral' : v > danger ? 'danger' : v > warn ? 'warning' : okLevel;
   const trendOf = (v: number | null): 'up' | 'down' => ((v ?? 0) >= 0 ? 'up' : 'down');
 
@@ -53,7 +55,8 @@ function buildKpiData(kpis: DashboardKPIs) {
       value: fmt(kpis.weeklyInflation),
       rawValue: kpis.weeklyInflation ?? 0,
       change: fmtDelta(kpis.weeklyInflationDelta),
-      changePeriod: kpis.weeklyInflationDelta === null ? 'sem período anterior' : 'vs semana passada',
+      changePeriod:
+        kpis.weeklyInflationDelta === null ? 'sem período anterior' : 'vs semana passada',
       trend: trendOf(kpis.weeklyInflation),
       severity: sev(kpis.weeklyInflation, 2, 0),
       hero: false,
@@ -68,7 +71,8 @@ function buildKpiData(kpis: DashboardKPIs) {
       value: fmt(kpis.monthlyInflation),
       rawValue: kpis.monthlyInflation ?? 0,
       change: fmtDelta(kpis.monthlyInflationDelta),
-      changePeriod: kpis.monthlyInflationDelta === null ? 'sem período anterior' : 'vs mês anterior',
+      changePeriod:
+        kpis.monthlyInflationDelta === null ? 'sem período anterior' : 'vs mês anterior',
       trend: trendOf(kpis.monthlyInflation),
       severity: sev(kpis.monthlyInflation, 5, 0),
       hero: false,
@@ -114,7 +118,11 @@ function buildKpiData(kpis: DashboardKPIs) {
       change: kpis.activeChains - kpis.totalChains,
       changePeriod: kpis.failedChain ? `${kpis.failedChain} com erro` : 'Todas operacionais',
       trend: (kpis.activeChains < kpis.totalChains ? 'down' : 'up') as 'up' | 'down',
-      severity: (kpis.activeChains < kpis.totalChains ? 'warning' : 'success') as 'danger' | 'warning' | 'success' | 'neutral',
+      severity: (kpis.activeChains < kpis.totalChains ? 'warning' : 'success') as
+        | 'danger'
+        | 'warning'
+        | 'success'
+        | 'neutral',
       hero: false,
       icon: 'chains',
       footnote: kpis.failedChain ? `${kpis.failedChain}: falha na varredura` : 'Todas as redes OK',
@@ -150,7 +158,15 @@ const FALLBACK_KPIS: DashboardKPIs = {
   failedChain: null,
 };
 
-export default function KPIBentoGrid({ refreshKey, visibleKpis, region }: { refreshKey?: number; visibleKpis?: string[]; region?: string | null }) {
+export default function KPIBentoGrid({
+  refreshKey,
+  visibleKpis,
+  region,
+}: {
+  refreshKey?: number;
+  visibleKpis?: string[];
+  region?: string | null;
+}) {
   const [kpis, setKpis] = useState<DashboardKPIs | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorKind, setErrorKind] = useState<SupabaseErrorKind | null>(null);
@@ -190,14 +206,65 @@ export default function KPIBentoGrid({ refreshKey, visibleKpis, region }: { refr
       ? `Histórico insuficiente (${data.annualSpanDays ?? 0} dias)`
       : pct(data.annualInflation);
     const status = (value: number | null, partial: boolean, insufficient = false) =>
-      insufficient ? 'Histórico insuficiente' : value === null ? 'Sem dados suficientes' : partial ? 'Parcial' : 'Normal';
+      insufficient
+        ? 'Histórico insuficiente'
+        : value === null
+          ? 'Sem dados suficientes'
+          : partial
+            ? 'Parcial'
+            : 'Normal';
     const rows = [
-      ['Métrica', 'Valor', 'Variação Semanal', 'Variação Mensal', 'Variação Anual', 'Status', 'Dias de histórico', 'Pares'],
-      ['Cache calculado em', data.kpiComputedAt ?? 'Sem cache', '', '', '', data.kpiIsStale ? 'Desatualizado' : 'Atualizado', '', ''],
+      [
+        'Métrica',
+        'Valor',
+        'Variação Semanal',
+        'Variação Mensal',
+        'Variação Anual',
+        'Status',
+        'Dias de histórico',
+        'Pares',
+      ],
+      [
+        'Cache calculado em',
+        data.kpiComputedAt ?? 'Sem cache',
+        '',
+        '',
+        '',
+        data.kpiIsStale ? 'Desatualizado' : 'Atualizado',
+        '',
+        '',
+      ],
       ['Preço Médio Nacional', `R$ ${data.avgPrice.toFixed(2)}`, '', '', '', '', '', ''],
-      ['Inflação Semanal (%)', pct(data.weeklyInflation), data.weeklyInflationDelta === null ? '' : data.weeklyInflationDelta.toFixed(2), '', '', status(data.weeklyInflation, data.weeklyPartial), data.weeklySpanDays === null ? '' : String(data.weeklySpanDays), String(data.weeklySamples)],
-      ['Inflação Mensal (%)', pct(data.monthlyInflation), '', data.monthlyInflationDelta === null ? '' : data.monthlyInflationDelta.toFixed(2), '', status(data.monthlyInflation, data.monthlyPartial), data.monthlySpanDays === null ? '' : String(data.monthlySpanDays), String(data.monthlySamples)],
-      ['Inflação Anual (%)', annualValue, '', '', data.annualInflationDelta === null ? '' : data.annualInflationDelta.toFixed(2), status(data.annualInflation, data.annualPartial, data.annualInsufficient), data.annualSpanDays === null ? '' : String(data.annualSpanDays), String(data.annualSamples)],
+      [
+        'Inflação Semanal (%)',
+        pct(data.weeklyInflation),
+        data.weeklyInflationDelta === null ? '' : data.weeklyInflationDelta.toFixed(2),
+        '',
+        '',
+        status(data.weeklyInflation, data.weeklyPartial),
+        data.weeklySpanDays === null ? '' : String(data.weeklySpanDays),
+        String(data.weeklySamples),
+      ],
+      [
+        'Inflação Mensal (%)',
+        pct(data.monthlyInflation),
+        '',
+        data.monthlyInflationDelta === null ? '' : data.monthlyInflationDelta.toFixed(2),
+        '',
+        status(data.monthlyInflation, data.monthlyPartial),
+        data.monthlySpanDays === null ? '' : String(data.monthlySpanDays),
+        String(data.monthlySamples),
+      ],
+      [
+        'Inflação Anual (%)',
+        annualValue,
+        '',
+        '',
+        data.annualInflationDelta === null ? '' : data.annualInflationDelta.toFixed(2),
+        status(data.annualInflation, data.annualPartial, data.annualInsufficient),
+        data.annualSpanDays === null ? '' : String(data.annualSpanDays),
+        String(data.annualSamples),
+      ],
       ['Novos Produtos', String(data.newProductsThisWeek), '', '', '', '', '', ''],
       ['Total de Produtos', String(data.totalProducts), '', '', '', '', '', ''],
       ['Cadeias Ativas', String(data.activeChains), '', '', '', '', '', ''],
@@ -238,9 +305,10 @@ export default function KPIBentoGrid({ refreshKey, visibleKpis, region }: { refr
   }
 
   const kpiData = buildKpiData(kpis ?? FALLBACK_KPIS);
-  const filtered = visibleKpis && visibleKpis.length > 0
-    ? kpiData.filter((kpi) => visibleKpis.includes(kpi.id))
-    : kpiData;
+  const filtered =
+    visibleKpis && visibleKpis.length > 0
+      ? kpiData.filter((kpi) => visibleKpis.includes(kpi.id))
+      : kpiData;
 
   if (filtered.length === 0) {
     return (
@@ -257,7 +325,8 @@ export default function KPIBentoGrid({ refreshKey, visibleKpis, region }: { refr
           className="mb-2 px-3 py-2 rounded-lg border border-warning/30 bg-warning/10 text-xs text-warning"
           role="status"
         >
-          {staleLabel(kpis.kpiComputedAt)}. A última atualização das métricas de inflação passou de 36 horas.
+          {staleLabel(kpis.kpiComputedAt)}. A última atualização das métricas de inflação passou de
+          36 horas.
         </div>
       )}
       <div className="flex justify-end mb-2">

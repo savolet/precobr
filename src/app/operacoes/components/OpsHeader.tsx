@@ -22,7 +22,9 @@ export default function OpsHeader({ timeRange, onTimeRangeChange }: OpsHeaderPro
           <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
             <Activity size={18} className="text-primary" />
           </div>
-          <h1 className="text-xl font-bold text-foreground tracking-tight">Operações de Scraping</h1>
+          <h1 className="text-xl font-bold text-foreground tracking-tight">
+            Operações de Scraping
+          </h1>
         </div>
         <p className="text-sm text-muted-foreground pl-11">
           Taxas de sucesso, padrões de falha, frescor de dados e lacunas de cobertura por rede

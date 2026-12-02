@@ -37,15 +37,24 @@ export default function OpsKPIStrip({ timeRange }: OpsKPIStripProps) {
 
       const runs = data ?? [];
       const total = runs.length;
-      const success = runs.filter((r) => r.run_status === 'completed' || r.run_status === 'success').length;
-      const failed = runs.filter((r) => r.run_status === 'error' || r.run_status === 'failed').length;
-      const partial = runs.filter((r) => r.run_status === 'partial' || r.run_status === 'warning').length;
+      const success = runs.filter(
+        (r) => r.run_status === 'completed' || r.run_status === 'success'
+      ).length;
+      const failed = runs.filter(
+        (r) => r.run_status === 'error' || r.run_status === 'failed'
+      ).length;
+      const partial = runs.filter(
+        (r) => r.run_status === 'partial' || r.run_status === 'warning'
+      ).length;
       const successRate = total > 0 ? Math.round((success / total) * 100) : 0;
       const failRate = total > 0 ? Math.round((failed / total) * 100) : 0;
-      const avgProducts = total > 0 ? Math.round(runs.reduce((s, r) => s + (r.products_found ?? 0), 0) / total) : 0;
+      const avgProducts =
+        total > 0 ? Math.round(runs.reduce((s, r) => s + (r.products_found ?? 0), 0) / total) : 0;
 
       // Latest scan freshness
-      const latest = runs.sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime())[0];
+      const latest = runs.sort(
+        (a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()
+      )[0];
       let freshness = '—';
       if (latest?.created_at) {
         const diffH = Math.floor((Date.now() - new Date(latest.created_at).getTime()) / 3600000);
@@ -58,8 +67,14 @@ export default function OpsKPIStrip({ timeRange }: OpsKPIStripProps) {
           value: `${successRate}%`,
           sub: `${success} de ${total} varreduras`,
           icon: <CheckCircle2 size={16} />,
-          color: successRate >= 80 ? 'text-success' : successRate >= 60 ? 'text-warning' : 'text-danger',
-          bg: successRate >= 80 ? 'bg-success/10' : successRate >= 60 ? 'bg-warning/10' : 'bg-danger/10',
+          color:
+            successRate >= 80 ? 'text-success' : successRate >= 60 ? 'text-warning' : 'text-danger',
+          bg:
+            successRate >= 80
+              ? 'bg-success/10'
+              : successRate >= 60
+                ? 'bg-warning/10'
+                : 'bg-danger/10',
         },
         {
           label: 'Taxa de Falha',

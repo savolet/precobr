@@ -2,10 +2,23 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowUpDown, ArrowUp, ArrowDown, Search, ExternalLink, AlertTriangle, Sparkles, Download } from 'lucide-react';
+import {
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Search,
+  ExternalLink,
+  AlertTriangle,
+  Sparkles,
+  Download,
+} from 'lucide-react';
 import { fetchLatestScanRunProducts } from '@/lib/services/dbService';
 import type { LatestScanRunInfo } from '@/lib/services/dbService';
-import { buildFullProductName, buildPriceContext, getPriceContextBadgeProps } from '@/lib/priceContext';
+import {
+  buildFullProductName,
+  buildPriceContext,
+  getPriceContextBadgeProps,
+} from '@/lib/priceContext';
 
 interface Product {
   id: string;
@@ -27,7 +40,13 @@ interface Product {
   most_expensive_chain?: string | null;
 }
 
-type SortKey = 'name' | 'avg_price' | 'weekly_change' | 'monthly_change' | 'yearly_change' | 'price_spread';
+type SortKey =
+  | 'name'
+  | 'avg_price'
+  | 'weekly_change'
+  | 'monthly_change'
+  | 'yearly_change'
+  | 'price_spread';
 type SortDir = 'asc' | 'desc';
 
 function StatusBadge({ status }: { status: string | null | undefined }) {
@@ -45,8 +64,7 @@ function StatusBadge({ status }: { status: string | null | undefined }) {
         Novo
       </span>
     );
-  if (status === 'archived')
-    return <span className="badge-neutral">Arquivado</span>;
+  if (status === 'archived') return <span className="badge-neutral">Arquivado</span>;
   return <span className="badge-success">Ativo</span>;
 }
 
@@ -55,14 +73,23 @@ function ChangeCell({ value }: { value: number | null | undefined }) {
   const isPos = v > 0;
   const isNeg = v < 0;
   return (
-    <div className={`flex items-center gap-1 tabular-nums font-semibold text-sm ${isPos ? 'text-danger' : isNeg ? 'text-success' : 'text-muted-foreground'}`}>
+    <div
+      className={`flex items-center gap-1 tabular-nums font-semibold text-sm ${isPos ? 'text-danger' : isNeg ? 'text-success' : 'text-muted-foreground'}`}
+    >
       {isPos ? <ArrowUp size={12} /> : isNeg ? <ArrowDown size={12} /> : null}
-      {isPos ? '+' : ''}{v.toFixed(1)}%
+      {isPos ? '+' : ''}
+      {v.toFixed(1)}%
     </div>
   );
 }
 
-export default function TopMoversTable({ refreshKey, region }: { refreshKey?: number; region?: string | null }) {
+export default function TopMoversTable({
+  refreshKey,
+  region,
+}: {
+  refreshKey?: number;
+  region?: string | null;
+}) {
   const [products, setProducts] = useState<Product[]>([]);
   const [runInfo, setRunInfo] = useState<LatestScanRunInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -114,7 +141,21 @@ export default function TopMoversTable({ refreshKey, region }: { refreshKey?: nu
     });
 
   function downloadCSV() {
-    const headers = ['Produto', 'Marca', 'Categoria', 'Subcategoria', 'EAN', 'Preço Médio (R$)', 'Mín (R$)', 'Máx (R$)', 'Variação Semanal (%)', 'Variação Mensal (%)', 'Variação Anual (%)', 'Spread (%)', 'Status'];
+    const headers = [
+      'Produto',
+      'Marca',
+      'Categoria',
+      'Subcategoria',
+      'EAN',
+      'Preço Médio (R$)',
+      'Mín (R$)',
+      'Máx (R$)',
+      'Variação Semanal (%)',
+      'Variação Mensal (%)',
+      'Variação Anual (%)',
+      'Spread (%)',
+      'Status',
+    ];
     const rows = filtered.map((p) => [
       p.name ?? '',
       p.brand ?? '',
@@ -142,9 +183,11 @@ export default function TopMoversTable({ refreshKey, region }: { refreshKey?: nu
 
   function SortIcon({ col }: { col: SortKey }) {
     if (sortKey !== col) return <ArrowUpDown size={12} className="text-muted-foreground/50" />;
-    return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-primary" />
-      : <ArrowDown size={12} className="text-primary" />;
+    return sortDir === 'asc' ? (
+      <ArrowUp size={12} className="text-primary" />
+    ) : (
+      <ArrowDown size={12} className="text-primary" />
+    );
   }
 
   function ThBtn({ col, children }: { col: SortKey; children: React.ReactNode }) {
@@ -184,7 +227,10 @@ export default function TopMoversTable({ refreshKey, region }: { refreshKey?: nu
             </button>
           )}
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               type="text"
               placeholder="Buscar produto, marca, EAN..."
@@ -241,18 +287,36 @@ export default function TopMoversTable({ refreshKey, region }: { refreshKey?: nu
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-12 text-center text-muted-foreground text-sm">
-                    {search ? `Nenhum produto encontrado para "${search}"` : 'Nenhum preço salvo por varredura ainda. Execute uma varredura para popular os dados.'}
+                    {search
+                      ? `Nenhum produto encontrado para "${search}"`
+                      : 'Nenhum preço salvo por varredura ainda. Execute uma varredura para popular os dados.'}
                   </td>
                 </tr>
               ) : (
                 filtered.map((product) => (
-                  <tr key={product.id} className="table-row-hover border-b border-border last:border-0">
+                  <tr
+                    key={product.id}
+                    className="table-row-hover border-b border-border last:border-0"
+                  >
                     <td className="px-4 py-3">
                       <div>
-                        <p className="font-semibold text-foreground text-sm leading-tight max-w-[220px] truncate" title={buildFullProductName({ name: product.name, brand: product.brand, unit: undefined })}>
-                          {buildFullProductName({ name: product.name, brand: product.brand, unit: undefined })}
+                        <p
+                          className="font-semibold text-foreground text-sm leading-tight max-w-[220px] truncate"
+                          title={buildFullProductName({
+                            name: product.name,
+                            brand: product.brand,
+                            unit: undefined,
+                          })}
+                        >
+                          {buildFullProductName({
+                            name: product.name,
+                            brand: product.brand,
+                            unit: undefined,
+                          })}
                         </p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{product.brand ?? '—'}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {product.brand ?? '—'}
+                        </p>
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -272,10 +336,14 @@ export default function TopMoversTable({ refreshKey, region }: { refreshKey?: nu
                           R$ {(product.avg_price ?? 0).toFixed(2)}
                         </span>
                         <div className="text-xs text-muted-foreground tabular-nums">
-                          {(product.min_price ?? 0).toFixed(2)} – {(product.max_price ?? 0).toFixed(2)}
+                          {(product.min_price ?? 0).toFixed(2)} –{' '}
+                          {(product.max_price ?? 0).toFixed(2)}
                         </div>
                         {product.chains_count != null && (
-                          <div className="text-xs text-muted-foreground" title={`Mais barato: ${product.cheapest_chain ?? '—'} · Mais caro: ${product.most_expensive_chain ?? '—'}`}>
+                          <div
+                            className="text-xs text-muted-foreground"
+                            title={`Mais barato: ${product.cheapest_chain ?? '—'} · Mais caro: ${product.most_expensive_chain ?? '—'}`}
+                          >
                             {product.chains_count} {product.chains_count === 1 ? 'rede' : 'redes'}
                             {product.cheapest_chain ? ` · menor: ${product.cheapest_chain}` : ''}
                           </div>
@@ -284,7 +352,9 @@ export default function TopMoversTable({ refreshKey, region }: { refreshKey?: nu
                           const ctx = buildPriceContext(product.brand, 1);
                           const badge = getPriceContextBadgeProps(ctx);
                           return badge ? (
-                            <span className={badge.className} title={ctx.tooltip}>{badge.text}</span>
+                            <span className={badge.className} title={ctx.tooltip}>
+                              {badge.text}
+                            </span>
                           ) : null;
                         })()}
                       </div>
@@ -326,7 +396,8 @@ export default function TopMoversTable({ refreshKey, region }: { refreshKey?: nu
       {/* Footer */}
       <div className="flex items-center justify-between px-5 py-3 border-t border-border">
         <p className="text-xs text-muted-foreground">
-          Mostrando <span className="font-semibold text-foreground">{filtered.length}</span> produtos
+          Mostrando <span className="font-semibold text-foreground">{filtered.length}</span>{' '}
+          produtos
         </p>
       </div>
     </div>

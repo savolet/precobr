@@ -2,14 +2,36 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
-import { fetchProductPriceHistory, fetchChainPricesForProduct, type ProductPriceHistoryPoint } from '@/lib/services/dbService';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from 'recharts';
+import {
+  fetchProductPriceHistory,
+  fetchChainPricesForProduct,
+  type ProductPriceHistoryPoint,
+} from '@/lib/services/dbService';
 import { buildPriceContext } from '@/lib/priceContext';
 
 const CHAIN_COLORS = [
-  '#003087', '#E30613', '#F97316', '#7C3AED', '#009B3A',
-  '#DC2626', '#0369A1', '#065F46', '#1D4ED8', '#92400E',
-  '#0F4C81', '#6B7280',
+  '#003087',
+  '#E30613',
+  '#F97316',
+  '#7C3AED',
+  '#009B3A',
+  '#DC2626',
+  '#0369A1',
+  '#065F46',
+  '#1D4ED8',
+  '#92400E',
+  '#0F4C81',
+  '#6B7280',
 ];
 
 interface TooltipPayloadItem {
@@ -42,7 +64,10 @@ function CustomTooltip({ active, payload, label, productBrand, chainCount }: Cus
       {sorted.map((item) => (
         <div key={`tip-${item.name}`} className="flex items-center justify-between gap-3 py-0.5">
           <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
+            <div
+              className="w-2 h-2 rounded-full flex-shrink-0"
+              style={{ backgroundColor: item.color }}
+            />
             <span className="text-muted-foreground text-xs">{item.name}</span>
           </div>
           <span className="font-semibold tabular-nums text-xs">R$ {item.value.toFixed(2)}</span>
@@ -63,7 +88,9 @@ export default function ProductPriceHistoryChartInner() {
   const productBrand = searchParams.get('brand') ?? null;
 
   const [data, setData] = useState<ProductPriceHistoryPoint[]>([]);
-  const [chainLines, setChainLines] = useState<Array<{ key: string; label: string; color: string }>>([]);
+  const [chainLines, setChainLines] = useState<
+    Array<{ key: string; label: string; color: string }>
+  >([]);
   const [hiddenLines, setHiddenLines] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [avgPrice, setAvgPrice] = useState<number | null>(null);
@@ -71,39 +98,38 @@ export default function ProductPriceHistoryChartInner() {
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([
-      fetchProductPriceHistory(productId, 12),
-      fetchChainPricesForProduct(productId),
-    ]).then(([history, chainPrices]) => {
-      if (history && history.length > 0) {
-        setData(history);
+    Promise.all([fetchProductPriceHistory(productId, 12), fetchChainPricesForProduct(productId)])
+      .then(([history, chainPrices]) => {
+        if (history && history.length > 0) {
+          setData(history);
 
-        const allKeys = new Set<string>();
-        for (const point of history) {
-          for (const key of Object.keys(point)) {
-            if (key !== 'date') allKeys.add(key);
+          const allKeys = new Set<string>();
+          for (const point of history) {
+            for (const key of Object.keys(point)) {
+              if (key !== 'date') allKeys.add(key);
+            }
           }
+
+          const lines = Array.from(allKeys).map((key, idx) => ({
+            key,
+            label: key,
+            color: key === 'Média' ? '#0F4C81' : CHAIN_COLORS[idx % CHAIN_COLORS.length],
+          }));
+          setChainLines(lines);
         }
 
-        const lines = Array.from(allKeys).map((key, idx) => ({
-          key,
-          label: key,
-          color: key === 'Média' ? '#0F4C81' : CHAIN_COLORS[idx % CHAIN_COLORS.length],
-        }));
-        setChainLines(lines);
-      }
+        if (chainPrices && chainPrices.length > 0) {
+          const prices = chainPrices.map((c) => c.price);
+          setAvgPrice(prices.reduce((a, b) => a + b, 0) / prices.length);
+          setChainCount(chainPrices.length);
+        }
 
-      if (chainPrices && chainPrices.length > 0) {
-        const prices = chainPrices.map((c) => c.price);
-        setAvgPrice(prices.reduce((a, b) => a + b, 0) / prices.length);
-        setChainCount(chainPrices.length);
-      }
-
-      setLoading(false);
-    }).catch((e) => {
-      console.error('[ProductPriceHistoryChartInner] load failed:', e);
-      setLoading(false);
-    });
+        setLoading(false);
+      })
+      .catch((e) => {
+        console.error('[ProductPriceHistoryChartInner] load failed:', e);
+        setLoading(false);
+      });
   }, [productId]);
 
   const toggleLine = (key: string) => {
@@ -146,9 +172,8 @@ export default function ProductPriceHistoryChartInner() {
 
   // Build context for the chart subtitle
   const priceCtx = buildPriceContext(productBrand, chainCount);
-  const avgLabel = productBrand && chainCount > 1
-    ? `Média ${productBrand} em ${chainCount} redes`
-    : 'Média';
+  const avgLabel =
+    productBrand && chainCount > 1 ? `Média ${productBrand} em ${chainCount} redes` : 'Média';
 
   return (
     <div className="card p-5">
@@ -162,9 +187,7 @@ export default function ProductPriceHistoryChartInner() {
             )}
           </p>
         </div>
-        <div className="text-xs text-muted-foreground">
-          Clique na legenda para ocultar redes
-        </div>
+        <div className="text-xs text-muted-foreground">Clique na legenda para ocultar redes</div>
       </div>
 
       {/* Custom legend toggles */}
@@ -205,12 +228,7 @@ export default function ProductPriceHistoryChartInner() {
             domain={[domainMin, domainMax]}
           />
           <Tooltip
-            content={
-              <CustomTooltip
-                productBrand={productBrand}
-                chainCount={chainCount}
-              />
-            }
+            content={<CustomTooltip productBrand={productBrand} chainCount={chainCount} />}
           />
           {avgPrice != null && (
             <ReferenceLine

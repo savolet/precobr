@@ -21,14 +21,14 @@ interface Props {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  'Carnes': 'bg-red-500/10 text-red-600 border-red-200',
-  'Laticínios': 'bg-yellow-500/10 text-yellow-600 border-yellow-200',
-  'Grãos': 'bg-amber-500/10 text-amber-600 border-amber-200',
-  'Óleos': 'bg-orange-500/10 text-orange-600 border-orange-200',
-  'Legumes': 'bg-green-500/10 text-green-600 border-green-200',
-  'Frutas': 'bg-pink-500/10 text-pink-600 border-pink-200',
-  'Padaria': 'bg-stone-500/10 text-stone-600 border-stone-200',
-  'Bebidas': 'bg-blue-500/10 text-blue-600 border-blue-200',
+  Carnes: 'bg-red-500/10 text-red-600 border-red-200',
+  Laticínios: 'bg-yellow-500/10 text-yellow-600 border-yellow-200',
+  Grãos: 'bg-amber-500/10 text-amber-600 border-amber-200',
+  Óleos: 'bg-orange-500/10 text-orange-600 border-orange-200',
+  Legumes: 'bg-green-500/10 text-green-600 border-green-200',
+  Frutas: 'bg-pink-500/10 text-pink-600 border-pink-200',
+  Padaria: 'bg-stone-500/10 text-stone-600 border-stone-200',
+  Bebidas: 'bg-blue-500/10 text-blue-600 border-blue-200',
 };
 
 function getCategoryStyle(cat: string) {
@@ -58,16 +58,10 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
 
   const filteredCatalog = catalog.filter((item) => {
     const q = searchQuery.toLowerCase();
-    return (
-      item.name.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q)
-    );
+    return item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
   });
 
-  const isInList = useCallback(
-    (itemId: string) => list.some((l) => l.itemId === itemId),
-    [list]
-  );
+  const isInList = useCallback((itemId: string) => list.some((l) => l.itemId === itemId), [list]);
 
   function addItem(item: CatalogItem) {
     if (isInList(item.id)) return;
@@ -122,13 +116,18 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
         <div className="px-5 py-4 border-b border-border flex items-center gap-2">
           <Package size={15} className="text-muted-foreground" />
           <h2 className="text-sm font-semibold text-foreground">Catálogo de Itens</h2>
-          <span className="ml-auto text-xs text-muted-foreground">{catalog.length} itens disponíveis</span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {catalog.length} itens disponíveis
+          </span>
         </div>
 
         <div className="p-4">
           {/* Search */}
           <div className="relative mb-3">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               type="text"
               value={searchQuery}
@@ -167,17 +166,24 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
                                 inList
                                   ? 'bg-success/10 border border-success/30 cursor-default'
                                   : submitted
-                                  ? 'bg-muted/30 border border-border opacity-50 cursor-not-allowed' :'bg-muted/20 border border-border hover:bg-muted/50 hover:border-accent/40'
+                                    ? 'bg-muted/30 border border-border opacity-50 cursor-not-allowed'
+                                    : 'bg-muted/20 border border-border hover:bg-muted/50 hover:border-accent/40'
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
-                                <span className="text-sm font-medium text-foreground truncate">{item.name}</span>
-                                <span className={`text-xs px-1.5 py-0.5 rounded-full border shrink-0 ${getCategoryStyle(item.category)}`}>
+                                <span className="text-sm font-medium text-foreground truncate">
+                                  {item.name}
+                                </span>
+                                <span
+                                  className={`text-xs px-1.5 py-0.5 rounded-full border shrink-0 ${getCategoryStyle(item.category)}`}
+                                >
                                   {item.unit}
                                 </span>
                               </div>
                               {inList ? (
-                                <span className="text-xs text-success font-semibold shrink-0">✓ Adicionado</span>
+                                <span className="text-xs text-success font-semibold shrink-0">
+                                  ✓ Adicionado
+                                </span>
                               ) : (
                                 <Plus size={14} className="text-accent shrink-0" />
                               )}
@@ -188,7 +194,9 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
                   </div>
                 ))}
               {filteredCatalog.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-6">Nenhum item encontrado.</p>
+                <p className="text-sm text-muted-foreground text-center py-6">
+                  Nenhum item encontrado.
+                </p>
               )}
             </div>
           )}
@@ -200,7 +208,9 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
         <div className="px-5 py-4 border-b border-border flex items-center gap-2">
           <ShoppingCart size={15} className="text-muted-foreground" />
           <h2 className="text-sm font-semibold text-foreground">Minha Lista de Compras</h2>
-          <span className="ml-auto text-xs text-muted-foreground">{list.length} {list.length === 1 ? 'item' : 'itens'}</span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {list.length} {list.length === 1 ? 'item' : 'itens'}
+          </span>
         </div>
 
         <div className="flex-1 p-4 flex flex-col">
@@ -210,7 +220,9 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
                 <ShoppingCart size={20} className="text-muted-foreground" />
               </div>
               <p className="text-sm font-medium text-foreground mb-1">Lista vazia</p>
-              <p className="text-xs text-muted-foreground">Selecione itens do catálogo ao lado para começar</p>
+              <p className="text-xs text-muted-foreground">
+                Selecione itens do catálogo ao lado para começar
+              </p>
             </div>
           ) : (
             <div className="flex-1 space-y-2 max-h-72 overflow-y-auto pr-1 mb-4">
@@ -221,7 +233,9 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
                 >
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-foreground truncate">{item.name}</div>
-                    <div className="text-xs text-muted-foreground">{item.category} · {item.unit}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {item.category} · {item.unit}
+                    </div>
                   </div>
 
                   {/* Quantity controls */}
@@ -257,9 +271,7 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
             </div>
           )}
 
-          {error && (
-            <p className="text-xs text-danger mb-3 px-1">{error}</p>
-          )}
+          {error && <p className="text-xs text-danger mb-3 px-1">{error}</p>}
 
           <div className="flex gap-2 mt-auto">
             {!submitted ? (
@@ -290,7 +302,17 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
 
 function Zap({ size, className }: { size: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
       <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
     </svg>
   );

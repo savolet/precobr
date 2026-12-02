@@ -19,7 +19,9 @@ export function formatKpiValue(w: KpiWindowView): string {
 
 /** "Parcial · N dias de histórico" badge, only when a number is shown and flagged partial. */
 export function partialBadge(w: KpiWindowView): string | undefined {
-  return w.partial && w.value !== null ? `Parcial · ${w.spanDays ?? 0} dias de histórico` : undefined;
+  return w.partial && w.value !== null
+    ? `Parcial · ${w.spanDays ?? 0} dias de histórico`
+    : undefined;
 }
 
 /** "Dados de DD/MM, desatualizados" (deterministic, no locale/timezone dependency). */

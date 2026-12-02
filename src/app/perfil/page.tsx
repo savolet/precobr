@@ -4,7 +4,27 @@ import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient } from '@/lib/supabase/client';
-import { User, Bell, Bookmark, Download, Save, CheckCircle2, AlertCircle, Mail, Shield, Eye, EyeOff, RefreshCw, FileJson, FileText, FileSpreadsheet, Clock, Loader2, ChevronRight, Link2 } from 'lucide-react';
+import {
+  User,
+  Bell,
+  Bookmark,
+  Download,
+  Save,
+  CheckCircle2,
+  AlertCircle,
+  Mail,
+  Shield,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  FileJson,
+  FileText,
+  FileSpreadsheet,
+  Clock,
+  Loader2,
+  ChevronRight,
+  Link2,
+} from 'lucide-react';
 
 // OAuth provider helpers
 const PROVIDER_LABELS: Record<string, string> = {
@@ -342,7 +362,10 @@ export default function PerfilPage() {
       if (error) throw error;
       setPasswordStatus('saved');
       setPasswordForm({ current: '', next: '', confirm: '' });
-      setTimeout(() => { setPasswordStatus('idle'); setShowPasswordSection(false); }, 2500);
+      setTimeout(() => {
+        setPasswordStatus('idle');
+        setShowPasswordSection(false);
+      }, 2500);
     } catch (err: any) {
       setPasswordError(err?.message ?? 'Erro ao alterar senha.');
       setPasswordStatus('error');
@@ -374,7 +397,11 @@ export default function PerfilPage() {
   const formatDate = (iso: string | null) => {
     if (!iso) return '—';
     return new Date(iso).toLocaleDateString('pt-BR', {
-      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     });
   };
 
@@ -423,14 +450,18 @@ export default function PerfilPage() {
                   readOnly
                   disabled
                 />
-                <p className="text-xs text-muted-foreground mt-1">O e-mail não pode ser alterado aqui.</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  O e-mail não pode ser alterado aqui.
+                </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-medium text-muted-foreground">Papel:</span>
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${roleColor[profile?.role ?? 'viewer']}`}>
+                <span
+                  className={`text-xs font-semibold px-2 py-0.5 rounded-full ${roleColor[profile?.role ?? 'viewer']}`}
+                >
                   {roleLabel[profile?.role ?? 'viewer']}
                 </span>
               </div>
@@ -454,7 +485,11 @@ export default function PerfilPage() {
 
             <div className="flex items-center justify-between pt-1">
               <SaveFeedback status={profileStatus} />
-              <button type="submit" className="btn-primary ml-auto" disabled={profileStatus === 'saving'}>
+              <button
+                type="submit"
+                className="btn-primary ml-auto"
+                disabled={profileStatus === 'saving'}
+              >
                 <Save size={14} />
                 Salvar Nome
               </button>
@@ -516,7 +551,11 @@ export default function PerfilPage() {
                 )}
                 <div className="flex items-center justify-between">
                   <SaveFeedback status={passwordStatus} />
-                  <button type="submit" className="btn-primary ml-auto" disabled={passwordStatus === 'saving'}>
+                  <button
+                    type="submit"
+                    className="btn-primary ml-auto"
+                    disabled={passwordStatus === 'saving'}
+                  >
                     <Shield size={14} />
                     Alterar Senha
                   </button>
@@ -539,9 +578,21 @@ export default function PerfilPage() {
               </p>
               <div className="space-y-3">
                 {[
-                  { key: 'email_price_alerts' as const, label: 'Alertas de preço', desc: 'Quando um produto da watchlist ultrapassa o limite' },
-                  { key: 'email_weekly_summary' as const, label: 'Resumo semanal', desc: 'Relatório consolidado toda segunda-feira' },
-                  { key: 'email_anomaly_alerts' as const, label: 'Anomalias detectadas', desc: 'Quando uma anomalia crítica ou alta é identificada' },
+                  {
+                    key: 'email_price_alerts' as const,
+                    label: 'Alertas de preço',
+                    desc: 'Quando um produto da watchlist ultrapassa o limite',
+                  },
+                  {
+                    key: 'email_weekly_summary' as const,
+                    label: 'Resumo semanal',
+                    desc: 'Relatório consolidado toda segunda-feira',
+                  },
+                  {
+                    key: 'email_anomaly_alerts' as const,
+                    label: 'Anomalias detectadas',
+                    desc: 'Quando uma anomalia crítica ou alta é identificada',
+                  },
                 ].map(({ key, label, desc }) => (
                   <div key={key} className="flex items-center justify-between gap-4">
                     <div>
@@ -563,8 +614,16 @@ export default function PerfilPage() {
               </p>
               <div className="space-y-3">
                 {[
-                  { key: 'in_app_price_alerts' as const, label: 'Alertas de preço em tempo real', desc: 'Notificação no sino quando preço muda' },
-                  { key: 'in_app_scan_complete' as const, label: 'Varredura concluída', desc: 'Aviso quando uma varredura de preços termina' },
+                  {
+                    key: 'in_app_price_alerts' as const,
+                    label: 'Alertas de preço em tempo real',
+                    desc: 'Notificação no sino quando preço muda',
+                  },
+                  {
+                    key: 'in_app_scan_complete' as const,
+                    label: 'Varredura concluída',
+                    desc: 'Aviso quando uma varredura de preços termina',
+                  },
                 ].map(({ key, label, desc }) => (
                   <div key={key} className="flex items-center justify-between gap-4">
                     <div>
@@ -643,7 +702,9 @@ export default function PerfilPage() {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-foreground">Sincronização automática</p>
-                <p className="text-xs text-muted-foreground">Atualiza preços da watchlist automaticamente</p>
+                <p className="text-xs text-muted-foreground">
+                  Atualiza preços da watchlist automaticamente
+                </p>
               </div>
               <Toggle
                 checked={watchlistPrefs.auto_sync_enabled}
@@ -658,7 +719,11 @@ export default function PerfilPage() {
                 </label>
                 <div className="flex gap-2">
                   {(['realtime', 'hourly', 'daily'] as const).map((freq) => {
-                    const labels = { realtime: 'Tempo real', hourly: 'A cada hora', daily: 'Diário' };
+                    const labels = {
+                      realtime: 'Tempo real',
+                      hourly: 'A cada hora',
+                      daily: 'Diário',
+                    };
                     return (
                       <button
                         key={freq}
@@ -681,7 +746,9 @@ export default function PerfilPage() {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-foreground">Notificar ao sincronizar</p>
-                <p className="text-xs text-muted-foreground">Exibe aviso quando a watchlist é atualizada</p>
+                <p className="text-xs text-muted-foreground">
+                  Exibe aviso quando a watchlist é atualizada
+                </p>
               </div>
               <Toggle
                 checked={watchlistPrefs.notify_on_sync}
@@ -701,7 +768,10 @@ export default function PerfilPage() {
                   step={10}
                   value={watchlistPrefs.max_watchlist_items}
                   onChange={(e) =>
-                    setWatchlistPrefs((p) => ({ ...p, max_watchlist_items: Number(e.target.value) }))
+                    setWatchlistPrefs((p) => ({
+                      ...p,
+                      max_watchlist_items: Number(e.target.value),
+                    }))
                   }
                   className="flex-1 accent-primary"
                 />
@@ -714,11 +784,7 @@ export default function PerfilPage() {
             <div className="flex items-center justify-between pt-1">
               <SaveFeedback status={watchlistStatus} />
               <div className="flex items-center gap-2 ml-auto">
-                <button
-                  type="button"
-                  onClick={loadWatchlistMeta}
-                  className="btn-ghost"
-                >
+                <button type="button" onClick={loadWatchlistMeta} className="btn-ghost">
                   <RefreshCw size={14} />
                   Atualizar
                 </button>
@@ -743,18 +809,31 @@ export default function PerfilPage() {
                 Formato padrão de exportação
               </label>
               <div className="grid grid-cols-3 gap-2">
-                {([
-                  { fmt: 'csv', label: 'CSV', icon: <FileText size={16} />, desc: 'Planilhas' },
-                  { fmt: 'json', label: 'JSON', icon: <FileJson size={16} />, desc: 'APIs / Dev' },
-                  { fmt: 'xlsx', label: 'Excel', icon: <FileSpreadsheet size={16} />, desc: 'Office' },
-                ] as const).map(({ fmt, label, icon, desc }) => (
+                {(
+                  [
+                    { fmt: 'csv', label: 'CSV', icon: <FileText size={16} />, desc: 'Planilhas' },
+                    {
+                      fmt: 'json',
+                      label: 'JSON',
+                      icon: <FileJson size={16} />,
+                      desc: 'APIs / Dev',
+                    },
+                    {
+                      fmt: 'xlsx',
+                      label: 'Excel',
+                      icon: <FileSpreadsheet size={16} />,
+                      desc: 'Office',
+                    },
+                  ] as const
+                ).map(({ fmt, label, icon, desc }) => (
                   <button
                     key={fmt}
                     type="button"
                     onClick={() => setExportPrefs((p) => ({ ...p, default_format: fmt }))}
                     className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-lg border text-xs font-medium transition-all duration-150 ${
                       exportPrefs.default_format === fmt
-                        ? 'bg-primary/10 text-primary border-primary/40' :'bg-card text-muted-foreground border-border hover:border-primary/40'
+                        ? 'bg-primary/10 text-primary border-primary/40'
+                        : 'bg-card text-muted-foreground border-border hover:border-primary/40'
                     }`}
                   >
                     {icon}
@@ -786,14 +865,17 @@ export default function PerfilPage() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                Exportações incluirão dados dos últimos {exportPrefs.date_range_days} dias por padrão.
+                Exportações incluirão dados dos últimos {exportPrefs.date_range_days} dias por
+                padrão.
               </p>
             </div>
 
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-foreground">Incluir metadados</p>
-                <p className="text-xs text-muted-foreground">Adiciona colunas de data, fonte e versão ao arquivo</p>
+                <p className="text-xs text-muted-foreground">
+                  Adiciona colunas de data, fonte e versão ao arquivo
+                </p>
               </div>
               <Toggle
                 checked={exportPrefs.include_metadata}
@@ -804,7 +886,9 @@ export default function PerfilPage() {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-foreground">Exportação automática semanal</p>
-                <p className="text-xs text-muted-foreground">Gera e envia por e-mail toda segunda-feira</p>
+                <p className="text-xs text-muted-foreground">
+                  Gera e envia por e-mail toda segunda-feira
+                </p>
               </div>
               <Toggle
                 checked={exportPrefs.auto_export_enabled}

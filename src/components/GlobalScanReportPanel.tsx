@@ -6,8 +6,6 @@ import { FAILURE_KIND_LABELS, type GlobalScanSummary } from '@/lib/services/glob
 import Icon from '@/components/ui/AppIcon';
 import ChainDetailTable from '@/components/ChainDetailTable';
 
-
-
 interface GlobalScanReportPanelProps {
   summary: GlobalScanSummary | null;
 }
@@ -24,7 +22,8 @@ export default function GlobalScanReportPanel({ summary }: GlobalScanReportPanel
   const tone = failed
     ? 'border-danger/30 bg-danger/5 text-danger'
     : r.chainsFailed > 0
-      ? 'border-warning/30 bg-warning/5 text-warning' :'border-success/30 bg-success/5 text-success';
+      ? 'border-warning/30 bg-warning/5 text-warning'
+      : 'border-success/30 bg-success/5 text-success';
 
   const stats: Array<{ label: string; value: string }> = [
     { label: 'Preços gravados', value: r.pricesSaved.toLocaleString('pt-BR') },
@@ -57,7 +56,8 @@ export default function GlobalScanReportPanel({ summary }: GlobalScanReportPanel
       </div>
       {r.productsWithHistory !== null && r.productsWithHistory === 0 && (
         <p className="text-xs mt-3 text-foreground/80">
-          Nenhum produto tem duas observações ainda: a inflação aparece como &quot;Sem dados suficientes&quot; até a próxima varredura (com pelo menos 24 h de intervalo).
+          Nenhum produto tem duas observações ainda: a inflação aparece como &quot;Sem dados
+          suficientes&quot; até a próxima varredura (com pelo menos 24 h de intervalo).
         </p>
       )}
       {r.regionsTotal !== undefined && r.regionsTotal > 0 && (
@@ -79,7 +79,10 @@ export default function GlobalScanReportPanel({ summary }: GlobalScanReportPanel
               <li key={f.chainId} className="text-xs text-foreground/80 flex gap-2">
                 <span className="font-medium">{f.chainName}</span>
                 <span className="text-muted-foreground">
-                  — {FAILURE_KIND_LABELS[f.failureKind ?? 'unknown'] ?? f.failureKind ?? 'Sem detalhe'}
+                  —{' '}
+                  {FAILURE_KIND_LABELS[f.failureKind ?? 'unknown'] ??
+                    f.failureKind ??
+                    'Sem detalhe'}
                   {f.message ? `: ${f.message}` : ''}
                 </span>
               </li>

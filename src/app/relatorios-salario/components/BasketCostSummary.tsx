@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase/client';
 import { TrendingUp, AlertTriangle, CheckCircle, Wallet, RefreshCw } from 'lucide-react';
 import { SALARIO_MINIMO } from '@/lib/constants';
 
-
 interface Snapshot {
   avg_total_cost: number;
   min_total_cost: number;
@@ -23,8 +22,10 @@ interface Props {
 }
 
 function getStatus(pct: number) {
-  if (pct >= 60) return { label: 'Crítico', color: 'text-danger', bg: 'bg-danger/10', icon: AlertTriangle };
-  if (pct >= 40) return { label: 'Elevado', color: 'text-warning', bg: 'bg-warning/10', icon: TrendingUp };
+  if (pct >= 60)
+    return { label: 'Crítico', color: 'text-danger', bg: 'bg-danger/10', icon: AlertTriangle };
+  if (pct >= 40)
+    return { label: 'Elevado', color: 'text-warning', bg: 'bg-warning/10', icon: TrendingUp };
   if (pct >= 25) return { label: 'Moderado', color: 'text-info', bg: 'bg-info/10', icon: Wallet };
   return { label: 'Confortável', color: 'text-success', bg: 'bg-success/10', icon: CheckCircle };
 }
@@ -42,7 +43,9 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
       try {
         const { data, error: err } = await supabase
           .from('salary_basket_monthly_snapshots')
-          .select('avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value, cheapest_chain_id, snapshot_month')
+          .select(
+            'avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value, cheapest_chain_id, snapshot_month'
+          )
           .eq('basket_id', basketId)
           .order('snapshot_month', { ascending: false })
           .limit(1)
@@ -94,7 +97,10 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
   const StatusIcon = status.icon;
 
   const monthLabel = snapshot?.snapshot_month
-    ? new Date(snapshot.snapshot_month + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+    ? new Date(snapshot.snapshot_month + 'T12:00:00').toLocaleDateString('pt-BR', {
+        month: 'long',
+        year: 'numeric',
+      })
     : 'Sem dados';
 
   return (
@@ -128,7 +134,9 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
         <div className="space-y-2.5">
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Salário ({salaryTier} SM)</span>
-            <span className="font-semibold tabular-nums text-foreground">R$ {salary.toFixed(2)}</span>
+            <span className="font-semibold tabular-nums text-foreground">
+              R$ {salary.toFixed(2)}
+            </span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Comprometido</span>
@@ -138,7 +146,9 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Sobra estimada</span>
-            <span className={`font-semibold tabular-nums ${remaining >= 0 ? 'text-success' : 'text-danger'}`}>
+            <span
+              className={`font-semibold tabular-nums ${remaining >= 0 ? 'text-success' : 'text-danger'}`}
+            >
               {avgCost > 0 ? `R$ ${remaining.toFixed(2)}` : '—'}
             </span>
           </div>
@@ -152,7 +162,14 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
                 className="h-2.5 rounded-full transition-all duration-500"
                 style={{
                   width: `${Math.min(pctSalary, 100)}%`,
-                  backgroundColor: pctSalary >= 60 ? '#DC2626' : pctSalary >= 40 ? '#D97706' : pctSalary >= 25 ? '#0369A1' : '#059669',
+                  backgroundColor:
+                    pctSalary >= 60
+                      ? '#DC2626'
+                      : pctSalary >= 40
+                        ? '#D97706'
+                        : pctSalary >= 25
+                          ? '#0369A1'
+                          : '#059669',
                 }}
               />
             </div>
@@ -166,18 +183,26 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
         {/* Min/Max range */}
         {minCost > 0 && maxCost > 0 && (
           <div className="rounded-lg bg-muted/30 p-3 space-y-1.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Faixa entre redes</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              Faixa entre redes
+            </p>
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Mais barata</span>
-              <span className="font-semibold text-success tabular-nums">R$ {minCost.toFixed(2)}</span>
+              <span className="font-semibold text-success tabular-nums">
+                R$ {minCost.toFixed(2)}
+              </span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Mais cara</span>
-              <span className="font-semibold text-danger tabular-nums">R$ {maxCost.toFixed(2)}</span>
+              <span className="font-semibold text-danger tabular-nums">
+                R$ {maxCost.toFixed(2)}
+              </span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Diferença</span>
-              <span className="font-semibold tabular-nums">R$ {(maxCost - minCost).toFixed(2)}</span>
+              <span className="font-semibold tabular-nums">
+                R$ {(maxCost - minCost).toFixed(2)}
+              </span>
             </div>
           </div>
         )}

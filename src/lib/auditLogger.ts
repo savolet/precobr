@@ -1,11 +1,40 @@
 import { createClient } from '@/lib/supabase/client';
 
 export type AuditAction =
-  | 'threshold_created' |'threshold_updated' |'threshold_deleted' |'threshold_toggled' |'alert_acknowledged' |'alert_dismissed' |'alerts_acknowledged_bulk' |'alerts_dismissed_bulk' |'report_exported' |'chain_toggled' |'product_added' |'scan_triggered' |'scan_completed'
-  | 'subscriber_gate_toggled' |'full_scan_triggered' |'alerts_archived_bulk' |'alert_archived' |'regional_report_exported' |'regional_alert_created' |'regional_chain_added' |'regional_inventory_populated' |'regional_scan_triggered';
+  | 'threshold_created'
+  | 'threshold_updated'
+  | 'threshold_deleted'
+  | 'threshold_toggled'
+  | 'alert_acknowledged'
+  | 'alert_dismissed'
+  | 'alerts_acknowledged_bulk'
+  | 'alerts_dismissed_bulk'
+  | 'report_exported'
+  | 'chain_toggled'
+  | 'product_added'
+  | 'scan_triggered'
+  | 'scan_completed'
+  | 'subscriber_gate_toggled'
+  | 'full_scan_triggered'
+  | 'alerts_archived_bulk'
+  | 'alert_archived'
+  | 'regional_report_exported'
+  | 'regional_alert_created'
+  | 'regional_chain_added'
+  | 'regional_inventory_populated'
+  | 'regional_scan_triggered';
 
 export type AuditEntityType =
-  | 'price_threshold' |'threshold_alert' |'report' |'supermarket_chain' |'product' |'scan_run' |'scan_config' |'chain' |'chains' |'dashboard_export';
+  | 'price_threshold'
+  | 'threshold_alert'
+  | 'report'
+  | 'supermarket_chain'
+  | 'product'
+  | 'scan_run'
+  | 'scan_config'
+  | 'chain'
+  | 'chains'
+  | 'dashboard_export';
 
 export interface AuditDetails {
   [key: string]: string | number | boolean | string[] | null | undefined;

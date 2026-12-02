@@ -63,20 +63,24 @@ export function useRealtimeToasts() {
           const newRow = payload.new as Record<string, unknown>;
           const status = newRow.run_status as string;
           if (status === 'completed') {
-            addToast('scan', '✅ Varredura Concluída', 'A varredura semanal de preços foi finalizada.');
+            addToast(
+              'scan',
+              '✅ Varredura Concluída',
+              'A varredura semanal de preços foi finalizada.'
+            );
           } else if (status === 'partial') {
-            addToast('scan', '⚡ Varredura Parcial', 'Varredura concluída com resultados parciais.');
+            addToast(
+              'scan',
+              '⚡ Varredura Parcial',
+              'Varredura concluída com resultados parciais.'
+            );
           }
         }
       )
       // Scan started — scan_runs INSERT
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'scan_runs' },
-        () => {
-          addToast('scan', '🔍 Varredura Iniciada', 'Uma nova varredura de preços foi iniciada.');
-        }
-      )
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'scan_runs' }, () => {
+        addToast('scan', '🔍 Varredura Iniciada', 'Uma nova varredura de preços foi iniciada.');
+      })
       // Report export — export_logs INSERT (if table exists)
       .on(
         'postgres_changes',
@@ -107,8 +111,18 @@ function toastStyles(type: ToastType) {
       return {
         bar: 'bg-amber-500',
         icon: (
-          <svg className="w-5 h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          <svg
+            className="w-5 h-5 text-amber-400 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+            />
           </svg>
         ),
       };
@@ -116,8 +130,18 @@ function toastStyles(type: ToastType) {
       return {
         bar: 'bg-blue-500',
         icon: (
-          <svg className="w-5 h-5 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          <svg
+            className="w-5 h-5 text-blue-400 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+            />
           </svg>
         ),
       };
@@ -125,8 +149,18 @@ function toastStyles(type: ToastType) {
       return {
         bar: 'bg-green-500',
         icon: (
-          <svg className="w-5 h-5 text-green-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          <svg
+            className="w-5 h-5 text-green-400 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+            />
           </svg>
         ),
       };
@@ -134,8 +168,18 @@ function toastStyles(type: ToastType) {
       return {
         bar: 'bg-indigo-500',
         icon: (
-          <svg className="w-5 h-5 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            className="w-5 h-5 text-indigo-400 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         ),
       };
@@ -167,14 +211,22 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
         {icon}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-foreground leading-tight">{toast.title}</p>
-          <p className="text-xs text-muted-foreground mt-0.5 leading-snug truncate">{toast.message}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 leading-snug truncate">
+            {toast.message}
+          </p>
         </div>
         <button
           onClick={() => onDismiss(toast.id)}
           className="shrink-0 text-muted-foreground hover:text-foreground transition-colors mt-0.5"
           aria-label="Fechar notificação"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>

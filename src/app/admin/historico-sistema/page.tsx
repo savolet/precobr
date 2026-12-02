@@ -108,7 +108,13 @@ const FILTER_OPTIONS: { value: ActionFilter; label: string; icon: React.ReactNod
 const SYSTEM_ACTIONS = ['chain_toggled', 'product_added', 'scan_triggered', 'scan_completed'];
 
 // ── Detail renderer ───────────────────────────────────────────
-function LogDetails({ action, details }: { action: string; details: Record<string, unknown> | null }) {
+function LogDetails({
+  action,
+  details,
+}: {
+  action: string;
+  details: Record<string, unknown> | null;
+}) {
   if (!details) return null;
 
   if (action === 'chain_toggled') {
@@ -144,7 +150,10 @@ function LogDetails({ action, details }: { action: string; details: Record<strin
     const mode = details.mode as string | undefined;
     return (
       <span className="text-xs text-muted-foreground">
-        Modo: <span className="font-medium text-foreground">{mode === 'manual' ? 'Manual' : 'Agendado'}</span>
+        Modo:{' '}
+        <span className="font-medium text-foreground">
+          {mode === 'manual' ? 'Manual' : 'Agendado'}
+        </span>
       </span>
     );
   }
@@ -203,38 +212,41 @@ function HistoricoSistemaContent() {
   const [page, setPage] = useState(0);
   const PAGE_SIZE = 50;
 
-  const loadLogs = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    else setRefreshing(true);
+  const loadLogs = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      else setRefreshing(true);
 
-    try {
-      const supabase = createClient();
-      let query = supabase
-        .from('audit_logs')
-        .select('*')
-        .in('action', SYSTEM_ACTIONS)
-        .order('created_at', { ascending: false })
-        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+      try {
+        const supabase = createClient();
+        let query = supabase
+          .from('audit_logs')
+          .select('*')
+          .in('action', SYSTEM_ACTIONS)
+          .order('created_at', { ascending: false })
+          .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
 
-      if (actionFilter !== 'all') {
-        query = query.eq('action', actionFilter);
-      }
-
-      const { data, error } = await query;
-      if (!error && data) {
-        if (page === 0) {
-          setLogs(data as SystemLog[]);
-        } else {
-          setLogs((prev) => [...prev, ...(data as SystemLog[])]);
+        if (actionFilter !== 'all') {
+          query = query.eq('action', actionFilter);
         }
+
+        const { data, error } = await query;
+        if (!error && data) {
+          if (page === 0) {
+            setLogs(data as SystemLog[]);
+          } else {
+            setLogs((prev) => [...prev, ...(data as SystemLog[])]);
+          }
+        }
+      } catch {
+        // silently fail
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
       }
-    } catch {
-      // silently fail
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [actionFilter, page]);
+    },
+    [actionFilter, page]
+  );
 
   useEffect(() => {
     setPage(0);
@@ -292,13 +304,39 @@ function HistoricoSistemaContent() {
       {/* Stats strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { key: 'chain_toggled', label: 'Redes Alternadas', icon: <ShoppingCart size={15} />, color: 'text-accent', bg: 'bg-accent/10' },
-          { key: 'product_added', label: 'Produtos Adicionados', icon: <Package size={15} />, color: 'text-success', bg: 'bg-success/10' },
-          { key: 'scan_triggered', label: 'Varreduras Iniciadas', icon: <Play size={15} />, color: 'text-primary', bg: 'bg-primary/10' },
-          { key: 'scan_completed', label: 'Varreduras Concluídas', icon: <CheckCircle2 size={15} />, color: 'text-success', bg: 'bg-success/10' },
+          {
+            key: 'chain_toggled',
+            label: 'Redes Alternadas',
+            icon: <ShoppingCart size={15} />,
+            color: 'text-accent',
+            bg: 'bg-accent/10',
+          },
+          {
+            key: 'product_added',
+            label: 'Produtos Adicionados',
+            icon: <Package size={15} />,
+            color: 'text-success',
+            bg: 'bg-success/10',
+          },
+          {
+            key: 'scan_triggered',
+            label: 'Varreduras Iniciadas',
+            icon: <Play size={15} />,
+            color: 'text-primary',
+            bg: 'bg-primary/10',
+          },
+          {
+            key: 'scan_completed',
+            label: 'Varreduras Concluídas',
+            icon: <CheckCircle2 size={15} />,
+            color: 'text-success',
+            bg: 'bg-success/10',
+          },
         ].map((s) => (
           <div key={s.key} className="card p-4 flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-lg ${s.bg} flex items-center justify-center ${s.color} flex-shrink-0`}>
+            <div
+              className={`w-9 h-9 rounded-lg ${s.bg} flex items-center justify-center ${s.color} flex-shrink-0`}
+            >
               {s.icon}
             </div>
             <div>
@@ -347,7 +385,10 @@ function HistoricoSistemaContent() {
 
           {/* User search */}
           <div className="relative flex-1 min-w-[200px] max-w-xs">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               type="text"
               placeholder="Filtrar por usuário..."
@@ -429,7 +470,9 @@ function HistoricoSistemaContent() {
                                 {log.user_name ?? 'Desconhecido'}
                               </div>
                               {log.user_email && (
-                                <div className="text-xs text-muted-foreground">{log.user_email}</div>
+                                <div className="text-xs text-muted-foreground">
+                                  {log.user_email}
+                                </div>
                               )}
                             </div>
                           </div>
@@ -438,8 +481,12 @@ function HistoricoSistemaContent() {
                           <div className="flex items-center gap-1.5">
                             <Clock size={11} className="text-muted-foreground flex-shrink-0" />
                             <div>
-                              <div className="text-xs text-foreground">{formatTimestamp(log.created_at)}</div>
-                              <div className="text-xs text-muted-foreground">{timeAgo(log.created_at)}</div>
+                              <div className="text-xs text-foreground">
+                                {formatTimestamp(log.created_at)}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {timeAgo(log.created_at)}
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -467,7 +514,9 @@ function HistoricoSistemaContent() {
                       ) : (
                         <span className="text-xs text-muted-foreground">{log.action}</span>
                       )}
-                      <span className="text-xs text-muted-foreground">{timeAgo(log.created_at)}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {timeAgo(log.created_at)}
+                      </span>
                     </div>
                     <LogDetails action={log.action} details={log.details} />
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">

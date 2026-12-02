@@ -2,7 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Trophy, GitBranch, AlertTriangle, TrendingDown, Store, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  Trophy,
+  GitBranch,
+  AlertTriangle,
+  TrendingDown,
+  Store,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { ShoppingListItem } from '../page';
 import SavingsBreakdownTable from './SavingsBreakdownTable';
 
@@ -197,9 +205,9 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
 
     // Best single-chain price for this item (from best single chain)
     const singlePrice = bestSingle
-      ? prices.find(
+      ? (prices.find(
           (p) => p.item_id === item.itemId && p.chain_id === bestSingle.chain.id && p.in_stock
-        )?.price ?? cheapest.price
+        )?.price ?? cheapest.price)
       : cheapest.price;
 
     multiAllocations.push({
@@ -261,7 +269,9 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold text-foreground">{bestSingle.chain.name}</span>
+                    <span className="text-lg font-bold text-foreground">
+                      {bestSingle.chain.name}
+                    </span>
                     <span className="px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-bold border border-success/20">
                       #1 Mais Barata
                     </span>
@@ -298,12 +308,15 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
         <div className="card overflow-hidden">
           <div className="px-5 py-4 border-b border-border flex items-center gap-2">
             <GitBranch size={15} className="text-accent" />
-            <h2 className="text-sm font-semibold text-foreground">Estratégia Multi-Rede (Máxima Economia)</h2>
+            <h2 className="text-sm font-semibold text-foreground">
+              Estratégia Multi-Rede (Máxima Economia)
+            </h2>
             {savingsVsBestSingle > 0 && (
               <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20">
                 <TrendingDown size={11} className="text-success" />
                 <span className="text-xs font-bold text-success">
-                  Economiza R$ {savingsVsBestSingle.toFixed(2)} ({savingsPct.toFixed(1)}%) vs. melhor rede única
+                  Economiza R$ {savingsVsBestSingle.toFixed(2)} ({savingsPct.toFixed(1)}%) vs.
+                  melhor rede única
                 </span>
               </div>
             )}
@@ -348,7 +361,9 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
                   className="grid grid-cols-12 gap-2 items-center px-3 py-2.5 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors"
                 >
                   <div className="col-span-4">
-                    <span className="text-sm font-medium text-foreground truncate block">{alloc.itemName}</span>
+                    <span className="text-sm font-medium text-foreground truncate block">
+                      {alloc.itemName}
+                    </span>
                   </div>
                   <div className="col-span-2 text-center">
                     <span className="text-sm tabular-nums text-muted-foreground">
@@ -361,7 +376,9 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
                         className="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: alloc.chainColor || '#6366f1' }}
                       />
-                      <span className="text-xs font-semibold text-foreground truncate">{alloc.chainName}</span>
+                      <span className="text-xs font-semibold text-foreground truncate">
+                        {alloc.chainName}
+                      </span>
                     </div>
                     <span className="text-xs text-muted-foreground tabular-nums">
                       R$ {alloc.price.toFixed(2)}/un
@@ -394,7 +411,9 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
           <div className="px-5 py-4 border-b border-border flex items-center gap-2">
             <Store size={15} className="text-muted-foreground" />
             <h2 className="text-sm font-semibold text-foreground">Comparativo por Rede</h2>
-            <span className="ml-auto text-xs text-muted-foreground">{singleChainResults.length} redes analisadas</span>
+            <span className="ml-auto text-xs text-muted-foreground">
+              {singleChainResults.length} redes analisadas
+            </span>
           </div>
 
           <div className="p-5">
@@ -414,7 +433,8 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
                     key={result.chain.id}
                     className={`flex items-center gap-4 px-4 py-3 rounded-xl border transition-all ${
                       result.rank === 1
-                        ? 'border-success/30 bg-success/5' :'border-border bg-muted/10 hover:bg-muted/30'
+                        ? 'border-success/30 bg-success/5'
+                        : 'border-border bg-muted/10 hover:bg-muted/30'
                     }`}
                   >
                     <div className="w-6 text-center shrink-0">

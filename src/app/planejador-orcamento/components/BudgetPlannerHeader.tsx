@@ -11,9 +11,12 @@ export default function BudgetPlannerHeader() {
           <Wallet size={20} className="text-accent" />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-foreground tracking-tight">Planejador de Orçamento</h1>
+          <h1 className="text-xl font-bold text-foreground tracking-tight">
+            Planejador de Orçamento
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Informe seu orçamento mensal e descubra como maximizar seu poder de compra entre as redes
+            Informe seu orçamento mensal e descubra como maximizar seu poder de compra entre as
+            redes
           </p>
         </div>
       </div>

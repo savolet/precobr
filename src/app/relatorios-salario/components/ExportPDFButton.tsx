@@ -6,7 +6,6 @@ import { createClient } from '@/lib/supabase/client';
 import { trackEngagement } from '@/lib/featureEngagement';
 import { SALARIO_MINIMO } from '@/lib/constants';
 
-
 interface Props {
   basketId: string;
   salaryTier: number;
@@ -70,13 +69,17 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
       const [itemsRes, pricesRes, snapshotsRes, summaryRes] = await Promise.all([
         supabase
           .from('salary_basket_items')
-          .select('item_id, quantity_multiplier, sort_order, cesta_basica_items(name, category, unit, quantity)')
+          .select(
+            'item_id, quantity_multiplier, sort_order, cesta_basica_items(name, category, unit, quantity)'
+          )
           .eq('basket_id', basketId)
           .order('sort_order'),
         supabase.from('cesta_basica_chain_prices').select('item_id, price'),
         supabase
           .from('salary_basket_monthly_snapshots')
-          .select('snapshot_month, avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value')
+          .select(
+            'snapshot_month, avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value'
+          )
           .eq('basket_id', basketId)
           // Newest 6 months (ascending + limit returned the OLDEST 6); reversed below to oldest -> newest.
           .order('snapshot_month', { ascending: false })
@@ -96,7 +99,7 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
 
       // Compute avg prices
       const priceMap: Record<string, number[]> = {};
-      for (let p of pricesRes.data ?? []) {
+      for (const p of pricesRes.data ?? []) {
         if (!priceMap[(p as ChainPrice).item_id]) priceMap[(p as ChainPrice).item_id] = [];
         priceMap[(p as ChainPrice).item_id].push((p as ChainPrice).price);
       }
@@ -130,7 +133,11 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
       doc.text('PrecoBR — Relatório Salarial', marginL, 10);
       doc.setFontSize(8);
       doc.setFont('helvetica', 'normal');
-      const now = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+      const now = new Date().toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      });
       doc.text(`Gerado em ${now}`, marginL, 17);
       y = 30;
 
@@ -143,7 +150,11 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 116, 139);
-      doc.text(`Faixa salarial: ${salaryTier} salário(s) mínimo(s) · R$ ${salary.toFixed(2)}/mês`, marginL, y);
+      doc.text(
+        `Faixa salarial: ${salaryTier} salário(s) mínimo(s) · R$ ${salary.toFixed(2)}/mês`,
+        marginL,
+        y
+      );
       y += 10;
 
       // ── Cost summary box ─────────────────────────────────────────────────────
@@ -193,13 +204,17 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
       doc.text(`R$ ${salary.toFixed(2)}`, col2 + 35, y + 12);
       doc.setTextColor(sr, sg, sb);
       doc.text(pctSalary > 0 ? `${pctSalary.toFixed(1)}%` : '—', col2 + 35, y + 19);
-      doc.setTextColor(remaining >= 0 ? 5 : 220, remaining >= 0 ? 150 : 38, remaining >= 0 ? 105 : 38);
+      doc.setTextColor(
+        remaining >= 0 ? 5 : 220,
+        remaining >= 0 ? 150 : 38,
+        remaining >= 0 ? 105 : 38
+      );
       doc.text(avgCost > 0 ? `R$ ${remaining.toFixed(2)}` : '—', col2 + 35, y + 26);
       doc.setTextColor(15, 23, 42);
       doc.text(
         minCost > 0 ? `R$ ${minCost.toFixed(2)} – R$ ${maxCost.toFixed(2)}` : '—',
         col2 + 35,
-        y + 33,
+        y + 33
       );
       y += 46;
 
@@ -252,7 +267,8 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
         const nameStr = info.name.length > 28 ? info.name.substring(0, 26) + '…' : info.name;
         doc.text(nameStr, colX[0] + 2, y + 4.5);
 
-        const catStr = info.category.length > 16 ? info.category.substring(0, 14) + '…' : info.category;
+        const catStr =
+          info.category.length > 16 ? info.category.substring(0, 14) + '…' : info.category;
         doc.setTextColor(100, 116, 139);
         doc.text(catStr, colX[1] + 2, y + 4.5);
 
@@ -348,8 +364,10 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
           for (let i = 0; i < snapshots.length - 1; i++) {
             const x1 = chartX + padL + i * stepX;
             const x2 = chartX + padL + (i + 1) * stepX;
-            const y1 = chartY + padT + plotH - ((snapshots[i].min_total_cost - minVal) / range) * plotH;
-            const y2 = chartY + padT + plotH - ((snapshots[i + 1].min_total_cost - minVal) / range) * plotH;
+            const y1 =
+              chartY + padT + plotH - ((snapshots[i].min_total_cost - minVal) / range) * plotH;
+            const y2 =
+              chartY + padT + plotH - ((snapshots[i + 1].min_total_cost - minVal) / range) * plotH;
             doc.setLineDashPattern([1, 1], 0);
             doc.line(x1, y1, x2, y2);
           }
@@ -359,8 +377,10 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
           for (let i = 0; i < snapshots.length - 1; i++) {
             const x1 = chartX + padL + i * stepX;
             const x2 = chartX + padL + (i + 1) * stepX;
-            const y1 = chartY + padT + plotH - ((snapshots[i].max_total_cost - minVal) / range) * plotH;
-            const y2 = chartY + padT + plotH - ((snapshots[i + 1].max_total_cost - minVal) / range) * plotH;
+            const y1 =
+              chartY + padT + plotH - ((snapshots[i].max_total_cost - minVal) / range) * plotH;
+            const y2 =
+              chartY + padT + plotH - ((snapshots[i + 1].max_total_cost - minVal) / range) * plotH;
             doc.line(x1, y1, x2, y2);
           }
 
@@ -371,8 +391,10 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
           for (let i = 0; i < snapshots.length - 1; i++) {
             const x1 = chartX + padL + i * stepX;
             const x2 = chartX + padL + (i + 1) * stepX;
-            const y1 = chartY + padT + plotH - ((snapshots[i].avg_total_cost - minVal) / range) * plotH;
-            const y2 = chartY + padT + plotH - ((snapshots[i + 1].avg_total_cost - minVal) / range) * plotH;
+            const y1 =
+              chartY + padT + plotH - ((snapshots[i].avg_total_cost - minVal) / range) * plotH;
+            const y2 =
+              chartY + padT + plotH - ((snapshots[i + 1].avg_total_cost - minVal) / range) * plotH;
             doc.line(x1, y1, x2, y2);
           }
 
@@ -394,7 +416,9 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
           doc.circle(px, py, 1.5, 'F');
           doc.setFontSize(6);
           doc.setTextColor(100, 116, 139);
-          doc.text(formatMonth(snapshots[0].snapshot_month), px, chartY + chartH - 2, { align: 'center' });
+          doc.text(formatMonth(snapshots[0].snapshot_month), px, chartY + chartH - 2, {
+            align: 'center',
+          });
         }
 
         // Legend
@@ -427,13 +451,15 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
           doc.text(
             `Variação no período: ${trend > 0 ? '+' : ''}${trend.toFixed(1)}% (${formatMonth(snapshots[0].snapshot_month)} → ${formatMonth(snapshots[snapshots.length - 1].snapshot_month)})`,
             marginL,
-            y,
+            y
           );
         }
       }
 
       // ── Footer ───────────────────────────────────────────────────────────────
-      const totalPages = (doc as unknown as { internal: { getNumberOfPages: () => number } }).internal.getNumberOfPages();
+      const totalPages = (
+        doc as unknown as { internal: { getNumberOfPages: () => number } }
+      ).internal.getNumberOfPages();
       for (let p = 1; p <= totalPages; p++) {
         doc.setPage(p);
         doc.setFillColor(248, 250, 252);

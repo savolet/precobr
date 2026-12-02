@@ -23,7 +23,9 @@ export default function StrataSelector({ strata, selected, onChange }: StrataSel
         <button
           onClick={() => onChange('all')}
           className={`flex flex-col items-center gap-1 px-3 py-3 rounded-lg border-2 transition-all ${
-            selected === 'all' ?'border-primary bg-primary/10' :'border-border bg-muted/30 hover:border-primary/40'
+            selected === 'all'
+              ? 'border-primary bg-primary/10'
+              : 'border-border bg-muted/30 hover:border-primary/40'
           }`}
         >
           <span className="text-sm font-bold text-foreground">Todos</span>
@@ -35,15 +37,20 @@ export default function StrataSelector({ strata, selected, onChange }: StrataSel
             onClick={() => onChange(s.id)}
             className={`flex flex-col items-center gap-1 px-3 py-3 rounded-lg border-2 transition-all ${
               selected === s.id
-                ? 'border-2 bg-opacity-10' :'border-border bg-muted/30 hover:border-opacity-40'
+                ? 'border-2 bg-opacity-10'
+                : 'border-border bg-muted/30 hover:border-opacity-40'
             }`}
             style={{
               borderColor: selected === s.id ? s.color : undefined,
               backgroundColor: selected === s.id ? `${s.color}15` : undefined,
             }}
           >
-            <span className="text-sm font-bold" style={{ color: s.color }}>{s.label}</span>
-            <span className="text-xs text-muted-foreground text-center leading-tight">{s.description}</span>
+            <span className="text-sm font-bold" style={{ color: s.color }}>
+              {s.label}
+            </span>
+            <span className="text-xs text-muted-foreground text-center leading-tight">
+              {s.description}
+            </span>
             <span className="text-xs font-medium text-muted-foreground">{s.population}% pop.</span>
           </button>
         ))}

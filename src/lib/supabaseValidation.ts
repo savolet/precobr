@@ -3,11 +3,11 @@
 // consistent recovery UI when the API fails or returns incomplete data.
 
 export type SupabaseErrorKind =
-  | 'network'     // fetch failed / no connection
-  | 'schema'      // table/column does not exist
-  | 'auth'        // 401 / 403
-  | 'empty'       // query succeeded but returned no rows
-  | 'incomplete'  // rows returned but required fields are null/missing
+  | 'network' // fetch failed / no connection
+  | 'schema' // table/column does not exist
+  | 'auth' // 401 / 403
+  | 'empty' // query succeeded but returned no rows
+  | 'incomplete' // rows returned but required fields are null/missing
   | 'unknown';
 
 export interface ValidationResult<T> {
@@ -33,7 +33,11 @@ export function classifyError(error: unknown): SupabaseErrorKind {
 
   if (e.message) {
     if (/network|fetch|failed to fetch|connection refused/i.test(e.message)) return 'network';
-    if (/relation.*does not exist|column.*does not exist|function.*does not exist|syntax error/i.test(e.message))
+    if (
+      /relation.*does not exist|column.*does not exist|function.*does not exist|syntax error/i.test(
+        e.message
+      )
+    )
       return 'schema';
     if (/jwt|auth|unauthorized|forbidden/i.test(e.message)) return 'auth';
   }
@@ -116,7 +120,8 @@ export function validateInflationData(
       ok: false,
       data: null,
       kind: 'empty',
-      message: 'Nenhuma métrica de inflação disponível. Execute uma varredura para popular os dados.',
+      message:
+        'Nenhuma métrica de inflação disponível. Execute uma varredura para popular os dados.',
     };
   }
   const hasValidRows = data.some(

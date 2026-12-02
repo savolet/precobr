@@ -30,8 +30,7 @@ function StatusIcon({ status }: { status: string | null | undefined }) {
     return <CheckCircle2 size={14} className="text-success flex-shrink-0" />;
   if (status === 'warning' || status === 'partial')
     return <AlertTriangle size={14} className="text-warning flex-shrink-0" />;
-  if (status === 'error')
-    return <XCircle size={14} className="text-danger flex-shrink-0" />;
+  if (status === 'error') return <XCircle size={14} className="text-danger flex-shrink-0" />;
   return <CheckCircle2 size={14} className="text-success flex-shrink-0" />;
 }
 
@@ -45,9 +44,7 @@ function CoverageBar({ rate }: { rate: number }) {
           style={{ width: `${rate}%` }}
         />
       </div>
-      <span className="text-xs tabular-nums text-muted-foreground w-10 text-right">
-        {rate}%
-      </span>
+      <span className="text-xs tabular-nums text-muted-foreground w-10 text-right">{rate}%</span>
     </div>
   );
 }
@@ -158,7 +155,10 @@ export default function ChainScanStatus({ refreshKey }: { refreshKey?: number })
                 </div>
                 {chain.last_scan_at && (
                   <span className="text-xs text-muted-foreground flex-shrink-0 tabular-nums">
-                    {new Date(chain.last_scan_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(chain.last_scan_at).toLocaleTimeString('pt-BR', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </span>
                 )}
               </div>

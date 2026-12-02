@@ -22,7 +22,10 @@ interface ChainStat {
   color: string;
 }
 
-export default function RegionalChainsTable({ selectedStates, refreshKey }: RegionalChainsTableProps) {
+export default function RegionalChainsTable({
+  selectedStates,
+  refreshKey,
+}: RegionalChainsTableProps) {
   const [rows, setRows] = useState<ChainStat[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,8 +33,13 @@ export default function RegionalChainsTable({ selectedStates, refreshKey }: Regi
   const [sortAsc, setSortAsc] = useState(true);
 
   const load = useCallback(async () => {
-    if (selectedStates.length === 0) { setRows([]); setLoading(false); return; }
-    setLoading(true); setError(null);
+    if (selectedStates.length === 0) {
+      setRows([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
     try {
       const supabase = createClient();
       const [chainsRes, priceRows] = await Promise.all([
@@ -82,11 +90,16 @@ export default function RegionalChainsTable({ selectedStates, refreshKey }: Regi
     }
   }, [selectedStates, refreshKey]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   function toggleSort(field: typeof sortField) {
     if (sortField === field) setSortAsc((v) => !v);
-    else { setSortField(field); setSortAsc(true); }
+    else {
+      setSortField(field);
+      setSortAsc(true);
+    }
   }
 
   const sorted = [...rows].sort((a, b) => {
@@ -97,11 +110,16 @@ export default function RegionalChainsTable({ selectedStates, refreshKey }: Regi
   });
 
   const allPrices = rows.map((r) => r.avgPrice).filter((v) => v > 0);
-  const globalAvg = allPrices.length > 0 ? allPrices.reduce((a, b) => a + b, 0) / allPrices.length : 0;
+  const globalAvg =
+    allPrices.length > 0 ? allPrices.reduce((a, b) => a + b, 0) / allPrices.length : 0;
 
   function SortIcon({ field }: { field: typeof sortField }) {
     if (sortField !== field) return null;
-    return sortAsc ? <ArrowUp size={11} className="inline ml-1" /> : <ArrowDown size={11} className="inline ml-1" />;
+    return sortAsc ? (
+      <ArrowUp size={11} className="inline ml-1" />
+    ) : (
+      <ArrowDown size={11} className="inline ml-1" />
+    );
   }
 
   return (
@@ -109,7 +127,9 @@ export default function RegionalChainsTable({ selectedStates, refreshKey }: Regi
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <div>
           <h2 className="section-header">Redes por Estado</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{rows.length} redes nos estados selecionados</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {rows.length} redes nos estados selecionados
+          </p>
         </div>
         <MapPin size={16} className="text-muted-foreground" />
       </div>
@@ -121,15 +141,25 @@ export default function RegionalChainsTable({ selectedStates, refreshKey }: Regi
           ))}
         </div>
       ) : error ? (
-        <div className="p-5"><DataErrorState kind="unknown" message={error} onRetry={load} /></div>
+        <div className="p-5">
+          <DataErrorState kind="unknown" message={error} onRetry={load} />
+        </div>
       ) : sorted.length === 0 ? (
-        <div className="p-5"><DataErrorState kind="empty" message="Nenhuma rede encontrada para os estados selecionados." onRetry={load} /></div>
+        <div className="p-5">
+          <DataErrorState
+            kind="empty"
+            message="Nenhuma rede encontrada para os estados selecionados."
+            onRetry={load}
+          />
+        </div>
       ) : (
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">Rede</th>
+                <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                  Rede
+                </th>
                 <th
                   className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide cursor-pointer hover:text-foreground select-none"
                   onClick={() => toggleSort('state')}
@@ -148,18 +178,28 @@ export default function RegionalChainsTable({ selectedStates, refreshKey }: Regi
                 >
                   Preço Médio <SortIcon field="avgPrice" />
                 </th>
-                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">vs Média Regional</th>
-                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">Registros</th>
+                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                  vs Média Regional
+                </th>
+                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                  Registros
+                </th>
               </tr>
             </thead>
             <tbody>
               {sorted.map((row) => {
-                const vsAvg = globalAvg > 0 && row.avgPrice > 0 ? ((row.avgPrice - globalAvg) / globalAvg) * 100 : null;
+                const vsAvg =
+                  globalAvg > 0 && row.avgPrice > 0
+                    ? ((row.avgPrice - globalAvg) / globalAvg) * 100
+                    : null;
                 return (
                   <tr key={row.id} className="table-row-hover border-b border-border last:border-0">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
+                        <div
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: row.color }}
+                        />
                         <div>
                           <p className="font-semibold text-foreground">{row.name}</p>
                           <p className="text-xs text-muted-foreground">{row.shortName}</p>
@@ -183,9 +223,12 @@ export default function RegionalChainsTable({ selectedStates, refreshKey }: Regi
                     </td>
                     <td className="px-5 py-3 text-right">
                       {vsAvg !== null ? (
-                        <span className={`flex items-center justify-end gap-1 text-sm font-semibold tabular-nums ${vsAvg > 0 ? 'text-danger' : 'text-success'}`}>
+                        <span
+                          className={`flex items-center justify-end gap-1 text-sm font-semibold tabular-nums ${vsAvg > 0 ? 'text-danger' : 'text-success'}`}
+                        >
                           {vsAvg > 0 ? <ArrowUp size={11} /> : <ArrowDown size={11} />}
-                          {vsAvg > 0 ? '+' : ''}{vsAvg.toFixed(1)}%
+                          {vsAvg > 0 ? '+' : ''}
+                          {vsAvg.toFixed(1)}%
                         </span>
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>

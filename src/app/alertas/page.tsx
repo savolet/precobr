@@ -3,7 +3,27 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
-import { AlertTriangle, CheckCircle2, Archive, RefreshCw, Filter, Search, Download, ChevronDown, ShoppingCart, Package, TrendingUp, BellOff, Zap, X, CheckSquare, Square, MinusSquare, Activity, Database,  } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Archive,
+  RefreshCw,
+  Filter,
+  Search,
+  Download,
+  ChevronDown,
+  ShoppingCart,
+  Package,
+  TrendingUp,
+  BellOff,
+  Zap,
+  X,
+  CheckSquare,
+  Square,
+  MinusSquare,
+  Activity,
+  Database,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 
@@ -112,28 +132,36 @@ function AlertasContent() {
     const supabase = createClient();
     const channel = supabase
       .channel(`alertas_page_realtime-${Math.random().toString(36).slice(2, 8)}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'threshold_alerts' }, (payload) => {
-        if (payload.eventType === 'INSERT') {
-          const newRow = payload.new as TriggeredAlert;
-          setAlerts((prev) => [{ ...newRow, acknowledged: false, dismissed: false }, ...prev]);
-        } else if (payload.eventType === 'UPDATE') {
-          const updated = payload.new as TriggeredAlert;
-          setAlerts((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
-        } else if (payload.eventType === 'DELETE') {
-          const deleted = payload.old as { id: string };
-          setAlerts((prev) => prev.filter((a) => a.id !== deleted.id));
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'threshold_alerts' },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            const newRow = payload.new as TriggeredAlert;
+            setAlerts((prev) => [{ ...newRow, acknowledged: false, dismissed: false }, ...prev]);
+          } else if (payload.eventType === 'UPDATE') {
+            const updated = payload.new as TriggeredAlert;
+            setAlerts((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
+          } else if (payload.eventType === 'DELETE') {
+            const deleted = payload.old as { id: string };
+            setAlerts((prev) => prev.filter((a) => a.id !== deleted.id));
+          }
+          setLastRefresh(new Date());
         }
-        setLastRefresh(new Date());
-      })
+      )
       .subscribe((status) => setRealtimeActive(status === 'SUBSCRIBED'));
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [loadAlerts]);
 
   // Unique chains for filter dropdown
   const uniqueChains = useMemo(() => {
     const chains = new Set<string>();
-    alerts.forEach((a) => { if (a.chain_name) chains.add(a.chain_name); });
+    alerts.forEach((a) => {
+      if (a.chain_name) chains.add(a.chain_name);
+    });
     return Array.from(chains).sort();
   }, [alerts]);
 
@@ -149,19 +177,27 @@ function AlertasContent() {
       if (chainFilter && a.chain_name !== chainFilter) return false;
 
       // Product search
-      if (productSearch && !a.product_name.toLowerCase().includes(productSearch.toLowerCase())) return false;
+      if (productSearch && !a.product_name.toLowerCase().includes(productSearch.toLowerCase()))
+        return false;
 
       return true;
     });
   }, [alerts, statusFilter, chainFilter, productSearch]);
 
   // Counts per status
-  const pendingCount = useMemo(() => alerts.filter((a) => !a.dismissed && !a.acknowledged).length, [alerts]);
-  const acknowledgedCount = useMemo(() => alerts.filter((a) => !a.dismissed && a.acknowledged).length, [alerts]);
+  const pendingCount = useMemo(
+    () => alerts.filter((a) => !a.dismissed && !a.acknowledged).length,
+    [alerts]
+  );
+  const acknowledgedCount = useMemo(
+    () => alerts.filter((a) => !a.dismissed && a.acknowledged).length,
+    [alerts]
+  );
   const resolvedCount = useMemo(() => alerts.filter((a) => a.dismissed).length, [alerts]);
 
   // Selection helpers
-  const allVisibleSelected = filteredAlerts.length > 0 && filteredAlerts.every((a) => selectedIds.has(a.id));
+  const allVisibleSelected =
+    filteredAlerts.length > 0 && filteredAlerts.every((a) => selectedIds.has(a.id));
   const someSelected = filteredAlerts.some((a) => selectedIds.has(a.id));
 
   function toggleSelectAll() {
@@ -191,7 +227,7 @@ function AlertasContent() {
     setProcessingBulk(true);
     const supabase = createClient();
     await supabase.from('threshold_alerts').update({ acknowledged: true }).in('id', ids);
-    setAlerts((prev) => prev.map((a) => ids.includes(a.id) ? { ...a, acknowledged: true } : a));
+    setAlerts((prev) => prev.map((a) => (ids.includes(a.id) ? { ...a, acknowledged: true } : a)));
     setSelectedIds(new Set());
     await logAuditEvent({
       action: 'alerts_acknowledged_bulk',
@@ -209,7 +245,7 @@ function AlertasContent() {
     setProcessingBulk(true);
     const supabase = createClient();
     await supabase.from('threshold_alerts').update({ dismissed: true }).in('id', ids);
-    setAlerts((prev) => prev.map((a) => ids.includes(a.id) ? { ...a, dismissed: true } : a));
+    setAlerts((prev) => prev.map((a) => (ids.includes(a.id) ? { ...a, dismissed: true } : a)));
     setSelectedIds(new Set());
     await logAuditEvent({
       action: 'alerts_archived_bulk',
@@ -224,7 +260,7 @@ function AlertasContent() {
   async function handleAcknowledge(id: string) {
     const supabase = createClient();
     await supabase.from('threshold_alerts').update({ acknowledged: true }).eq('id', id);
-    setAlerts((prev) => prev.map((a) => a.id === id ? { ...a, acknowledged: true } : a));
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
     const alert = alerts.find((a) => a.id === id);
     await logAuditEvent({
       action: 'alert_acknowledged',
@@ -238,7 +274,7 @@ function AlertasContent() {
   async function handleArchive(id: string) {
     const supabase = createClient();
     await supabase.from('threshold_alerts').update({ dismissed: true }).eq('id', id);
-    setAlerts((prev) => prev.map((a) => a.id === id ? { ...a, dismissed: true } : a));
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, dismissed: true } : a)));
     const alert = alerts.find((a) => a.id === id);
     await logAuditEvent({
       action: 'alert_archived',
@@ -252,22 +288,42 @@ function AlertasContent() {
   function handleExportCSV() {
     if (!filteredAlerts.length) return;
     const BOM = '\uFEFF';
-    const headers = ['Horário', 'Produto', 'Rede', 'Preço Anterior (R$)', 'Novo Preço (R$)', 'Variação (%)', 'Variação (R$)', 'Tipo Limite', 'Limite', 'Rótulo', 'Status'];
-    const escape = (v: string | number | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const statusLabel = (a: TriggeredAlert) => a.dismissed ? 'Arquivado' : a.acknowledged ? 'Reconhecido' : 'Pendente';
-    const rows = filteredAlerts.map((a) => [
-      escape(formatTimestamp(a.triggered_at)),
-      escape(a.product_name),
-      escape(a.chain_name ?? ''),
-      escape(a.old_price !== null ? a.old_price.toFixed(2) : ''),
-      escape(a.new_price.toFixed(2)),
-      escape(a.change_pct !== null ? a.change_pct.toFixed(2) : ''),
-      escape(a.change_brl !== null ? a.change_brl.toFixed(2) : ''),
-      escape(a.threshold_type === 'pct' ? 'Percentual' : 'Valor (R$)'),
-      escape(a.threshold_type === 'pct' ? `${a.threshold_value}%` : `R$ ${a.threshold_value.toFixed(2)}`),
-      escape(a.threshold_label ?? ''),
-      escape(statusLabel(a)),
-    ].join(','));
+    const headers = [
+      'Horário',
+      'Produto',
+      'Rede',
+      'Preço Anterior (R$)',
+      'Novo Preço (R$)',
+      'Variação (%)',
+      'Variação (R$)',
+      'Tipo Limite',
+      'Limite',
+      'Rótulo',
+      'Status',
+    ];
+    const escape = (v: string | number | null | undefined) =>
+      `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const statusLabel = (a: TriggeredAlert) =>
+      a.dismissed ? 'Arquivado' : a.acknowledged ? 'Reconhecido' : 'Pendente';
+    const rows = filteredAlerts.map((a) =>
+      [
+        escape(formatTimestamp(a.triggered_at)),
+        escape(a.product_name),
+        escape(a.chain_name ?? ''),
+        escape(a.old_price !== null ? a.old_price.toFixed(2) : ''),
+        escape(a.new_price.toFixed(2)),
+        escape(a.change_pct !== null ? a.change_pct.toFixed(2) : ''),
+        escape(a.change_brl !== null ? a.change_brl.toFixed(2) : ''),
+        escape(a.threshold_type === 'pct' ? 'Percentual' : 'Valor (R$)'),
+        escape(
+          a.threshold_type === 'pct'
+            ? `${a.threshold_value}%`
+            : `R$ ${a.threshold_value.toFixed(2)}`
+        ),
+        escape(a.threshold_label ?? ''),
+        escape(statusLabel(a)),
+      ].join(',')
+    );
     const csv = BOM + [headers.map((h) => `"${h}"`).join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -313,7 +369,9 @@ function AlertasContent() {
                 Supabase
               </span>
             )}
-            <span className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border ${realtimeActive ? 'text-success bg-success/10 border-success/20' : 'text-muted-foreground bg-muted border-border'}`}>
+            <span
+              className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border ${realtimeActive ? 'text-success bg-success/10 border-success/20' : 'text-muted-foreground bg-muted border-border'}`}
+            >
               <Activity size={10} className={realtimeActive ? 'animate-pulse' : ''} />
               {realtimeActive ? 'Tempo Real' : 'Offline'}
             </span>
@@ -377,22 +435,46 @@ function AlertasContent() {
         <div className="flex items-center gap-3 flex-wrap">
           {/* Status tabs */}
           <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-            {([
-              { key: 'pending' as StatusFilter, label: 'Pendentes', count: pendingCount, color: 'text-danger' },
-              { key: 'acknowledged' as StatusFilter, label: 'Reconhecidos', count: acknowledgedCount, color: 'text-success' },
-              { key: 'resolved' as StatusFilter, label: 'Arquivados', count: resolvedCount, color: 'text-muted-foreground' },
-            ]).map((tab) => (
+            {[
+              {
+                key: 'pending' as StatusFilter,
+                label: 'Pendentes',
+                count: pendingCount,
+                color: 'text-danger',
+              },
+              {
+                key: 'acknowledged' as StatusFilter,
+                label: 'Reconhecidos',
+                count: acknowledgedCount,
+                color: 'text-success',
+              },
+              {
+                key: 'resolved' as StatusFilter,
+                label: 'Arquivados',
+                count: resolvedCount,
+                color: 'text-muted-foreground',
+              },
+            ].map((tab) => (
               <button
                 key={tab.key}
-                onClick={() => { setStatusFilter(tab.key); setSelectedIds(new Set()); }}
+                onClick={() => {
+                  setStatusFilter(tab.key);
+                  setSelectedIds(new Set());
+                }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
-                  statusFilter === tab.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  statusFilter === tab.key
+                    ? 'bg-card text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {tab.label}
-                <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${
-                  statusFilter === tab.key ? 'bg-primary/10 text-primary' : 'bg-muted-foreground/15 text-muted-foreground'
-                }`}>
+                <span
+                  className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${
+                    statusFilter === tab.key
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-muted-foreground/15 text-muted-foreground'
+                  }`}
+                >
                   {tab.count}
                 </span>
               </button>
@@ -403,7 +485,10 @@ function AlertasContent() {
 
           {/* Product search */}
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            />
             <input
               type="text"
               placeholder="Buscar produto..."
@@ -412,7 +497,10 @@ function AlertasContent() {
               className="pl-8 pr-3 py-1.5 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary/40 w-48 placeholder:text-muted-foreground/60"
             />
             {productSearch && (
-              <button onClick={() => setProductSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+              <button
+                onClick={() => setProductSearch('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
                 <X size={12} />
               </button>
             )}
@@ -420,7 +508,10 @@ function AlertasContent() {
 
           {/* Chain filter */}
           <div className="relative">
-            <Filter size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <Filter
+              size={13}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            />
             <select
               value={chainFilter}
               onChange={(e) => setChainFilter(e.target.value)}
@@ -428,16 +519,24 @@ function AlertasContent() {
             >
               <option value="">Todas as redes</option>
               {uniqueChains.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c}>
+                  {c}
+                </option>
               ))}
             </select>
-            <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <ChevronDown
+              size={12}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            />
           </div>
 
           {/* Clear filters */}
           {(chainFilter || productSearch) && (
             <button
-              onClick={() => { setChainFilter(''); setProductSearch(''); }}
+              onClick={() => {
+                setChainFilter('');
+                setProductSearch('');
+              }}
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <X size={12} />
@@ -460,7 +559,11 @@ function AlertasContent() {
                 disabled={processingBulk}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-success/10 text-success hover:bg-success/20 border border-success/20 transition-colors disabled:opacity-50"
               >
-                {processingBulk ? <div className="w-3 h-3 border border-success border-t-transparent rounded-full animate-spin" /> : <CheckCircle2 size={13} />}
+                {processingBulk ? (
+                  <div className="w-3 h-3 border border-success border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <CheckCircle2 size={13} />
+                )}
                 Reconhecer selecionados
               </button>
             )}
@@ -469,7 +572,11 @@ function AlertasContent() {
               disabled={processingBulk}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-muted text-muted-foreground hover:bg-muted/80 border border-border transition-colors disabled:opacity-50"
             >
-              {processingBulk ? <div className="w-3 h-3 border border-muted-foreground border-t-transparent rounded-full animate-spin" /> : <Archive size={13} />}
+              {processingBulk ? (
+                <div className="w-3 h-3 border border-muted-foreground border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Archive size={13} />
+              )}
               Arquivar selecionados
             </button>
           </div>
@@ -490,14 +597,18 @@ function AlertasContent() {
             <BellOff size={24} className="text-muted-foreground" />
           </div>
           <p className="text-base font-semibold text-foreground">
-            {statusFilter === 'pending' ? 'Nenhum alerta pendente'
-              : statusFilter === 'acknowledged' ? 'Nenhum alerta reconhecido'
-              : 'Nenhum alerta arquivado'}
+            {statusFilter === 'pending'
+              ? 'Nenhum alerta pendente'
+              : statusFilter === 'acknowledged'
+                ? 'Nenhum alerta reconhecido'
+                : 'Nenhum alerta arquivado'}
           </p>
           <p className="text-sm text-muted-foreground max-w-xs">
             {chainFilter || productSearch
               ? 'Tente remover os filtros para ver mais alertas.'
-              : statusFilter === 'pending' ?'Todos os alertas foram reconhecidos ou arquivados.' :'Os alertas aparecerão aqui quando limites de preço forem violados.'}
+              : statusFilter === 'pending'
+                ? 'Todos os alertas foram reconhecidos ou arquivados.'
+                : 'Os alertas aparecerão aqui quando limites de preço forem violados.'}
           </p>
         </div>
       ) : (
@@ -575,22 +686,31 @@ interface AlertTableRowProps {
   onArchive: (id: string) => void;
 }
 
-function AlertTableRow({ alert, selected, onToggleSelect, onAcknowledge, onArchive }: AlertTableRowProps) {
+function AlertTableRow({
+  alert,
+  selected,
+  onToggleSelect,
+  onAcknowledge,
+  onArchive,
+}: AlertTableRowProps) {
   const isPositive = (alert.change_pct ?? 0) > 0;
-  const changeDisplay = alert.change_pct !== null
-    ? `${isPositive ? '+' : ''}${alert.change_pct.toFixed(1)}%`
-    : alert.change_brl !== null
-    ? `${(alert.change_brl ?? 0) >= 0 ? '+' : ''}R$${Math.abs(alert.change_brl ?? 0).toFixed(2)}`
-    : '—';
+  const changeDisplay =
+    alert.change_pct !== null
+      ? `${isPositive ? '+' : ''}${alert.change_pct.toFixed(1)}%`
+      : alert.change_brl !== null
+        ? `${(alert.change_brl ?? 0) >= 0 ? '+' : ''}R$${Math.abs(alert.change_brl ?? 0).toFixed(2)}`
+        : '—';
 
   const statusBadge = alert.dismissed
     ? { label: 'Arquivado', cls: 'bg-muted text-muted-foreground border-border' }
     : alert.acknowledged
-    ? { label: 'Reconhecido', cls: 'bg-success/10 text-success border-success/20' }
-    : { label: 'Pendente', cls: 'bg-danger/10 text-danger border-danger/20' };
+      ? { label: 'Reconhecido', cls: 'bg-success/10 text-success border-success/20' }
+      : { label: 'Pendente', cls: 'bg-danger/10 text-danger border-danger/20' };
 
   return (
-    <div className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/20 ${selected ? 'bg-primary/5' : ''}`}>
+    <div
+      className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/20 ${selected ? 'bg-primary/5' : ''}`}
+    >
       {/* Checkbox */}
       <button
         onClick={onToggleSelect}
@@ -629,7 +749,9 @@ function AlertTableRow({ alert, selected, onToggleSelect, onAcknowledge, onArchi
 
       {/* Change */}
       <div className="w-32 hidden md:flex items-center">
-        <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg ${isPositive ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'}`}>
+        <span
+          className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg ${isPositive ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'}`}
+        >
           <TrendingUp size={11} className={isPositive ? '' : 'rotate-180'} />
           {changeDisplay}
         </span>
@@ -638,7 +760,9 @@ function AlertTableRow({ alert, selected, onToggleSelect, onAcknowledge, onArchi
       {/* Threshold */}
       <div className="w-28 hidden lg:block">
         <span className="text-xs text-warning bg-warning/10 px-2 py-1 rounded-lg border border-warning/20">
-          {alert.threshold_type === 'pct' ? `${alert.threshold_value}%` : `R$${alert.threshold_value.toFixed(2)}`}
+          {alert.threshold_type === 'pct'
+            ? `${alert.threshold_value}%`
+            : `R$${alert.threshold_value.toFixed(2)}`}
         </span>
       </div>
 

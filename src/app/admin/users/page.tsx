@@ -40,7 +40,10 @@ interface UserProfile {
   updated_at: string;
 }
 
-const ROLE_CONFIG: Record<AppRole, { label: string; color: string; icon: React.ReactNode; description: string }> = {
+const ROLE_CONFIG: Record<
+  AppRole,
+  { label: string; color: string; icon: React.ReactNode; description: string }
+> = {
   viewer: {
     label: 'Viewer',
     color: 'text-muted-foreground bg-muted border-border',
@@ -147,7 +150,7 @@ function AdminUsersContent() {
       .update({ role: newRole, updated_at: new Date().toISOString() })
       .eq('id', userId);
     if (!error) {
-      setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, role: newRole } : u));
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
     }
     setSaving(null);
   };
@@ -159,7 +162,7 @@ function AdminUsersContent() {
       .update({ is_active: !current, updated_at: new Date().toISOString() })
       .eq('id', userId);
     if (!error) {
-      setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, is_active: !current } : u));
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, is_active: !current } : u)));
     }
     setSaving(null);
   };
@@ -176,7 +179,9 @@ function AdminUsersContent() {
       .update({ full_name: editingNameValue.trim(), updated_at: new Date().toISOString() })
       .eq('id', userId);
     if (!error) {
-      setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, full_name: editingNameValue.trim() } : u));
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, full_name: editingNameValue.trim() } : u))
+      );
     }
     setEditingNameId(null);
     setSaving(null);
@@ -216,7 +221,10 @@ function AdminUsersContent() {
         },
       });
       if (error || data?.error) {
-        setCreateResult({ ok: false, msg: data?.error || error?.message || 'Erro ao criar usuário' });
+        setCreateResult({
+          ok: false,
+          msg: data?.error || error?.message || 'Erro ao criar usuário',
+        });
       } else {
         setCreateResult({ ok: true, msg: `Usuário ${createEmail} criado com sucesso!` });
         setCreateEmail('');
@@ -317,7 +325,13 @@ function AdminUsersContent() {
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6 fade-in" onClick={() => { setOpenDropdown(null); setDeleteConfirmId(null); }}>
+    <div
+      className="p-6 max-w-5xl mx-auto space-y-6 fade-in"
+      onClick={() => {
+        setOpenDropdown(null);
+        setDeleteConfirmId(null);
+      }}
+    >
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
@@ -332,19 +346,28 @@ function AdminUsersContent() {
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            Crie, edite e exclua usuários, atribua papéis e gerencie contas sem precisar do Supabase Dashboard.
+            Crie, edite e exclua usuários, atribua papéis e gerencie contas sem precisar do Supabase
+            Dashboard.
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
           <button
-            onClick={(e) => { e.stopPropagation(); setShowCreateModal(true); setCreateResult(null); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowCreateModal(true);
+              setCreateResult(null);
+            }}
             className="btn-primary flex items-center gap-2"
           >
             <UserPlus size={15} />
             Criar Usuário
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); setShowInviteModal(true); setInviteResult(null); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowInviteModal(true);
+              setInviteResult(null);
+            }}
             className="btn-secondary flex items-center gap-2"
           >
             <Send size={15} />
@@ -362,11 +385,18 @@ function AdminUsersContent() {
           { label: 'Total', value: counts.total, color: 'text-foreground', bg: 'bg-muted' },
           { label: 'Admins', value: counts.admin, color: 'text-accent', bg: 'bg-accent/10' },
           { label: 'Analistas', value: counts.analyst, color: 'text-primary', bg: 'bg-primary/10' },
-          { label: 'Viewers', value: counts.viewer, color: 'text-muted-foreground', bg: 'bg-muted' },
+          {
+            label: 'Viewers',
+            value: counts.viewer,
+            color: 'text-muted-foreground',
+            bg: 'bg-muted',
+          },
           { label: 'Ativos', value: counts.active, color: 'text-success', bg: 'bg-success/10' },
         ].map((k) => (
           <div key={k.label} className="card p-4 flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-lg ${k.bg} flex items-center justify-center flex-shrink-0`}>
+            <div
+              className={`w-10 h-10 rounded-lg ${k.bg} flex items-center justify-center flex-shrink-0`}
+            >
               <Users size={18} className={k.color} />
             </div>
             <div>
@@ -379,24 +409,31 @@ function AdminUsersContent() {
 
       {/* Role legend */}
       <div className="card p-4">
-        <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">Permissões por Papel</p>
+        <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">
+          Permissões por Papel
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).map(([r, cfg]) => (
-            <div key={r} className={`flex items-start gap-2 p-3 rounded-lg border ${cfg.color}`}>
-              <span className="mt-0.5 flex-shrink-0">{cfg.icon}</span>
-              <div>
-                <p className="text-xs font-semibold">{cfg.label}</p>
-                <p className="text-xs opacity-75">{cfg.description}</p>
+          {(Object.entries(ROLE_CONFIG) as [AppRole, (typeof ROLE_CONFIG)[AppRole]][]).map(
+            ([r, cfg]) => (
+              <div key={r} className={`flex items-start gap-2 p-3 rounded-lg border ${cfg.color}`}>
+                <span className="mt-0.5 flex-shrink-0">{cfg.icon}</span>
+                <div>
+                  <p className="text-xs font-semibold">{cfg.label}</p>
+                  <p className="text-xs opacity-75">{cfg.description}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-48">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
           <input
             type="text"
             placeholder="Buscar por nome ou e-mail..."
@@ -428,11 +465,21 @@ function AdminUsersContent() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Usuário</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Papel</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Status</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Desde</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Ações</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Usuário
+                </th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Papel
+                </th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Status
+                </th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Desde
+                </th>
+                <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Ações
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -464,7 +511,10 @@ function AdminUsersContent() {
                           </div>
                           <div className="min-w-0">
                             {isEditingName ? (
-                              <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                              <div
+                                className="flex items-center gap-1.5"
+                                onClick={(e) => e.stopPropagation()}
+                              >
                                 <input
                                   autoFocus
                                   type="text"
@@ -498,7 +548,10 @@ function AdminUsersContent() {
                                   {user.full_name || '—'}
                                 </p>
                                 <button
-                                  onClick={(e) => { e.stopPropagation(); startEditName(user); }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    startEditName(user);
+                                  }}
                                   className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted-foreground hover:text-primary transition-opacity"
                                   title="Editar nome"
                                 >
@@ -515,31 +568,52 @@ function AdminUsersContent() {
                       <td className="px-4 py-3">
                         <div className="relative" onClick={(e) => e.stopPropagation()}>
                           <button
-                            onClick={() => setOpenDropdown(openDropdown === user.id ? null : user.id)}
+                            onClick={() =>
+                              setOpenDropdown(openDropdown === user.id ? null : user.id)
+                            }
                             disabled={isSaving}
                             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors ${cfg.color} hover:opacity-80`}
                           >
                             {cfg.icon}
                             {cfg.label}
-                            <svg className="w-3 h-3 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            <svg
+                              className="w-3 h-3 ml-0.5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M19 9l-7 7-7-7"
+                              />
                             </svg>
                           </button>
                           {openDropdown === user.id && (
                             <div className="absolute top-full left-0 mt-1 z-50 bg-card border border-border rounded-lg shadow-lg overflow-hidden min-w-[140px]">
-                              {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).filter(([role]) => assignableRoles.includes(role)).map(([r, c]) => (
-                                <button
-                                  key={r}
-                                  onClick={() => updateRole(user.id, r)}
-                                  className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-medium hover:bg-muted transition-colors ${
-                                    user.role === r ? 'bg-muted/70' : ''
-                                  }`}
-                                >
-                                  {c.icon}
-                                  {c.label}
-                                  {user.role === r && <CheckCircle2 size={11} className="ml-auto text-success" />}
-                                </button>
-                              ))}
+                              {(
+                                Object.entries(ROLE_CONFIG) as [
+                                  AppRole,
+                                  (typeof ROLE_CONFIG)[AppRole],
+                                ][]
+                              )
+                                .filter(([role]) => assignableRoles.includes(role))
+                                .map(([r, c]) => (
+                                  <button
+                                    key={r}
+                                    onClick={() => updateRole(user.id, r)}
+                                    className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-medium hover:bg-muted transition-colors ${
+                                      user.role === r ? 'bg-muted/70' : ''
+                                    }`}
+                                  >
+                                    {c.icon}
+                                    {c.label}
+                                    {user.role === r && (
+                                      <CheckCircle2 size={11} className="ml-auto text-success" />
+                                    )}
+                                  </button>
+                                ))}
                             </div>
                           )}
                         </div>
@@ -552,7 +626,8 @@ function AdminUsersContent() {
                           disabled={isSaving}
                           className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border transition-colors ${
                             user.is_active
-                              ? 'text-success bg-success/10 border-success/20 hover:bg-success/20' :'text-muted-foreground bg-muted border-border hover:bg-muted/80'
+                              ? 'text-success bg-success/10 border-success/20 hover:bg-success/20'
+                              : 'text-muted-foreground bg-muted border-border hover:bg-muted/80'
                           }`}
                         >
                           {user.is_active ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
@@ -569,7 +644,10 @@ function AdminUsersContent() {
 
                       {/* Actions */}
                       <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                        <div
+                          className="flex items-center justify-end gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           {/* Send notification email */}
                           <button
                             onClick={() => sendWelcomeEmail(user)}
@@ -578,7 +656,9 @@ function AdminUsersContent() {
                             className={`p-1.5 rounded-md transition-all duration-150 ${
                               notified
                                 ? notifyResult?.ok
-                                  ? 'text-success bg-success/10' :'text-danger bg-danger/10' :'text-muted-foreground hover:text-primary hover:bg-primary/10'
+                                  ? 'text-success bg-success/10'
+                                  : 'text-danger bg-danger/10'
+                                : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
                             }`}
                           >
                             {isNotifying ? (
@@ -599,10 +679,15 @@ function AdminUsersContent() {
                               >
                                 {isDeletingThis ? (
                                   <div className="w-3 h-3 border border-danger border-t-transparent rounded-full animate-spin" />
-                                ) : 'Sim'}
+                                ) : (
+                                  'Sim'
+                                )}
                               </button>
                               <button
-                                onClick={() => { setDeleteConfirmId(null); setDeleteError(null); }}
+                                onClick={() => {
+                                  setDeleteConfirmId(null);
+                                  setDeleteError(null);
+                                }}
                                 className="text-xs text-muted-foreground hover:text-foreground px-1"
                               >
                                 Não
@@ -640,7 +725,10 @@ function AdminUsersContent() {
       {showCreateModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-          onClick={() => { setShowCreateModal(false); setCreateResult(null); }}
+          onClick={() => {
+            setShowCreateModal(false);
+            setCreateResult(null);
+          }}
         >
           <div
             className="bg-card border border-border rounded-xl shadow-xl w-full max-w-md mx-4 p-6"
@@ -652,7 +740,10 @@ function AdminUsersContent() {
                 <h2 className="text-base font-bold text-foreground">Criar Novo Usuário</h2>
               </div>
               <button
-                onClick={() => { setShowCreateModal(false); setCreateResult(null); }}
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setCreateResult(null);
+                }}
                 className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
                 <X size={16} />
@@ -689,7 +780,10 @@ function AdminUsersContent() {
                   Senha *
                 </label>
                 <div className="relative">
-                  <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Lock
+                    size={14}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  />
                   <input
                     type="password"
                     value={createPassword}
@@ -704,28 +798,33 @@ function AdminUsersContent() {
                   Papel
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).filter(([role]) => assignableRoles.includes(role)).map(([r, cfg]) => (
-                    <button
-                      key={r}
-                      onClick={() => setCreateRole(r)}
-                      className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-colors ${
-                        createRole === r
-                          ? `${cfg.color} ring-1 ring-primary`
-                          : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
-                      }`}
-                    >
-                      {cfg.icon}
-                      {cfg.label}
-                    </button>
-                  ))}
+                  {(Object.entries(ROLE_CONFIG) as [AppRole, (typeof ROLE_CONFIG)[AppRole]][])
+                    .filter(([role]) => assignableRoles.includes(role))
+                    .map(([r, cfg]) => (
+                      <button
+                        key={r}
+                        onClick={() => setCreateRole(r)}
+                        className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-colors ${
+                          createRole === r
+                            ? `${cfg.color} ring-1 ring-primary`
+                            : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
+                        }`}
+                      >
+                        {cfg.icon}
+                        {cfg.label}
+                      </button>
+                    ))}
                 </div>
               </div>
 
               {createResult && (
-                <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
-                  createResult.ok
-                    ? 'bg-success/10 text-success border border-success/20' :'bg-danger/10 text-danger border border-danger/20'
-                }`}>
+                <div
+                  className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
+                    createResult.ok
+                      ? 'bg-success/10 text-success border border-success/20'
+                      : 'bg-danger/10 text-danger border border-danger/20'
+                  }`}
+                >
                   {createResult.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
                   {createResult.msg}
                 </div>
@@ -733,7 +832,10 @@ function AdminUsersContent() {
 
               <div className="flex gap-3 pt-2">
                 <button
-                  onClick={() => { setShowCreateModal(false); setCreateResult(null); }}
+                  onClick={() => {
+                    setShowCreateModal(false);
+                    setCreateResult(null);
+                  }}
                   className="flex-1 btn-secondary"
                 >
                   Cancelar
@@ -809,38 +911,40 @@ function AdminUsersContent() {
                   Papel
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {(Object.entries(ROLE_CONFIG) as [AppRole, typeof ROLE_CONFIG[AppRole]][]).filter(([role]) => assignableRoles.includes(role)).map(([r, cfg]) => (
-                    <button
-                      key={r}
-                      onClick={() => setInviteRole(r)}
-                      className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-colors ${
-                        inviteRole === r
-                          ? `${cfg.color} ring-1 ring-primary`
-                          : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
-                      }`}
-                    >
-                      {cfg.icon}
-                      {cfg.label}
-                    </button>
-                  ))}
+                  {(Object.entries(ROLE_CONFIG) as [AppRole, (typeof ROLE_CONFIG)[AppRole]][])
+                    .filter(([role]) => assignableRoles.includes(role))
+                    .map(([r, cfg]) => (
+                      <button
+                        key={r}
+                        onClick={() => setInviteRole(r)}
+                        className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-colors ${
+                          inviteRole === r
+                            ? `${cfg.color} ring-1 ring-primary`
+                            : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
+                        }`}
+                      >
+                        {cfg.icon}
+                        {cfg.label}
+                      </button>
+                    ))}
                 </div>
               </div>
 
               {inviteResult && (
-                <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
-                  inviteResult.ok
-                    ? 'bg-success/10 text-success border border-success/20' :'bg-danger/10 text-danger border border-danger/20'
-                }`}>
+                <div
+                  className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
+                    inviteResult.ok
+                      ? 'bg-success/10 text-success border border-success/20'
+                      : 'bg-danger/10 text-danger border border-danger/20'
+                  }`}
+                >
                   {inviteResult.ok ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
                   {inviteResult.msg}
                 </div>
               )}
 
               <div className="flex gap-3 pt-2">
-                <button
-                  onClick={() => setShowInviteModal(false)}
-                  className="flex-1 btn-secondary"
-                >
+                <button onClick={() => setShowInviteModal(false)} className="flex-1 btn-secondary">
                   Cancelar
                 </button>
                 <button

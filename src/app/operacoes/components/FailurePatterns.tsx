@@ -24,16 +24,63 @@ const RANGE_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90 };
 
 // Labels for the failure_kind values written by the scan functions (scan_chain_results.failure_kind).
 const KIND_META: Record<string, Omit<FailurePattern, 'count' | 'pct'>> = {
-  blocked: { type: 'Bloqueio da loja', icon: <ShieldAlert size={14} />, color: 'text-orange-500', bg: 'bg-orange-500/10', description: 'A loja bloqueou o acesso automatizado (HTTP 403/429)' },
-  budget: { type: 'Tempo do lote esgotado', icon: <Clock size={14} />, color: 'text-primary', bg: 'bg-primary/10', description: 'Rede parcialmente processada: o limite de tempo do lote acabou' },
-  no_match: { type: 'Sem correspondência', icon: <Bug size={14} />, color: 'text-warning', bg: 'bg-warning/10', description: 'Nenhum produto do catálogo foi encontrado na loja' },
-  not_configured: { type: 'Rede sem catálogo público', icon: <Server size={14} />, color: 'text-muted-foreground', bg: 'bg-muted', description: 'Catálogo online não configurado ou não encontrado (HTTP 404)' },
-  network: { type: 'Falha de rede', icon: <Wifi size={14} />, color: 'text-danger', bg: 'bg-danger/10', description: 'Conexão, DNS ou erro 5xx da loja' },
-  timeout: { type: 'Timeout', icon: <Clock size={14} />, color: 'text-danger', bg: 'bg-danger/10', description: 'A requisição expirou antes de completar' },
-  save_error: { type: 'Erro ao salvar', icon: <Server size={14} />, color: 'text-danger', bg: 'bg-danger/10', description: 'Os preços foram lidos, mas houve erro ao gravar no banco' },
-  other: { type: 'Outros', icon: <AlertTriangle size={14} />, color: 'text-muted-foreground', bg: 'bg-muted', description: 'Falhas sem categoria registrada' },
+  blocked: {
+    type: 'Bloqueio da loja',
+    icon: <ShieldAlert size={14} />,
+    color: 'text-orange-500',
+    bg: 'bg-orange-500/10',
+    description: 'A loja bloqueou o acesso automatizado (HTTP 403/429)',
+  },
+  budget: {
+    type: 'Tempo do lote esgotado',
+    icon: <Clock size={14} />,
+    color: 'text-primary',
+    bg: 'bg-primary/10',
+    description: 'Rede parcialmente processada: o limite de tempo do lote acabou',
+  },
+  no_match: {
+    type: 'Sem correspondência',
+    icon: <Bug size={14} />,
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+    description: 'Nenhum produto do catálogo foi encontrado na loja',
+  },
+  not_configured: {
+    type: 'Rede sem catálogo público',
+    icon: <Server size={14} />,
+    color: 'text-muted-foreground',
+    bg: 'bg-muted',
+    description: 'Catálogo online não configurado ou não encontrado (HTTP 404)',
+  },
+  network: {
+    type: 'Falha de rede',
+    icon: <Wifi size={14} />,
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    description: 'Conexão, DNS ou erro 5xx da loja',
+  },
+  timeout: {
+    type: 'Timeout',
+    icon: <Clock size={14} />,
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    description: 'A requisição expirou antes de completar',
+  },
+  save_error: {
+    type: 'Erro ao salvar',
+    icon: <Server size={14} />,
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    description: 'Os preços foram lidos, mas houve erro ao gravar no banco',
+  },
+  other: {
+    type: 'Outros',
+    icon: <AlertTriangle size={14} />,
+    color: 'text-muted-foreground',
+    bg: 'bg-muted',
+    description: 'Falhas sem categoria registrada',
+  },
 };
-
 
 export default function FailurePatterns({ timeRange, selectedChain }: FailurePatternsProps) {
   const [patterns, setPatterns] = useState<FailurePattern[]>([]);
@@ -50,8 +97,12 @@ export default function FailurePatterns({ timeRange, selectedChain }: FailurePat
       // Resolve the selected chain (the filter carries the display name) to its id.
       let chainId: string | null = null;
       if (selectedChain) {
-        const { data: chains } = await supabase.from('supermarket_chains').select('id, name, short_name');
-        const match = (chains ?? []).find((c) => c.short_name === selectedChain || c.name === selectedChain);
+        const { data: chains } = await supabase
+          .from('supermarket_chains')
+          .select('id, name, short_name');
+        const match = (chains ?? []).find(
+          (c) => c.short_name === selectedChain || c.name === selectedChain
+        );
         chainId = match?.id ?? null;
       }
 
@@ -111,7 +162,8 @@ export default function FailurePatterns({ timeRange, selectedChain }: FailurePat
       <div className="mb-4">
         <h2 className="text-sm font-bold text-foreground">Padrões de Falha</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {selectedChain ? `Filtrado: ${selectedChain}` : 'Todas as redes'} · {total} erros no período
+          {selectedChain ? `Filtrado: ${selectedChain}` : 'Todas as redes'} · {total} erros no
+          período
         </p>
       </div>
 
@@ -134,14 +186,18 @@ export default function FailurePatterns({ timeRange, selectedChain }: FailurePat
             <AlertTriangle size={18} className="text-success" />
           </div>
           <p className="text-sm font-medium text-foreground">Nenhuma falha detectada</p>
-          <p className="text-xs text-muted-foreground">Todas as varreduras no período foram concluídas com sucesso.</p>
+          <p className="text-xs text-muted-foreground">
+            Todas as varreduras no período foram concluídas com sucesso.
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
           {patterns.map((p) => (
             <div key={p.type} className="group">
               <div className="flex items-center gap-2.5 mb-1">
-                <div className={`w-7 h-7 rounded-lg ${p.bg} flex items-center justify-center ${p.color} flex-shrink-0`}>
+                <div
+                  className={`w-7 h-7 rounded-lg ${p.bg} flex items-center justify-center ${p.color} flex-shrink-0`}
+                >
                   {p.icon}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -157,15 +213,22 @@ export default function FailurePatterns({ timeRange, selectedChain }: FailurePat
               <div className="ml-9 h-1.5 bg-muted rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-700 ${
-                    p.color === 'text-danger' ? 'bg-danger'
-                      : p.color === 'text-warning' ? 'bg-warning'
-                      : p.color === 'text-orange-500' ? 'bg-orange-500'
-                      : p.color === 'text-primary' ? 'bg-primary' : 'bg-muted-foreground/40'
+                    p.color === 'text-danger'
+                      ? 'bg-danger'
+                      : p.color === 'text-warning'
+                        ? 'bg-warning'
+                        : p.color === 'text-orange-500'
+                          ? 'bg-orange-500'
+                          : p.color === 'text-primary'
+                            ? 'bg-primary'
+                            : 'bg-muted-foreground/40'
                   }`}
                   style={{ width: `${p.pct}%` }}
                 />
               </div>
-              <p className="ml-9 text-xs text-muted-foreground mt-0.5 tabular-nums">{p.count} ocorrências</p>
+              <p className="ml-9 text-xs text-muted-foreground mt-0.5 tabular-nums">
+                {p.count} ocorrências
+              </p>
             </div>
           ))}
         </div>

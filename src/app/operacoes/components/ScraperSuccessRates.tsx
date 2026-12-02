@@ -39,7 +39,11 @@ function getBarColor(rate: number) {
   return 'var(--color-danger, #ef4444)';
 }
 
-export default function ScraperSuccessRates({ timeRange, selectedChain, onChainSelect }: ScraperSuccessRatesProps) {
+export default function ScraperSuccessRates({
+  timeRange,
+  selectedChain,
+  onChainSelect,
+}: ScraperSuccessRatesProps) {
   const [data, setData] = useState<ChainRate[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -124,7 +128,9 @@ export default function ScraperSuccessRates({ timeRange, selectedChain, onChainS
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-sm font-bold text-foreground">Taxa de Sucesso por Rede</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">% de varreduras concluídas com sucesso</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            % de varreduras concluídas com sucesso
+          </p>
         </div>
         {selectedChain && (
           <button
@@ -149,7 +155,11 @@ export default function ScraperSuccessRates({ timeRange, selectedChain, onChainS
           <div className="h-52 mb-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border, #e5e7eb)" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--color-border, #e5e7eb)"
+                  vertical={false}
+                />
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 10, fill: 'var(--color-muted-foreground, #6b7280)' }}
@@ -175,7 +185,11 @@ export default function ScraperSuccessRates({ timeRange, selectedChain, onChainS
                 />
                 <Bar dataKey="Taxa (%)" radius={[4, 4, 0, 0]} maxBarSize={36}>
                   {chartData.map((entry, i) => (
-                    <Cell key={i} fill={getBarColor(entry.rate)} opacity={selectedChain && selectedChain !== entry.fullName ? 0.35 : 1} />
+                    <Cell
+                      key={i}
+                      fill={getBarColor(entry.rate)}
+                      opacity={selectedChain && selectedChain !== entry.fullName ? 0.35 : 1}
+                    />
                   ))}
                 </Bar>
               </BarChart>
@@ -226,7 +240,11 @@ export default function ScraperSuccessRates({ timeRange, selectedChain, onChainS
                     <td className="py-2 text-right tabular-nums">
                       <span
                         className={`font-bold ${
-                          row.rate >= 85 ? 'text-success' : row.rate >= 65 ? 'text-warning' : 'text-danger'
+                          row.rate >= 85
+                            ? 'text-success'
+                            : row.rate >= 65
+                              ? 'text-warning'
+                              : 'text-danger'
                         }`}
                       >
                         {row.rate}%

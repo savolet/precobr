@@ -13,7 +13,15 @@ import {
   Bell,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { addToWatchlist, removeFromWatchlist, isInWatchlist, fetchProductById, fetchChainPricesForProduct, fetchProductPriceHistory, type ProductDetail } from '@/lib/services/dbService';
+import {
+  addToWatchlist,
+  removeFromWatchlist,
+  isInWatchlist,
+  fetchProductById,
+  fetchChainPricesForProduct,
+  fetchProductPriceHistory,
+  type ProductDetail,
+} from '@/lib/services/dbService';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEngagement } from '@/lib/featureEngagement';
 
@@ -35,30 +43,29 @@ export default function ProductDetailHeader() {
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([
-      fetchProductById(productId),
-      fetchChainPricesForProduct(productId, region),
-    ]).then(([prod, chainPrices]) => {
-      setProduct(prod);
-      if (chainPrices && chainPrices.length > 0) {
-        const prices = chainPrices.map((r) => r.price);
-        const min = Math.min(...prices);
-        const max = Math.max(...prices);
-        setMinPrice(min);
-        setMaxPrice(max);
-        setCheapestChainName(chainPrices.find((r) => r.price === min)?.chainName ?? null);
-        setMostExpensiveChainName(chainPrices.find((r) => r.price === max)?.chainName ?? null);
-      } else if (prod) {
-        setMinPrice(prod.min_price);
-        setMaxPrice(prod.max_price);
-        setCheapestChainName(prod.cheapest_chain);
-        setMostExpensiveChainName(prod.most_expensive_chain);
-      }
-      setLoading(false);
-    }).catch((e) => {
-      console.error('[ProductDetailHeader] load failed:', e);
-      setLoading(false);
-    });
+    Promise.all([fetchProductById(productId), fetchChainPricesForProduct(productId, region)])
+      .then(([prod, chainPrices]) => {
+        setProduct(prod);
+        if (chainPrices && chainPrices.length > 0) {
+          const prices = chainPrices.map((r) => r.price);
+          const min = Math.min(...prices);
+          const max = Math.max(...prices);
+          setMinPrice(min);
+          setMaxPrice(max);
+          setCheapestChainName(chainPrices.find((r) => r.price === min)?.chainName ?? null);
+          setMostExpensiveChainName(chainPrices.find((r) => r.price === max)?.chainName ?? null);
+        } else if (prod) {
+          setMinPrice(prod.min_price);
+          setMaxPrice(prod.max_price);
+          setCheapestChainName(prod.cheapest_chain);
+          setMostExpensiveChainName(prod.most_expensive_chain);
+        }
+        setLoading(false);
+      })
+      .catch((e) => {
+        console.error('[ProductDetailHeader] load failed:', e);
+        setLoading(false);
+      });
   }, [productId, region]);
 
   useEffect(() => {
@@ -95,7 +102,9 @@ export default function ProductDetailHeader() {
 
   // No per-product alert backend exists yet: say so instead of pretending an alert was created.
   const handleAlert = () => {
-    toast?.info('Alertas por produto ainda não estão disponíveis. Use "Salvar na lista de observação".');
+    toast?.info(
+      'Alertas por produto ainda não estão disponíveis. Use "Salvar na lista de observação".'
+    );
   };
 
   // Real export: weekly average price per chain for the last 52 weeks, as CSV (opens in Excel).
@@ -108,7 +117,10 @@ export default function ProductDetailHeader() {
       }
       const headers = Array.from(new Set(points.flatMap((p) => Object.keys(p))));
       const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [headers.map(cell).join(';'), ...points.map((p) => headers.map((h) => cell(p[h])).join(';'))];
+      const lines = [
+        headers.map(cell).join(';'),
+        ...points.map((p) => headers.map((h) => cell(p[h])).join(';')),
+      ];
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -133,9 +145,10 @@ export default function ProductDetailHeader() {
   };
 
   const avgPrice = product?.avg_price ?? null;
-  const spread = minPrice != null && maxPrice != null && minPrice > 0
-    ? ((maxPrice - minPrice) / minPrice) * 100
-    : product?.price_spread ?? null;
+  const spread =
+    minPrice != null && maxPrice != null && minPrice > 0
+      ? ((maxPrice - minPrice) / minPrice) * 100
+      : (product?.price_spread ?? null);
   const spreadBrl = minPrice != null && maxPrice != null ? maxPrice - minPrice : null;
 
   const productName = product?.name ?? productId;
@@ -214,7 +227,8 @@ export default function ProductDetailHeader() {
                 </>
               )}
               <span className="text-sm text-muted-foreground">
-                {productCategory}{product?.subcategory ? ` · ${product.subcategory}` : ''}
+                {productCategory}
+                {product?.subcategory ? ` · ${product.subcategory}` : ''}
               </span>
               {productEan && (
                 <>
@@ -239,7 +253,9 @@ export default function ProductDetailHeader() {
             <div className="flex items-center gap-4 mt-3 flex-wrap">
               {avgPrice != null && (
                 <div>
-                  <p className="text-xs text-muted-foreground metric-label">Média {region && region !== 'Nacional' ? region : 'nacional'}</p>
+                  <p className="text-xs text-muted-foreground metric-label">
+                    Média {region && region !== 'Nacional' ? region : 'nacional'}
+                  </p>
                   <p className="text-3xl font-bold tabular-nums text-foreground">
                     R$ {avgPrice.toFixed(2).replace('.', ',')}
                   </p>
@@ -304,7 +320,8 @@ export default function ProductDetailHeader() {
             disabled={watchlistLoading}
             className={`p-2 rounded-lg border transition-all duration-150 disabled:opacity-60 ${
               watchlisted
-                ? 'bg-primary/10 border-primary/30 text-primary' :'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
+                ? 'bg-primary/10 border-primary/30 text-primary'
+                : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
             title={watchlisted ? 'Remover da lista de observação' : 'Salvar na lista de observação'}
           >
@@ -314,7 +331,8 @@ export default function ProductDetailHeader() {
             onClick={handleAlert}
             className={`p-2 rounded-lg border transition-all duration-150 ${
               alertSet
-                ? 'bg-primary/10 border-primary/30 text-primary' :'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
+                ? 'bg-primary/10 border-primary/30 text-primary'
+                : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
             title="Alertas por produto: em breve"
           >

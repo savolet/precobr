@@ -2,7 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Bookmark, ArrowRight, AlertTriangle, Zap, TrendingUp, Minus, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  Bookmark,
+  ArrowRight,
+  AlertTriangle,
+  Zap,
+  TrendingUp,
+  Minus,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
 import { fetchWatchlist, type WatchlistItem } from '@/lib/services/dbService';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,11 +30,30 @@ interface EnrichedItem extends WatchlistItem {
   latestAnomaly: AnomalyInfo | null;
 }
 
-const SEVERITY_CONFIG: Record<AnomalySeverity, { icon: React.ReactNode; badge: string; label: string }> = {
-  critical: { icon: <Zap size={11} />, badge: 'bg-danger/10 text-danger border border-danger/20', label: 'Crítica' },
-  high: { icon: <AlertTriangle size={11} />, badge: 'bg-orange-500/10 text-orange-500 border border-orange-500/20', label: 'Alta' },
-  medium: { icon: <TrendingUp size={11} />, badge: 'bg-warning/10 text-warning border border-warning/20', label: 'Média' },
-  low: { icon: <Minus size={11} />, badge: 'bg-muted text-muted-foreground border border-border', label: 'Baixa' },
+const SEVERITY_CONFIG: Record<
+  AnomalySeverity,
+  { icon: React.ReactNode; badge: string; label: string }
+> = {
+  critical: {
+    icon: <Zap size={11} />,
+    badge: 'bg-danger/10 text-danger border border-danger/20',
+    label: 'Crítica',
+  },
+  high: {
+    icon: <AlertTriangle size={11} />,
+    badge: 'bg-orange-500/10 text-orange-500 border border-orange-500/20',
+    label: 'Alta',
+  },
+  medium: {
+    icon: <TrendingUp size={11} />,
+    badge: 'bg-warning/10 text-warning border border-warning/20',
+    label: 'Média',
+  },
+  low: {
+    icon: <Minus size={11} />,
+    badge: 'bg-muted text-muted-foreground border border-border',
+    label: 'Baixa',
+  },
 };
 
 const STATUS_CONFIG: Record<AnomalyStatus, { icon: React.ReactNode }> = {
@@ -35,8 +63,7 @@ const STATUS_CONFIG: Record<AnomalyStatus, { icon: React.ReactNode }> = {
   dismissed: { icon: <Minus size={10} className="text-muted-foreground" /> },
 };
 
-const fmt = (v: number) =>
-  v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export default function WatchlistWidget() {
   const { user } = useAuth();
@@ -44,7 +71,10 @@ export default function WatchlistWidget() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) { setLoading(false); return; }
+    if (!user) {
+      setLoading(false);
+      return;
+    }
 
     async function load() {
       try {
@@ -80,15 +110,22 @@ export default function WatchlistWidget() {
         });
 
         const anomalyMap: Record<string, AnomalyInfo> = {};
-        (anomalies ?? []).forEach((a: { product_id: string; severity: AnomalySeverity; anomaly_status: AnomalyStatus; pct_deviation: number }) => {
-          if (!anomalyMap[a.product_id]) {
-            anomalyMap[a.product_id] = {
-              severity: a.severity,
-              anomaly_status: a.anomaly_status,
-              pct_deviation: a.pct_deviation,
-            };
+        (anomalies ?? []).forEach(
+          (a: {
+            product_id: string;
+            severity: AnomalySeverity;
+            anomaly_status: AnomalyStatus;
+            pct_deviation: number;
+          }) => {
+            if (!anomalyMap[a.product_id]) {
+              anomalyMap[a.product_id] = {
+                severity: a.severity,
+                anomaly_status: a.anomaly_status,
+                pct_deviation: a.pct_deviation,
+              };
+            }
           }
-        });
+        );
 
         const enriched: EnrichedItem[] = top.map((w) => ({
           ...w,
@@ -115,9 +152,7 @@ export default function WatchlistWidget() {
         <div className="flex items-center gap-2">
           <Bookmark size={16} className="text-primary" />
           <h2 className="section-header">Lista de Observação</h2>
-          {items.length > 0 && (
-            <span className="badge-info text-xs">{items.length}</span>
-          )}
+          {items.length > 0 && <span className="badge-info text-xs">{items.length}</span>}
         </div>
         <Link
           href="/watchlist"
@@ -169,7 +204,9 @@ export default function WatchlistWidget() {
                     {item.product_name}
                   </Link>
                   {item.product_category && (
-                    <p className="text-xs text-muted-foreground truncate">{item.product_category}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {item.product_category}
+                    </p>
                   )}
                 </div>
 

@@ -3,8 +3,36 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
-import { ShoppingCart, ToggleLeft, ToggleRight, Plus, Play, Save, CheckCircle2, AlertCircle, Clock, ChevronDown, Package, Loader2, Database, Settings2, RefreshCw, X, Check, Scan, Shield } from 'lucide-react';
-import { fetchChains, updateChainEnabled, fetchScanConfig, saveScanConfig, insertManualProduct, fetchProducts, updateSubscriptionGateStatus } from '@/lib/services/dbService';
+import {
+  ShoppingCart,
+  ToggleLeft,
+  ToggleRight,
+  Plus,
+  Play,
+  Save,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  ChevronDown,
+  Package,
+  Loader2,
+  Database,
+  Settings2,
+  RefreshCw,
+  X,
+  Check,
+  Scan,
+  Shield,
+} from 'lucide-react';
+import {
+  fetchChains,
+  updateChainEnabled,
+  fetchScanConfig,
+  saveScanConfig,
+  insertManualProduct,
+  fetchProducts,
+  updateSubscriptionGateStatus,
+} from '@/lib/services/dbService';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient } from '@/lib/supabase/client';
@@ -61,8 +89,7 @@ const CATEGORIES = [
 
 function StatusDot({ status }: { status: 'success' | 'warning' | 'error' }) {
   const cls =
-    status === 'success' ?'bg-success'
-      : status === 'warning' ?'bg-warning' :'bg-danger';
+    status === 'success' ? 'bg-success' : status === 'warning' ? 'bg-warning' : 'bg-danger';
   return <span className={`inline-block w-2 h-2 rounded-full ${cls} flex-shrink-0`} />;
 }
 
@@ -80,7 +107,9 @@ export default function AdminGerenciarPage() {
 // ── Main content ──────────────────────────────────────────────
 function AdminGerenciarContent() {
   const { isMasterAdmin } = useAuth();
-  const [activeTab, setActiveTab] = useState<'chains' | 'products' | 'schedule' | 'access'>('chains');
+  const [activeTab, setActiveTab] = useState<'chains' | 'products' | 'schedule' | 'access'>(
+    'chains'
+  );
   const [loading, setLoading] = useState(true);
 
   // Chains state
@@ -165,7 +194,9 @@ function AdminGerenciarContent() {
         .eq('scan_id', 'latest')
         .single();
       if (data) setScanProgress(data);
-    } catch { /* silent */ }
+    } catch {
+      /* silent */
+    }
   }, []);
 
   useEffect(() => {
@@ -311,7 +342,9 @@ function AdminGerenciarContent() {
     setVarreduraInfo(null);
     try {
       const supabase = createClient();
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (!token) {
         setVarreduraResult('error');
@@ -474,7 +507,8 @@ function AdminGerenciarContent() {
                   key={chain.id}
                   className={`flex items-center gap-3 p-3.5 rounded-xl border transition-all duration-150 ${
                     chain.enabled
-                      ? 'border-border bg-card' :'border-border/40 bg-muted/30 opacity-60'
+                      ? 'border-border bg-card'
+                      : 'border-border/40 bg-muted/30 opacity-60'
                   }`}
                 >
                   <div
@@ -505,8 +539,7 @@ function AdminGerenciarContent() {
                       </span>
                       {chain.last_scan && (
                         <span className="text-xs text-muted-foreground">
-                          Último scan:{' '}
-                          {new Date(chain.last_scan).toLocaleDateString('pt-BR')}
+                          Último scan: {new Date(chain.last_scan).toLocaleDateString('pt-BR')}
                         </span>
                       )}
                     </div>
@@ -523,8 +556,8 @@ function AdminGerenciarContent() {
                             chain.coverage_rate >= 90
                               ? 'var(--success)'
                               : chain.coverage_rate >= 70
-                              ? 'var(--warning)'
-                              : 'var(--danger)',
+                                ? 'var(--warning)'
+                                : 'var(--danger)',
                         }}
                       />
                     </div>
@@ -656,9 +689,7 @@ function AdminGerenciarContent() {
                       min="0"
                       placeholder="Ex: 12.90"
                       value={newProduct.avg_price}
-                      onChange={(e) =>
-                        setNewProduct((p) => ({ ...p, avg_price: e.target.value }))
-                      }
+                      onChange={(e) => setNewProduct((p) => ({ ...p, avg_price: e.target.value }))}
                       className="input-base text-sm w-full"
                     />
                   </div>
@@ -711,9 +742,7 @@ function AdminGerenciarContent() {
                     <th className="text-left py-2 px-3 metric-label font-semibold hidden md:table-cell">
                       EAN
                     </th>
-                    <th className="text-right py-2 px-3 metric-label font-semibold">
-                      Preço médio
-                    </th>
+                    <th className="text-right py-2 px-3 metric-label font-semibold">Preço médio</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -749,7 +778,9 @@ function AdminGerenciarContent() {
               </table>
               {filteredProducts.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground text-sm">
-                  {productSearch ? 'Nenhum produto encontrado para a busca.' : 'Nenhum produto no catálogo.'}
+                  {productSearch
+                    ? 'Nenhum produto encontrado para a busca.'
+                    : 'Nenhum produto no catálogo.'}
                 </div>
               )}
             </div>
@@ -792,7 +823,8 @@ function AdminGerenciarContent() {
                           }}
                           className={`w-full text-left px-3 py-2 text-sm transition-colors ${
                             idx === scanDay
-                              ? 'bg-primary/10 text-primary font-semibold' :'text-foreground hover:bg-muted'
+                              ? 'bg-primary/10 text-primary font-semibold'
+                              : 'text-foreground hover:bg-muted'
                           }`}
                         >
                           {day}
@@ -827,7 +859,8 @@ function AdminGerenciarContent() {
                           }}
                           className={`w-full text-left px-3 py-2 text-sm transition-colors ${
                             idx === scanHour
-                              ? 'bg-primary/10 text-primary font-semibold' :'text-foreground hover:bg-muted'
+                              ? 'bg-primary/10 text-primary font-semibold'
+                              : 'text-foreground hover:bg-muted'
                           }`}
                         >
                           {h}
@@ -990,16 +1023,22 @@ function AdminGerenciarContent() {
                 </div>
 
                 <p className="text-sm text-muted-foreground">
-                  Varre <strong>todos os produtos</strong> de <strong>todas as redes</strong> em 10 lotes de 10%,
-                  com intervalo de 5 minutos entre cada lote. Tempo estimado: ~45 minutos.
+                  Varre <strong>todos os produtos</strong> de <strong>todas as redes</strong> em 10
+                  lotes de 10%, com intervalo de 5 minutos entre cada lote. Tempo estimado: ~45
+                  minutos.
                 </p>
 
                 {/* Scan progress display */}
                 {scanProgress && scanProgress.status !== 'idle' && (
-                  <div className={`p-4 rounded-xl border space-y-3 ${
-                    scanProgress.status === 'running' ?'bg-primary/5 border-primary/20'
-                      : scanProgress.status === 'completed' ?'bg-success/5 border-success/20' :'bg-danger/5 border-danger/20'
-                  }`}>
+                  <div
+                    className={`p-4 rounded-xl border space-y-3 ${
+                      scanProgress.status === 'running'
+                        ? 'bg-primary/5 border-primary/20'
+                        : scanProgress.status === 'completed'
+                          ? 'bg-success/5 border-success/20'
+                          : 'bg-danger/5 border-danger/20'
+                    }`}
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         {scanProgress.status === 'running' && (
@@ -1011,16 +1050,27 @@ function AdminGerenciarContent() {
                         {scanProgress.status === 'error' && (
                           <AlertCircle size={14} className="text-danger" />
                         )}
-                        <span className={`text-sm font-semibold ${
-                          scanProgress.status === 'running' ? 'text-primary'
-                          : scanProgress.status === 'completed'? 'text-success' :'text-danger'
-                        }`}>
-                          {scanProgress.status === 'running' ? 'Varredura em andamento'
-                            : scanProgress.status === 'completed'? 'Varredura concluída' :'Erro na varredura'}
+                        <span
+                          className={`text-sm font-semibold ${
+                            scanProgress.status === 'running'
+                              ? 'text-primary'
+                              : scanProgress.status === 'completed'
+                                ? 'text-success'
+                                : 'text-danger'
+                          }`}
+                        >
+                          {scanProgress.status === 'running'
+                            ? 'Varredura em andamento'
+                            : scanProgress.status === 'completed'
+                              ? 'Varredura concluída'
+                              : 'Erro na varredura'}
                         </span>
                       </div>
                       <span className="text-lg font-bold tabular-nums text-foreground">
-                        {Math.round((scanProgress.completed_chunks / scanProgress.total_chunks) * 100)}%
+                        {Math.round(
+                          (scanProgress.completed_chunks / scanProgress.total_chunks) * 100
+                        )}
+                        %
                       </span>
                     </div>
 
@@ -1028,8 +1078,11 @@ function AdminGerenciarContent() {
                     <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
-                          scanProgress.status === 'completed' ? 'bg-success'
-                          : scanProgress.status === 'error'? 'bg-danger' :'bg-primary'
+                          scanProgress.status === 'completed'
+                            ? 'bg-success'
+                            : scanProgress.status === 'error'
+                              ? 'bg-danger'
+                              : 'bg-primary'
                         }`}
                         style={{
                           width: `${Math.round((scanProgress.completed_chunks / scanProgress.total_chunks) * 100)}%`,
@@ -1038,7 +1091,9 @@ function AdminGerenciarContent() {
                     </div>
 
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>Lote {scanProgress.completed_chunks} de {scanProgress.total_chunks}</span>
+                      <span>
+                        Lote {scanProgress.completed_chunks} de {scanProgress.total_chunks}
+                      </span>
                       {scanProgress.started_at && (
                         <span>
                           Iniciado: {new Date(scanProgress.started_at).toLocaleTimeString('pt-BR')}
@@ -1072,7 +1127,12 @@ function AdminGerenciarContent() {
 
                 <button
                   onClick={handleVarreduraCompleta}
-                  disabled={!isMasterAdmin || varreduraRunning || enabledCount === 0 || scanProgress?.status === 'running'}
+                  disabled={
+                    !isMasterAdmin ||
+                    varreduraRunning ||
+                    enabledCount === 0 ||
+                    scanProgress?.status === 'running'
+                  }
                   className="w-full py-3 text-base font-semibold rounded-xl flex items-center justify-center gap-2 transition-all bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {varreduraRunning ? (
@@ -1110,7 +1170,8 @@ function AdminGerenciarContent() {
                 {varreduraResult === 'error' && (
                   <div className="flex items-center gap-2 p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-sm">
                     <AlertCircle size={16} />
-                    {lastScanSummary?.errorMessage ?? 'Erro ao iniciar varredura completa. Verifique os logs.'}
+                    {lastScanSummary?.errorMessage ??
+                      'Erro ao iniciar varredura completa. Verifique os logs.'}
                   </div>
                 )}
                 <GlobalScanReportPanel summary={lastScanSummary} />
@@ -1130,10 +1191,7 @@ function AdminGerenciarContent() {
                 {chains
                   .filter((c) => c.enabled)
                   .map((chain) => (
-                    <div
-                      key={chain.id}
-                      className="flex items-center gap-2 text-sm text-foreground"
-                    >
+                    <div key={chain.id} className="flex items-center gap-2 text-sm text-foreground">
                       <div
                         className="w-2 h-2 rounded-full flex-shrink-0"
                         style={{ backgroundColor: chain.color }}
@@ -1166,17 +1224,19 @@ function AdminGerenciarContent() {
             </p>
 
             {/* Toggle card */}
-            <div className={`flex items-center justify-between p-4 rounded-xl border transition-all ${
-              acceptNewSubscribers
-                ? 'bg-success/5 border-success/30' :'bg-muted border-border'
-            }`}>
+            <div
+              className={`flex items-center justify-between p-4 rounded-xl border transition-all ${
+                acceptNewSubscribers ? 'bg-success/5 border-success/30' : 'bg-muted border-border'
+              }`}
+            >
               <div>
                 <p className="text-sm font-semibold text-foreground">
                   {acceptNewSubscribers ? 'Cadastros abertos' : 'Cadastros fechados'}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {acceptNewSubscribers
-                    ? 'Novos usuários podem criar conta' :'Somente usuários existentes podem acessar'}
+                    ? 'Novos usuários podem criar conta'
+                    : 'Somente usuários existentes podem acessar'}
                 </p>
               </div>
               <button
@@ -1207,8 +1267,8 @@ function AdminGerenciarContent() {
             <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs space-y-1">
               <p className="font-semibold">Estado inicial: Fechado</p>
               <p>
-                Por padrão, o sistema inicia com cadastros fechados. Ative manualmente quando
-                quiser abrir o acesso a novos assinantes.
+                Por padrão, o sistema inicia com cadastros fechados. Ative manualmente quando quiser
+                abrir o acesso a novos assinantes.
               </p>
             </div>
           </div>

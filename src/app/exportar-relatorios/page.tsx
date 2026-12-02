@@ -154,8 +154,8 @@ function MultiSelect({
     selected.length === 0
       ? `Todos`
       : selected.length === 1
-      ? selected[0]
-      : `${selected.length} selecionados`;
+        ? selected[0]
+        : `${selected.length} selecionados`;
 
   return (
     <div className="relative">
@@ -169,7 +169,10 @@ function MultiSelect({
         </span>
         <span className="flex items-center gap-1">
           <span className="text-foreground font-medium truncate max-w-[100px]">{displayLabel}</span>
-          <ChevronDown size={12} className={`text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown
+            size={12}
+            className={`text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+          />
         </span>
       </button>
       {open && (
@@ -178,7 +181,10 @@ function MultiSelect({
           <div className="absolute top-full left-0 mt-1 z-20 bg-card border border-border rounded-xl shadow-elevated min-w-[200px] max-h-60 overflow-y-auto scrollbar-thin">
             <div className="p-1">
               <button
-                onClick={() => { onChange([]); setOpen(false); }}
+                onClick={() => {
+                  onChange([]);
+                  setOpen(false);
+                }}
                 className="w-full text-left px-3 py-2 text-xs text-muted-foreground hover:bg-muted rounded-lg transition-colors"
               >
                 Limpar seleção
@@ -189,8 +195,12 @@ function MultiSelect({
                   onClick={() => toggle(opt)}
                   className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-muted rounded-lg transition-colors"
                 >
-                  <span className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-colors ${selected.includes(opt) ? 'bg-primary border-primary' : 'border-border'}`}>
-                    {selected.includes(opt) && <CheckCircle2 size={10} className="text-primary-foreground" />}
+                  <span
+                    className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-colors ${selected.includes(opt) ? 'bg-primary border-primary' : 'border-border'}`}
+                  >
+                    {selected.includes(opt) && (
+                      <CheckCircle2 size={10} className="text-primary-foreground" />
+                    )}
                   </span>
                   <span className="truncate">{opt}</span>
                 </button>
@@ -222,7 +232,8 @@ function SectionPill({
       onClick={() => onClick(id)}
       className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 border ${
         active
-          ? 'bg-primary/10 text-primary border-primary/30' :'bg-card text-muted-foreground border-border hover:border-primary/30 hover:text-foreground'
+          ? 'bg-primary/10 text-primary border-primary/30'
+          : 'bg-card text-muted-foreground border-border hover:border-primary/30 hover:text-foreground'
       }`}
     >
       {icon}
@@ -260,15 +271,25 @@ export default function ExportarRelatoriosPage() {
   // Load filter options
   useEffect(() => {
     const supabase = createClient();
-    supabase.from('supermarket_chains').select('name').eq('enabled', true).then(({ data }) => {
-      if (data) setAvailableChains(data.map((c) => c.name).sort());
-    });
-    supabase.from('products').select('category').not('category', 'is', null).then(({ data }) => {
-      if (data) {
-        const cats: string[] = Array.from(new Set<string>(data.map((p) => p.category as string))).sort();
-        setAvailableCategories(cats);
-      }
-    });
+    supabase
+      .from('supermarket_chains')
+      .select('name')
+      .eq('enabled', true)
+      .then(({ data }) => {
+        if (data) setAvailableChains(data.map((c) => c.name).sort());
+      });
+    supabase
+      .from('products')
+      .select('category')
+      .not('category', 'is', null)
+      .then(({ data }) => {
+        if (data) {
+          const cats: string[] = Array.from(
+            new Set<string>(data.map((p) => p.category as string))
+          ).sort();
+          setAvailableCategories(cats);
+        }
+      });
   }, []);
 
   const toggleSection = (id: ReportSection) => {
@@ -288,7 +309,9 @@ export default function ExportarRelatoriosPage() {
     if (sections.has('top-movers')) {
       let q = supabase
         .from('products')
-        .select('id, name, brand, category, ean, avg_price, min_price, max_price, weekly_change, monthly_change, yearly_change, price_spread, product_status')
+        .select(
+          'id, name, brand, category, ean, avg_price, min_price, max_price, weekly_change, monthly_change, yearly_change, price_spread, product_status'
+        )
         .order('weekly_change', { ascending: false })
         .limit(50);
       if (filters.categories.length > 0) q = q.in('category', filters.categories);
@@ -318,24 +341,32 @@ export default function ExportarRelatoriosPage() {
       const { data } = await q;
 
       if (data && data.length > 0) {
-        const byChain: Record<string, { name: string; prices: number[]; products: Set<string> }> = {};
-        data.forEach((r: { chain_id: string; chain_name: string; price: number; product_id: string }) => {
-          if (!byChain[r.chain_id]) byChain[r.chain_id] = { name: r.chain_name, prices: [], products: new Set() };
-          byChain[r.chain_id].prices.push(Number(r.price));
-          byChain[r.chain_id].products.add(r.product_id);
-        });
-        const allAvgs = Object.values(byChain).map((c) => c.prices.reduce((a, b) => a + b, 0) / c.prices.length);
+        const byChain: Record<string, { name: string; prices: number[]; products: Set<string> }> =
+          {};
+        data.forEach(
+          (r: { chain_id: string; chain_name: string; price: number; product_id: string }) => {
+            if (!byChain[r.chain_id])
+              byChain[r.chain_id] = { name: r.chain_name, prices: [], products: new Set() };
+            byChain[r.chain_id].prices.push(Number(r.price));
+            byChain[r.chain_id].products.add(r.product_id);
+          }
+        );
+        const allAvgs = Object.values(byChain).map(
+          (c) => c.prices.reduce((a, b) => a + b, 0) / c.prices.length
+        );
         const globalAvg = allAvgs.reduce((a, b) => a + b, 0) / (allAvgs.length || 1);
-        const rows: ChainCompRow[] = Object.entries(byChain).map(([id, c]) => {
-          const avg = c.prices.reduce((a, b) => a + b, 0) / c.prices.length;
-          return {
-            chain_id: id,
-            chain_name: c.name,
-            avg_price: avg,
-            product_count: c.products.size,
-            price_index: globalAvg > 0 ? (avg / globalAvg) * 100 : null,
-          };
-        }).sort((a, b) => a.avg_price - b.avg_price);
+        const rows: ChainCompRow[] = Object.entries(byChain)
+          .map(([id, c]) => {
+            const avg = c.prices.reduce((a, b) => a + b, 0) / c.prices.length;
+            return {
+              chain_id: id,
+              chain_name: c.name,
+              avg_price: avg,
+              product_count: c.products.size,
+              price_index: globalAvg > 0 ? (avg / globalAvg) * 100 : null,
+            };
+          })
+          .sort((a, b) => a.avg_price - b.avg_price);
         setChainData(rows);
       } else {
         // Fallback: load from supermarket_chains table
@@ -362,7 +393,9 @@ export default function ExportarRelatoriosPage() {
     if (sections.has('scan-history')) {
       let q = supabase
         .from('scan_chain_results')
-        .select('id, chain_name, status, products_found, price_changes, coverage_rate, duration_ms, finished_at, created_at')
+        .select(
+          'id, chain_name, status, products_found, price_changes, coverage_rate, duration_ms, finished_at, created_at'
+        )
         .gte('finished_at', filters.dateFrom)
         .lte('finished_at', filters.dateTo + 'T23:59:59')
         .order('finished_at', { ascending: false })
@@ -388,9 +421,13 @@ export default function ExportarRelatoriosPage() {
 
     if (sections.has('top-movers') && topMovers.length > 0) {
       lines.push('"=== MAIORES VARIAÇÕES DE PREÇO ==="');
-      lines.push('"Produto";"Marca";"Categoria";"EAN";"Preço Médio";"Preço Mín";"Preço Máx";"Var. Semanal";"Var. Mensal";"Var. Anual";"Spread";"Status"');
+      lines.push(
+        '"Produto";"Marca";"Categoria";"EAN";"Preço Médio";"Preço Mín";"Preço Máx";"Var. Semanal";"Var. Mensal";"Var. Anual";"Spread";"Status"'
+      );
       topMovers.forEach((p) => {
-        lines.push(`"${p.name}";"${p.brand ?? ''}";"${p.category ?? ''}";"${p.ean ?? ''}";"${(p.avg_price ?? 0).toFixed(2)}";"${(p.min_price ?? 0).toFixed(2)}";"${(p.max_price ?? 0).toFixed(2)}";"${(p.weekly_change ?? 0).toFixed(1)}%";"${(p.monthly_change ?? 0).toFixed(1)}%";"${(p.yearly_change ?? 0).toFixed(1)}%";"${(p.price_spread ?? 0).toFixed(1)}%";"${p.product_status ?? ''}"`);
+        lines.push(
+          `"${p.name}";"${p.brand ?? ''}";"${p.category ?? ''}";"${p.ean ?? ''}";"${(p.avg_price ?? 0).toFixed(2)}";"${(p.min_price ?? 0).toFixed(2)}";"${(p.max_price ?? 0).toFixed(2)}";"${(p.weekly_change ?? 0).toFixed(1)}%";"${(p.monthly_change ?? 0).toFixed(1)}%";"${(p.yearly_change ?? 0).toFixed(1)}%";"${(p.price_spread ?? 0).toFixed(1)}%";"${p.product_status ?? ''}"`
+        );
       });
       lines.push('');
     }
@@ -401,7 +438,9 @@ export default function ExportarRelatoriosPage() {
       inflationData.forEach((r) => {
         const hasIpca = r.ipca !== null && r.ipca !== undefined;
         const diff = hasIpca ? (Number(r.inflacao) - Number(r.ipca)).toFixed(2) : '';
-        lines.push(`"${r.week_label ?? r.week_date}";"${Number(r.inflacao).toFixed(2)}";"${hasIpca ? Number(r.ipca).toFixed(2) : ''}";"${diff}"`);
+        lines.push(
+          `"${r.week_label ?? r.week_date}";"${Number(r.inflacao).toFixed(2)}";"${hasIpca ? Number(r.ipca).toFixed(2) : ''}";"${diff}"`
+        );
       });
       lines.push('');
     }
@@ -410,16 +449,22 @@ export default function ExportarRelatoriosPage() {
       lines.push('"=== COMPARAÇÃO ENTRE REDES ==="');
       lines.push('"Rede";"Preço Médio (R$)";"Produtos Monitorados";"Índice de Preço"');
       chainData.forEach((c) => {
-        lines.push(`"${c.chain_name}";"${c.avg_price.toFixed(2)}";"${c.product_count}";"${c.price_index != null ? c.price_index.toFixed(1) : '—'}"`);
+        lines.push(
+          `"${c.chain_name}";"${c.avg_price.toFixed(2)}";"${c.product_count}";"${c.price_index != null ? c.price_index.toFixed(1) : '—'}"`
+        );
       });
       lines.push('');
     }
 
     if (sections.has('scan-history') && scanHistory.length > 0) {
       lines.push('"=== HISTÓRICO DE VARREDURAS ==="');
-      lines.push('"Data/Hora";"Rede";"Status";"Produtos Encontrados";"Alterações de Preço";"Cobertura (%)";"Duração"');
+      lines.push(
+        '"Data/Hora";"Rede";"Status";"Produtos Encontrados";"Alterações de Preço";"Cobertura (%)";"Duração"'
+      );
       scanHistory.forEach((s) => {
-        lines.push(`"${fmtScanDate(s.finished_at || s.created_at)}";"${s.chain_name}";"${s.status ?? ''}";"${s.products_found ?? 0}";"${s.price_changes ?? 0}";"${s.coverage_rate != null ? Number(s.coverage_rate).toFixed(1) : ''}";"${fmtDurationMs(s.duration_ms)}"`);
+        lines.push(
+          `"${fmtScanDate(s.finished_at || s.created_at)}";"${s.chain_name}";"${s.status ?? ''}";"${s.products_found ?? 0}";"${s.price_changes ?? 0}";"${s.coverage_rate != null ? Number(s.coverage_rate).toFixed(1) : ''}";"${fmtDurationMs(s.duration_ms)}"`
+        );
       });
     }
 
@@ -462,7 +507,9 @@ export default function ExportarRelatoriosPage() {
     const ts = new Date().toLocaleDateString('pt-BR');
     const generatedAt = new Date().toLocaleString('pt-BR');
 
-    const topMoversHTML = sections.has('top-movers') && topMovers.length > 0 ? `
+    const topMoversHTML =
+      sections.has('top-movers') && topMovers.length > 0
+        ? `
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">📊 Maiores Variações de Preço</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
@@ -475,7 +522,10 @@ export default function ExportarRelatoriosPage() {
           <th style="padding:6px 8px;text-align:right;">Spread</th>
         </tr></thead>
         <tbody>
-          ${topMovers.slice(0, 30).map((p, i) => `
+          ${topMovers
+            .slice(0, 30)
+            .map(
+              (p, i) => `
             <tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
               <td style="padding:5px 8px;"><strong>${escapeHtml(p.name)}</strong><br><small style="color:#6b7280">${escapeHtml(p.brand ?? '')}</small></td>
               <td style="padding:5px 8px;color:#6b7280">${escapeHtml(p.category ?? '—')}</td>
@@ -484,11 +534,16 @@ export default function ExportarRelatoriosPage() {
               <td style="padding:5px 8px;text-align:right;color:${(p.monthly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'}">${escapeHtml(fmtPct(p.monthly_change))}</td>
               <td style="padding:5px 8px;text-align:right;color:${(p.yearly_change ?? 0) > 0 ? '#dc2626' : '#16a34a'}">${escapeHtml(fmtPct(p.yearly_change))}</td>
               <td style="padding:5px 8px;text-align:right;color:#6b7280">${(p.price_spread ?? 0).toFixed(1)}%</td>
-            </tr>`).join('')}
+            </tr>`
+            )
+            .join('')}
         </tbody>
-      </table>` : '';
+      </table>`
+        : '';
 
-    const inflationHTML = sections.has('inflation') && inflationData.length > 0 ? `
+    const inflationHTML =
+      sections.has('inflation') && inflationData.length > 0
+        ? `
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">📈 Tendência de Inflação</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
@@ -498,20 +553,25 @@ export default function ExportarRelatoriosPage() {
           <th style="padding:6px 8px;text-align:right;">Diferença (pp)</th>
         </tr></thead>
         <tbody>
-          ${inflationData.map((r, i) => {
-            const hasIpca = r.ipca !== null && r.ipca !== undefined;
-            const diff = hasIpca ? Number(r.inflacao) - Number(r.ipca) : 0;
-            return `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
+          ${inflationData
+            .map((r, i) => {
+              const hasIpca = r.ipca !== null && r.ipca !== undefined;
+              const diff = hasIpca ? Number(r.inflacao) - Number(r.ipca) : 0;
+              return `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
               <td style="padding:5px 8px;">${escapeHtml(r.week_label ?? r.week_date)}</td>
               <td style="padding:5px 8px;text-align:right;font-weight:600;color:#1e40af">${Number(r.inflacao).toFixed(2)}%</td>
               <td style="padding:5px 8px;text-align:right;color:#d97706">${escapeHtml(hasIpca ? Number(r.ipca).toFixed(2) + '%' : '—')}</td>
               <td style="padding:5px 8px;text-align:right;font-weight:600;color:${diff > 0 ? '#dc2626' : '#16a34a'}">${escapeHtml(hasIpca ? (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' pp' : '—')}</td>
             </tr>`;
-          }).join('')}
+            })
+            .join('')}
         </tbody>
-      </table>` : '';
+      </table>`
+        : '';
 
-    const chainHTML = sections.has('chain-comparison') && chainData.length > 0 ? `
+    const chainHTML =
+      sections.has('chain-comparison') && chainData.length > 0
+        ? `
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">🏪 Comparação entre Redes</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
@@ -521,17 +581,24 @@ export default function ExportarRelatoriosPage() {
           <th style="padding:6px 8px;text-align:right;">Índice</th>
         </tr></thead>
         <tbody>
-          ${chainData.map((c, i) => `
+          ${chainData
+            .map(
+              (c, i) => `
             <tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
               <td style="padding:5px 8px;font-weight:600;">${escapeHtml(c.chain_name)}</td>
               <td style="padding:5px 8px;text-align:right;">${c.avg_price > 0 ? `R$ ${c.avg_price.toFixed(2)}` : '—'}</td>
               <td style="padding:5px 8px;text-align:right;">${escapeHtml(c.product_count > 0 ? c.product_count : '—')}</td>
               <td style="padding:5px 8px;text-align:right;">${escapeHtml(c.price_index != null ? c.price_index.toFixed(1) : '—')}</td>
-            </tr>`).join('')}
+            </tr>`
+            )
+            .join('')}
         </tbody>
-      </table>` : '';
+      </table>`
+        : '';
 
-    const scanHistoryHTML = sections.has('scan-history') && scanHistory.length > 0 ? `
+    const scanHistoryHTML =
+      sections.has('scan-history') && scanHistory.length > 0
+        ? `
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">🕒 Histórico de Varreduras</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
@@ -544,7 +611,10 @@ export default function ExportarRelatoriosPage() {
           <th style="padding:6px 8px;text-align:right;">Duração</th>
         </tr></thead>
         <tbody>
-          ${scanHistory.slice(0, 200).map((s, i) => `
+          ${scanHistory
+            .slice(0, 200)
+            .map(
+              (s, i) => `
             <tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
               <td style="padding:5px 8px;">${escapeHtml(fmtScanDate(s.finished_at || s.created_at))}</td>
               <td style="padding:5px 8px;font-weight:600;">${escapeHtml(s.chain_name)}</td>
@@ -553,14 +623,21 @@ export default function ExportarRelatoriosPage() {
               <td style="padding:5px 8px;text-align:right;">${escapeHtml(s.price_changes ?? 0)}</td>
               <td style="padding:5px 8px;text-align:right;">${s.coverage_rate != null ? `${Number(s.coverage_rate).toFixed(1)}%` : '—'}</td>
               <td style="padding:5px 8px;text-align:right;">${escapeHtml(fmtDurationMs(s.duration_ms))}</td>
-            </tr>`).join('')}
+            </tr>`
+            )
+            .join('')}
         </tbody>
-      </table>` : '';
+      </table>`
+        : '';
 
     const filterSummary = [
       `Período: ${escapeHtml(filters.dateFrom)} → ${escapeHtml(filters.dateTo)}`,
-      filters.chains.length > 0 ? `Redes: ${escapeHtml(filters.chains.join(', '))}` : 'Redes: Todas',
-      filters.categories.length > 0 ? `Categorias: ${escapeHtml(filters.categories.join(', '))}` : 'Categorias: Todas',
+      filters.chains.length > 0
+        ? `Redes: ${escapeHtml(filters.chains.join(', '))}`
+        : 'Redes: Todas',
+      filters.categories.length > 0
+        ? `Categorias: ${escapeHtml(filters.categories.join(', '))}`
+        : 'Categorias: Todas',
     ].join(' &nbsp;|&nbsp; ');
 
     const html = `
@@ -587,7 +664,9 @@ export default function ExportarRelatoriosPage() {
       win.document.write(html);
       win.document.close();
       win.focus();
-      setTimeout(() => { win.print(); }, 500);
+      setTimeout(() => {
+        win.print();
+      }, 500);
     }
 
     await logAuditEvent({
@@ -633,7 +712,9 @@ export default function ExportarRelatoriosPage() {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">Exportar Relatórios</h1>
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">
+              Exportar Relatórios
+            </h1>
             <p className="text-sm text-muted-foreground mt-1">
               Filtre por período, rede e categoria — exporte como PDF ou CSV
             </p>
@@ -644,7 +725,11 @@ export default function ExportarRelatoriosPage() {
               disabled={exporting !== null || loading || totalRows === 0}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150"
             >
-              {exporting === 'csv' ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />}
+              {exporting === 'csv' ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <FileDown size={15} />
+              )}
               Exportar CSV
             </button>
             <button
@@ -652,7 +737,11 @@ export default function ExportarRelatoriosPage() {
               disabled={exporting !== null || loading || totalRows === 0}
               className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-card text-foreground text-sm font-semibold hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150"
             >
-              {exporting === 'pdf' ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />}
+              {exporting === 'pdf' ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <FileText size={15} />
+              )}
               Exportar PDF
             </button>
           </div>
@@ -662,7 +751,9 @@ export default function ExportarRelatoriosPage() {
         <div className="card p-4">
           <div className="flex items-center gap-2 mb-3">
             <Filter size={14} className="text-muted-foreground" />
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Filtros</span>
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              Filtros
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {/* Date range */}
@@ -702,17 +793,31 @@ export default function ExportarRelatoriosPage() {
 
             {/* Active filter chips */}
             {filters.chains.map((c) => (
-              <span key={c} className="flex items-center gap-1 px-2 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+              <span
+                key={c}
+                className="flex items-center gap-1 px-2 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium"
+              >
                 {c}
-                <button onClick={() => setFilters((f) => ({ ...f, chains: f.chains.filter((x) => x !== c) }))}>
+                <button
+                  onClick={() =>
+                    setFilters((f) => ({ ...f, chains: f.chains.filter((x) => x !== c) }))
+                  }
+                >
                   <X size={10} />
                 </button>
               </span>
             ))}
             {filters.categories.map((c) => (
-              <span key={c} className="flex items-center gap-1 px-2 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium">
+              <span
+                key={c}
+                className="flex items-center gap-1 px-2 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium"
+              >
                 {c}
-                <button onClick={() => setFilters((f) => ({ ...f, categories: f.categories.filter((x) => x !== c) }))}>
+                <button
+                  onClick={() =>
+                    setFilters((f) => ({ ...f, categories: f.categories.filter((x) => x !== c) }))
+                  }
+                >
                   <X size={10} />
                 </button>
               </span>
@@ -722,62 +827,131 @@ export default function ExportarRelatoriosPage() {
 
         {/* Section toggles */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mr-1">Seções:</span>
-          <SectionPill id="top-movers" label="Top Movers" icon={<ArrowUpDown size={14} />} active={sections.has('top-movers')} onClick={toggleSection} />
-          <SectionPill id="inflation" label="Tendência de Inflação" icon={<TrendingUp size={14} />} active={sections.has('inflation')} onClick={toggleSection} />
-          <SectionPill id="chain-comparison" label="Comparação de Redes" icon={<BarChart3 size={14} />} active={sections.has('chain-comparison')} onClick={toggleSection} />
-          <SectionPill id="scan-history" label="Histórico de Varreduras" icon={<Calendar size={14} />} active={sections.has('scan-history')} onClick={toggleSection} />
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mr-1">
+            Seções:
+          </span>
+          <SectionPill
+            id="top-movers"
+            label="Top Movers"
+            icon={<ArrowUpDown size={14} />}
+            active={sections.has('top-movers')}
+            onClick={toggleSection}
+          />
+          <SectionPill
+            id="inflation"
+            label="Tendência de Inflação"
+            icon={<TrendingUp size={14} />}
+            active={sections.has('inflation')}
+            onClick={toggleSection}
+          />
+          <SectionPill
+            id="chain-comparison"
+            label="Comparação de Redes"
+            icon={<BarChart3 size={14} />}
+            active={sections.has('chain-comparison')}
+            onClick={toggleSection}
+          />
+          <SectionPill
+            id="scan-history"
+            label="Histórico de Varreduras"
+            icon={<Calendar size={14} />}
+            active={sections.has('scan-history')}
+            onClick={toggleSection}
+          />
         </div>
 
         {/* Status bar */}
         {lastFetched && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <CheckCircle2 size={12} className="text-success" />
-            {loading ? 'Atualizando dados...' : `${totalRows} registros carregados · atualizado às ${lastFetched}`}
+            {loading
+              ? 'Atualizando dados...'
+              : `${totalRows} registros carregados · atualizado às ${lastFetched}`}
             {loading && <Loader2 size={12} className="animate-spin ml-1" />}
           </div>
         )}
 
         {/* Preview Tables */}
         <div className="flex flex-col gap-5">
-
           {/* Top Movers */}
           {sections.has('top-movers') && (
             <div className="card overflow-hidden">
               <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
                 <ArrowUpDown size={15} className="text-primary" />
                 <h2 className="section-header">Maiores Variações de Preço</h2>
-                <span className="ml-auto text-xs text-muted-foreground">{topMovers.length} produtos</span>
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {topMovers.length} produtos
+                </span>
               </div>
               <div className="overflow-x-auto scrollbar-thin">
                 {loading ? (
                   <div className="p-6 flex flex-col gap-2">
-                    {[...Array(5)].map((_, i) => <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />)}
+                    {[...Array(5)].map((_, i) => (
+                      <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />
+                    ))}
                   </div>
                 ) : topMovers.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-muted-foreground">Nenhum produto encontrado para os filtros selecionados.</div>
+                  <div className="p-8 text-center text-sm text-muted-foreground">
+                    Nenhum produto encontrado para os filtros selecionados.
+                  </div>
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border bg-muted/40">
-                        {['Produto', 'Categoria', 'Preço Médio', 'Semanal', 'Mensal', 'Anual', 'Spread'].map((h) => (
-                          <th key={h} className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">{h}</th>
+                        {[
+                          'Produto',
+                          'Categoria',
+                          'Preço Médio',
+                          'Semanal',
+                          'Mensal',
+                          'Anual',
+                          'Spread',
+                        ].map((h) => (
+                          <th
+                            key={h}
+                            className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                          >
+                            {h}
+                          </th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {topMovers.slice(0, 20).map((p) => (
-                        <tr key={p.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                        <tr
+                          key={p.id}
+                          className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                        >
                           <td className="px-4 py-3">
-                            <p className="font-semibold text-foreground truncate max-w-[180px]">{p.name}</p>
+                            <p className="font-semibold text-foreground truncate max-w-[180px]">
+                              {p.name}
+                            </p>
                             <p className="text-xs text-muted-foreground">{p.brand ?? '—'}</p>
                           </td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground">{p.category ?? '—'}</td>
-                          <td className="px-4 py-3 font-bold tabular-nums">{fmtBRL(p.avg_price)}</td>
-                          <td className={`px-4 py-3 font-semibold tabular-nums text-sm ${(p.weekly_change ?? 0) > 0 ? 'text-danger' : (p.weekly_change ?? 0) < 0 ? 'text-success' : 'text-muted-foreground'}`}>{fmtPct(p.weekly_change)}</td>
-                          <td className={`px-4 py-3 tabular-nums text-sm ${(p.monthly_change ?? 0) > 0 ? 'text-danger' : (p.monthly_change ?? 0) < 0 ? 'text-success' : 'text-muted-foreground'}`}>{fmtPct(p.monthly_change)}</td>
-                          <td className={`px-4 py-3 tabular-nums text-sm ${(p.yearly_change ?? 0) > 0 ? 'text-danger' : (p.yearly_change ?? 0) < 0 ? 'text-success' : 'text-muted-foreground'}`}>{fmtPct(p.yearly_change)}</td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground tabular-nums">{(p.price_spread ?? 0).toFixed(1)}%</td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground">
+                            {p.category ?? '—'}
+                          </td>
+                          <td className="px-4 py-3 font-bold tabular-nums">
+                            {fmtBRL(p.avg_price)}
+                          </td>
+                          <td
+                            className={`px-4 py-3 font-semibold tabular-nums text-sm ${(p.weekly_change ?? 0) > 0 ? 'text-danger' : (p.weekly_change ?? 0) < 0 ? 'text-success' : 'text-muted-foreground'}`}
+                          >
+                            {fmtPct(p.weekly_change)}
+                          </td>
+                          <td
+                            className={`px-4 py-3 tabular-nums text-sm ${(p.monthly_change ?? 0) > 0 ? 'text-danger' : (p.monthly_change ?? 0) < 0 ? 'text-success' : 'text-muted-foreground'}`}
+                          >
+                            {fmtPct(p.monthly_change)}
+                          </td>
+                          <td
+                            className={`px-4 py-3 tabular-nums text-sm ${(p.yearly_change ?? 0) > 0 ? 'text-danger' : (p.yearly_change ?? 0) < 0 ? 'text-success' : 'text-muted-foreground'}`}
+                          >
+                            {fmtPct(p.yearly_change)}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground tabular-nums">
+                            {(p.price_spread ?? 0).toFixed(1)}%
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -793,21 +967,32 @@ export default function ExportarRelatoriosPage() {
               <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
                 <TrendingUp size={15} className="text-primary" />
                 <h2 className="section-header">Tendência de Inflação</h2>
-                <span className="ml-auto text-xs text-muted-foreground">{inflationData.length} semanas</span>
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {inflationData.length} semanas
+                </span>
               </div>
               <div className="overflow-x-auto scrollbar-thin">
                 {loading ? (
                   <div className="p-6 flex flex-col gap-2">
-                    {[...Array(4)].map((_, i) => <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />)}
+                    {[...Array(4)].map((_, i) => (
+                      <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />
+                    ))}
                   </div>
                 ) : inflationData.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-muted-foreground">Nenhum dado de inflação no período selecionado.</div>
+                  <div className="p-8 text-center text-sm text-muted-foreground">
+                    Nenhum dado de inflação no período selecionado.
+                  </div>
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border bg-muted/40">
                         {['Semana', 'PrecoBR (%)', 'IPCA (%)', 'Diferença (pp)'].map((h) => (
-                          <th key={h} className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">{h}</th>
+                          <th
+                            key={h}
+                            className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                          >
+                            {h}
+                          </th>
                         ))}
                       </tr>
                     </thead>
@@ -816,11 +1001,20 @@ export default function ExportarRelatoriosPage() {
                         const hasIpca = r.ipca !== null && r.ipca !== undefined;
                         const diff = hasIpca ? Number(r.inflacao) - Number(r.ipca) : 0;
                         return (
-                          <tr key={i} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                          <tr
+                            key={i}
+                            className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                          >
                             <td className="px-4 py-3 font-medium">{r.week_label ?? r.week_date}</td>
-                            <td className="px-4 py-3 font-bold tabular-nums text-primary">{Number(r.inflacao).toFixed(2)}%</td>
-                            <td className="px-4 py-3 tabular-nums text-amber-500">{hasIpca ? `${Number(r.ipca).toFixed(2)}%` : '—'}</td>
-                            <td className={`px-4 py-3 font-semibold tabular-nums ${diff > 0 ? 'text-danger' : 'text-success'}`}>
+                            <td className="px-4 py-3 font-bold tabular-nums text-primary">
+                              {Number(r.inflacao).toFixed(2)}%
+                            </td>
+                            <td className="px-4 py-3 tabular-nums text-amber-500">
+                              {hasIpca ? `${Number(r.ipca).toFixed(2)}%` : '—'}
+                            </td>
+                            <td
+                              className={`px-4 py-3 font-semibold tabular-nums ${diff > 0 ? 'text-danger' : 'text-success'}`}
+                            >
                               {hasIpca ? `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} pp` : '—'}
                             </td>
                           </tr>
@@ -839,40 +1033,76 @@ export default function ExportarRelatoriosPage() {
               <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
                 <BarChart3 size={15} className="text-primary" />
                 <h2 className="section-header">Comparação entre Redes</h2>
-                <span className="ml-auto text-xs text-muted-foreground">{chainData.length} redes</span>
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {chainData.length} redes
+                </span>
               </div>
               <div className="overflow-x-auto scrollbar-thin">
                 {loading ? (
                   <div className="p-6 flex flex-col gap-2">
-                    {[...Array(5)].map((_, i) => <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />)}
+                    {[...Array(5)].map((_, i) => (
+                      <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />
+                    ))}
                   </div>
                 ) : chainData.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-muted-foreground">Nenhum dado de rede disponível para o período.</div>
+                  <div className="p-8 text-center text-sm text-muted-foreground">
+                    Nenhum dado de rede disponível para o período.
+                  </div>
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border bg-muted/40">
-                        {['Rede', 'Preço Médio', 'Produtos Monitorados', 'Índice de Preço', 'Posição'].map((h) => (
-                          <th key={h} className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">{h}</th>
+                        {[
+                          'Rede',
+                          'Preço Médio',
+                          'Produtos Monitorados',
+                          'Índice de Preço',
+                          'Posição',
+                        ].map((h) => (
+                          <th
+                            key={h}
+                            className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                          >
+                            {h}
+                          </th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {chainData.map((c, i) => (
-                        <tr key={c.chain_id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-foreground">{c.chain_name}</td>
-                          <td className="px-4 py-3 font-bold tabular-nums">{c.avg_price > 0 ? fmtBRL(c.avg_price) : '—'}</td>
-                          <td className="px-4 py-3 tabular-nums text-muted-foreground">{c.product_count > 0 ? c.product_count : '—'}</td>
-                          <td className="px-4 py-3">
-                            {c.price_index != null ? (
-                              <span className={`text-sm font-semibold tabular-nums ${c.price_index < 95 ? 'text-success' : c.price_index > 105 ? 'text-danger' : 'text-muted-foreground'}`}>
-                                {c.price_index.toFixed(1)}
-                              </span>
-                            ) : <span className="text-muted-foreground">—</span>}
+                        <tr
+                          key={c.chain_id}
+                          className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                        >
+                          <td className="px-4 py-3 font-semibold text-foreground">
+                            {c.chain_name}
+                          </td>
+                          <td className="px-4 py-3 font-bold tabular-nums">
+                            {c.avg_price > 0 ? fmtBRL(c.avg_price) : '—'}
+                          </td>
+                          <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                            {c.product_count > 0 ? c.product_count : '—'}
                           </td>
                           <td className="px-4 py-3">
-                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${i === 0 ? 'bg-success/10 text-success' : i === chainData.length - 1 ? 'bg-danger/10 text-danger' : 'bg-muted text-muted-foreground'}`}>
-                              {i === 0 && c.avg_price > 0 ? '🏆 Mais Barato' : i === chainData.length - 1 && c.avg_price > 0 ? '⚠ Mais Caro' : `#${i + 1}`}
+                            {c.price_index != null ? (
+                              <span
+                                className={`text-sm font-semibold tabular-nums ${c.price_index < 95 ? 'text-success' : c.price_index > 105 ? 'text-danger' : 'text-muted-foreground'}`}
+                              >
+                                {c.price_index.toFixed(1)}
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`text-xs font-bold px-2 py-0.5 rounded-full ${i === 0 ? 'bg-success/10 text-success' : i === chainData.length - 1 ? 'bg-danger/10 text-danger' : 'bg-muted text-muted-foreground'}`}
+                            >
+                              {i === 0 && c.avg_price > 0
+                                ? '🏆 Mais Barato'
+                                : i === chainData.length - 1 && c.avg_price > 0
+                                  ? '⚠ Mais Caro'
+                                  : `#${i + 1}`}
                             </span>
                           </td>
                         </tr>
@@ -890,34 +1120,68 @@ export default function ExportarRelatoriosPage() {
               <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
                 <Calendar size={15} className="text-primary" />
                 <h2 className="section-header">Histórico de Varreduras</h2>
-                <span className="ml-auto text-xs text-muted-foreground">{scanHistory.length} registros</span>
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {scanHistory.length} registros
+                </span>
               </div>
               <div className="overflow-x-auto scrollbar-thin">
                 {loading ? (
                   <div className="p-6 flex flex-col gap-2">
-                    {[...Array(5)].map((_, i) => <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />)}
+                    {[...Array(5)].map((_, i) => (
+                      <div key={i} className="h-9 bg-muted animate-pulse rounded-lg" />
+                    ))}
                   </div>
                 ) : scanHistory.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-muted-foreground">Nenhuma varredura registrada no período selecionado.</div>
+                  <div className="p-8 text-center text-sm text-muted-foreground">
+                    Nenhuma varredura registrada no período selecionado.
+                  </div>
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border bg-muted/40">
-                        {['Data/Hora', 'Rede', 'Status', 'Produtos', 'Alt. Preço', 'Cobertura', 'Duração'].map((h) => (
-                          <th key={h} className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">{h}</th>
+                        {[
+                          'Data/Hora',
+                          'Rede',
+                          'Status',
+                          'Produtos',
+                          'Alt. Preço',
+                          'Cobertura',
+                          'Duração',
+                        ].map((h) => (
+                          <th
+                            key={h}
+                            className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                          >
+                            {h}
+                          </th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {scanHistory.slice(0, 20).map((s) => (
-                        <tr key={s.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                          <td className="px-4 py-3 text-sm whitespace-nowrap">{fmtScanDate(s.finished_at || s.created_at)}</td>
-                          <td className="px-4 py-3 font-semibold text-foreground">{s.chain_name}</td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground">{s.status ?? '—'}</td>
+                        <tr
+                          key={s.id}
+                          className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                        >
+                          <td className="px-4 py-3 text-sm whitespace-nowrap">
+                            {fmtScanDate(s.finished_at || s.created_at)}
+                          </td>
+                          <td className="px-4 py-3 font-semibold text-foreground">
+                            {s.chain_name}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground">
+                            {s.status ?? '—'}
+                          </td>
                           <td className="px-4 py-3 tabular-nums">{s.products_found ?? 0}</td>
                           <td className="px-4 py-3 tabular-nums">{s.price_changes ?? 0}</td>
-                          <td className="px-4 py-3 tabular-nums">{s.coverage_rate != null ? `${Number(s.coverage_rate).toFixed(1)}%` : '—'}</td>
-                          <td className="px-4 py-3 tabular-nums text-muted-foreground">{fmtDurationMs(s.duration_ms)}</td>
+                          <td className="px-4 py-3 tabular-nums">
+                            {s.coverage_rate != null
+                              ? `${Number(s.coverage_rate).toFixed(1)}%`
+                              : '—'}
+                          </td>
+                          <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                            {fmtDurationMs(s.duration_ms)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

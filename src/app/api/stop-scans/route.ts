@@ -69,7 +69,8 @@ export async function POST(req: NextRequest) {
     const msg = progressError.message ?? '';
     const tableMissing =
       progressError.code === 'PGRST205' ||
-      progressError.code === '42P01'|| msg.includes('scan_progress');
+      progressError.code === '42P01' ||
+      msg.includes('scan_progress');
     if (!tableMissing) {
       return NextResponse.json({ error: progressError.message }, { status: 500 });
     }
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest) {
 
   if (runsError) {
     const enumMissing =
-      runsError.code === '22P02' || (runsError.message ??'').includes('scan_run_status_type');
+      runsError.code === '22P02' || (runsError.message ?? '').includes('scan_run_status_type');
     if (!enumMissing) {
       return NextResponse.json({ error: runsError.message }, { status: 500 });
     }

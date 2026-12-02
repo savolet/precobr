@@ -19,7 +19,12 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import { fetchChains, fetchScanHistory, fetchLatestChainResults, type ScanChainResult } from '@/lib/services/dbService';
+import {
+  fetchChains,
+  fetchScanHistory,
+  fetchLatestChainResults,
+  type ScanChainResult,
+} from '@/lib/services/dbService';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { startAndRunGlobalScan, type GlobalScanSummary } from '@/lib/services/globalScan';
@@ -142,27 +147,43 @@ function TriggerResultRow({ result }: { result: ChainTriggerResult }) {
   return (
     <div
       className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs transition-all duration-300 ${
-        result.status === 'running' ?'bg-primary/5 border-primary/20'
-          : result.status === 'success' ?'bg-success/5 border-success/20'
-          : result.status === 'error' ?'bg-danger/5 border-danger/20' :'bg-muted/30 border-border'
+        result.status === 'running'
+          ? 'bg-primary/5 border-primary/20'
+          : result.status === 'success'
+            ? 'bg-success/5 border-success/20'
+            : result.status === 'error'
+              ? 'bg-danger/5 border-danger/20'
+              : 'bg-muted/30 border-border'
       }`}
     >
       <div className="flex items-center gap-2 min-w-0">
-        {result.status === 'running' && <RefreshCw size={12} className="text-primary animate-spin flex-shrink-0" />}
-        {result.status === 'success' && <CheckCircle2 size={12} className="text-success flex-shrink-0" />}
+        {result.status === 'running' && (
+          <RefreshCw size={12} className="text-primary animate-spin flex-shrink-0" />
+        )}
+        {result.status === 'success' && (
+          <CheckCircle2 size={12} className="text-success flex-shrink-0" />
+        )}
         {result.status === 'error' && <XCircle size={12} className="text-danger flex-shrink-0" />}
-        {result.status === 'idle' && <Clock size={12} className="text-muted-foreground flex-shrink-0" />}
+        {result.status === 'idle' && (
+          <Clock size={12} className="text-muted-foreground flex-shrink-0" />
+        )}
         <span className="font-medium text-foreground truncate">{result.chainName}</span>
       </div>
       <div className="flex items-center gap-3 flex-shrink-0 ml-2">
         {result.status === 'success' && (
           <>
-            <span className="text-muted-foreground tabular-nums">{fmtNum(result.productsFound)} produtos</span>
-            <span className="text-muted-foreground tabular-nums">{fmtNum(result.priceChanges)} mudanças</span>
+            <span className="text-muted-foreground tabular-nums">
+              {fmtNum(result.productsFound)} produtos
+            </span>
+            <span className="text-muted-foreground tabular-nums">
+              {fmtNum(result.priceChanges)} mudanças
+            </span>
           </>
         )}
         {result.status === 'error' && (
-          <span className="text-danger truncate max-w-[160px]">{result.message ?? 'Erro desconhecido'}</span>
+          <span className="text-danger truncate max-w-[160px]">
+            {result.message ?? 'Erro desconhecido'}
+          </span>
         )}
         {result.status === 'running' && (
           <span className="text-primary tabular-nums">{durationStr}</span>
@@ -234,7 +255,9 @@ export default function MonitorScanPage() {
   // tick for elapsed timers
   useEffect(() => {
     tickRef.current = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => { if (tickRef.current) clearInterval(tickRef.current); };
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+    };
   }, []);
 
   // auto-refresh toggle
@@ -244,7 +267,9 @@ export default function MonitorScanPage() {
     } else {
       if (autoRefreshRef.current) clearInterval(autoRefreshRef.current);
     }
-    return () => { if (autoRefreshRef.current) clearInterval(autoRefreshRef.current); };
+    return () => {
+      if (autoRefreshRef.current) clearInterval(autoRefreshRef.current);
+    };
   }, [autoRefresh, loadData]);
 
   // Trigger global scan (all chains)
@@ -313,12 +338,19 @@ export default function MonitorScanPage() {
       const exists = prev.find((r) => r.chainId === chain.id);
       if (exists) {
         return prev.map((r) =>
-          r.chainId === chain.id ? { ...r, status: 'running', startedAt, finishedAt: undefined, message: undefined } : r
+          r.chainId === chain.id
+            ? { ...r, status: 'running', startedAt, finishedAt: undefined, message: undefined }
+            : r
         );
       }
       return [
         ...prev,
-        { chainId: chain.id, chainName: chain.short_name ?? chain.name, status: 'running', startedAt },
+        {
+          chainId: chain.id,
+          chainName: chain.short_name ?? chain.name,
+          status: 'running',
+          startedAt,
+        },
       ];
     });
 
@@ -372,7 +404,6 @@ export default function MonitorScanPage() {
     <AppLayout>
       <RoleGuard minRole="analyst">
         <div className="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-xl mx-auto">
-
           {/* ── Header ── */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
@@ -391,7 +422,8 @@ export default function MonitorScanPage() {
                 onClick={() => setAutoRefresh((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   autoRefresh
-                    ? 'bg-success/10 text-success border-success/20 hover:bg-success/20' :'bg-muted text-muted-foreground border-border hover:bg-muted/80'
+                    ? 'bg-success/10 text-success border-success/20 hover:bg-success/20'
+                    : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
                 }`}
                 title={autoRefresh ? 'Auto-refresh ativo (30s)' : 'Ativar auto-refresh'}
               >
@@ -409,7 +441,11 @@ export default function MonitorScanPage() {
               <button
                 onClick={triggerGlobalScan}
                 disabled={globalTriggerRunning || loading || !canTriggerScan}
-                title={canTriggerScan ? undefined : 'Apenas o Master Admin pode iniciar varreduras manuais'}
+                title={
+                  canTriggerScan
+                    ? undefined
+                    : 'Apenas o Master Admin pode iniciar varreduras manuais'
+                }
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Zap size={13} className={globalTriggerRunning ? 'animate-pulse' : ''} />
@@ -422,7 +458,9 @@ export default function MonitorScanPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
             <div className="card p-4">
               <p className="metric-label text-xs mb-1">Redes monitoradas</p>
-              <p className="text-2xl font-bold text-foreground tabular-nums">{enabledChains.length}</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums">
+                {enabledChains.length}
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">{chains.length} total</p>
             </div>
             <div className="card p-4">
@@ -435,19 +473,24 @@ export default function MonitorScanPage() {
               <p className="text-2xl font-bold text-foreground tabular-nums">
                 {fmtNum(latestScan?.products_found)}
               </p>
-              <p className="text-xs text-success mt-0.5">+{fmtNum(latestScan?.new_products)} novos</p>
+              <p className="text-xs text-success mt-0.5">
+                +{fmtNum(latestScan?.new_products)} novos
+              </p>
             </div>
             <div className="card p-4">
               <p className="metric-label text-xs mb-1">Inflação média</p>
-              <p className={`text-2xl font-bold tabular-nums ${(latestScan?.avg_inflation ?? 0) > 0 ? 'text-danger' : 'text-success'}`}>
+              <p
+                className={`text-2xl font-bold tabular-nums ${(latestScan?.avg_inflation ?? 0) > 0 ? 'text-danger' : 'text-success'}`}
+              >
                 {fmtPct(latestScan?.avg_inflation)}
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">{fmtNum(latestScan?.price_changes)} mudanças</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {fmtNum(latestScan?.price_changes)} mudanças
+              </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-
             {/* ── Chain Status Grid ── */}
             <div className="lg:col-span-3">
               <div className="card p-5">
@@ -480,13 +523,17 @@ export default function MonitorScanPage() {
                           key={chain.id}
                           className={`flex flex-col gap-2 p-3 rounded-lg border transition-all duration-200 ${
                             isRunning
-                              ? 'bg-primary/5 border-primary/20' :'bg-muted/20 border-border hover:bg-muted/40'
+                              ? 'bg-primary/5 border-primary/20'
+                              : 'bg-muted/20 border-border hover:bg-muted/40'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               {isRunning ? (
-                                <RefreshCw size={13} className="text-primary animate-spin flex-shrink-0" />
+                                <RefreshCw
+                                  size={13}
+                                  className="text-primary animate-spin flex-shrink-0"
+                                />
                               ) : result?.status === 'success' ? (
                                 <CheckCircle2 size={13} className="text-success flex-shrink-0" />
                               ) : result?.status === 'error' ? (
@@ -494,10 +541,15 @@ export default function MonitorScanPage() {
                               ) : (
                                 <div
                                   className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                                    chain.scan_status === 'success' || chain.scan_status === 'completed'
+                                    chain.scan_status === 'success' ||
+                                    chain.scan_status === 'completed'
                                       ? 'bg-success'
-                                      : chain.scan_status === 'warning'|| chain.scan_status === 'partial' ?'bg-warning'
-                                      : chain.scan_status === 'error' ?'bg-danger' :'bg-muted-foreground/40'
+                                      : chain.scan_status === 'warning' ||
+                                          chain.scan_status === 'partial'
+                                        ? 'bg-warning'
+                                        : chain.scan_status === 'error'
+                                          ? 'bg-danger'
+                                          : 'bg-muted-foreground/40'
                                   }`}
                                 />
                               )}
@@ -525,7 +577,11 @@ export default function MonitorScanPage() {
                                 onClick={() => triggerChainScan(chain)}
                                 disabled={isRunning || globalTriggerRunning || !canTriggerScan}
                                 className="flex items-center gap-1 px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                                title={canTriggerScan ? `Disparar varredura para ${chain.short_name ?? chain.name}` : 'Apenas o Master Admin pode iniciar varreduras manuais'}
+                                title={
+                                  canTriggerScan
+                                    ? `Disparar varredura para ${chain.short_name ?? chain.name}`
+                                    : 'Apenas o Master Admin pode iniciar varreduras manuais'
+                                }
                               >
                                 <Play size={10} />
                                 {isRunning ? 'Executando' : 'Disparar'}
@@ -539,14 +595,19 @@ export default function MonitorScanPage() {
                           {!result && chainResults[chain.id] && (
                             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                               <span className="flex items-center gap-1">
-                                <Package size={10} /> {fmtNum(chainResults[chain.id].productsFound)} produtos
+                                <Package size={10} /> {fmtNum(chainResults[chain.id].productsFound)}{' '}
+                                produtos
                               </span>
                               <span className="flex items-center gap-1">
-                                <TrendingUp size={10} /> {fmtNum(chainResults[chain.id].priceChanges)} mudanças
+                                <TrendingUp size={10} />{' '}
+                                {fmtNum(chainResults[chain.id].priceChanges)} mudanças
                               </span>
                               {chainResults[chain.id].avgPrice != null && (
                                 <span className="tabular-nums">
-                                  Preço médio R$ {Number(chainResults[chain.id].avgPrice).toFixed(2).replace('.', ',')}
+                                  Preço médio R${' '}
+                                  {Number(chainResults[chain.id].avgPrice)
+                                    .toFixed(2)
+                                    .replace('.', ',')}
                                 </span>
                               )}
                               {chainResults[chain.id].dataSource === 'simulated' && (
@@ -554,11 +615,15 @@ export default function MonitorScanPage() {
                                   simulado
                                 </span>
                               )}
-                              {chainResults[chain.id].resultStatus !== 'success' && chainResults[chain.id].errorMessage && (
-                                <span className="text-danger truncate max-w-[220px]" title={chainResults[chain.id].errorMessage ?? undefined}>
-                                  {chainResults[chain.id].errorMessage}
-                                </span>
-                              )}
+                              {chainResults[chain.id].resultStatus !== 'success' &&
+                                chainResults[chain.id].errorMessage && (
+                                  <span
+                                    className="text-danger truncate max-w-[220px]"
+                                    title={chainResults[chain.id].errorMessage ?? undefined}
+                                  >
+                                    {chainResults[chain.id].errorMessage}
+                                  </span>
+                                )}
                             </div>
                           )}
                         </div>
@@ -571,7 +636,6 @@ export default function MonitorScanPage() {
 
             {/* ── Right Column ── */}
             <div className="lg:col-span-2 flex flex-col gap-4">
-
               {/* Trigger Results Panel */}
               <GlobalScanReportPanel summary={lastSummary} />
               {showResults && triggerResults.length > 0 && (
@@ -582,7 +646,9 @@ export default function MonitorScanPage() {
                   >
                     <div className="flex items-center gap-2">
                       <Zap size={14} className="text-primary" />
-                      <span className="text-sm font-semibold text-foreground">Resultados em Tempo Real</span>
+                      <span className="text-sm font-semibold text-foreground">
+                        Resultados em Tempo Real
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       {runningCount > 0 && (
@@ -600,7 +666,11 @@ export default function MonitorScanPage() {
                           {errorCount} ✗
                         </span>
                       )}
-                      {showResults ? <ChevronUp size={14} className="text-muted-foreground" /> : <ChevronDown size={14} className="text-muted-foreground" />}
+                      {showResults ? (
+                        <ChevronUp size={14} className="text-muted-foreground" />
+                      ) : (
+                        <ChevronDown size={14} className="text-muted-foreground" />
+                      )}
                     </div>
                   </button>
                   <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto scrollbar-thin">
@@ -661,9 +731,13 @@ export default function MonitorScanPage() {
               <div className="card p-4 bg-primary/5 border-primary/15">
                 <div className="flex items-center gap-2 mb-2">
                   <Clock size={14} className="text-primary" />
-                  <span className="text-sm font-semibold text-primary">Próxima varredura automática</span>
+                  <span className="text-sm font-semibold text-primary">
+                    Próxima varredura automática
+                  </span>
                 </div>
-                <p className="text-xs text-muted-foreground">Sábado às 02:00 (agendamento semanal)</p>
+                <p className="text-xs text-muted-foreground">
+                  Sábado às 02:00 (agendamento semanal)
+                </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Use &quot;Varredura Global&quot; para disparar manualmente a qualquer momento.
                 </p>

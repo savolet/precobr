@@ -4,7 +4,66 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AppLogo from '@/components/ui/AppLogo';
-import { LayoutDashboard, Package, TrendingUp, RefreshCw, Settings, ChevronLeft, ChevronRight, ShoppingCart, Database, SlidersHorizontal, ShoppingBasket, BellRing, Scale, Tag, Users, LogOut, Shield, Bell, Siren, FileDown, ClipboardList, Mail, HardDrive, Activity, BookOpen, Rocket, Search, Clock, Settings2, History, Bookmark, FileBarChart2, Layers, Wallet, Scissors, Globe, AlertTriangle, UserCircle2, MapPin, BellDot, Code2, Copy, MonitorCheck, Flame, Zap, GraduationCap, CalendarDays, ShieldAlert, BarChart2, BarChart3, Trophy, FileText, Store, CreditCard, Building2, CalendarClock, Eye, Timer } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Package,
+  TrendingUp,
+  RefreshCw,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  ShoppingCart,
+  Database,
+  SlidersHorizontal,
+  ShoppingBasket,
+  BellRing,
+  Scale,
+  Tag,
+  Users,
+  LogOut,
+  Shield,
+  Bell,
+  Siren,
+  FileDown,
+  ClipboardList,
+  Mail,
+  HardDrive,
+  Activity,
+  BookOpen,
+  Rocket,
+  Search,
+  Clock,
+  Settings2,
+  History,
+  Bookmark,
+  FileBarChart2,
+  Layers,
+  Wallet,
+  Scissors,
+  Globe,
+  AlertTriangle,
+  UserCircle2,
+  MapPin,
+  BellDot,
+  Code2,
+  Copy,
+  MonitorCheck,
+  Flame,
+  Zap,
+  GraduationCap,
+  CalendarDays,
+  ShieldAlert,
+  BarChart2,
+  BarChart3,
+  Trophy,
+  FileText,
+  Store,
+  CreditCard,
+  Building2,
+  CalendarClock,
+  Eye,
+  Timer,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface NavItem {
@@ -604,16 +663,10 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           if (!items.length) return null;
           return (
             <div key={`group-${group}`} className="mb-1">
-              {!collapsed && (
-                <p className="metric-label px-4 py-2">
-                  {groupLabels[group]}
-                </p>
-              )}
+              {!collapsed && <p className="metric-label px-4 py-2">{groupLabels[group]}</p>}
               {items.map((item) => {
                 const isActive =
-                  item.href === '/'
-                    ? pathname === '/'
-                    : pathname.startsWith(item.href);
+                  item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
                 return (
                   <div key={item.id} className="relative group/nav px-2">
                     <Link
@@ -621,18 +674,22 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                       title={item.label}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 mb-0.5 ${
                         isActive
-                          ? 'bg-primary/10 text-primary' :'text-muted-foreground hover:bg-muted hover:text-foreground'
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       }`}
                     >
                       <span className="flex-shrink-0">{item.icon}</span>
                       {!collapsed && (
-                        <span className="flex-1 min-w-0 leading-tight break-words">{item.label}</span>
+                        <span className="flex-1 min-w-0 leading-tight break-words">
+                          {item.label}
+                        </span>
                       )}
                       {!collapsed && item.badge !== undefined && (
                         <span
                           className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${
                             item.badge > 0
-                              ? 'bg-danger/10 text-danger' :'bg-muted text-muted-foreground'
+                              ? 'bg-danger/10 text-danger'
+                              : 'bg-muted text-muted-foreground'
                           }`}
                         >
                           {item.badge}
@@ -677,15 +734,15 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               </p>
               <div className="flex items-center gap-1">
                 {role && (
-                  <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${ROLE_BADGE[role]?.color}`}>
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${ROLE_BADGE[role]?.color}`}
+                  >
                     {ROLE_BADGE[role]?.label}
                   </span>
                 )}
               </div>
             </div>
-            {role === 'admin' && (
-              <Shield size={13} className="text-accent flex-shrink-0" />
-            )}
+            {role === 'admin' && <Shield size={13} className="text-accent flex-shrink-0" />}
           </Link>
         )}
         {!collapsed && (
@@ -702,7 +759,9 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-all duration-150 text-sm font-medium"
           aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
         >
-          {collapsed ? <ChevronRight size={16} /> : (
+          {collapsed ? (
+            <ChevronRight size={16} />
+          ) : (
             <>
               <ChevronLeft size={16} />
               <span>Recolher</span>

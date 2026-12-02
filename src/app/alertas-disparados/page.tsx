@@ -96,13 +96,15 @@ function AlertasDisparadosContent() {
     try {
       const { data, error } = await supabase
         .from('threshold_alerts')
-        .select(`
+        .select(
+          `
           *,
           price_thresholds (
             label,
             target_type
           )
-        `)
+        `
+        )
         .order('triggered_at', { ascending: false })
         .limit(200);
 
@@ -172,9 +174,7 @@ function AlertasDisparadosContent() {
             });
           } else if (payload.eventType === 'UPDATE') {
             const updated = payload.new as TriggeredAlert;
-            setAlerts((prev) =>
-              prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a))
-            );
+            setAlerts((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
           } else if (payload.eventType === 'DELETE') {
             const deleted = payload.old as { id: string };
             setAlerts((prev) => prev.filter((a) => a.id !== deleted.id));
@@ -211,9 +211,7 @@ function AlertasDisparadosContent() {
       .update({ acknowledged: true })
       .eq('id', id);
     if (!error) {
-      setAlerts((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a))
-      );
+      setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
       const alert = alerts.find((a) => a.id === id);
       await logAuditEvent({
         action: 'alert_acknowledged',
@@ -242,9 +240,7 @@ function AlertasDisparadosContent() {
       .update({ dismissed: true })
       .eq('id', id);
     if (!error) {
-      setAlerts((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, dismissed: true } : a))
-      );
+      setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, dismissed: true } : a)));
       const alert = alerts.find((a) => a.id === id);
       await logAuditEvent({
         action: 'alert_dismissed',
@@ -269,13 +265,8 @@ function AlertasDisparadosContent() {
     const toClear = filteredAlerts.map((a) => a.id);
     if (!toClear.length) return;
     const supabase = createClient();
-    await supabase
-      .from('threshold_alerts')
-      .update({ dismissed: true })
-      .in('id', toClear);
-    setAlerts((prev) =>
-      prev.map((a) => (toClear.includes(a.id) ? { ...a, dismissed: true } : a))
-    );
+    await supabase.from('threshold_alerts').update({ dismissed: true }).in('id', toClear);
+    setAlerts((prev) => prev.map((a) => (toClear.includes(a.id) ? { ...a, dismissed: true } : a)));
     await logAuditEvent({
       action: 'alerts_dismissed_bulk',
       entity_type: 'threshold_alert',
@@ -288,13 +279,8 @@ function AlertasDisparadosContent() {
     const toAck = filteredAlerts.filter((a) => !a.acknowledged).map((a) => a.id);
     if (!toAck.length) return;
     const supabase = createClient();
-    await supabase
-      .from('threshold_alerts')
-      .update({ acknowledged: true })
-      .in('id', toAck);
-    setAlerts((prev) =>
-      prev.map((a) => (toAck.includes(a.id) ? { ...a, acknowledged: true } : a))
-    );
+    await supabase.from('threshold_alerts').update({ acknowledged: true }).in('id', toAck);
+    setAlerts((prev) => prev.map((a) => (toAck.includes(a.id) ? { ...a, acknowledged: true } : a)));
     await logAuditEvent({
       action: 'alerts_acknowledged_bulk',
       entity_type: 'threshold_alert',
@@ -329,9 +315,7 @@ function AlertasDisparadosContent() {
 
     const csvRows = rows.map((a) => {
       const thresholdDisplay =
-        a.threshold_type === 'pct'
-          ? `${a.threshold_value}%`
-          : `R$ ${a.threshold_value.toFixed(2)}`;
+        a.threshold_type === 'pct' ? `${a.threshold_value}%` : `R$ ${a.threshold_value.toFixed(2)}`;
       const status = a.acknowledged ? 'Reconhecido' : 'Pendente';
       return [
         escape(formatTimestamp(a.triggered_at)),
@@ -388,7 +372,8 @@ function AlertasDisparadosContent() {
             <span
               className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border ${
                 realtimeActive
-                  ? 'text-success bg-success/10 border-success/20' :'text-muted-foreground bg-muted border-border'
+                  ? 'text-success bg-success/10 border-success/20'
+                  : 'text-muted-foreground bg-muted border-border'
               }`}
             >
               <Activity size={11} className={realtimeActive ? 'animate-pulse' : ''} />
@@ -416,28 +401,18 @@ function AlertasDisparadosContent() {
             </button>
           )}
           {filteredAlerts.length > 0 && filter !== 'acknowledged' && (
-            <button
-              onClick={handleAcknowledgeAll}
-              className="btn-secondary text-xs"
-            >
+            <button onClick={handleAcknowledgeAll} className="btn-secondary text-xs">
               <CheckCircle2 size={14} />
               Reconhecer Todos
             </button>
           )}
           {filteredAlerts.length > 0 && (
-            <button
-              onClick={handleClearAll}
-              className="btn-secondary text-xs"
-            >
+            <button onClick={handleClearAll} className="btn-secondary text-xs">
               <Trash2 size={14} />
               Limpar Todos
             </button>
           )}
-          <button
-            onClick={loadAlerts}
-            className="btn-secondary"
-            title="Atualizar"
-          >
+          <button onClick={loadAlerts} className="btn-secondary" title="Atualizar">
             <RefreshCw size={15} />
             Atualizar
           </button>
@@ -477,11 +452,13 @@ function AlertasDisparadosContent() {
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-1 bg-muted rounded-lg p-1 w-fit">
-        {([
-          { key: 'pending', label: 'Pendentes', count: pendingCount },
-          { key: 'acknowledged', label: 'Reconhecidos', count: acknowledgedCount },
-          { key: 'all', label: 'Todos', count: totalActive },
-        ] as { key: FilterState; label: string; count: number }[]).map((tab) => (
+        {(
+          [
+            { key: 'pending', label: 'Pendentes', count: pendingCount },
+            { key: 'acknowledged', label: 'Reconhecidos', count: acknowledgedCount },
+            { key: 'all', label: 'Todos', count: totalActive },
+          ] as { key: FilterState; label: string; count: number }[]
+        ).map((tab) => (
           <button
             key={tab.key}
             onClick={() => setFilter(tab.key)}
@@ -497,7 +474,9 @@ function AlertasDisparadosContent() {
               className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${
                 tab.count > 0
                   ? filter === tab.key
-                    ? 'bg-primary/10 text-primary' :'bg-muted-foreground/20 text-muted-foreground' :'bg-muted text-muted-foreground/50'
+                    ? 'bg-primary/10 text-primary'
+                    : 'bg-muted-foreground/20 text-muted-foreground'
+                  : 'bg-muted text-muted-foreground/50'
               }`}
             >
               {tab.count}
@@ -513,11 +492,16 @@ function AlertasDisparadosContent() {
             <BellOff size={24} className="text-muted-foreground" />
           </div>
           <p className="text-base font-semibold text-foreground">
-            {filter === 'pending' ?'Nenhum alerta pendente'
-              : filter === 'acknowledged' ?'Nenhum alerta reconhecido' :'Nenhum alerta ativo'}
+            {filter === 'pending'
+              ? 'Nenhum alerta pendente'
+              : filter === 'acknowledged'
+                ? 'Nenhum alerta reconhecido'
+                : 'Nenhum alerta ativo'}
           </p>
           <p className="text-sm text-muted-foreground max-w-xs">
-            {filter === 'pending' ?'Todos os alertas foram reconhecidos ou limpos.' :'Os alertas aparecerão aqui quando limites de preço forem violados.'}
+            {filter === 'pending'
+              ? 'Todos os alertas foram reconhecidos ou limpos.'
+              : 'Os alertas aparecerão aqui quando limites de preço forem violados.'}
           </p>
         </div>
       ) : (
@@ -557,8 +541,8 @@ function AlertRow({ alert, isNew, isProcessing, onAcknowledge, onDismiss }: Aler
     alert.change_pct !== null
       ? `${isPositiveChange ? '+' : ''}${alert.change_pct.toFixed(1)}%`
       : alert.change_brl !== null
-      ? `${(alert.change_brl ?? 0) >= 0 ? '+' : ''}R$ ${Math.abs(alert.change_brl ?? 0).toFixed(2)}`
-      : '—';
+        ? `${(alert.change_brl ?? 0) >= 0 ? '+' : ''}R$ ${Math.abs(alert.change_brl ?? 0).toFixed(2)}`
+        : '—';
 
   const fullProductName = buildFullProductName({ name: alert.product_name });
 
@@ -586,7 +570,10 @@ function AlertRow({ alert, isNew, isProcessing, onAcknowledge, onDismiss }: Aler
         <div className="flex-1 min-w-0">
           {/* Top row: product + badge */}
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <span className="font-semibold text-sm text-foreground truncate" title={fullProductName}>
+            <span
+              className="font-semibold text-sm text-foreground truncate"
+              title={fullProductName}
+            >
               {fullProductName}
             </span>
             {isNew && (
@@ -643,14 +630,10 @@ function AlertRow({ alert, isNew, isProcessing, onAcknowledge, onDismiss }: Aler
             {/* Change badge */}
             <div
               className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
-                isPositiveChange
-                  ? 'bg-danger/10 text-danger' :'bg-success/10 text-success'
+                isPositiveChange ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'
               }`}
             >
-              <TrendingUp
-                size={12}
-                className={isPositiveChange ? '' : 'rotate-180'}
-              />
+              <TrendingUp size={12} className={isPositiveChange ? '' : 'rotate-180'} />
               {changeDisplay}
             </div>
 

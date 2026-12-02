@@ -58,8 +58,10 @@ export default function BrandKPIStrip({ brands, loading }: BrandKPIStripProps) {
       value: `${avgInflation >= 0 ? '+' : ''}${avgInflation.toFixed(2)}%`,
       sub: 'média entre marcas',
       icon: avgInflation >= 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />,
-      color: avgInflation >= 2 ? 'text-danger' : avgInflation >= 0 ? 'text-warning' : 'text-success',
-      bg: avgInflation >= 2 ? 'bg-danger/10' : avgInflation >= 0 ? 'bg-warning/10' : 'bg-success/10',
+      color:
+        avgInflation >= 2 ? 'text-danger' : avgInflation >= 0 ? 'text-warning' : 'text-success',
+      bg:
+        avgInflation >= 2 ? 'bg-danger/10' : avgInflation >= 0 ? 'bg-warning/10' : 'bg-success/10',
     },
     {
       label: 'Maior Inflação Anual',

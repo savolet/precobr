@@ -2,7 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
 import { createClient } from '@/lib/supabase/client';
 import { Loader2 } from 'lucide-react';
 import type { TimeRange } from '../page';
@@ -34,7 +43,8 @@ function buildBuckets(timeRange: TimeRange): { label: string; start: Date; end: 
     const start = new Date(end);
     start.setDate(start.getDate() - bucketDays);
     const label =
-      timeRange === '7d' ? end.toLocaleDateString('pt-BR', { weekday: 'short' })
+      timeRange === '7d'
+        ? end.toLocaleDateString('pt-BR', { weekday: 'short' })
         : end.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
     buckets.push({ label, start, end });
   }
@@ -94,7 +104,9 @@ export default function AnomalyTrendChart({ timeRange, refreshKey }: AnomalyTren
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="font-semibold text-foreground text-sm">Anomalias ao Longo do Tempo</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">Distribuição por severidade no período</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Distribuição por severidade no período
+          </p>
         </div>
       </div>
 
@@ -127,10 +139,28 @@ export default function AnomalyTrendChart({ timeRange, refreshKey }: AnomalyTren
               }}
             />
             <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-            <Bar dataKey="critical" name="Crítica" stackId="a" fill="var(--danger)" radius={[0, 0, 0, 0]} />
+            <Bar
+              dataKey="critical"
+              name="Crítica"
+              stackId="a"
+              fill="var(--danger)"
+              radius={[0, 0, 0, 0]}
+            />
             <Bar dataKey="high" name="Alta" stackId="a" fill="#f97316" radius={[0, 0, 0, 0]} />
-            <Bar dataKey="medium" name="Média" stackId="a" fill="var(--warning)" radius={[0, 0, 0, 0]} />
-            <Bar dataKey="low" name="Baixa" stackId="a" fill="var(--muted-foreground)" radius={[4, 4, 0, 0]} />
+            <Bar
+              dataKey="medium"
+              name="Média"
+              stackId="a"
+              fill="var(--warning)"
+              radius={[0, 0, 0, 0]}
+            />
+            <Bar
+              dataKey="low"
+              name="Baixa"
+              stackId="a"
+              fill="var(--muted-foreground)"
+              radius={[4, 4, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
       )}

@@ -26,7 +26,10 @@ function ConfidenceBar({ value }: { value: number }) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${value}%` }} />
+        <div
+          className={`h-full rounded-full transition-all ${color}`}
+          style={{ width: `${value}%` }}
+        />
       </div>
       <span
         className={`text-xs font-bold ${
@@ -58,7 +61,8 @@ function ProductCard({
       disabled={disabled}
       className={`w-full text-left rounded-xl border p-3.5 transition-all ${
         isSelected
-          ? 'border-amber-500 bg-amber-500/8 ring-1 ring-amber-500/30' :'border-border/60 bg-background hover:border-amber-500/40 hover:bg-muted/20'
+          ? 'border-amber-500 bg-amber-500/8 ring-1 ring-amber-500/30'
+          : 'border-border/60 bg-background hover:border-amber-500/40 hover:bg-muted/20'
       } ${disabled ? 'opacity-60 cursor-default' : 'cursor-pointer'}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -118,14 +122,24 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-function ConfirmDialog({ mode, group, canonicalId, isSaving, onConfirm, onCancel }: ConfirmDialogProps) {
+function ConfirmDialog({
+  mode,
+  group,
+  canonicalId,
+  isSaving,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   const canonical = group.products.find((p) => p.id === canonicalId);
   const isMerge = mode === 'merge';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={!isSaving ? onCancel : undefined} />
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        onClick={!isSaving ? onCancel : undefined}
+      />
 
       {/* Dialog */}
       <div className="relative bg-card border border-border/60 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
@@ -173,7 +187,8 @@ function ConfirmDialog({ mode, group, canonicalId, isSaving, onConfirm, onCancel
                 group.confidence >= 85
                   ? 'text-rose-500'
                   : group.confidence >= 60
-                  ? 'text-amber-500' :'text-slate-400'
+                    ? 'text-amber-500'
+                    : 'text-slate-400'
               }`}
             >
               {group.confidence}%
@@ -193,7 +208,8 @@ function ConfirmDialog({ mode, group, canonicalId, isSaving, onConfirm, onCancel
         <div
           className={`flex items-start gap-2 p-3 rounded-xl border text-xs ${
             isMerge
-              ? 'bg-amber-500/8 border-amber-500/20 text-amber-700' :'bg-slate-500/8 border-slate-500/20 text-slate-500'
+              ? 'bg-amber-500/8 border-amber-500/20 text-amber-700'
+              : 'bg-slate-500/8 border-slate-500/20 text-slate-500'
           }`}
         >
           <AlertTriangle size={13} className="shrink-0 mt-0.5" />

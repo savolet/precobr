@@ -144,7 +144,10 @@ function ConfiguracaoVarreduraContent() {
     load();
   }, []);
 
-  function updateSettings<K extends keyof ScanGlobalSettings>(key: K, value: ScanGlobalSettings[K]) {
+  function updateSettings<K extends keyof ScanGlobalSettings>(
+    key: K,
+    value: ScanGlobalSettings[K]
+  ) {
     setSettings((prev) => ({ ...prev, [key]: value }));
     setSaved(false);
   }
@@ -152,13 +155,19 @@ function ConfiguracaoVarreduraContent() {
   function updatePref(chainId: string, patch: Partial<ChainScanPreference>) {
     setPrefs((prev) => ({
       ...prev,
-      [chainId]: { ...(prev[chainId] ?? defaultPref(chainId, settings.global_interval_hours)), ...patch },
+      [chainId]: {
+        ...(prev[chainId] ?? defaultPref(chainId, settings.global_interval_hours)),
+        ...patch,
+      },
     }));
     setSaved(false);
   }
 
   function resetChain(chainId: string) {
-    setPrefs((prev) => ({ ...prev, [chainId]: defaultPref(chainId, settings.global_interval_hours) }));
+    setPrefs((prev) => ({
+      ...prev,
+      [chainId]: defaultPref(chainId, settings.global_interval_hours),
+    }));
     setSaved(false);
   }
 
@@ -186,7 +195,8 @@ function ConfiguracaoVarreduraContent() {
   const filteredChains = useMemo(() => {
     const q = search.trim().toLowerCase();
     return chains.filter((c) => {
-      if (q && !c.name.toLowerCase().includes(q) && !(c.state ?? '').toLowerCase().includes(q)) return false;
+      if (q && !c.name.toLowerCase().includes(q) && !(c.state ?? '').toLowerCase().includes(q))
+        return false;
       if (onlyOverrides) {
         const p = prefs[c.id];
         if (!p) return false;
@@ -236,9 +246,13 @@ function ConfiguracaoVarreduraContent() {
       ...p,
       interval_hours: clamp(Math.round(p.interval_hours), 1, 720),
       alert_drop_pct: p.alert_drop_pct === null ? null : clamp(p.alert_drop_pct, 1, 100),
-      alert_min_coverage_pct: p.alert_min_coverage_pct === null ? null : clamp(p.alert_min_coverage_pct, 0, 100),
+      alert_min_coverage_pct:
+        p.alert_min_coverage_pct === null ? null : clamp(p.alert_min_coverage_pct, 0, 100),
     }));
-    const [g, c] = await Promise.all([saveScanGlobalSettings(normalized), saveChainScanPreferences(prefList)]);
+    const [g, c] = await Promise.all([
+      saveScanGlobalSettings(normalized),
+      saveChainScanPreferences(prefList),
+    ]);
     setSaving(false);
     if (g.ok && c.ok) {
       setSettings(normalized);
@@ -281,13 +295,15 @@ function ConfiguracaoVarreduraContent() {
             <h1 className="page-title">Intervalos e Alertas de Cobertura</h1>
           </div>
           <p className="text-sm text-muted-foreground max-w-2xl">
-            Defina o intervalo global entre varreduras, ajuste a frequência por rede e configure quando o sistema deve
-            alertar sobre queda na taxa de cobertura.
+            Defina o intervalo global entre varreduras, ajuste a frequência por rede e configure
+            quando o sistema deve alertar sobre queda na taxa de cobertura.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {!canEdit && (
-            <span className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full">Somente leitura</span>
+            <span className="text-xs text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
+              Somente leitura
+            </span>
           )}
           <button
             onClick={handleSave}
@@ -311,7 +327,9 @@ function ConfiguracaoVarreduraContent() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="card p-4">
           <p className="metric-label">Intervalo global</p>
-          <p className="text-2xl font-semibold text-foreground mt-1">{formatInterval(settings.global_interval_hours)}</p>
+          <p className="text-2xl font-semibold text-foreground mt-1">
+            {formatInterval(settings.global_interval_hours)}
+          </p>
         </div>
         <div className="card p-4">
           <p className="metric-label">Redes com exceção</p>
@@ -326,7 +344,9 @@ function ConfiguracaoVarreduraContent() {
         </div>
         <div className="card p-4">
           <p className="metric-label">Redes abaixo do limite</p>
-          <p className={`text-2xl font-semibold mt-1 ${atRiskCount > 0 ? 'text-warning' : 'text-success'}`}>
+          <p
+            className={`text-2xl font-semibold mt-1 ${atRiskCount > 0 ? 'text-warning' : 'text-success'}`}
+          >
             {atRiskCount}
           </p>
         </div>
@@ -400,7 +420,9 @@ function ConfiguracaoVarreduraContent() {
                 onChange={(e) => updateSettings('coverage_warning_pct', Number(e.target.value))}
                 className="input-base"
               />
-              <p className="text-xs text-muted-foreground">Cobertura abaixo disso gera alerta amarelo.</p>
+              <p className="text-xs text-muted-foreground">
+                Cobertura abaixo disso gera alerta amarelo.
+              </p>
             </div>
             <div className="space-y-1.5">
               <label className="metric-label" htmlFor="cov-critical">
@@ -416,7 +438,9 @@ function ConfiguracaoVarreduraContent() {
                 onChange={(e) => updateSettings('coverage_critical_pct', Number(e.target.value))}
                 className={`input-base ${thresholdsInvalid ? 'border-danger' : ''}`}
               />
-              <p className="text-xs text-muted-foreground">Cobertura abaixo disso gera alerta vermelho.</p>
+              <p className="text-xs text-muted-foreground">
+                Cobertura abaixo disso gera alerta vermelho.
+              </p>
             </div>
             <div className="space-y-1.5">
               <label className="metric-label" htmlFor="cov-drop">
@@ -433,7 +457,9 @@ function ConfiguracaoVarreduraContent() {
                 onChange={(e) => updateSettings('coverage_drop_pct', Number(e.target.value))}
                 className="input-base"
               />
-              <p className="text-xs text-muted-foreground">Queda em pontos percentuais dentro da janela.</p>
+              <p className="text-xs text-muted-foreground">
+                Queda em pontos percentuais dentro da janela.
+              </p>
             </div>
             <div className="space-y-1.5">
               <label className="metric-label" htmlFor="cov-window">
@@ -449,14 +475,15 @@ function ConfiguracaoVarreduraContent() {
                 onChange={(e) => updateSettings('coverage_window_days', Number(e.target.value))}
                 className="input-base"
               />
-              <p className="text-xs text-muted-foreground">Compara a cobertura atual com a média do período.</p>
+              <p className="text-xs text-muted-foreground">
+                Compara a cobertura atual com a média do período.
+              </p>
             </div>
           </div>
 
           {thresholdsInvalid && (
             <div className="flex items-center gap-2 text-xs text-danger bg-danger/10 border border-danger/20 rounded-lg px-3 py-2">
-              <AlertTriangle size={14} />
-              O limite crítico deve ser menor que o limite de atenção.
+              <AlertTriangle size={14} />O limite crítico deve ser menor que o limite de atenção.
             </div>
           )}
 
@@ -522,7 +549,10 @@ function ConfiguracaoVarreduraContent() {
               Somente com exceção
             </label>
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
               <input
                 type="text"
                 value={search}
@@ -563,9 +593,13 @@ function ConfiguracaoVarreduraContent() {
                   c.coverage_rate < settings.coverage_critical_pct
                     ? 'text-danger'
                     : c.coverage_rate < minCov
-                    ? 'text-warning' :'text-success';
+                      ? 'text-warning'
+                      : 'text-success';
                 return (
-                  <tr key={c.id} className="border-t border-border hover:bg-muted/30 transition-colors">
+                  <tr
+                    key={c.id}
+                    className="border-t border-border hover:bg-muted/30 transition-colors"
+                  >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span
@@ -581,7 +615,9 @@ function ConfiguracaoVarreduraContent() {
                         </div>
                       </div>
                     </td>
-                    <td className={`px-4 py-3 font-semibold ${covClass}`}>{c.coverage_rate.toFixed(1)}%</td>
+                    <td className={`px-4 py-3 font-semibold ${covClass}`}>
+                      {c.coverage_rate.toFixed(1)}%
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer whitespace-nowrap">
@@ -592,7 +628,9 @@ function ConfiguracaoVarreduraContent() {
                             onChange={(e) =>
                               updatePref(c.id, {
                                 use_global_interval: e.target.checked,
-                                interval_hours: e.target.checked ? settings.global_interval_hours : p.interval_hours,
+                                interval_hours: e.target.checked
+                                  ? settings.global_interval_hours
+                                  : p.interval_hours,
                               })
                             }
                             className="w-3.5 h-3.5 accent-primary"
@@ -610,7 +648,9 @@ function ConfiguracaoVarreduraContent() {
                             max={720}
                             disabled={!canEdit}
                             value={p.interval_hours}
-                            onChange={(e) => updatePref(c.id, { interval_hours: Number(e.target.value) })}
+                            onChange={(e) =>
+                              updatePref(c.id, { interval_hours: Number(e.target.value) })
+                            }
                             className="input-base w-20 py-1"
                             aria-label={`Intervalo em horas para ${c.name}`}
                           />
@@ -621,7 +661,11 @@ function ConfiguracaoVarreduraContent() {
                       <select
                         disabled={!canEdit}
                         value={p.priority}
-                        onChange={(e) => updatePref(c.id, { priority: e.target.value as ChainScanPreference['priority'] })}
+                        onChange={(e) =>
+                          updatePref(c.id, {
+                            priority: e.target.value as ChainScanPreference['priority'],
+                          })
+                        }
                         className="input-base py-1 w-28"
                         aria-label={`Prioridade de ${c.name}`}
                       >
@@ -640,7 +684,9 @@ function ConfiguracaoVarreduraContent() {
                         value={p.alert_drop_pct ?? ''}
                         placeholder={String(settings.coverage_drop_pct)}
                         onChange={(e) =>
-                          updatePref(c.id, { alert_drop_pct: e.target.value === '' ? null : Number(e.target.value) })
+                          updatePref(c.id, {
+                            alert_drop_pct: e.target.value === '' ? null : Number(e.target.value),
+                          })
                         }
                         className="input-base w-20 py-1"
                         aria-label={`Queda de cobertura para ${c.name}`}
@@ -656,7 +702,8 @@ function ConfiguracaoVarreduraContent() {
                         placeholder={String(settings.coverage_warning_pct)}
                         onChange={(e) =>
                           updatePref(c.id, {
-                            alert_min_coverage_pct: e.target.value === '' ? null : Number(e.target.value),
+                            alert_min_coverage_pct:
+                              e.target.value === '' ? null : Number(e.target.value),
                           })
                         }
                         className="input-base w-20 py-1"

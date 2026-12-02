@@ -4,17 +4,36 @@ import React, { useEffect, useState, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import Link from 'next/link';
 import {
-  Bookmark, Trash2, TrendingUp, TrendingDown, Minus, ExternalLink,
-  Package, RefreshCw, ChevronRight, Bell, BellOff, BellRing,
-  Check, X, AlertTriangle,
+  Bookmark,
+  Trash2,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  ExternalLink,
+  Package,
+  RefreshCw,
+  ChevronRight,
+  Bell,
+  BellOff,
+  BellRing,
+  Check,
+  X,
+  AlertTriangle,
 } from 'lucide-react';
 import {
-  fetchWatchlist, removeFromWatchlist, updateWatchlistAlert,
-  dismissWatchlistAlert, checkAndFlagWatchlistAlerts,
+  fetchWatchlist,
+  removeFromWatchlist,
+  updateWatchlistAlert,
+  dismissWatchlistAlert,
+  checkAndFlagWatchlistAlerts,
   type WatchlistItem,
 } from '@/lib/services/dbService';
 import { createClient } from '@/lib/supabase/client';
-import { buildFullProductName, buildPriceContext, getPriceContextBadgeProps } from '@/lib/priceContext';
+import {
+  buildFullProductName,
+  buildPriceContext,
+  getPriceContextBadgeProps,
+} from '@/lib/priceContext';
 
 interface ProductPriceSummary {
   product_id: string;
@@ -115,8 +134,10 @@ export default function WatchlistPage() {
   async function saveAlert() {
     if (!alertEdit) return;
     setSavingAlert(alertEdit.productId);
-    const minNum = alertEdit.minVal.trim() !== '' ? parseFloat(alertEdit.minVal.replace(',', '.')) : null;
-    const maxNum = alertEdit.maxVal.trim() !== '' ? parseFloat(alertEdit.maxVal.replace(',', '.')) : null;
+    const minNum =
+      alertEdit.minVal.trim() !== '' ? parseFloat(alertEdit.minVal.replace(',', '.')) : null;
+    const maxNum =
+      alertEdit.maxVal.trim() !== '' ? parseFloat(alertEdit.maxVal.replace(',', '.')) : null;
     const ok = await updateWatchlistAlert(alertEdit.productId, minNum, maxNum);
     if (ok) {
       setItems((prev) =>
@@ -137,7 +158,12 @@ export default function WatchlistPage() {
     setItems((prev) =>
       prev.map((i) =>
         i.product_id === productId
-          ? { ...i, alert_triggered: false, alert_triggered_chain: null, alert_triggered_price: null }
+          ? {
+              ...i,
+              alert_triggered: false,
+              alert_triggered_chain: null,
+              alert_triggered_price: null,
+            }
           : i
       )
     );
@@ -160,12 +186,14 @@ export default function WatchlistPage() {
     if (change < 0)
       return (
         <span className="flex items-center gap-1 text-success text-xs font-semibold tabular-nums">
-          <TrendingDown size={12} />{change.toFixed(1)}%
+          <TrendingDown size={12} />
+          {change.toFixed(1)}%
         </span>
       );
     return (
       <span className="flex items-center gap-1 text-muted-foreground text-xs font-semibold">
-        <Minus size={12} />0%
+        <Minus size={12} />
+        0%
       </span>
     );
   }
@@ -178,7 +206,9 @@ export default function WatchlistPage() {
         <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto">
           {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4">
-            <Link href="/" className="hover:text-primary transition-colors duration-150">Painel</Link>
+            <Link href="/" className="hover:text-primary transition-colors duration-150">
+              Painel
+            </Link>
             <ChevronRight size={12} />
             <span className="text-foreground font-medium">Minha Lista de Observação</span>
           </div>
@@ -206,8 +236,8 @@ export default function WatchlistPage() {
               <p className="text-sm font-medium text-foreground">
                 {triggeredCount === 1
                   ? '1 alerta de preço foi disparado'
-                  : `${triggeredCount} alertas de preço foram disparados`}
-                {' '}— verifique os cards abaixo.
+                  : `${triggeredCount} alertas de preço foram disparados`}{' '}
+                — verifique os cards abaixo.
               </p>
             </div>
           )}
@@ -231,9 +261,12 @@ export default function WatchlistPage() {
               <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
                 <Bookmark size={28} className="text-primary" />
               </div>
-              <h2 className="text-lg font-semibold text-foreground mb-2">Nenhum produto na lista</h2>
+              <h2 className="text-lg font-semibold text-foreground mb-2">
+                Nenhum produto na lista
+              </h2>
               <p className="text-sm text-muted-foreground max-w-xs mb-6">
-                Adicione produtos à sua lista de observação para acompanhar variações de preço por rede.
+                Adicione produtos à sua lista de observação para acompanhar variações de preço por
+                rede.
               </p>
               <Link href="/busca" className="btn-primary">
                 <Package size={14} />
@@ -262,8 +295,12 @@ export default function WatchlistPage() {
                 </div>
                 <div className="card px-4 py-3">
                   <p className="text-xs text-muted-foreground metric-label">Alertas ativos</p>
-                  <p className={`text-2xl font-bold tabular-nums ${triggeredCount > 0 ? 'text-warning' : 'text-muted-foreground'}`}>
-                    {triggeredCount > 0 ? triggeredCount : items.filter((i) => i.alert_min != null || i.alert_max != null).length}
+                  <p
+                    className={`text-2xl font-bold tabular-nums ${triggeredCount > 0 ? 'text-warning' : 'text-muted-foreground'}`}
+                  >
+                    {triggeredCount > 0
+                      ? triggeredCount
+                      : items.filter((i) => i.alert_min != null || i.alert_max != null).length}
                   </p>
                 </div>
               </div>
@@ -273,8 +310,10 @@ export default function WatchlistPage() {
                 {items.map((item) => {
                   const summary = priceSummaries[item.product_id];
                   const chains = summary?.chain_prices ?? [];
-                  const minPrice = chains.length > 0 ? Math.min(...chains.map((c) => c.price)) : null;
-                  const maxPrice = chains.length > 0 ? Math.max(...chains.map((c) => c.price)) : null;
+                  const minPrice =
+                    chains.length > 0 ? Math.min(...chains.map((c) => c.price)) : null;
+                  const maxPrice =
+                    chains.length > 0 ? Math.max(...chains.map((c) => c.price)) : null;
                   const isEditing = alertEdit?.productId === item.product_id;
                   const hasAlert = item.alert_min != null || item.alert_max != null;
 
@@ -282,7 +321,9 @@ export default function WatchlistPage() {
                     <div
                       key={item.id}
                       className={`card flex flex-col transition-all duration-200 ${
-                        item.alert_triggered ? 'ring-2 ring-warning/60 shadow-lg shadow-warning/10' : ''
+                        item.alert_triggered
+                          ? 'ring-2 ring-warning/60 shadow-lg shadow-warning/10'
+                          : ''
                       }`}
                     >
                       {/* Triggered alert banner */}
@@ -293,7 +334,8 @@ export default function WatchlistPage() {
                             <span className="text-xs font-semibold text-warning truncate">
                               Alerta disparado
                               {item.alert_triggered_chain && ` — ${item.alert_triggered_chain}`}
-                              {item.alert_triggered_price != null && `: ${formatPrice(item.alert_triggered_price)}`}
+                              {item.alert_triggered_price != null &&
+                                `: ${formatPrice(item.alert_triggered_price)}`}
                             </span>
                           </div>
                           <button
@@ -312,31 +354,50 @@ export default function WatchlistPage() {
                       <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-semibold text-foreground text-sm leading-tight truncate" title={buildFullProductName({ name: item.product_name })}>
+                            <h3
+                              className="font-semibold text-foreground text-sm leading-tight truncate"
+                              title={buildFullProductName({ name: item.product_name })}
+                            >
                               {buildFullProductName({ name: item.product_name })}
                             </h3>
                             <ChangeIndicator change={summary?.weekly_change ?? null} />
                           </div>
                           {item.product_category && (
-                            <p className="text-xs text-muted-foreground mt-0.5">{item.product_category}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {item.product_category}
+                            </p>
                           )}
                           {/* Price context: avg across chains */}
-                          {chains.length > 1 && (() => {
-                            const ctx = buildPriceContext(null, chains.length);
-                            const badge = getPriceContextBadgeProps({ ...ctx, type: 'brand_avg', inlineLabel: `Média em ${chains.length} redes`, tooltip: `Preço médio coletado em ${chains.length} redes` });
-                            return badge ? (
-                              <span className={badge.className} title={`Preço médio coletado em ${chains.length} redes`}>{badge.text}</span>
-                            ) : null;
-                          })()}
+                          {chains.length > 1 &&
+                            (() => {
+                              const ctx = buildPriceContext(null, chains.length);
+                              const badge = getPriceContextBadgeProps({
+                                ...ctx,
+                                type: 'brand_avg',
+                                inlineLabel: `Média em ${chains.length} redes`,
+                                tooltip: `Preço médio coletado em ${chains.length} redes`,
+                              });
+                              return badge ? (
+                                <span
+                                  className={badge.className}
+                                  title={`Preço médio coletado em ${chains.length} redes`}
+                                >
+                                  {badge.text}
+                                </span>
+                              ) : null;
+                            })()}
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <button
-                            onClick={() => isEditing ? setAlertEdit(null) : openAlertEdit(item)}
+                            onClick={() => (isEditing ? setAlertEdit(null) : openAlertEdit(item))}
                             className={`p-1.5 rounded-md transition-all duration-150 ${
                               hasAlert
-                                ? 'text-primary bg-primary/10 hover:bg-primary/20' :'text-muted-foreground hover:text-primary hover:bg-primary/10'
+                                ? 'text-primary bg-primary/10 hover:bg-primary/20'
+                                : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
                             }`}
-                            title={hasAlert ? 'Editar alerta de preço' : 'Configurar alerta de preço'}
+                            title={
+                              hasAlert ? 'Editar alerta de preço' : 'Configurar alerta de preço'
+                            }
                           >
                             {hasAlert ? <Bell size={13} /> : <BellOff size={13} />}
                           </button>
@@ -377,11 +438,15 @@ export default function WatchlistPage() {
                                 placeholder="ex: 4,50"
                                 value={alertEdit.minVal}
                                 onChange={(e) =>
-                                  setAlertEdit((prev) => prev ? { ...prev, minVal: e.target.value } : prev)
+                                  setAlertEdit((prev) =>
+                                    prev ? { ...prev, minVal: e.target.value } : prev
+                                  )
                                 }
                                 className="w-full text-xs px-2.5 py-1.5 rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                               />
-                              <p className="text-xs text-muted-foreground mt-0.5">Alerta quando preço ≤ este valor</p>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                Alerta quando preço ≤ este valor
+                              </p>
                             </div>
                             <div>
                               <label className="text-xs text-muted-foreground block mb-1">
@@ -394,11 +459,15 @@ export default function WatchlistPage() {
                                 placeholder="ex: 8,90"
                                 value={alertEdit.maxVal}
                                 onChange={(e) =>
-                                  setAlertEdit((prev) => prev ? { ...prev, maxVal: e.target.value } : prev)
+                                  setAlertEdit((prev) =>
+                                    prev ? { ...prev, maxVal: e.target.value } : prev
+                                  )
                                 }
                                 className="w-full text-xs px-2.5 py-1.5 rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                               />
-                              <p className="text-xs text-muted-foreground mt-0.5">Alerta quando preço ≥ este valor</p>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                Alerta quando preço ≥ este valor
+                              </p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
@@ -425,7 +494,12 @@ export default function WatchlistPage() {
                                   setItems((prev) =>
                                     prev.map((i) =>
                                       i.product_id === item.product_id
-                                        ? { ...i, alert_min: null, alert_max: null, alert_triggered: false }
+                                        ? {
+                                            ...i,
+                                            alert_min: null,
+                                            alert_max: null,
+                                            alert_triggered: false,
+                                          }
                                         : i
                                     )
                                   );
@@ -493,32 +567,49 @@ export default function WatchlistPage() {
                       {/* Chain prices */}
                       <div className="px-5 py-3 flex-1">
                         {chains.length === 0 ? (
-                          <p className="text-xs text-muted-foreground italic">Sem dados de preço disponíveis</p>
+                          <p className="text-xs text-muted-foreground italic">
+                            Sem dados de preço disponíveis
+                          </p>
                         ) : (
                           <div className="space-y-1.5">
                             {chains.map((c) => {
-                              const isCheapest = minPrice !== null && c.price === minPrice && chains.length > 1;
-                              const isExpensive = maxPrice !== null && c.price === maxPrice && chains.length > 1;
+                              const isCheapest =
+                                minPrice !== null && c.price === minPrice && chains.length > 1;
+                              const isExpensive =
+                                maxPrice !== null && c.price === maxPrice && chains.length > 1;
                               return (
-                                <div key={c.chain_name} className="flex items-center justify-between gap-2">
+                                <div
+                                  key={c.chain_name}
+                                  className="flex items-center justify-between gap-2"
+                                >
                                   <div className="flex items-center gap-1.5 min-w-0">
                                     <div
                                       className="w-2 h-2 rounded-full flex-shrink-0"
                                       style={{ backgroundColor: c.color ?? '#6B7280' }}
                                     />
-                                    <span className="text-xs text-muted-foreground truncate">{c.chain_name}</span>
+                                    <span className="text-xs text-muted-foreground truncate">
+                                      {c.chain_name}
+                                    </span>
                                   </div>
                                   <div className="flex items-center gap-1.5 shrink-0">
                                     <span
                                       className={`text-xs font-semibold tabular-nums ${
-                                        isCheapest ? 'text-success' : isExpensive ? 'text-danger' : 'text-foreground'
+                                        isCheapest
+                                          ? 'text-success'
+                                          : isExpensive
+                                            ? 'text-danger'
+                                            : 'text-foreground'
                                       }`}
                                       title={`${buildFullProductName({ name: item.product_name })} — ${c.chain_name}: R$ ${c.price.toFixed(2)}`}
                                     >
                                       {formatPrice(c.price)}
                                     </span>
-                                    {isCheapest && <span className="text-[9px] text-success font-bold">↓</span>}
-                                    {isExpensive && <span className="text-[9px] text-danger font-bold">↑</span>}
+                                    {isCheapest && (
+                                      <span className="text-[9px] text-success font-bold">↓</span>
+                                    )}
+                                    {isExpensive && (
+                                      <span className="text-[9px] text-danger font-bold">↑</span>
+                                    )}
                                   </div>
                                 </div>
                               );

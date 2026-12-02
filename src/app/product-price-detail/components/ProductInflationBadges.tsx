@@ -35,7 +35,10 @@ const severityConfig: Record<string, { bg: string; icon: string; value: string }
   },
 };
 
-function getSeverity(value: number | null, thresholds: [number, number]): 'danger' | 'warning' | 'success' {
+function getSeverity(
+  value: number | null,
+  thresholds: [number, number]
+): 'danger' | 'warning' | 'success' {
   if (value == null) return 'warning';
   if (value > thresholds[1]) return 'danger';
   if (value > thresholds[0]) return 'warning';
@@ -57,71 +60,100 @@ export default function ProductInflationBadges() {
 
   useEffect(() => {
     setLoading(true);
-    fetchProductById(productId).then((product) => {
-      if (!product) {
-        setMetrics(null);
+    fetchProductById(productId)
+      .then((product) => {
+        if (!product) {
+          setMetrics(null);
+          setLoading(false);
+          return;
+        }
+
+        const weekly = product.weekly_change != null ? Number(product.weekly_change) : null;
+        const monthly = product.monthly_change != null ? Number(product.monthly_change) : null;
+        const yearly = product.yearly_change != null ? Number(product.yearly_change) : null;
+
+        const trend: 'danger' | 'warning' | 'success' =
+          weekly != null && weekly > 2
+            ? 'danger'
+            : weekly != null && weekly > 0
+              ? 'warning'
+              : 'success';
+
+        setMetrics([
+          {
+            id: 'inf-weekly',
+            label: 'Variação Semanal',
+            value: fmt(weekly),
+            numericValue: weekly,
+            icon: <Calendar size={16} />,
+            benchmark: 'vs semana anterior',
+            benchmarkDiff:
+              weekly != null
+                ? weekly > 0
+                  ? `Alta de ${weekly.toFixed(1)}pp`
+                  : `Queda de ${Math.abs(weekly).toFixed(1)}pp`
+                : '—',
+            severity: getSeverity(weekly, [0, 2]),
+            period: 'Comparado à semana passada',
+          },
+          {
+            id: 'inf-monthly',
+            label: 'Variação Mensal',
+            value: fmt(monthly),
+            numericValue: monthly,
+            icon: <CalendarDays size={16} />,
+            benchmark: 'vs 30 dias atrás',
+            benchmarkDiff:
+              monthly != null
+                ? monthly > 0
+                  ? `Alta de ${monthly.toFixed(1)}pp`
+                  : `Queda de ${Math.abs(monthly).toFixed(1)}pp`
+                : '—',
+            severity: getSeverity(monthly, [2, 5]),
+            period: 'Comparado a 30 dias atrás',
+          },
+          {
+            id: 'inf-yearly',
+            label: 'Variação Anual',
+            value: fmt(yearly),
+            numericValue: yearly,
+            icon: <CalendarRange size={16} />,
+            benchmark: 'vs 52 semanas atrás',
+            benchmarkDiff:
+              yearly != null
+                ? yearly > 0
+                  ? `Alta de ${yearly.toFixed(1)}pp`
+                  : `Queda de ${Math.abs(yearly).toFixed(1)}pp`
+                : '—',
+            severity: getSeverity(yearly, [5, 15]),
+            period: 'Comparado a 52 semanas atrás',
+          },
+          {
+            id: 'inf-trend',
+            label: 'Tendência',
+            value:
+              weekly != null && weekly > 0
+                ? 'Alta'
+                : weekly != null && weekly < 0
+                  ? 'Queda'
+                  : 'Estável',
+            numericValue: null,
+            icon:
+              weekly != null && weekly > 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />,
+            benchmark: `Spread: ${product.price_spread != null ? product.price_spread.toFixed(1) + '%' : '—'}`,
+            benchmarkDiff: product.cheapest_chain ? `Mais barato: ${product.cheapest_chain}` : '—',
+            severity: trend,
+            period: product.last_updated
+              ? `Atualizado em ${new Date(product.last_updated).toLocaleDateString('pt-BR')}`
+              : '—',
+          },
+        ]);
         setLoading(false);
-        return;
-      }
-
-      const weekly = product.weekly_change != null ? Number(product.weekly_change) : null;
-      const monthly = product.monthly_change != null ? Number(product.monthly_change) : null;
-      const yearly = product.yearly_change != null ? Number(product.yearly_change) : null;
-
-      const trend: 'danger' | 'warning' | 'success' =
-        weekly != null && weekly > 2 ? 'danger' : weekly != null && weekly > 0 ? 'warning' : 'success';
-
-      setMetrics([
-        {
-          id: 'inf-weekly',
-          label: 'Variação Semanal',
-          value: fmt(weekly),
-          numericValue: weekly,
-          icon: <Calendar size={16} />,
-          benchmark: 'vs semana anterior',
-          benchmarkDiff: weekly != null ? (weekly > 0 ? `Alta de ${weekly.toFixed(1)}pp` : `Queda de ${Math.abs(weekly).toFixed(1)}pp`) : '—',
-          severity: getSeverity(weekly, [0, 2]),
-          period: 'Comparado à semana passada',
-        },
-        {
-          id: 'inf-monthly',
-          label: 'Variação Mensal',
-          value: fmt(monthly),
-          numericValue: monthly,
-          icon: <CalendarDays size={16} />,
-          benchmark: 'vs 30 dias atrás',
-          benchmarkDiff: monthly != null ? (monthly > 0 ? `Alta de ${monthly.toFixed(1)}pp` : `Queda de ${Math.abs(monthly).toFixed(1)}pp`) : '—',
-          severity: getSeverity(monthly, [2, 5]),
-          period: 'Comparado a 30 dias atrás',
-        },
-        {
-          id: 'inf-yearly',
-          label: 'Variação Anual',
-          value: fmt(yearly),
-          numericValue: yearly,
-          icon: <CalendarRange size={16} />,
-          benchmark: 'vs 52 semanas atrás',
-          benchmarkDiff: yearly != null ? (yearly > 0 ? `Alta de ${yearly.toFixed(1)}pp` : `Queda de ${Math.abs(yearly).toFixed(1)}pp`) : '—',
-          severity: getSeverity(yearly, [5, 15]),
-          period: 'Comparado a 52 semanas atrás',
-        },
-        {
-          id: 'inf-trend',
-          label: 'Tendência',
-          value: weekly != null && weekly > 0 ? 'Alta' : weekly != null && weekly < 0 ? 'Queda' : 'Estável',
-          numericValue: null,
-          icon: weekly != null && weekly > 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />,
-          benchmark: `Spread: ${product.price_spread != null ? product.price_spread.toFixed(1) + '%' : '—'}`,
-          benchmarkDiff: product.cheapest_chain ? `Mais barato: ${product.cheapest_chain}` : '—',
-          severity: trend,
-          period: product.last_updated ? `Atualizado em ${new Date(product.last_updated).toLocaleDateString('pt-BR')}` : '—',
-        },
-      ]);
-      setLoading(false);
-    }).catch((e) => {
-      console.error('[ProductInflationBadges] load failed:', e);
-      setLoading(false);
-    });
+      })
+      .catch((e) => {
+        console.error('[ProductInflationBadges] load failed:', e);
+        setLoading(false);
+      });
   }, [productId]);
 
   if (loading) {
@@ -138,7 +170,10 @@ export default function ProductInflationBadges() {
     return (
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mt-5">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="rounded-xl border p-4 flex flex-col gap-2 shadow-card bg-muted/30">
+          <div
+            key={i}
+            className="rounded-xl border p-4 flex flex-col gap-2 shadow-card bg-muted/30"
+          >
             <p className="text-xs text-muted-foreground">Sem dados disponíveis</p>
           </div>
         ))}
@@ -161,9 +196,7 @@ export default function ProductInflationBadges() {
                 {metric.icon}
               </div>
             </div>
-            <p className={`text-2xl font-bold tabular-nums ${styles.value}`}>
-              {metric.value}
-            </p>
+            <p className={`text-2xl font-bold tabular-nums ${styles.value}`}>{metric.value}</p>
             <p className="text-xs text-muted-foreground">{metric.period}</p>
             <div className="border-t border-border/60 pt-2">
               <p className="text-xs text-muted-foreground">{metric.benchmark}</p>

@@ -124,11 +124,34 @@ const mapBackup = (r: BackupRow): BackupEntry => ({
   errorMessage: r.error_message,
 });
 
-const STATUS_META: Record<BackupStatus, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
-  completed: { label: 'Concluído', color: 'text-success', bg: 'bg-success/10', icon: <CheckCircle2 size={13} /> },
-  running: { label: 'Em execução', color: 'text-primary', bg: 'bg-primary/10', icon: <Loader2 size={13} className="animate-spin" /> },
-  failed: { label: 'Falhou', color: 'text-danger', bg: 'bg-danger/10', icon: <AlertCircle size={13} /> },
-  scheduled: { label: 'Agendado', color: 'text-warning', bg: 'bg-warning/10', icon: <Clock size={13} /> },
+const STATUS_META: Record<
+  BackupStatus,
+  { label: string; color: string; bg: string; icon: React.ReactNode }
+> = {
+  completed: {
+    label: 'Concluído',
+    color: 'text-success',
+    bg: 'bg-success/10',
+    icon: <CheckCircle2 size={13} />,
+  },
+  running: {
+    label: 'Em execução',
+    color: 'text-primary',
+    bg: 'bg-primary/10',
+    icon: <Loader2 size={13} className="animate-spin" />,
+  },
+  failed: {
+    label: 'Falhou',
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    icon: <AlertCircle size={13} />,
+  },
+  scheduled: {
+    label: 'Agendado',
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+    icon: <Clock size={13} />,
+  },
 };
 
 const TYPE_META: Record<string, { label: string; color: string }> = {
@@ -157,7 +180,9 @@ export default function SystemBackupPage() {
 
     const { data, error: bErr } = await supabase
       .from('system_backups')
-      .select('id, name, backup_type, backup_status, tables_count, rows_count, size_bytes, duration_ms, error_message, created_at')
+      .select(
+        'id, name, backup_type, backup_status, tables_count, rows_count, size_bytes, duration_ms, error_message, created_at'
+      )
       .order('created_at', { ascending: false })
       .limit(100);
 
@@ -308,15 +333,41 @@ export default function SystemBackupPage() {
           {/* KPI Strip */}
           <div className="grid grid-cols-4 gap-4 mb-6">
             {[
-              { label: 'Total de Backups', value: backups.length.toString(), icon: <Archive size={18} />, color: 'text-primary', bg: 'bg-primary/10' },
-              { label: 'Concluídos', value: completedCount.toString(), icon: <CheckCircle2 size={18} />, color: 'text-success', bg: 'bg-success/10' },
-              { label: 'Falhas', value: failedCount.toString(), icon: <AlertCircle size={18} />, color: 'text-danger', bg: 'bg-danger/10' },
-              { label: 'Armazenamento Total', value: totalSize, icon: <Database size={18} />, color: 'text-accent', bg: 'bg-accent/10' },
+              {
+                label: 'Total de Backups',
+                value: backups.length.toString(),
+                icon: <Archive size={18} />,
+                color: 'text-primary',
+                bg: 'bg-primary/10',
+              },
+              {
+                label: 'Concluídos',
+                value: completedCount.toString(),
+                icon: <CheckCircle2 size={18} />,
+                color: 'text-success',
+                bg: 'bg-success/10',
+              },
+              {
+                label: 'Falhas',
+                value: failedCount.toString(),
+                icon: <AlertCircle size={18} />,
+                color: 'text-danger',
+                bg: 'bg-danger/10',
+              },
+              {
+                label: 'Armazenamento Total',
+                value: totalSize,
+                icon: <Database size={18} />,
+                color: 'text-accent',
+                bg: 'bg-accent/10',
+              },
             ].map((kpi) => (
               <div key={kpi.label} className="bg-card border border-border rounded-xl p-4">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs text-muted-foreground font-medium">{kpi.label}</p>
-                  <div className={`w-8 h-8 rounded-lg ${kpi.bg} flex items-center justify-center ${kpi.color}`}>
+                  <div
+                    className={`w-8 h-8 rounded-lg ${kpi.bg} flex items-center justify-center ${kpi.color}`}
+                  >
                     {kpi.icon}
                   </div>
                 </div>
@@ -332,7 +383,9 @@ export default function SystemBackupPage() {
                 <div className="px-5 py-4 border-b border-border flex items-center justify-between">
                   <p className="text-sm font-semibold text-foreground">Histórico de Backups</p>
                   {lastRefresh && (
-                    <p className="text-xs text-muted-foreground">Atualizado {timeAgo(lastRefresh.toISOString())}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Atualizado {timeAgo(lastRefresh.toISOString())}
+                    </p>
                   )}
                 </div>
                 <div className="divide-y divide-border">
@@ -344,18 +397,26 @@ export default function SystemBackupPage() {
                   )}
                   {!loading && backups.length === 0 && !error && (
                     <div className="px-5 py-10 text-center text-sm text-muted-foreground">
-                      Nenhum backup registrado. Clique em &quot;Executar Backup&quot; para criar o primeiro.
+                      Nenhum backup registrado. Clique em &quot;Executar Backup&quot; para criar o
+                      primeiro.
                     </div>
                   )}
                   {backups.map((b) => {
                     const sm = STATUS_META[b.status];
                     const tm = TYPE_META[b.type];
                     return (
-                      <div key={b.id} className="px-5 py-4 flex items-center gap-4 hover:bg-muted/30 transition-colors">
+                      <div
+                        key={b.id}
+                        className="px-5 py-4 flex items-center gap-4 hover:bg-muted/30 transition-colors"
+                      >
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <p className="text-sm font-medium text-foreground truncate">{b.name}</p>
-                            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${tm.color}`}>{tm.label}</span>
+                            <span
+                              className={`text-xs px-2 py-0.5 rounded-full font-medium ${tm.color}`}
+                            >
+                              {tm.label}
+                            </span>
                           </div>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground">
                             <span>{formatDate(b.createdAt)}</span>
@@ -368,7 +429,9 @@ export default function SystemBackupPage() {
                             <p className="text-xs text-danger mt-1">{b.errorMessage}</p>
                           )}
                         </div>
-                        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${sm.bg} ${sm.color}`}>
+                        <div
+                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${sm.bg} ${sm.color}`}
+                        >
                           {sm.icon}
                           {sm.label}
                         </div>
@@ -379,7 +442,11 @@ export default function SystemBackupPage() {
                             className="p-1.5 rounded-lg text-muted-foreground hover:text-danger hover:bg-danger/10 transition-colors disabled:opacity-40"
                             title="Excluir registro"
                           >
-                            {deletingId === b.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                            {deletingId === b.id ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
                           </button>
                         </div>
                       </div>
@@ -398,7 +465,9 @@ export default function SystemBackupPage() {
                     <Shield size={15} className="text-success" />
                     <p className="text-sm font-semibold text-success">Último Backup OK</p>
                   </div>
-                  <p className="text-xs text-muted-foreground">{formatDate(lastSuccess.createdAt)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatDate(lastSuccess.createdAt)}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {formatBytes(lastSuccess.sizeBytes)} • {formatDuration(lastSuccess.durationMs)}
                   </p>
@@ -407,7 +476,9 @@ export default function SystemBackupPage() {
 
               {/* Auto backup config */}
               <div className="bg-card border border-border rounded-xl p-4">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">Configurações</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">
+                  Configurações
+                </p>
                 <div className="space-y-4">
                   {/* Auto backup toggle */}
                   <div className="flex items-center justify-between">
@@ -419,7 +490,9 @@ export default function SystemBackupPage() {
                       onClick={() => setConfig((c) => ({ ...c, autoBackup: !c.autoBackup }))}
                       className={`relative w-10 h-5 rounded-full transition-colors ${config.autoBackup ? 'bg-primary' : 'bg-muted'}`}
                     >
-                      <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${config.autoBackup ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                      <span
+                        className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${config.autoBackup ? 'translate-x-5' : 'translate-x-0.5'}`}
+                      />
                     </button>
                   </div>
 
@@ -428,7 +501,12 @@ export default function SystemBackupPage() {
                     <p className="text-xs font-medium text-muted-foreground mb-1.5">Frequência</p>
                     <select
                       value={config.frequency}
-                      onChange={(e) => setConfig((c) => ({ ...c, frequency: e.target.value as BackupConfig['frequency'] }))}
+                      onChange={(e) =>
+                        setConfig((c) => ({
+                          ...c,
+                          frequency: e.target.value as BackupConfig['frequency'],
+                        }))
+                      }
                       disabled={!config.autoBackup}
                       className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
                     >
@@ -441,7 +519,10 @@ export default function SystemBackupPage() {
                   {/* Retention */}
                   <div>
                     <p className="text-xs font-medium text-muted-foreground mb-1.5">
-                      Retenção: <span className="text-foreground font-semibold">{config.retentionDays} dias</span>
+                      Retenção:{' '}
+                      <span className="text-foreground font-semibold">
+                        {config.retentionDays} dias
+                      </span>
                     </p>
                     <input
                       type="range"
@@ -449,7 +530,9 @@ export default function SystemBackupPage() {
                       max={90}
                       step={7}
                       value={config.retentionDays}
-                      onChange={(e) => setConfig((c) => ({ ...c, retentionDays: Number(e.target.value) }))}
+                      onChange={(e) =>
+                        setConfig((c) => ({ ...c, retentionDays: Number(e.target.value) }))
+                      }
                       className="w-full accent-primary"
                     />
                     <div className="flex justify-between text-xs text-muted-foreground mt-1">
@@ -479,7 +562,11 @@ export default function SystemBackupPage() {
                     disabled={savingConfig}
                     className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors mt-2 disabled:opacity-60"
                   >
-                    {savingConfig ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+                    {savingConfig ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <CheckCircle2 size={14} />
+                    )}
                     {configSaved ? 'Configurações salvas' : 'Salvar Configurações'}
                   </button>
                 </div>
@@ -493,12 +580,17 @@ export default function SystemBackupPage() {
                     <p className="text-sm font-semibold text-foreground">Política configurada</p>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {config.frequency === 'daily' ? 'Backup diário' : config.frequency === 'weekly' ? 'Backup semanal' : 'Backup mensal'}
-                    {' '}com retenção de {config.retentionDays} dias
+                    {config.frequency === 'daily'
+                      ? 'Backup diário'
+                      : config.frequency === 'weekly'
+                        ? 'Backup semanal'
+                        : 'Backup mensal'}{' '}
+                    com retenção de {config.retentionDays} dias
                   </p>
                   <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
                     <ChevronRight size={12} />
-                    Os backups completos de dados do banco são gerenciados pelo Supabase; aqui ficam os registros e a política.
+                    Os backups completos de dados do banco são gerenciados pelo Supabase; aqui ficam
+                    os registros e a política.
                   </div>
                 </div>
               )}

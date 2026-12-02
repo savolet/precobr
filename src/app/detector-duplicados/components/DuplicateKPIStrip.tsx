@@ -11,8 +11,15 @@ interface Props {
   totalGroups: number;
 }
 
-export default function DuplicateKPIStrip({ pendingCount, mergedCount, dismissedCount, highConfidenceCount, totalGroups }: Props) {
-  const resolutionRate = totalGroups > 0 ? Math.round(((mergedCount + dismissedCount) / totalGroups) * 100) : 0;
+export default function DuplicateKPIStrip({
+  pendingCount,
+  mergedCount,
+  dismissedCount,
+  highConfidenceCount,
+  totalGroups,
+}: Props) {
+  const resolutionRate =
+    totalGroups > 0 ? Math.round(((mergedCount + dismissedCount) / totalGroups) * 100) : 0;
 
   const kpis = [
     {
@@ -57,10 +64,7 @@ export default function DuplicateKPIStrip({ pendingCount, mergedCount, dismissed
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
       {kpis.map((kpi) => (
-        <div
-          key={kpi.label}
-          className={`rounded-xl border p-4 flex flex-col gap-2 ${kpi.bg}`}
-        >
+        <div key={kpi.label} className={`rounded-xl border p-4 flex flex-col gap-2 ${kpi.bg}`}>
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground font-medium">{kpi.label}</span>
             {kpi.icon}

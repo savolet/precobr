@@ -30,7 +30,13 @@ export default function CestaBasicaHeader() {
   useEffect(() => {
     async function fetchLastScan() {
       const supabase = createClient();
-      const { data } = await supabase?.from('cesta_basica_chain_prices')?.select('scanned_at')?.not('scanned_at', 'is', null)?.order('scanned_at', { ascending: false })?.limit(1)?.maybeSingle();
+      const { data } = await supabase
+        .from('cesta_basica_chain_prices')
+        .select('scanned_at')
+        .not('scanned_at', 'is', null)
+        .order('scanned_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
       if (data?.scanned_at) {
         const d = new Date(data.scanned_at);
         setLastScan(
@@ -55,11 +61,10 @@ export default function CestaBasicaHeader() {
     const cheapestTotal = chainTotals[0]?.total ?? 0;
 
     const exportItems = items.map((item) => {
-      const prices = chains
-        .map((c) => {
-          const cp = chainPrices.find((p) => p.item_id === item.id && p.chain_id === c.id);
-          return { name: c.short_name, price: cp?.in_stock ? cp.price : null };
-        });
+      const prices = chains.map((c) => {
+        const cp = chainPrices.find((p) => p.item_id === item.id && p.chain_id === c.id);
+        return { name: c.short_name, price: cp?.in_stock ? cp.price : null };
+      });
       const validPrices = prices.map((p) => p.price).filter((p): p is number => p != null);
       return {
         name: item.name,
@@ -67,7 +72,9 @@ export default function CestaBasicaHeader() {
         unit: item.unit,
         quantity: item.quantity,
         chainPrices: Object.fromEntries(prices.map((p) => [p.name, p.price])),
-        avgPrice: validPrices.length ? validPrices.reduce((a, b) => a + b, 0) / validPrices.length : 0,
+        avgPrice: validPrices.length
+          ? validPrices.reduce((a, b) => a + b, 0) / validPrices.length
+          : 0,
         minPrice: validPrices.length ? Math.min(...validPrices) : 0,
         maxPrice: validPrices.length ? Math.max(...validPrices) : 0,
       };

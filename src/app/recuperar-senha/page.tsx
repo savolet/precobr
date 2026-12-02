@@ -50,13 +50,26 @@ export default function RecuperarSenhaPage() {
           {sent ? (
             <div className="text-center space-y-4">
               <div className="flex items-center justify-center w-14 h-14 rounded-full bg-green-500/10 mx-auto">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-7 w-7 text-green-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
                 </svg>
               </div>
               <h3 className="text-base font-semibold text-foreground">E-mail enviado!</h3>
               <p className="text-sm text-muted-foreground">
-                Verifique sua caixa de entrada em <span className="font-medium text-foreground">{email}</span> e clique no link para redefinir sua senha.
+                Verifique sua caixa de entrada em{' '}
+                <span className="font-medium text-foreground">{email}</span> e clique no link para
+                redefinir sua senha.
               </p>
               <p className="text-xs text-muted-foreground">
                 Não recebeu? Verifique a pasta de spam ou tente novamente.
@@ -73,7 +86,10 @@ export default function RecuperarSenhaPage() {
               <h2 className="text-lg font-semibold text-foreground mb-6">Informe seu e-mail</h2>
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1.5">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-foreground mb-1.5"
+                  >
                     E-mail cadastrado
                   </label>
                   <input
@@ -90,8 +106,19 @@ export default function RecuperarSenhaPage() {
 
                 {error && (
                   <div className="flex items-start gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4 mt-0.5 shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     <span>{error}</span>
                   </div>

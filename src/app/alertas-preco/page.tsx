@@ -161,9 +161,7 @@ function AlertasPrecoContent() {
 
   async function handleToggle(id: string, current: boolean) {
     await togglePriceThreshold(id, !current);
-    setThresholds((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, active: !current } : t))
-    );
+    setThresholds((prev) => prev.map((t) => (t.id === id ? { ...t, active: !current } : t)));
   }
 
   async function handleDismiss(id: string) {
@@ -204,22 +202,16 @@ function AlertasPrecoContent() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              Configure limites de variação (% ou R$) por produto ou categoria. Notificações são geradas automaticamente durante as varreduras semanais.
+              Configure limites de variação (% ou R$) por produto ou categoria. Notificações são
+              geradas automaticamente durante as varreduras semanais.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={loadData}
-              className="btn-secondary"
-              title="Atualizar"
-            >
+            <button onClick={loadData} className="btn-secondary" title="Atualizar">
               <RefreshCw size={15} />
               Atualizar
             </button>
-            <button
-              onClick={() => setShowForm((v) => !v)}
-              className="btn-primary"
-            >
+            <button onClick={() => setShowForm((v) => !v)} className="btn-primary">
               <Plus size={16} />
               Novo Limite
             </button>
@@ -296,7 +288,9 @@ function AlertasPrecoContent() {
                   <button
                     onClick={() => setFormTargetType('product')}
                     className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
-                      formTargetType === 'product' ?'bg-primary text-primary-foreground border-primary' :'bg-background border-border text-muted-foreground hover:border-primary/50'
+                      formTargetType === 'product'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background border-border text-muted-foreground hover:border-primary/50'
                     }`}
                   >
                     <Package size={13} />
@@ -305,7 +299,9 @@ function AlertasPrecoContent() {
                   <button
                     onClick={() => setFormTargetType('category')}
                     className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
-                      formTargetType === 'category' ?'bg-primary text-primary-foreground border-primary' :'bg-background border-border text-muted-foreground hover:border-primary/50'
+                      formTargetType === 'category'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background border-border text-muted-foreground hover:border-primary/50'
                     }`}
                   >
                     <Tag size={13} />
@@ -357,7 +353,9 @@ function AlertasPrecoContent() {
                   <button
                     onClick={() => setFormThresholdType('pct')}
                     className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
-                      formThresholdType === 'pct' ?'bg-primary text-primary-foreground border-primary' :'bg-background border-border text-muted-foreground hover:border-primary/50'
+                      formThresholdType === 'pct'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background border-border text-muted-foreground hover:border-primary/50'
                     }`}
                   >
                     % Percentual
@@ -365,7 +363,9 @@ function AlertasPrecoContent() {
                   <button
                     onClick={() => setFormThresholdType('brl')}
                     className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
-                      formThresholdType === 'brl' ?'bg-primary text-primary-foreground border-primary' :'bg-background border-border text-muted-foreground hover:border-primary/50'
+                      formThresholdType === 'brl'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background border-border text-muted-foreground hover:border-primary/50'
                     }`}
                   >
                     R$ Valor
@@ -392,23 +392,18 @@ function AlertasPrecoContent() {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {formThresholdType === 'pct' ?'Alerta quando o preço subir mais que este % em relação ao scan anterior' :'Alerta quando o preço subir mais que este valor em R$'}
+                  {formThresholdType === 'pct'
+                    ? 'Alerta quando o preço subir mais que este % em relação ao scan anterior'
+                    : 'Alerta quando o preço subir mais que este valor em R$'}
                 </p>
               </div>
             </div>
 
             <div className="flex justify-end gap-2 mt-4">
-              <button
-                onClick={() => setShowForm(false)}
-                className="btn-secondary"
-              >
+              <button onClick={() => setShowForm(false)} className="btn-secondary">
                 Cancelar
               </button>
-              <button
-                onClick={handleCreate}
-                disabled={saving}
-                className="btn-primary"
-              >
+              <button onClick={handleCreate} disabled={saving} className="btn-primary">
                 {saving ? (
                   <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
                 ) : (
@@ -425,7 +420,9 @@ function AlertasPrecoContent() {
           <button
             onClick={() => setActiveTab('thresholds')}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'thresholds' ?'border-primary text-primary' :'border-transparent text-muted-foreground hover:text-foreground'
+              activeTab === 'thresholds'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Limites Configurados
@@ -436,7 +433,9 @@ function AlertasPrecoContent() {
           <button
             onClick={() => setActiveTab('history')}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-              activeTab === 'history' ?'border-primary text-primary' :'border-transparent text-muted-foreground hover:text-foreground'
+              activeTab === 'history'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Histórico de Alertas
@@ -454,9 +453,12 @@ function AlertasPrecoContent() {
             {thresholds.length === 0 ? (
               <div className="card p-10 text-center">
                 <Bell size={32} className="text-muted-foreground mx-auto mb-3 opacity-40" />
-                <p className="text-sm font-medium text-foreground mb-1">Nenhum limite configurado</p>
+                <p className="text-sm font-medium text-foreground mb-1">
+                  Nenhum limite configurado
+                </p>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Crie limites de variação para receber alertas automáticos durante as varreduras semanais.
+                  Crie limites de variação para receber alertas automáticos durante as varreduras
+                  semanais.
                 </p>
                 <button onClick={() => setShowForm(true)} className="btn-primary mx-auto">
                   <Plus size={15} />
@@ -473,7 +475,7 @@ function AlertasPrecoContent() {
                 >
                   <div
                     className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                      t.target_type === 'product' ?'bg-primary/10' :'bg-accent/10'
+                      t.target_type === 'product' ? 'bg-primary/10' : 'bg-accent/10'
                     }`}
                   >
                     {t.target_type === 'product' ? (
@@ -487,7 +489,9 @@ function AlertasPrecoContent() {
                       <p className="text-sm font-semibold text-foreground truncate">{t.label}</p>
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                          t.target_type === 'product' ?'bg-primary/10 text-primary' :'bg-accent/10 text-accent'
+                          t.target_type === 'product'
+                            ? 'bg-primary/10 text-primary'
+                            : 'bg-accent/10 text-accent'
                         }`}
                       >
                         {t.target_type === 'product' ? 'Produto' : 'Categoria'}
@@ -499,7 +503,8 @@ function AlertasPrecoContent() {
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {t.target_type === 'product' ? t.product_name ??'Produto não encontrado'
+                      {t.target_type === 'product'
+                        ? (t.product_name ?? 'Produto não encontrado')
                         : `Categoria: ${t.category}`}
                     </p>
                   </div>
@@ -547,7 +552,8 @@ function AlertasPrecoContent() {
                 <CheckCircle2 size={32} className="text-success mx-auto mb-3 opacity-60" />
                 <p className="text-sm font-medium text-foreground mb-1">Nenhum alerta disparado</p>
                 <p className="text-xs text-muted-foreground">
-                  Os alertas aparecerão aqui quando os limites forem ultrapassados durante as varreduras semanais.
+                  Os alertas aparecerão aqui quando os limites forem ultrapassados durante as
+                  varreduras semanais.
                 </p>
               </div>
             ) : (
@@ -594,7 +600,10 @@ function AlertasPrecoContent() {
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Limite: {a.threshold_type === 'pct' ? `${a.threshold_value}%` : `R$ ${Number(a.threshold_value).toFixed(2)}`}
+                      Limite:{' '}
+                      {a.threshold_type === 'pct'
+                        ? `${a.threshold_value}%`
+                        : `R$ ${Number(a.threshold_value).toFixed(2)}`}
                       {' · '}
                       {new Date(a.triggered_at).toLocaleDateString('pt-BR', {
                         day: '2-digit',

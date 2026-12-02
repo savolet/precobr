@@ -2,7 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
 } from 'recharts';
 import { EconomicStrata, QuarterlyPoint, fetchQuarterlyEvolution } from './ibgeData';
 import { TrendingUp, Info } from 'lucide-react';
@@ -34,7 +41,10 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
       {payload.map((p, i) => (
         <div key={i} className="flex items-center justify-between gap-3 mb-1">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
+            <span
+              className="w-2 h-2 rounded-full flex-shrink-0"
+              style={{ backgroundColor: p.color }}
+            />
             <span className="text-muted-foreground truncate max-w-[100px]">{p.name}</span>
           </div>
           <span className="font-semibold text-foreground tabular-nums">
@@ -46,7 +56,11 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   );
 }
 
-export default function QuarterlyEvolutionChart({ strata, quarters, selectedStrata }: QuarterlyEvolutionChartProps) {
+export default function QuarterlyEvolutionChart({
+  strata,
+  quarters,
+  selectedStrata,
+}: QuarterlyEvolutionChartProps) {
   const [view, setView] = useState<'absolute' | 'divergence'>('absolute');
   const [allEvolution, setAllEvolution] = useState<Record<string, QuarterlyPoint[]>>({});
   const [loading, setLoading] = useState(true);
@@ -105,10 +119,14 @@ export default function QuarterlyEvolutionChart({ strata, quarters, selectedStra
         <div>
           <div className="flex items-center gap-2">
             <TrendingUp size={15} className="text-primary" />
-            <h2 className="section-header">Evolução Trimestral{pointsCount > 0 ? ` — ${pointsCount} trimestre${pointsCount > 1 ? 's' : ''}` : ''}</h2>
+            <h2 className="section-header">
+              Evolução Trimestral
+              {pointsCount > 0 ? ` — ${pointsCount} trimestre${pointsCount > 1 ? 's' : ''}` : ''}
+            </h2>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5 ml-5.5">
-            {selectedStrata === 'all' ?'Trajetória de preços PrecoBR vs. IBGE por estrato'
+            {selectedStrata === 'all'
+              ? 'Trajetória de preços PrecoBR vs. IBGE por estrato'
               : `Evolução da cesta ${selectedInfo?.label ?? ''}`}
           </p>
         </div>
@@ -116,7 +134,9 @@ export default function QuarterlyEvolutionChart({ strata, quarters, selectedStra
           <button
             onClick={() => setView('absolute')}
             className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              view === 'absolute' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+              view === 'absolute'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-muted text-muted-foreground hover:text-foreground'
             }`}
           >
             Valores (R$)
@@ -124,7 +144,9 @@ export default function QuarterlyEvolutionChart({ strata, quarters, selectedStra
           <button
             onClick={() => setView('divergence')}
             className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              view === 'divergence' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+              view === 'divergence'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-muted text-muted-foreground hover:text-foreground'
             }`}
           >
             Divergência (%)
@@ -140,8 +162,8 @@ export default function QuarterlyEvolutionChart({ strata, quarters, selectedStra
         <div className="flex items-start gap-2 py-6 justify-center">
           <Info size={14} className="text-muted-foreground mt-0.5" />
           <p className="text-xs text-muted-foreground max-w-md">
-            Ainda não há trimestres com preços de referência IBGE/IPCA. A evolução aparece conforme os preços de cada
-            trimestre são cadastrados em &quot;Referências IBGE/IPCA&quot;.
+            Ainda não há trimestres com preços de referência IBGE/IPCA. A evolução aparece conforme
+            os preços de cada trimestre são cadastrados em &quot;Referências IBGE/IPCA&quot;.
           </p>
         </div>
       ) : selectedStrata === 'all' ? (
@@ -150,21 +172,43 @@ export default function QuarterlyEvolutionChart({ strata, quarters, selectedStra
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis dataKey="quarter" tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} />
             <YAxis
-              tickFormatter={(v) => (view === 'absolute' ? `R$${Number(v).toFixed(0)}` : `${Number(v).toFixed(1)}%`)}
+              tickFormatter={(v) =>
+                view === 'absolute' ? `R$${Number(v).toFixed(0)}` : `${Number(v).toFixed(1)}%`
+              }
               tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend wrapperStyle={{ fontSize: 10 }} />
-            {strata.map((s) => (
+            {strata.map((s) =>
               view === 'absolute' ? (
                 <React.Fragment key={s.id}>
-                  <Line type="monotone" dataKey={`${s.label} PrecoBR`} stroke={s.color} strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey={`${s.label} IBGE`} stroke={s.color} strokeWidth={1.5} strokeDasharray="4 2" dot={false} />
+                  <Line
+                    type="monotone"
+                    dataKey={`${s.label} PrecoBR`}
+                    stroke={s.color}
+                    strokeWidth={2}
+                    dot={{ r: 3 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey={`${s.label} IBGE`}
+                    stroke={s.color}
+                    strokeWidth={1.5}
+                    strokeDasharray="4 2"
+                    dot={false}
+                  />
                 </React.Fragment>
               ) : (
-                <Line key={s.id} type="monotone" dataKey={`${s.label} Div%`} stroke={s.color} strokeWidth={2} dot={{ r: 3, fill: s.color }} />
+                <Line
+                  key={s.id}
+                  type="monotone"
+                  dataKey={`${s.label} Div%`}
+                  stroke={s.color}
+                  strokeWidth={2}
+                  dot={{ r: 3, fill: s.color }}
+                />
               )
-            ))}
+            )}
           </LineChart>
         </ResponsiveContainer>
       ) : singleData && singleData.length > 0 ? (
@@ -180,21 +224,56 @@ export default function QuarterlyEvolutionChart({ strata, quarters, selectedStra
           >
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis dataKey="quarter" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
-            <YAxis yAxisId="left" tickFormatter={(v) => `R$${Number(v).toFixed(0)}`} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
-            <YAxis yAxisId="right" orientation="right" tickFormatter={(v) => `${Number(v).toFixed(1)}%`} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
+            <YAxis
+              yAxisId="left"
+              tickFormatter={(v) => `R$${Number(v).toFixed(0)}`}
+              tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+            />
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              tickFormatter={(v) => `${Number(v).toFixed(1)}%`}
+              tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+            />
             <Tooltip content={<CustomTooltip />} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Line yAxisId="left" type="monotone" dataKey="PrecoBR (R$)" stroke={selectedInfo?.color ?? '#3b82f6'} strokeWidth={2.5} dot={{ r: 4 }} />
-            <Line yAxisId="left" type="monotone" dataKey="IBGE/IPCA (R$)" stroke="var(--muted-foreground)" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3 }} />
-            <Line yAxisId="right" type="monotone" dataKey="Divergência (%)" stroke="var(--danger)" strokeWidth={1.5} strokeDasharray="3 2" dot={false} />
+            <Line
+              yAxisId="left"
+              type="monotone"
+              dataKey="PrecoBR (R$)"
+              stroke={selectedInfo?.color ?? '#3b82f6'}
+              strokeWidth={2.5}
+              dot={{ r: 4 }}
+            />
+            <Line
+              yAxisId="left"
+              type="monotone"
+              dataKey="IBGE/IPCA (R$)"
+              stroke="var(--muted-foreground)"
+              strokeWidth={2}
+              strokeDasharray="5 3"
+              dot={{ r: 3 }}
+            />
+            <Line
+              yAxisId="right"
+              type="monotone"
+              dataKey="Divergência (%)"
+              stroke="var(--danger)"
+              strokeWidth={1.5}
+              strokeDasharray="3 2"
+              dot={false}
+            />
           </LineChart>
         </ResponsiveContainer>
       ) : (
-        <p className="text-xs text-muted-foreground py-6 text-center">Sem dados de referência IBGE para este estrato.</p>
+        <p className="text-xs text-muted-foreground py-6 text-center">
+          Sem dados de referência IBGE para este estrato.
+        </p>
       )}
 
       <p className="text-xs text-muted-foreground mt-3 text-center">
-        Linhas sólidas = PrecoBR · Linhas tracejadas = IBGE/IPCA · Somente trimestres com referência cadastrada
+        Linhas sólidas = PrecoBR · Linhas tracejadas = IBGE/IPCA · Somente trimestres com referência
+        cadastrada
       </p>
     </div>
   );

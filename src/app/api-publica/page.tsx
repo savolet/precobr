@@ -2,7 +2,17 @@
 
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
-import { Code2, Globe, Copy, Check, ChevronDown, ChevronRight, Zap, Lock, RefreshCw } from 'lucide-react';
+import {
+  Code2,
+  Globe,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Zap,
+  Lock,
+  RefreshCw,
+} from 'lucide-react';
 
 interface Endpoint {
   method: 'GET';
@@ -21,12 +31,42 @@ const endpoints: Endpoint[] = [
     path: '/api/v1/products',
     description: 'Lista todos os produtos rastreados com preços médios e variações.',
     params: [
-      { name: 'search', type: 'string', required: false, description: 'Filtrar por nome do produto' },
-      { name: 'category', type: 'string', required: false, description: 'Filtrar por categoria (ex: Carnes, Laticínios)' },
-      { name: 'limit', type: 'integer', required: false, description: 'Máximo de resultados (padrão: 50, máx: 200)' },
-      { name: 'offset', type: 'integer', required: false, description: 'Paginação — deslocamento inicial (padrão: 0)' },
-      { name: 'sort', type: 'string', required: false, description: 'Campo de ordenação: name, avg_price, weekly_change' },
-      { name: 'order', type: 'string', required: false, description: 'Direção: asc (padrão) ou desc' },
+      {
+        name: 'search',
+        type: 'string',
+        required: false,
+        description: 'Filtrar por nome do produto',
+      },
+      {
+        name: 'category',
+        type: 'string',
+        required: false,
+        description: 'Filtrar por categoria (ex: Carnes, Laticínios)',
+      },
+      {
+        name: 'limit',
+        type: 'integer',
+        required: false,
+        description: 'Máximo de resultados (padrão: 50, máx: 200)',
+      },
+      {
+        name: 'offset',
+        type: 'integer',
+        required: false,
+        description: 'Paginação — deslocamento inicial (padrão: 0)',
+      },
+      {
+        name: 'sort',
+        type: 'string',
+        required: false,
+        description: 'Campo de ordenação: name, avg_price, weekly_change',
+      },
+      {
+        name: 'order',
+        type: 'string',
+        required: false,
+        description: 'Direção: asc (padrão) ou desc',
+      },
     ],
     example: `${BASE_URL}/products?search=arroz&limit=10`,
     response: `{
@@ -53,7 +93,12 @@ const endpoints: Endpoint[] = [
     path: '/api/v1/products/{id}',
     description: 'Retorna detalhes completos de um produto específico, incluindo preços por rede.',
     params: [
-      { name: 'id', type: 'string', required: true, description: 'ID único do produto (path parameter)' },
+      {
+        name: 'id',
+        type: 'string',
+        required: true,
+        description: 'ID único do produto (path parameter)',
+      },
     ],
     example: `${BASE_URL}/products/arroz-tipo-1-5kg`,
     response: `{
@@ -100,7 +145,12 @@ const endpoints: Endpoint[] = [
     path: '/api/v1/price-trends',
     description: 'Série temporal de inflação semanal comparada ao IPCA oficial.',
     params: [
-      { name: 'limit', type: 'integer', required: false, description: 'Número de semanas (padrão: 35, máx: 100)' },
+      {
+        name: 'limit',
+        type: 'integer',
+        required: false,
+        description: 'Número de semanas (padrão: 35, máx: 100)',
+      },
     ],
     example: `${BASE_URL}/price-trends?limit=12`,
     response: `{
@@ -127,8 +177,18 @@ const endpoints: Endpoint[] = [
     path: '/api/v1/basket',
     description: 'Custo atual da cesta básica com itens detalhados e histórico mensal.',
     params: [
-      { name: 'type', type: 'string', required: false, description: 'Tipo: basica (padrão), ampliada, essencial' },
-      { name: 'limit', type: 'integer', required: false, description: 'Meses de histórico (padrão: 12, máx: 52)' },
+      {
+        name: 'type',
+        type: 'string',
+        required: false,
+        description: 'Tipo: basica (padrão), ampliada, essencial',
+      },
+      {
+        name: 'limit',
+        type: 'integer',
+        required: false,
+        description: 'Meses de histórico (padrão: 12, máx: 52)',
+      },
     ],
     example: `${BASE_URL}/basket?type=basica&limit=6`,
     response: `{
@@ -193,7 +253,11 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
         </span>
         <code className="text-sm font-mono text-slate-200 flex-1">{endpoint.path}</code>
         <span className="text-xs text-slate-400 hidden sm:block">{endpoint.description}</span>
-        {open ? <ChevronDown size={16} className="text-slate-400 shrink-0" /> : <ChevronRight size={16} className="text-slate-400 shrink-0" />}
+        {open ? (
+          <ChevronDown size={16} className="text-slate-400 shrink-0" />
+        ) : (
+          <ChevronRight size={16} className="text-slate-400 shrink-0" />
+        )}
       </button>
 
       {open && (
@@ -202,7 +266,9 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
 
           {endpoint.params && endpoint.params.length > 0 && (
             <div>
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Parâmetros</h4>
+              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                Parâmetros
+              </h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -240,7 +306,9 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Exemplo de Requisição</h4>
+              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                Exemplo de Requisição
+              </h4>
               <CopyButton text={endpoint.example} />
             </div>
             <div className="bg-slate-900 rounded-lg p-3 overflow-x-auto">
@@ -250,11 +318,15 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Resposta (JSON)</h4>
+              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                Resposta (JSON)
+              </h4>
               <CopyButton text={endpoint.response} />
             </div>
             <div className="bg-slate-900 rounded-lg p-3 overflow-x-auto">
-              <pre className="text-xs text-slate-300 font-mono whitespace-pre">{endpoint.response}</pre>
+              <pre className="text-xs text-slate-300 font-mono whitespace-pre">
+                {endpoint.response}
+              </pre>
             </div>
           </div>
         </div>
@@ -276,7 +348,6 @@ export default function ApiPublicaPage() {
     <AppLayout>
       <div className="min-h-screen bg-slate-900 text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-
           {/* Header */}
           <div className="flex items-start gap-4">
             <div className="p-3 bg-blue-500/10 rounded-xl border border-blue-500/20">
@@ -297,21 +368,27 @@ export default function ApiPublicaPage() {
               <Globe size={18} className="text-emerald-400 mt-0.5 shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-white">Acesso Público</p>
-                <p className="text-xs text-slate-400 mt-0.5">Sem API key. CORS habilitado para qualquer origem.</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Sem API key. CORS habilitado para qualquer origem.
+                </p>
               </div>
             </div>
             <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4 flex items-start gap-3">
               <RefreshCw size={18} className="text-blue-400 mt-0.5 shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-white">Cache Inteligente</p>
-                <p className="text-xs text-slate-400 mt-0.5">Respostas cacheadas por 5–10 min para alta performance.</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Respostas cacheadas por 5–10 min para alta performance.
+                </p>
               </div>
             </div>
             <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4 flex items-start gap-3">
               <Zap size={18} className="text-yellow-400 mt-0.5 shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-white">Somente Leitura</p>
-                <p className="text-xs text-slate-400 mt-0.5">Apenas métodos GET. Dados nunca são modificados.</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Apenas métodos GET. Dados nunca são modificados.
+                </p>
               </div>
             </div>
           </div>
@@ -330,7 +407,8 @@ export default function ApiPublicaPage() {
               </button>
             </div>
             <p className="text-xs text-slate-500 mt-2">
-              Todas as respostas são em <code className="text-slate-400">application/json</code> com encoding UTF-8.
+              Todas as respostas são em <code className="text-slate-400">application/json</code> com
+              encoding UTF-8.
             </p>
           </div>
 
@@ -340,8 +418,14 @@ export default function ApiPublicaPage() {
             <div className="space-y-3">
               {[
                 { label: 'cURL', code: `curl "${BASE_URL}/products?limit=5"` },
-                { label: 'JavaScript (fetch)', code: `const res = await fetch('${BASE_URL}/price-trends');\nconst { data, summary } = await res.json();` },
-                { label: 'Python (requests)', code: `import requests\ndata = requests.get('${BASE_URL}/chains').json()` },
+                {
+                  label: 'JavaScript (fetch)',
+                  code: `const res = await fetch('${BASE_URL}/price-trends');\nconst { data, summary } = await res.json();`,
+                },
+                {
+                  label: 'Python (requests)',
+                  code: `import requests\ndata = requests.get('${BASE_URL}/chains').json()`,
+                },
               ].map((ex) => (
                 <div key={ex.label}>
                   <div className="flex items-center justify-between mb-1">
@@ -381,7 +465,6 @@ export default function ApiPublicaPage() {
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </AppLayout>

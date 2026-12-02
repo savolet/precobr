@@ -106,7 +106,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
       </p>
       <div className="flex items-center justify-between gap-4">
         <span className="text-muted-foreground">Índice</span>
-        <span className={`font-bold tabular-nums ${d.value > 100 ? 'text-danger' : 'text-success'}`}>
+        <span
+          className={`font-bold tabular-nums ${d.value > 100 ? 'text-danger' : 'text-success'}`}
+        >
           {d.value.toFixed(1)}
         </span>
       </div>
@@ -158,8 +160,8 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
     selectedStates.length === 0
       ? 'Selecionar estados…'
       : selectedStates.length === 1
-      ? selectedStates[0]
-      : `${selectedStates.length} estados selecionados`;
+        ? selectedStates[0]
+        : `${selectedStates.length} estados selecionados`;
 
   return (
     <div className="relative">
@@ -169,7 +171,11 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
         className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card text-sm text-foreground hover:bg-muted transition-colors min-w-[200px] justify-between"
       >
         <span className="truncate">{label}</span>
-        {open ? <ChevronUp size={14} className="text-muted-foreground shrink-0" /> : <ChevronDown size={14} className="text-muted-foreground shrink-0" />}
+        {open ? (
+          <ChevronUp size={14} className="text-muted-foreground shrink-0" />
+        ) : (
+          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
+        )}
       </button>
 
       {open && (
@@ -190,7 +196,8 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
                       allSelected
                         ? 'bg-primary border-primary'
                         : someSelected
-                        ? 'bg-primary/40 border-primary' :'border-border'
+                          ? 'bg-primary/40 border-primary'
+                          : 'border-border'
                     }`}
                   >
                     {(allSelected || someSelected) && (
@@ -212,7 +219,8 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
                       <span
                         className={`w-3 h-3 rounded border flex items-center justify-center shrink-0 ${
                           selectedStates.includes(st.code)
-                            ? 'bg-primary border-primary' :'border-border'
+                            ? 'bg-primary border-primary'
+                            : 'border-border'
                         }`}
                       >
                         {selectedStates.includes(st.code) && (
@@ -285,7 +293,8 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
       const cestaRows: { chain_id: string; price: number }[] = [];
       if (!cestaRes.error && cestaRes.data) {
         for (const r of cestaRes.data) {
-          if (chainIds.has(r.chain_id)) cestaRows.push({ chain_id: r.chain_id, price: Number(r.price) });
+          if (chainIds.has(r.chain_id))
+            cestaRows.push({ chain_id: r.chain_id, price: Number(r.price) });
         }
       }
 
@@ -313,9 +322,7 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
         return;
       }
 
-      const cestaItemCount = cestaRes.data
-        ? new Set(cestaRes.data.map((r) => r.item_id)).size
-        : 0;
+      const cestaItemCount = cestaRes.data ? new Set(cestaRes.data.map((r) => r.item_id)).size : 0;
       const totalDistinctProducts = cestaItemCount + distinctExtraCount;
 
       const globalAvg = allPrices.reduce((s, p) => s + p.price, 0) / allPrices.length;
@@ -364,9 +371,8 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
 
   const chartHeight = Math.max(280, data.length * 28);
 
-  const stateLabel = selectedStates.length > 0
-    ? selectedStates.join(', ')
-    : 'nenhum estado selecionado';
+  const stateLabel =
+    selectedStates.length > 0 ? selectedStates.join(', ') : 'nenhum estado selecionado';
 
   return (
     <div className="card p-5 h-full">
@@ -407,14 +413,22 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
             <XAxis
               type="number"
               domain={[85, 115]}
-              tick={{ fontSize: 10, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 10,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               type="category"
               dataKey="shortName"
-              tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 11,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
               width={80}
@@ -433,7 +447,11 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
                 dataKey="totalSum"
                 position="right"
                 formatter={(value: number) => `R$ ${value.toFixed(2)}`}
-                style={{ fontSize: 10, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+                style={{
+                  fontSize: 10,
+                  fill: 'var(--muted-foreground)',
+                  fontFamily: 'var(--font-sans)',
+                }}
               />
             </Bar>
           </BarChart>

@@ -3,7 +3,8 @@ import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 
 const BROWSER_HEADERS: Record<string, string> = {
-  'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+  'User-Agent':
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
   Accept: 'application/json, text/plain, */*',
   'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8',
 };
@@ -91,13 +92,21 @@ interface RegexCompile {
 
 function compileRegex(pattern: string | undefined, flags: string): RegexCompile {
   if (!pattern || !pattern.trim()) return { re: null, groups: 0 };
-  if (pattern.length > 500) return { re: null, error: 'Regex muito longa (máx. 500 caracteres)', groups: 0 };
+  if (pattern.length > 500)
+    return { re: null, error: 'Regex muito longa (máx. 500 caracteres)', groups: 0 };
   try {
     const re = new RegExp(pattern, flags);
     const groups = new RegExp(`${pattern}|`).exec('')?.length ?? 1;
     return { re, groups: groups - 1 };
   } catch (e) {
-    return { re: null, error: e instanceof Error ? e.message.replace(/^Invalid regular expression: /, '') : 'Regex inválida', groups: 0 };
+    return {
+      re: null,
+      error:
+        e instanceof Error
+          ? e.message.replace(/^Invalid regular expression: /, '')
+          : 'Regex inválida',
+      groups: 0,
+    };
   }
 }
 
@@ -116,9 +125,17 @@ interface FetchedPage {
   ms: number;
 }
 
-async function fetchPage(url: string, headers: Record<string, string> = HTML_HEADERS): Promise<FetchedPage> {
+async function fetchPage(
+  url: string,
+  headers: Record<string, string> = HTML_HEADERS
+): Promise<FetchedPage> {
   const started = Date.now();
-  const res = await fetch(url, { headers, signal: AbortSignal.timeout(12000), cache: 'no-store', redirect: 'follow' });
+  const res = await fetch(url, {
+    headers,
+    signal: AbortSignal.timeout(12000),
+    cache: 'no-store',
+    redirect: 'follow',
+  });
   if (isBlocked(res.status)) throw new BlockedError(res.status);
   const text = res.ok ? (await res.text()).slice(0, MAX_HTML_BYTES) : '';
   return { html: text, status: res.status, url, ms: Date.now() - started };
@@ -139,7 +156,12 @@ function blockedResult(e: BlockedError, checks: ProbeCheck[], url: string): Prob
   };
 }
 
-function finalize(checks: ProbeCheck[], samples: ProbeSample[], url: string, okMsg: string): ProbeResult {
+function finalize(
+  checks: ProbeCheck[],
+  samples: ProbeSample[],
+  url: string,
+  okMsg: string
+): ProbeResult {
   const hasError = checks.some((c) => c.level === 'error');
   if (!hasError && samples.length > 0) {
     return { status: 'ok', message: okMsg, checks, samples, testedUrl: url };
@@ -147,7 +169,9 @@ function finalize(checks: ProbeCheck[], samples: ProbeSample[], url: string, okM
   const firstError = checks.find((c) => c.level === 'error');
   return {
     status: 'error',
-    message: firstError ? `${firstError.label}: ${firstError.detail}` : 'Nenhum produto válido extraído',
+    message: firstError
+      ? `${firstError.label}: ${firstError.detail}`
+      : 'Nenhum produto válido extraído',
     checks,
     samples,
     testedUrl: url,
@@ -183,8 +207,13 @@ function vtexSamples(host: string, list: unknown[]): ProbeSample[] {
   return out;
 }
 
-async function probeVtexPath(host: string, path: string, checks: ProbeCheck[], label: string): Promise<ProbeSample[] | null> {
-  let url = `https://${host}${path}`;
+async function probeVtexPath(
+  host: string,
+  path: string,
+  checks: ProbeCheck[],
+  label: string
+): Promise<ProbeSample[] | null> {
+  const url = `https://${host}${path}`;
   const page = await fetchPage(url, BROWSER_HEADERS);
   if (page.status !== 200 && page.status !== 206) {
     checks.push({ label, level: 'warn', detail: `HTTP ${page.status}` });
@@ -194,11 +223,17 @@ async function probeVtexPath(host: string, path: string, checks: ProbeCheck[], l
   try {
     data = JSON.parse(page.html);
   } catch {
-    checks.push({ label, level: 'warn', detail: 'Resposta não é JSON (a loja pode não usar VTEX)' });
+    checks.push({
+      label,
+      level: 'warn',
+      detail: 'Resposta não é JSON (a loja pode não usar VTEX)',
+    });
     return null;
   }
-  const list = Array.isArray(data) ? data : ((data as { products?: unknown[] } | null)?.products ?? []);
-  let samples = vtexSamples(host, Array.isArray(list) ? list : []);
+  const list = Array.isArray(data)
+    ? data
+    : ((data as { products?: unknown[] } | null)?.products ?? []);
+  const samples = vtexSamples(host, Array.isArray(list) ? list : []);
   checks.push({
     label,
     level: samples.length > 0 ? 'ok' : 'warn',
@@ -237,22 +272,36 @@ async function validateVtex(host: string, term: string, ioFirst: boolean): Promi
     checks.push({
       label: 'Produtos',
       level: 'error',
-      detail: 'Nenhum produto com preço retornado – verifique o termo de teste e se a loja usa VTEX',
+      detail:
+        'Nenhum produto com preço retornado – verifique o termo de teste e se a loja usa VTEX',
     });
   }
-  return finalize(checks, samples.slice(0, 5), url, `VTEX respondeu com ${samples.length} produto(s) válidos`);
+  return finalize(
+    checks,
+    samples.slice(0, 5),
+    url,
+    `VTEX respondeu com ${samples.length} produto(s) válidos`
+  );
 }
 
 // ── Magento ──────────────────────────────────────────────────────────────
-async function validateMagento(host: string, term: string, opts: ProbeOptions): Promise<ProbeResult> {
+async function validateMagento(
+  host: string,
+  term: string,
+  opts: ProbeOptions
+): Promise<ProbeResult> {
   const checks: ProbeCheck[] = [];
-  let samples: ProbeSample[] = [];
+  const samples: ProbeSample[] = [];
   const pathTpl = opts.search_path?.trim() || '/catalogsearch/result/?q={q}';
   if (opts.search_path?.trim() && !opts.search_path.includes('{q}')) {
-    checks.push({ label: 'Caminho de busca', level: 'warn', detail: 'O caminho não contém {q}; o termo não será enviado' });
+    checks.push({
+      label: 'Caminho de busca',
+      level: 'warn',
+      detail: 'O caminho não contém {q}; o termo não será enviado',
+    });
   }
   const path = pathTpl.replace('{q}', encodeURIComponent(term));
-  let url = absUrl(host, path);
+  const url = absUrl(host, path);
 
   // 1) GraphQL
   try {
@@ -284,7 +333,11 @@ async function validateMagento(host: string, term: string, opts: ProbeOptions): 
       for (const it of items) {
         const price = Number(it.price_range?.minimum_price?.final_price?.value ?? 0);
         if (it.name && price > 0) {
-          samples.push({ name: it.name, price, url: absUrl(host, `/${it.url_key ?? ''}${it.url_suffix ?? '.html'}`) });
+          samples.push({
+            name: it.name,
+            price,
+            url: absUrl(host, `/${it.url_key ?? ''}${it.url_suffix ?? '.html'}`),
+          });
         }
       }
       checks.push({
@@ -295,7 +348,11 @@ async function validateMagento(host: string, term: string, opts: ProbeOptions): 
           : `${items.length} item(ns), ${samples.length} com nome e preço (${Date.now() - started} ms)`,
       });
     } else {
-      checks.push({ label: 'Magento GraphQL (/graphql)', level: 'warn', detail: `HTTP ${res.status}` });
+      checks.push({
+        label: 'Magento GraphQL (/graphql)',
+        level: 'warn',
+        detail: `HTTP ${res.status}`,
+      });
     }
   } catch (e) {
     if (e instanceof BlockedError) return blockedResult(e, checks, url);
@@ -306,14 +363,23 @@ async function validateMagento(host: string, term: string, opts: ProbeOptions): 
     });
   }
   if (samples.length > 0) {
-    return finalize(checks, samples.slice(0, 5), url, `Magento GraphQL retornou ${samples.length} produto(s) válidos`);
+    return finalize(
+      checks,
+      samples.slice(0, 5),
+      url,
+      `Magento GraphQL retornou ${samples.length} produto(s) válidos`
+    );
   }
 
   // 2) catalogsearch HTML
   try {
     const page = await fetchPage(url);
     if (page.status !== 200) {
-      checks.push({ label: 'Página de busca', level: 'error', detail: `HTTP ${page.status} em ${path}` });
+      checks.push({
+        label: 'Página de busca',
+        level: 'error',
+        detail: `HTTP ${page.status} em ${path}`,
+      });
       return finalize(checks, [], url, '');
     }
     const links = (page.html.match(/product-item-link/gi) ?? []).length;
@@ -340,13 +406,16 @@ async function validateMagento(host: string, term: string, opts: ProbeOptions): 
       const nameM =
         block.match(/class="[^"]*product-item-link[^"]*"[^>]*>([\s\S]*?)<\/a>/i) ??
         block.match(/class="[^"]*product-name[^"]*"[^>]*>([\s\S]*?)<\/(?:a|h\d|div)>/i);
-      const hrefM = block.match(/<a[^>]+href="([^"]+)"[^>]*class="[^"]*product-item-link/i) ?? block.match(/href="([^"]+)"/i);
+      const hrefM =
+        block.match(/<a[^>]+href="([^"]+)"[^>]*class="[^"]*product-item-link/i) ??
+        block.match(/href="([^"]+)"/i);
       const priceM =
         block.match(/data-price-amount="([\d.]+)"/i) ??
         block.match(/class="[^"]*price[^"]*"[^>]*>\s*(?:R\$)?\s*([\d.,]+)/i);
       if (!nameM || !priceM) continue;
       const price = priceM[1].includes(',') ? parsePrice(priceM[1]) : Number(priceM[1]);
-      if (price > 0) samples.push({ name: stripTags(nameM[1]), price, url: absUrl(host, hrefM?.[1] ?? '') });
+      if (price > 0)
+        samples.push({ name: stripTags(nameM[1]), price, url: absUrl(host, hrefM?.[1] ?? '') });
     }
     checks.push({
       label: 'Extração',
@@ -355,20 +424,37 @@ async function validateMagento(host: string, term: string, opts: ProbeOptions): 
     });
   } catch (e) {
     if (e instanceof BlockedError) return blockedResult(e, checks, url);
-    checks.push({ label: 'Página de busca', level: 'error', detail: e instanceof Error ? e.message : 'Falha de conexão' });
+    checks.push({
+      label: 'Página de busca',
+      level: 'error',
+      detail: e instanceof Error ? e.message : 'Falha de conexão',
+    });
   }
-  return finalize(checks, samples.slice(0, 5), url, `Magento (HTML) extraiu ${samples.length} produto(s) válidos`);
+  return finalize(
+    checks,
+    samples.slice(0, 5),
+    url,
+    `Magento (HTML) extraiu ${samples.length} produto(s) válidos`
+  );
 }
 
 // ── Custom HTML + regex ──────────────────────────────────────────────────
 async function validateRegex(host: string, term: string, opts: ProbeOptions): Promise<ProbeResult> {
   const checks: ProbeCheck[] = [];
-  let samples: ProbeSample[] = [];
+  const samples: ProbeSample[] = [];
 
   if (!opts.search_path?.trim()) {
-    checks.push({ label: 'Caminho de busca', level: 'error', detail: 'Informe o caminho de busca com {q}, ex.: /busca?q={q}' });
+    checks.push({
+      label: 'Caminho de busca',
+      level: 'error',
+      detail: 'Informe o caminho de busca com {q}, ex.: /busca?q={q}',
+    });
   } else if (!opts.search_path.includes('{q}')) {
-    checks.push({ label: 'Caminho de busca', level: 'warn', detail: 'O caminho não contém {q}; o termo não será enviado' });
+    checks.push({
+      label: 'Caminho de busca',
+      level: 'warn',
+      detail: 'O caminho não contém {q}; o termo não será enviado',
+    });
   }
 
   const nameC = compileRegex(opts.name_regex, 'gi');
@@ -376,7 +462,13 @@ async function validateRegex(host: string, term: string, opts: ProbeOptions): Pr
   const itemC = compileRegex(opts.item_regex, 'gi');
   const linkC = compileRegex(opts.link_regex, 'gi');
 
-  const defs: Array<{ key: string; label: string; c: RegexCompile; required: boolean; raw?: string }> = [
+  const defs: Array<{
+    key: string;
+    label: string;
+    c: RegexCompile;
+    required: boolean;
+    raw?: string;
+  }> = [
     { key: 'name', label: 'Regex do nome', c: nameC, required: true, raw: opts.name_regex },
     { key: 'price', label: 'Regex do preço', c: priceC, required: true, raw: opts.price_regex },
     { key: 'item', label: 'Regex do bloco', c: itemC, required: false, raw: opts.item_regex },
@@ -404,10 +496,15 @@ async function validateRegex(host: string, term: string, opts: ProbeOptions): Pr
     }
   }
   if (syntaxFailed || !opts.search_path?.trim()) {
-    return finalize(checks, [], opts.search_path ? absUrl(host, opts.search_path) : `https://${host}`, '');
+    return finalize(
+      checks,
+      [],
+      opts.search_path ? absUrl(host, opts.search_path) : `https://${host}`,
+      ''
+    );
   }
 
-  let url = absUrl(host, opts.search_path.replace('{q}', encodeURIComponent(term)));
+  const url = absUrl(host, opts.search_path.replace('{q}', encodeURIComponent(term)));
   let html = '';
   try {
     const page = await fetchPage(url);
@@ -416,10 +513,18 @@ async function validateRegex(host: string, term: string, opts: ProbeOptions): Pr
       return finalize(checks, [], url, '');
     }
     html = page.html;
-    checks.push({ label: 'Página de busca', level: 'ok', detail: `HTTP 200, ${Math.round(html.length / 1024)} KB (${page.ms} ms)` });
+    checks.push({
+      label: 'Página de busca',
+      level: 'ok',
+      detail: `HTTP 200, ${Math.round(html.length / 1024)} KB (${page.ms} ms)`,
+    });
   } catch (e) {
     if (e instanceof BlockedError) return blockedResult(e, checks, url);
-    checks.push({ label: 'Página de busca', level: 'error', detail: e instanceof Error ? e.message : 'Falha de conexão' });
+    checks.push({
+      label: 'Página de busca',
+      level: 'error',
+      detail: e instanceof Error ? e.message : 'Falha de conexão',
+    });
     return finalize(checks, [], url, '');
   }
 
@@ -437,14 +542,23 @@ async function validateRegex(host: string, term: string, opts: ProbeOptions): Pr
   const linkFlags = linkC.re ? new RegExp(linkC.re.source, 'i') : null;
 
   if (!itemC.re) {
-    const names = [...html.matchAll(new RegExp(nameC.re!.source, 'gi'))].map((m) => stripTags(m[1] ?? '')).filter(Boolean);
-    const rawPrices = [...html.matchAll(new RegExp(priceC.re!.source, 'gi'))].map((m) => m[1] ?? '');
+    const names = [...html.matchAll(new RegExp(nameC.re!.source, 'gi'))]
+      .map((m) => stripTags(m[1] ?? ''))
+      .filter(Boolean);
+    const rawPrices = [...html.matchAll(new RegExp(priceC.re!.source, 'gi'))].map(
+      (m) => m[1] ?? ''
+    );
     const prices = rawPrices.map(parsePrice);
-    const links = linkC.re ? [...html.matchAll(new RegExp(linkC.re.source, 'gi'))].map((m) => m[1] ?? '') : [];
+    const links = linkC.re
+      ? [...html.matchAll(new RegExp(linkC.re.source, 'gi'))].map((m) => m[1] ?? '')
+      : [];
     checks.push({
       label: 'Regex do nome',
       level: names.length > 0 ? 'ok' : 'error',
-      detail: names.length > 0 ? `${names.length} correspondência(s). Ex.: ${names[0].slice(0, 50)}` : '0 correspondências na página',
+      detail:
+        names.length > 0
+          ? `${names.length} correspondência(s). Ex.: ${names[0].slice(0, 50)}`
+          : '0 correspondências na página',
     });
     checks.push({
       label: 'Regex do preço',
@@ -461,7 +575,11 @@ async function validateRegex(host: string, term: string, opts: ProbeOptions): Pr
         detail: `${links.length} correspondência(s)`,
       });
     }
-    if (names.length > 0 && prices.length > 0 && Math.abs(names.length - prices.length) > Math.max(2, names.length * 0.3)) {
+    if (
+      names.length > 0 &&
+      prices.length > 0 &&
+      Math.abs(names.length - prices.length) > Math.max(2, names.length * 0.3)
+    ) {
       checks.push({
         label: 'Pareamento nome/preço',
         level: 'warn',
@@ -469,7 +587,8 @@ async function validateRegex(host: string, term: string, opts: ProbeOptions): Pr
       });
     }
     for (let i = 0; i < Math.min(names.length, prices.length, 30); i++) {
-      if (names[i] && prices[i] > 0) samples.push({ name: names[i], price: prices[i], url: absUrl(host, links[i] ?? '') });
+      if (names[i] && prices[i] > 0)
+        samples.push({ name: names[i], price: prices[i], url: absUrl(host, links[i] ?? '') });
     }
   } else {
     let nameHits = 0;
@@ -506,15 +625,20 @@ async function validateRegex(host: string, term: string, opts: ProbeOptions): Pr
     level: samples.length > 0 ? 'ok' : 'error',
     detail: `${samples.length} produto(s) com nome e preço válidos`,
   });
-  return finalize(checks, samples.slice(0, 5), url, `Regex extraiu ${samples.length} produto(s) válidos`);
+  return finalize(
+    checks,
+    samples.slice(0, 5),
+    url,
+    `Regex extraiu ${samples.length} produto(s) válidos`
+  );
 }
 
 // ── Pão de Açúcar / GPA ──────────────────────────────────────────────────
 async function validateGpa(host: string, term: string, opts: ProbeOptions): Promise<ProbeResult> {
   const checks: ProbeCheck[] = [];
-  let samples: ProbeSample[] = [];
+  const samples: ProbeSample[] = [];
   const pathTpl = opts.search_path?.trim() || '/busca?terms={q}';
-  let url = absUrl(host, pathTpl.replace('{q}', encodeURIComponent(term)));
+  const url = absUrl(host, pathTpl.replace('{q}', encodeURIComponent(term)));
   let html = '';
   try {
     const page = await fetchPage(url);
@@ -523,19 +647,31 @@ async function validateGpa(host: string, term: string, opts: ProbeOptions): Prom
       return finalize(checks, [], url, '');
     }
     html = page.html;
-    checks.push({ label: 'Página de busca', level: 'ok', detail: `HTTP 200, ${Math.round(html.length / 1024)} KB (${page.ms} ms)` });
+    checks.push({
+      label: 'Página de busca',
+      level: 'ok',
+      detail: `HTTP 200, ${Math.round(html.length / 1024)} KB (${page.ms} ms)`,
+    });
   } catch (e) {
     if (e instanceof BlockedError) return blockedResult(e, checks, url);
-    checks.push({ label: 'Página de busca', level: 'error', detail: e instanceof Error ? e.message : 'Falha de conexão' });
+    checks.push({
+      label: 'Página de busca',
+      level: 'error',
+      detail: e instanceof Error ? e.message : 'Falha de conexão',
+    });
     return finalize(checks, [], url, '');
   }
 
   const nextM = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
   if (!nextM) {
-    checks.push({ label: '__NEXT_DATA__', level: 'warn', detail: 'Script não encontrado na página' });
+    checks.push({
+      label: '__NEXT_DATA__',
+      level: 'warn',
+      detail: 'Script não encontrado na página',
+    });
   } else {
     try {
-      let data = JSON.parse(nextM[1]);
+      const data = JSON.parse(nextM[1]);
       const walk = (node: unknown, depth: number): void => {
         if (!node || depth > 12 || samples.length >= 30) return;
         if (Array.isArray(node)) {
@@ -544,11 +680,13 @@ async function validateGpa(host: string, term: string, opts: ProbeOptions): Prom
         }
         if (typeof node === 'object') {
           const o = node as Record<string, unknown>;
-          const name = typeof o.name === 'string' ? o.name : typeof o.title === 'string' ? o.title : '';
+          const name =
+            typeof o.name === 'string' ? o.name : typeof o.title === 'string' ? o.title : '';
           const priceRaw = o.currentPrice ?? o.price ?? o.sellingPrice ?? o.salePrice;
           const price = typeof priceRaw === 'number' ? priceRaw : Number(priceRaw ?? 0);
           if (name && Number.isFinite(price) && price > 0) {
-            const slug = typeof o.slug === 'string' ? o.slug : typeof o.url === 'string' ? o.url : '';
+            const slug =
+              typeof o.slug === 'string' ? o.slug : typeof o.url === 'string' ? o.url : '';
             samples.push({ name, price, url: absUrl(host, slug) });
           }
           Object.values(o).forEach((v) => walk(v, depth + 1));
@@ -567,7 +705,9 @@ async function validateGpa(host: string, term: string, opts: ProbeOptions): Prom
 
   if (samples.length === 0) {
     let ldBlocks = 0;
-    for (const m of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    for (const m of html.matchAll(
+      /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi
+    )) {
       ldBlocks += 1;
       try {
         const json = JSON.parse(m[1]);
@@ -575,7 +715,10 @@ async function validateGpa(host: string, term: string, opts: ProbeOptions): Prom
         for (const it of items) {
           const o = it as Record<string, unknown>;
           const list = (o.itemListElement as Array<Record<string, unknown>> | undefined) ?? [];
-          const products = o['@type'] === 'Product' ? [o] : list.map((l) => (l.item as Record<string, unknown>) ?? l);
+          const products =
+            o['@type'] === 'Product'
+              ? [o]
+              : list.map((l) => (l.item as Record<string, unknown>) ?? l);
           for (const pr of products) {
             const offers = pr.offers as Record<string, unknown> | undefined;
             const price = Number(offers?.price ?? offers?.lowPrice ?? 0);
@@ -598,20 +741,36 @@ async function validateGpa(host: string, term: string, opts: ProbeOptions): Prom
     });
   }
   if (samples.length === 0) {
-    checks.push({ label: 'Extração', level: 'error', detail: 'Nenhum produto extraído de __NEXT_DATA__ nem de JSON-LD' });
+    checks.push({
+      label: 'Extração',
+      level: 'error',
+      detail: 'Nenhum produto extraído de __NEXT_DATA__ nem de JSON-LD',
+    });
   }
-  return finalize(checks, samples.slice(0, 5), url, `GPA extraiu ${samples.length} produto(s) válidos`);
+  return finalize(
+    checks,
+    samples.slice(0, 5),
+    url,
+    `GPA extraiu ${samples.length} produto(s) válidos`
+  );
 }
 
-async function runProbe(host: string, scraperType: string, opts: ProbeOptions, term: string): Promise<ProbeResult> {
+async function runProbe(
+  host: string,
+  scraperType: string,
+  opts: ProbeOptions,
+  term: string
+): Promise<ProbeResult> {
   switch (scraperType) {
     case 'magento':
       return validateMagento(host, term, opts);
-    case 'html_regex': case'custom':
+    case 'html_regex':
+    case 'custom':
       return validateRegex(host, term, opts);
     case 'pao_de_acucar':
       return validateGpa(host, term, opts);
-    case 'carrefour': case'assai':
+    case 'carrefour':
+    case 'assai':
       return validateVtex(host, term, true);
     default:
       return validateVtex(host, term, false);
@@ -666,7 +825,10 @@ export async function POST(request: NextRequest) {
   if (!chainId || !host || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host)) {
     return NextResponse.json({ error: 'URL da loja inválida' }, { status: 400 });
   }
-  const term = String(body.term ?? '').trim().slice(0, 60) || 'arroz';
+  const term =
+    String(body.term ?? '')
+      .trim()
+      .slice(0, 60) || 'arroz';
 
   const started = Date.now();
   let result: ProbeResult;

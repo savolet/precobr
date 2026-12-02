@@ -24,7 +24,15 @@ import {
   Plus,
   Database,
 } from 'lucide-react';
-import { fetchChains, fetchScanConfig, saveScanConfig, fetchPriceAlerts, createPriceAlert, deletePriceAlert, updateChainEnabled,  } from '@/lib/services/dbService';
+import {
+  fetchChains,
+  fetchScanConfig,
+  saveScanConfig,
+  fetchPriceAlerts,
+  createPriceAlert,
+  deletePriceAlert,
+  updateChainEnabled,
+} from '@/lib/services/dbService';
 
 interface ChainConfig {
   id: string;
@@ -67,12 +75,18 @@ function getNextRunDate(dayOfWeek: number, hour: number): { date: string; relati
   if (diffD === 0) relative = `em ${diffH}h`;
   else if (diffD === 1) relative = `amanhã às ${String(hour).padStart(2, '0')}:00`;
   else relative = `em ${diffD}d ${remH}h`;
-  const dateStr = next.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  const dateStr = next.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
   return { date: dateStr, relative };
 }
 
 function StatusDot({ status }: { status: 'success' | 'warning' | 'error' }) {
-  const cls = status === 'success' ? 'bg-success' : status === 'warning' ? 'bg-warning' : 'bg-danger';
+  const cls =
+    status === 'success' ? 'bg-success' : status === 'warning' ? 'bg-warning' : 'bg-danger';
   return <span className={`inline-block w-2 h-2 rounded-full ${cls} flex-shrink-0`} />;
 }
 
@@ -242,7 +256,8 @@ function AdminScanConfigContent() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              Defina a frequência semanal, selecione as redes-alvo e visualize o próximo agendamento.
+              Defina a frequência semanal, selecione as redes-alvo e visualize o próximo
+              agendamento.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -254,7 +269,14 @@ function AdminScanConfigContent() {
               {saved ? <CheckCircle2 size={16} /> : <Save size={16} />}
               {saving ? 'Salvando...' : saved ? 'Salvo!' : 'Salvar Configurações'}
             </button>
-            <button onClick={handleRunNow} disabled={running || !canTriggerScan} title={canTriggerScan ? undefined : "Apenas o Master Admin pode iniciar varreduras manuais"} className="btn-secondary">
+            <button
+              onClick={handleRunNow}
+              disabled={running || !canTriggerScan}
+              title={
+                canTriggerScan ? undefined : 'Apenas o Master Admin pode iniciar varreduras manuais'
+              }
+              className="btn-secondary"
+            >
               <Play size={16} />
               {running ? 'Iniciando...' : 'Executar Agora'}
             </button>
@@ -275,7 +297,10 @@ function AdminScanConfigContent() {
                 <label className="metric-label">Dia da semana</label>
                 <div className="relative">
                   <button
-                    onClick={() => { setShowDayDropdown((v) => !v); setShowHourDropdown(false); }}
+                    onClick={() => {
+                      setShowDayDropdown((v) => !v);
+                      setShowHourDropdown(false);
+                    }}
                     className="input-base flex items-center justify-between cursor-pointer"
                   >
                     <span className="text-foreground">{WEEKDAYS[scanDay]}</span>
@@ -286,7 +311,11 @@ function AdminScanConfigContent() {
                       {WEEKDAYS.map((day, idx) => (
                         <button
                           key={day}
-                          onClick={() => { setScanDay(idx); setShowDayDropdown(false); setSaved(false); }}
+                          onClick={() => {
+                            setScanDay(idx);
+                            setShowDayDropdown(false);
+                            setSaved(false);
+                          }}
                           className={`w-full text-left px-3 py-2 text-sm transition-colors ${idx === scanDay ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground hover:bg-muted'}`}
                         >
                           {day}
@@ -301,7 +330,10 @@ function AdminScanConfigContent() {
                 <label className="metric-label">Horário de início</label>
                 <div className="relative">
                   <button
-                    onClick={() => { setShowHourDropdown((v) => !v); setShowDayDropdown(false); }}
+                    onClick={() => {
+                      setShowHourDropdown((v) => !v);
+                      setShowDayDropdown(false);
+                    }}
                     className="input-base flex items-center justify-between cursor-pointer"
                   >
                     <span className="text-foreground">{HOURS[scanHour]}</span>
@@ -312,7 +344,11 @@ function AdminScanConfigContent() {
                       {HOURS.map((h, idx) => (
                         <button
                           key={h}
-                          onClick={() => { setScanHour(idx); setShowHourDropdown(false); setSaved(false); }}
+                          onClick={() => {
+                            setScanHour(idx);
+                            setShowHourDropdown(false);
+                            setSaved(false);
+                          }}
                           className={`w-full text-left px-3 py-2 text-sm transition-colors ${idx === scanHour ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground hover:bg-muted'}`}
                         >
                           {h}
@@ -326,14 +362,19 @@ function AdminScanConfigContent() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="metric-label">Varreduras simultâneas</label>
-                  <span className="text-sm font-bold text-primary tabular-nums">{maxConcurrent}</span>
+                  <span className="text-sm font-bold text-primary tabular-nums">
+                    {maxConcurrent}
+                  </span>
                 </div>
                 <input
                   type="range"
                   min={1}
                   max={5}
                   value={maxConcurrent}
-                  onChange={(e) => { setMaxConcurrent(Number(e.target.value)); setSaved(false); }}
+                  onChange={(e) => {
+                    setMaxConcurrent(Number(e.target.value));
+                    setSaved(false);
+                  }}
                   className="w-full accent-primary cursor-pointer"
                 />
                 <div className="flex justify-between text-xs text-muted-foreground">
@@ -357,11 +398,18 @@ function AdminScanConfigContent() {
                     <p className="text-xs text-muted-foreground">Até 3 tentativas por rede</p>
                   </div>
                   <button
-                    onClick={() => { setRetryOnError((v) => !v); setSaved(false); }}
+                    onClick={() => {
+                      setRetryOnError((v) => !v);
+                      setSaved(false);
+                    }}
                     className="text-primary transition-colors"
                     aria-label="Toggle retry on error"
                   >
-                    {retryOnError ? <ToggleRight size={28} /> : <ToggleLeft size={28} className="text-muted-foreground" />}
+                    {retryOnError ? (
+                      <ToggleRight size={28} />
+                    ) : (
+                      <ToggleLeft size={28} className="text-muted-foreground" />
+                    )}
                   </button>
                 </div>
 
@@ -373,11 +421,18 @@ function AdminScanConfigContent() {
                     <p className="text-xs text-muted-foreground">Alerta no painel ao finalizar</p>
                   </div>
                   <button
-                    onClick={() => { setNotifyOnComplete((v) => !v); setSaved(false); }}
+                    onClick={() => {
+                      setNotifyOnComplete((v) => !v);
+                      setSaved(false);
+                    }}
                     className="text-primary transition-colors"
                     aria-label="Toggle notify on complete"
                   >
-                    {notifyOnComplete ? <ToggleRight size={28} /> : <ToggleLeft size={28} className="text-muted-foreground" />}
+                    {notifyOnComplete ? (
+                      <ToggleRight size={28} />
+                    ) : (
+                      <ToggleLeft size={28} className="text-muted-foreground" />
+                    )}
                   </button>
                 </div>
 
@@ -389,11 +444,18 @@ function AdminScanConfigContent() {
                     <p className="text-xs text-muted-foreground">Notificar variações de preço</p>
                   </div>
                   <button
-                    onClick={() => { setSmsAlertsEnabled((v) => !v); setSaved(false); }}
+                    onClick={() => {
+                      setSmsAlertsEnabled((v) => !v);
+                      setSaved(false);
+                    }}
                     className="text-primary transition-colors"
                     aria-label="Toggle SMS alerts"
                   >
-                    {smsAlertsEnabled ? <ToggleRight size={28} /> : <ToggleLeft size={28} className="text-muted-foreground" />}
+                    {smsAlertsEnabled ? (
+                      <ToggleRight size={28} />
+                    ) : (
+                      <ToggleLeft size={28} className="text-muted-foreground" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -407,7 +469,8 @@ function AdminScanConfigContent() {
               </div>
 
               <div className="p-3 rounded-lg bg-info/5 border border-info/20 text-xs text-info">
-                Alertas gratuitos via SMS quando o preço de um produto subir acima do limite configurado.
+                Alertas gratuitos via SMS quando o preço de um produto subir acima do limite
+                configurado.
               </div>
 
               <div className="space-y-2">
@@ -420,7 +483,10 @@ function AdminScanConfigContent() {
                 />
                 <div className="flex gap-2">
                   <div className="relative flex-1">
-                    <Phone size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Phone
+                      size={13}
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    />
                     <input
                       type="tel"
                       placeholder="+55 11 99999-9999"
@@ -455,10 +521,17 @@ function AdminScanConfigContent() {
               {alerts.length > 0 && (
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {alerts.map((alert) => (
-                    <div key={alert.id} className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-muted/50 border border-border">
+                    <div
+                      key={alert.id}
+                      className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-muted/50 border border-border"
+                    >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">{alert.product_name}</p>
-                        <p className="text-xs text-muted-foreground">{alert.phone_number} · +{alert.threshold_pct}%</p>
+                        <p className="text-xs font-semibold text-foreground truncate">
+                          {alert.product_name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {alert.phone_number} · +{alert.threshold_pct}%
+                        </p>
                       </div>
                       <button
                         onClick={() => handleDeleteAlert(alert.id)}
@@ -473,7 +546,9 @@ function AdminScanConfigContent() {
               )}
 
               {alerts.length === 0 && (
-                <p className="text-xs text-muted-foreground text-center py-2">Nenhum alerta configurado</p>
+                <p className="text-xs text-muted-foreground text-center py-2">
+                  Nenhum alerta configurado
+                </p>
               )}
             </div>
           </div>
@@ -493,19 +568,35 @@ function AdminScanConfigContent() {
                       {nextRun.relative}
                     </span>
                   </div>
-                  <p className="text-sm text-foreground font-medium mt-1 capitalize">{nextRun.date}</p>
+                  <p className="text-sm text-foreground font-medium mt-1 capitalize">
+                    {nextRun.date}
+                  </p>
                   <div className="mt-3 grid grid-cols-3 gap-3">
                     <div className="bg-card rounded-lg p-3 border border-border">
                       <p className="metric-label mb-1">Redes ativas</p>
-                      <p className="text-xl font-bold text-foreground tabular-nums">{enabledChains.length}<span className="text-sm font-normal text-muted-foreground">/{chains.length}</span></p>
+                      <p className="text-xl font-bold text-foreground tabular-nums">
+                        {enabledChains.length}
+                        <span className="text-sm font-normal text-muted-foreground">
+                          /{chains.length}
+                        </span>
+                      </p>
                     </div>
                     <div className="bg-card rounded-lg p-3 border border-border">
                       <p className="metric-label mb-1">Duração est.</p>
-                      <p className="text-xl font-bold text-foreground tabular-nums">~{totalEstimatedMinutes}<span className="text-sm font-normal text-muted-foreground"> min</span></p>
+                      <p className="text-xl font-bold text-foreground tabular-nums">
+                        ~{totalEstimatedMinutes}
+                        <span className="text-sm font-normal text-muted-foreground"> min</span>
+                      </p>
                     </div>
                     <div className="bg-card rounded-lg p-3 border border-border">
                       <p className="metric-label mb-1">Paralelas</p>
-                      <p className="text-xl font-bold text-foreground tabular-nums">{maxConcurrent}<span className="text-sm font-normal text-muted-foreground"> simultâneas</span></p>
+                      <p className="text-xl font-bold text-foreground tabular-nums">
+                        {maxConcurrent}
+                        <span className="text-sm font-normal text-muted-foreground">
+                          {' '}
+                          simultâneas
+                        </span>
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -518,11 +609,17 @@ function AdminScanConfigContent() {
                 <div className="flex items-center gap-2">
                   <RefreshCw size={16} className="text-primary" />
                   <h2 className="section-header text-base">Redes-Alvo</h2>
-                  <span className="badge-neutral">{enabledChains.length} de {chains.length} ativas</span>
+                  <span className="badge-neutral">
+                    {enabledChains.length} de {chains.length} ativas
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => toggleAll(true)} className="btn-ghost text-xs py-1 px-2">Todas</button>
-                  <button onClick={() => toggleAll(false)} className="btn-ghost text-xs py-1 px-2">Nenhuma</button>
+                  <button onClick={() => toggleAll(true)} className="btn-ghost text-xs py-1 px-2">
+                    Todas
+                  </button>
+                  <button onClick={() => toggleAll(false)} className="btn-ghost text-xs py-1 px-2">
+                    Nenhuma
+                  </button>
                 </div>
               </div>
 
@@ -531,26 +628,41 @@ function AdminScanConfigContent() {
                   <div
                     key={chain.id}
                     className={`flex items-center gap-3 p-3 rounded-lg border transition-all duration-150 ${
-                      chain.enabled ? 'border-border bg-card' : 'border-border/50 bg-muted/40 opacity-60'
+                      chain.enabled
+                        ? 'border-border bg-card'
+                        : 'border-border/50 bg-muted/40 opacity-60'
                     }`}
                   >
-                    <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: chain.color }} />
+                    <div
+                      className="w-3 h-3 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: chain.color }}
+                    />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-semibold text-foreground truncate">{chain.name}</span>
+                        <span className="text-sm font-semibold text-foreground truncate">
+                          {chain.name}
+                        </span>
                         <StatusDot status={chain.scan_status} />
                         {chain.scan_status === 'warning' && (
-                          <span className="badge-warning bg-warning/10 text-xs px-1.5 py-0.5 rounded-full">Cobertura baixa</span>
+                          <span className="badge-warning bg-warning/10 text-xs px-1.5 py-0.5 rounded-full">
+                            Cobertura baixa
+                          </span>
                         )}
                         {chain.scan_status === 'error' && (
-                          <span className="badge-danger bg-danger/10 text-xs px-1.5 py-0.5 rounded-full">Erro recente</span>
+                          <span className="badge-danger bg-danger/10 text-xs px-1.5 py-0.5 rounded-full">
+                            Erro recente
+                          </span>
                         )}
                       </div>
                       <div className="flex items-center gap-3 mt-0.5">
                         <span className="text-xs text-muted-foreground">{chain.stores} lojas</span>
-                        <span className="text-xs text-muted-foreground">Cobertura: {chain.coverage_rate}%</span>
+                        <span className="text-xs text-muted-foreground">
+                          Cobertura: {chain.coverage_rate}%
+                        </span>
                         {chain.estimated_duration && (
-                          <span className="text-xs text-muted-foreground">{chain.estimated_duration}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {chain.estimated_duration}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -561,11 +673,18 @@ function AdminScanConfigContent() {
                           className="h-full rounded-full transition-all"
                           style={{
                             width: `${chain.coverage_rate}%`,
-                            backgroundColor: chain.coverage_rate >= 90 ? 'var(--success)' : chain.coverage_rate >= 80 ? 'var(--warning)' : 'var(--danger)',
+                            backgroundColor:
+                              chain.coverage_rate >= 90
+                                ? 'var(--success)'
+                                : chain.coverage_rate >= 80
+                                  ? 'var(--warning)'
+                                  : 'var(--danger)',
                           }}
                         />
                       </div>
-                      <span className="text-xs text-muted-foreground tabular-nums">{chain.coverage_rate}%</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {chain.coverage_rate}%
+                      </span>
                     </div>
 
                     <button
@@ -582,7 +701,9 @@ function AdminScanConfigContent() {
               {enabledChains.length === 0 && (
                 <div className="flex items-center gap-2 mt-3 p-3 rounded-lg bg-warning/10 border border-warning/20">
                   <AlertCircle size={16} className="text-warning flex-shrink-0" />
-                  <p className="text-sm text-warning font-medium">Nenhuma rede selecionada. Ative ao menos uma rede para agendar a varredura.</p>
+                  <p className="text-sm text-warning font-medium">
+                    Nenhuma rede selecionada. Ative ao menos uma rede para agendar a varredura.
+                  </p>
                 </div>
               )}
             </div>
@@ -590,7 +711,9 @@ function AdminScanConfigContent() {
             <div className="flex items-start gap-2 px-1">
               <Info size={14} className="text-muted-foreground flex-shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
-                As varreduras são executadas automaticamente no horário configurado. Alterações salvas entram em vigor no próximo ciclo agendado. Use &quot;Executar Agora&quot; para iniciar uma varredura imediata fora do ciclo.
+                As varreduras são executadas automaticamente no horário configurado. Alterações
+                salvas entram em vigor no próximo ciclo agendado. Use &quot;Executar Agora&quot;
+                para iniciar uma varredura imediata fora do ciclo.
               </p>
             </div>
           </div>

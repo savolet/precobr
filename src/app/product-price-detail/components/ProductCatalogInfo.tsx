@@ -14,13 +14,15 @@ export default function ProductCatalogInfo() {
 
   useEffect(() => {
     setLoading(true);
-    fetchProductById(productId).then((data) => {
-      setProduct(data);
-      setLoading(false);
-    }).catch((e) => {
-      console.error('[ProductCatalogInfo] load failed:', e);
-      setLoading(false);
-    });
+    fetchProductById(productId)
+      .then((data) => {
+        setProduct(data);
+        setLoading(false);
+      })
+      .catch((e) => {
+        console.error('[ProductCatalogInfo] load failed:', e);
+        setLoading(false);
+      });
   }, [productId]);
 
   if (loading) {
@@ -63,14 +65,24 @@ export default function ProductCatalogInfo() {
       value: [product.category, product.subcategory].filter(Boolean).join(' › ') || '—',
     },
     { id: 'cf-unit', icon: <Package size={14} />, label: 'Unidade', value: product.unit ?? '—' },
-    { id: 'cf-discovered', icon: <Calendar size={14} />, label: 'Descoberto em', value: discoveredAt },
+    {
+      id: 'cf-discovered',
+      icon: <Calendar size={14} />,
+      label: 'Descoberto em',
+      value: discoveredAt,
+    },
     {
       id: 'cf-scans',
       icon: <RefreshCw size={14} />,
       label: 'Total de varreduras',
       value: `${product.scan_count.toLocaleString('pt-BR')} varreduras`,
     },
-    { id: 'cf-lastscan', icon: <RefreshCw size={14} />, label: 'Última atualização', value: lastUpdated },
+    {
+      id: 'cf-lastscan',
+      icon: <RefreshCw size={14} />,
+      label: 'Última atualização',
+      value: lastUpdated,
+    },
   ];
 
   return (
@@ -97,7 +109,8 @@ export default function ProductCatalogInfo() {
         <div className="mt-4 p-3 rounded-lg bg-info/5 border border-info/20">
           <p className="text-xs font-semibold text-info">Produto auto-descoberto</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Este produto foi identificado automaticamente durante a varredura e adicionado ao catálogo sem intervenção manual.
+            Este produto foi identificado automaticamente durante a varredura e adicionado ao
+            catálogo sem intervenção manual.
           </p>
         </div>
       )}
@@ -109,9 +122,13 @@ export default function ProductCatalogInfo() {
             Categoria: <span className="font-semibold text-foreground">{product.category}</span>
             {product.monthly_change != null && (
               <>
-                {' '}· Variação mensal:{' '}
-                <span className={`font-semibold ${Number(product.monthly_change) > 0 ? 'text-warning' : 'text-success'}`}>
-                  {Number(product.monthly_change) >= 0 ? '+' : ''}{Number(product.monthly_change).toFixed(1)}%
+                {' '}
+                · Variação mensal:{' '}
+                <span
+                  className={`font-semibold ${Number(product.monthly_change) > 0 ? 'text-warning' : 'text-success'}`}
+                >
+                  {Number(product.monthly_change) >= 0 ? '+' : ''}
+                  {Number(product.monthly_change).toFixed(1)}%
                 </span>
               </>
             )}

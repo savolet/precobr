@@ -66,7 +66,10 @@ export async function POST(req: NextRequest) {
     const ageMs = Date.now() - new Date(current.started_at).getTime();
     if (ageMs < 3 * 60 * 60 * 1000) {
       return NextResponse.json(
-        { error: 'Já existe uma varredura global em andamento. Aguarde ou interrompa antes de iniciar outra.' },
+        {
+          error:
+            'Já existe uma varredura global em andamento. Aguarde ou interrompa antes de iniciar outra.',
+        },
         { status: 409 }
       );
     }

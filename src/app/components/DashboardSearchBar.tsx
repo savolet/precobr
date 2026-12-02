@@ -21,7 +21,10 @@ export default function DashboardSearchBar() {
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-md">
       <div className="relative">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <Search
+          size={15}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+        />
         <input
           type="text"
           value={query}

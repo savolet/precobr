@@ -3,7 +3,20 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { createClient } from '@/lib/supabase/client';
-import { Mail, Bell, BellOff, CheckCircle, AlertCircle, Send, Calendar, TrendingUp, TrendingDown, ShoppingCart, RefreshCw, Info } from 'lucide-react';
+import {
+  Mail,
+  Bell,
+  BellOff,
+  CheckCircle,
+  AlertCircle,
+  Send,
+  Calendar,
+  TrendingUp,
+  TrendingDown,
+  ShoppingCart,
+  RefreshCw,
+  Info,
+} from 'lucide-react';
 
 interface Subscription {
   id?: string;
@@ -51,7 +64,9 @@ export default function RelatorioMensalPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
       setUserId(user.id);
@@ -165,7 +180,13 @@ export default function RelatorioMensalPage() {
   const formatDate = (d: string | null) => {
     if (!d) return '—';
     try {
-      return new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return new Date(d).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
     } catch {
       return d;
     }
@@ -192,7 +213,8 @@ export default function RelatorioMensalPage() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Relatório Mensal por Email</h1>
             <p className="text-gray-500 mt-1 text-sm">
-              Receba todo dia 1º um resumo com variações de preços, maiores altas/quedas e redes mais baratas do mês.
+              Receba todo dia 1º um resumo com variações de preços, maiores altas/quedas e redes
+              mais baratas do mês.
             </p>
           </div>
         </div>
@@ -209,7 +231,9 @@ export default function RelatorioMensalPage() {
               <div>
                 <p className="font-semibold text-gray-900">Inscrição no Relatório</p>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {subscription.subscribed ? 'Você receberá o relatório todo dia 1º do mês' : 'Você não está inscrito'}
+                  {subscription.subscribed
+                    ? 'Você receberá o relatório todo dia 1º do mês'
+                    : 'Você não está inscrito'}
                 </p>
               </div>
             </div>
@@ -232,14 +256,33 @@ export default function RelatorioMensalPage() {
             <p className="text-sm font-medium text-gray-700">Conteúdo do relatório</p>
 
             {[
-              { key: 'include_top_movers', label: 'Maiores altas e quedas', desc: 'Top 5 produtos com maior variação no mês', icon: <TrendingUp size={16} className="text-red-500" /> },
-              { key: 'include_cheapest_chains', label: 'Redes mais baratas', desc: 'Ranking das redes com menor preço médio', icon: <ShoppingCart size={16} className="text-blue-500" /> },
-              { key: 'include_price_variations', label: 'Variações de preço', desc: 'Resumo geral das variações mensais', icon: <TrendingDown size={16} className="text-green-500" /> },
+              {
+                key: 'include_top_movers',
+                label: 'Maiores altas e quedas',
+                desc: 'Top 5 produtos com maior variação no mês',
+                icon: <TrendingUp size={16} className="text-red-500" />,
+              },
+              {
+                key: 'include_cheapest_chains',
+                label: 'Redes mais baratas',
+                desc: 'Ranking das redes com menor preço médio',
+                icon: <ShoppingCart size={16} className="text-blue-500" />,
+              },
+              {
+                key: 'include_price_variations',
+                label: 'Variações de preço',
+                desc: 'Resumo geral das variações mensais',
+                icon: <TrendingDown size={16} className="text-green-500" />,
+              },
             ].map(({ key, label, desc, icon }) => (
-              <label key={key} className={`flex items-center gap-4 p-3 rounded-xl border cursor-pointer transition-colors ${
-                subscription[key as keyof Subscription] && subscription.subscribed
-                  ? 'border-blue-200 bg-blue-50' :'border-gray-100 bg-gray-50'
-              } ${!subscription.subscribed ? 'opacity-50 pointer-events-none' : ''}`}>
+              <label
+                key={key}
+                className={`flex items-center gap-4 p-3 rounded-xl border cursor-pointer transition-colors ${
+                  subscription[key as keyof Subscription] && subscription.subscribed
+                    ? 'border-blue-200 bg-blue-50'
+                    : 'border-gray-100 bg-gray-50'
+                } ${!subscription.subscribed ? 'opacity-50 pointer-events-none' : ''}`}
+              >
                 <div className="p-1.5 bg-white rounded-lg shadow-sm">{icon}</div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900">{label}</p>
@@ -286,7 +329,11 @@ export default function RelatorioMensalPage() {
               disabled={saving}
               className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
             >
-              {saving ? <RefreshCw size={15} className="animate-spin" /> : <CheckCircle size={15} />}
+              {saving ? (
+                <RefreshCw size={15} className="animate-spin" />
+              ) : (
+                <CheckCircle size={15} />
+              )}
               {saving ? 'Salvando...' : 'Salvar Preferências'}
             </button>
           </div>
@@ -299,7 +346,9 @@ export default function RelatorioMensalPage() {
               <Send size={18} className="text-gray-600" />
               <h2 className="font-semibold text-gray-900">Enviar Preview</h2>
             </div>
-            <p className="text-sm text-gray-500">Receba uma prévia do relatório agora mesmo para ver como ficará.</p>
+            <p className="text-sm text-gray-500">
+              Receba uma prévia do relatório agora mesmo para ver como ficará.
+            </p>
           </div>
           <div className="px-6 py-5">
             <div className="flex gap-3">
@@ -315,7 +364,11 @@ export default function RelatorioMensalPage() {
                 disabled={sendingPreview || !previewEmail}
                 className="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap"
               >
-                {sendingPreview ? <RefreshCw size={15} className="animate-spin" /> : <Send size={15} />}
+                {sendingPreview ? (
+                  <RefreshCw size={15} className="animate-spin" />
+                ) : (
+                  <Send size={15} />
+                )}
                 {sendingPreview ? 'Enviando...' : 'Enviar Preview'}
               </button>
             </div>
@@ -340,7 +393,9 @@ export default function RelatorioMensalPage() {
           <div>
             <p className="font-semibold text-blue-900 text-sm">Agendamento Automático</p>
             <p className="text-blue-700 text-sm mt-1">
-              O relatório é enviado automaticamente todo <strong>dia 1º de cada mês às 08:00 UTC</strong> (05:00 horário de Brasília) via cron job no Supabase.
+              O relatório é enviado automaticamente todo{' '}
+              <strong>dia 1º de cada mês às 08:00 UTC</strong> (05:00 horário de Brasília) via cron
+              job no Supabase.
             </p>
           </div>
         </div>
@@ -349,7 +404,11 @@ export default function RelatorioMensalPage() {
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
           <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
             <h2 className="font-semibold text-gray-900">Histórico de Envios</h2>
-            <button onClick={fetchLogs} disabled={logsLoading} className="text-gray-400 hover:text-gray-600 transition-colors">
+            <button
+              onClick={fetchLogs}
+              disabled={logsLoading}
+              className="text-gray-400 hover:text-gray-600 transition-colors"
+            >
               <RefreshCw size={16} className={logsLoading ? 'animate-spin' : ''} />
             </button>
           </div>
@@ -362,9 +421,12 @@ export default function RelatorioMensalPage() {
               {logs.map((log) => (
                 <div key={log.id} className="px-6 py-4 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900 capitalize">{formatMonth(log.report_month)}</p>
+                    <p className="text-sm font-medium text-gray-900 capitalize">
+                      {formatMonth(log.report_month)}
+                    </p>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      {formatDate(log.started_at)} · {log.triggered_by === 'manual' ? 'Manual' : 'Automático'}
+                      {formatDate(log.started_at)} ·{' '}
+                      {log.triggered_by === 'manual' ? 'Manual' : 'Automático'}
                     </p>
                   </div>
                   <div className="flex items-center gap-4 text-right">
@@ -382,9 +444,13 @@ export default function RelatorioMensalPage() {
                         <p className="text-sm font-semibold text-red-600">{log.failure_count}</p>
                       </div>
                     )}
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                      log.completed_at ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                    }`}>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                        log.completed_at
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-yellow-100 text-yellow-700'
+                      }`}
+                    >
                       {log.completed_at ? 'Concluído' : 'Em andamento'}
                     </span>
                   </div>

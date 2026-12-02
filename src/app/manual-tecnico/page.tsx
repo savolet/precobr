@@ -6,10 +6,16 @@ import AppLayout from '@/components/AppLayout';
 export default function ManualTecnicoPage() {
   const handlePrint = () => {
     const content = document.querySelector('.manual-content');
-    if (!content) { window.print(); return; }
+    if (!content) {
+      window.print();
+      return;
+    }
 
     const printWindow = window.open('', '_blank', 'width=900,height=700');
-    if (!printWindow) { window.print(); return; }
+    if (!printWindow) {
+      window.print();
+      return;
+    }
 
     printWindow?.document?.write(`<!DOCTYPE html>
 <html lang="pt-BR">
@@ -137,20 +143,39 @@ export default function ManualTecnicoPage() {
           onClick={handlePrint}
           className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2 rounded-lg font-semibold text-sm hover:opacity-90 transition-opacity shadow"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
           Baixar PDF
         </button>
       </div>
 
       <div className="manual-content max-w-5xl mx-auto px-8 py-10 text-foreground">
-
         {/* Cover */}
         <div className="print-page-break text-center mb-16 pb-16 border-b-2 border-border">
-          <div className="inline-block bg-primary text-primary-foreground px-6 py-2 rounded-full text-sm font-bold mb-6 uppercase tracking-widest">Confidencial — Uso Interno</div>
+          <div className="inline-block bg-primary text-primary-foreground px-6 py-2 rounded-full text-sm font-bold mb-6 uppercase tracking-widest">
+            Confidencial — Uso Interno
+          </div>
           <h1 className="text-5xl font-extrabold text-primary mb-4">PrecoBR</h1>
-          <h2 className="text-2xl font-semibold text-muted-foreground mb-2">Manual Técnico do Sistema</h2>
+          <h2 className="text-2xl font-semibold text-muted-foreground mb-2">
+            Manual Técnico do Sistema
+          </h2>
           <p className="text-muted-foreground text-base mb-2">Versão 2.1 — Outubro 2026</p>
-          <p className="text-xs text-muted-foreground mb-8">Atualizado automaticamente a cada 3 novas funcionalidades</p>
+          <p className="text-xs text-muted-foreground mb-8">
+            Atualizado automaticamente a cada 3 novas funcionalidades
+          </p>
           <div className="grid grid-cols-2 gap-4 max-w-md mx-auto text-left text-sm">
             <div className="bg-muted rounded-lg p-4">
               <p className="font-semibold text-foreground">Framework</p>
@@ -166,14 +191,18 @@ export default function ManualTecnicoPage() {
             </div>
             <div className="bg-muted rounded-lg p-4">
               <p className="font-semibold text-foreground">URL de Produção</p>
-              <p className="text-muted-foreground text-xs break-all">precobr1178.builtwithrocket.new</p>
+              <p className="text-muted-foreground text-xs break-all">
+                precobr1178.builtwithrocket.new
+              </p>
             </div>
           </div>
         </div>
 
         {/* Table of Contents */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">Sumário</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            Sumário
+          </h2>
           <ol className="space-y-2 text-sm text-muted-foreground">
             {[
               ['1', 'Visão Geral da Arquitetura'],
@@ -209,7 +238,11 @@ export default function ManualTecnicoPage() {
               ['31', '★ NOVO — Monitor de Produtos: Implementação Técnica'],
             ]?.map(([n, t]) => (
               <li key={n} className="flex gap-3">
-                <span className={`font-bold w-6 ${t?.startsWith('★') ? 'text-green-500' : 'text-primary'}`}>{n}.</span>
+                <span
+                  className={`font-bold w-6 ${t?.startsWith('★') ? 'text-green-500' : 'text-primary'}`}
+                >
+                  {n}.
+                </span>
                 <span className={t?.startsWith('★') ? 'text-foreground font-medium' : ''}>{t}</span>
               </li>
             ))}
@@ -218,9 +251,15 @@ export default function ManualTecnicoPage() {
 
         {/* Section 1 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">1. Visão Geral da Arquitetura</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            1. Visão Geral da Arquitetura
+          </h2>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            O PrecoBR é uma plataforma de monitoramento de preços de supermercados em tempo real, desenvolvida para rastrear, analisar e alertar sobre variações de preços em <strong>80+ redes varejistas</strong> brasileiras cobrindo todas as 5 regiões do Brasil. A arquitetura segue o padrão <strong>JAMstack</strong> com renderização híbrida (SSR + CSR) via Next.js 15 App Router.
+            O PrecoBR é uma plataforma de monitoramento de preços de supermercados em tempo real,
+            desenvolvida para rastrear, analisar e alertar sobre variações de preços em{' '}
+            <strong>80+ redes varejistas</strong> brasileiras cobrindo todas as 5 regiões do Brasil.
+            A arquitetura segue o padrão <strong>JAMstack</strong> com renderização híbrida (SSR +
+            CSR) via Next.js 15 App Router.
           </p>
           <div className="bg-muted rounded-xl p-6 mb-6 font-mono text-xs leading-relaxed overflow-x-auto">
             <pre>{`┌─────────────────────────────────────────────────────────┐
@@ -253,18 +292,38 @@ export default function ManualTecnicoPage() {
           </div>
           <h3 className="text-lg font-semibold mb-3">Padrões Arquiteturais</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
-            <li><strong>App Router (Next.js 15):</strong> Roteamento baseado em sistema de arquivos com Server Components e Client Components.</li>
-            <li><strong>Client-Side Data Fetching:</strong> Todos os dados são buscados no cliente via <code>@supabase/supabase-js</code> com o cliente browser.</li>
-            <li><strong>Context API:</strong> AuthContext centraliza estado de autenticação e perfil do usuário.</li>
-            <li><strong>Realtime Subscriptions:</strong> Supabase Realtime para notificações toast em tempo real (alertas, scans, exports).</li>
-            <li><strong>RBAC:</strong> Controle de acesso baseado em roles (viewer, analyst, admin) aplicado tanto no frontend quanto via RLS no banco.</li>
-            <li><strong>REST API Pública:</strong> Endpoints Next.js API Routes em <code>/api/v1/</code> para consumo externo.</li>
+            <li>
+              <strong>App Router (Next.js 15):</strong> Roteamento baseado em sistema de arquivos
+              com Server Components e Client Components.
+            </li>
+            <li>
+              <strong>Client-Side Data Fetching:</strong> Todos os dados são buscados no cliente via{' '}
+              <code>@supabase/supabase-js</code> com o cliente browser.
+            </li>
+            <li>
+              <strong>Context API:</strong> AuthContext centraliza estado de autenticação e perfil
+              do usuário.
+            </li>
+            <li>
+              <strong>Realtime Subscriptions:</strong> Supabase Realtime para notificações toast em
+              tempo real (alertas, scans, exports).
+            </li>
+            <li>
+              <strong>RBAC:</strong> Controle de acesso baseado em roles (viewer, analyst, admin)
+              aplicado tanto no frontend quanto via RLS no banco.
+            </li>
+            <li>
+              <strong>REST API Pública:</strong> Endpoints Next.js API Routes em{' '}
+              <code>/api/v1/</code> para consumo externo.
+            </li>
           </ul>
         </section>
 
         {/* Section 2 */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">2. Stack Tecnológico</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            2. Stack Tecnológico
+          </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
@@ -277,19 +336,59 @@ export default function ManualTecnicoPage() {
               </thead>
               <tbody className="text-muted-foreground">
                 {[
-                  ['Frontend', 'Next.js', '15.x', 'Framework React com App Router, SSR/CSR híbrido'],
+                  [
+                    'Frontend',
+                    'Next.js',
+                    '15.x',
+                    'Framework React com App Router, SSR/CSR híbrido',
+                  ],
                   ['Frontend', 'React', '19.0.3', 'Biblioteca de UI, componentes, hooks'],
                   ['Frontend', 'TypeScript', '5.x', 'Tipagem estática, interfaces, type safety'],
-                  ['Estilização', 'Tailwind CSS', '3.x', 'Utility-first CSS, design system customizado'],
-                  ['Gráficos', 'Recharts', '2.15.2', 'Gráficos de linha, barras, área para dados de preços'],
+                  [
+                    'Estilização',
+                    'Tailwind CSS',
+                    '3.x',
+                    'Utility-first CSS, design system customizado',
+                  ],
+                  [
+                    'Gráficos',
+                    'Recharts',
+                    '2.15.2',
+                    'Gráficos de linha, barras, área para dados de preços',
+                  ],
                   ['Ícones', 'Heroicons / Lucide', '2.x', 'Ícones SVG para navegação e UI'],
-                  ['Backend', 'Supabase', 'Cloud', 'PostgreSQL, Auth, Realtime, Storage, Edge Functions'],
-                  ['Banco de Dados', 'PostgreSQL', '15.x', 'Banco relacional com RLS, triggers, funções'],
+                  [
+                    'Backend',
+                    'Supabase',
+                    'Cloud',
+                    'PostgreSQL, Auth, Realtime, Storage, Edge Functions',
+                  ],
+                  [
+                    'Banco de Dados',
+                    'PostgreSQL',
+                    '15.x',
+                    'Banco relacional com RLS, triggers, funções',
+                  ],
                   ['Edge Functions', 'Deno', '1.x', 'Runtime para funções serverless no Supabase'],
-                  ['Email', 'Resend', 'API v1', 'Envio de emails transacionais (alertas, notificações, resumos)'],
-                  ['Agendamento', 'pg_cron', 'Extension', 'Cron jobs PostgreSQL para varreduras semanais e diárias'],
+                  [
+                    'Email',
+                    'Resend',
+                    'API v1',
+                    'Envio de emails transacionais (alertas, notificações, resumos)',
+                  ],
+                  [
+                    'Agendamento',
+                    'pg_cron',
+                    'Extension',
+                    'Cron jobs PostgreSQL para varreduras semanais e diárias',
+                  ],
                   ['Analytics', 'Google Analytics', 'GA4', 'Rastreamento de uso e engajamento'],
-                  ['Fonte de Preços', 'Sites das próprias redes', 'HTTP', 'Preços lidos diretamente do catálogo online de cada rede (VTEX, Magento, HTML)'],
+                  [
+                    'Fonte de Preços',
+                    'Sites das próprias redes',
+                    'HTTP',
+                    'Preços lidos diretamente do catálogo online de cada rede (VTEX, Magento, HTML)',
+                  ],
                 ]?.map(([cat, tech, ver, desc], i) => (
                   <tr key={i} className={i % 2 === 0 ? 'bg-background' : 'bg-muted/30'}>
                     <td className="p-3 border border-border font-medium text-foreground">{cat}</td>
@@ -305,7 +404,9 @@ export default function ManualTecnicoPage() {
 
         {/* Section 3 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">3. Estrutura de Arquivos do Projeto</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            3. Estrutura de Arquivos do Projeto
+          </h2>
           <div className="bg-muted rounded-xl p-6 font-mono text-xs leading-relaxed overflow-x-auto">
             <pre>{`precobr/
 ├── public/
@@ -429,8 +530,13 @@ export default function ManualTecnicoPage() {
 
         {/* Section 4 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">4. Esquema do Banco de Dados</h2>
-          <p className="text-sm text-muted-foreground mb-6">O banco de dados PostgreSQL contém 30+ tabelas organizadas em domínios funcionais. Todas as tabelas têm RLS habilitado.</p>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            4. Esquema do Banco de Dados
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            O banco de dados PostgreSQL contém 30+ tabelas organizadas em domínios funcionais. Todas
+            as tabelas têm RLS habilitado.
+          </p>
 
           {[
             {
@@ -445,7 +551,7 @@ export default function ManualTecnicoPage() {
                 ['scan_status', 'ENUM(success,warning,error)', 'Status da última varredura'],
                 ['coverage_rate', 'NUMERIC(5,2)', 'Taxa de cobertura da varredura (%)'],
                 ['enabled', 'BOOLEAN', 'Se a rede está ativa para varredura'],
-              ]
+              ],
             },
             {
               name: 'products',
@@ -464,7 +570,7 @@ export default function ManualTecnicoPage() {
                 ['monthly_change', 'NUMERIC(6,2)', 'Variação mensal (%)'],
                 ['yearly_change', 'NUMERIC(6,2)', 'Variação anual (%)'],
                 ['price_spread', 'NUMERIC(6,2)', 'Dispersão de preços (%)'],
-              ]
+              ],
             },
             {
               name: 'chain_prices',
@@ -477,7 +583,7 @@ export default function ManualTecnicoPage() {
                 ['in_stock', 'BOOLEAN', 'Disponibilidade em estoque'],
                 ['price_change', 'NUMERIC(6,2)', 'Variação em relação ao scan anterior'],
                 ['scanned_at', 'TIMESTAMPTZ', 'Data/hora da captura'],
-              ]
+              ],
             },
             {
               name: 'scan_runs',
@@ -489,7 +595,7 @@ export default function ManualTecnicoPage() {
                 ['products_found', 'INTEGER', 'Total de produtos encontrados'],
                 ['run_status', 'ENUM(running,completed,partial,failed)', 'Status da execução'],
                 ['avg_inflation', 'NUMERIC(6,2)', 'Inflação média detectada (%)'],
-              ]
+              ],
             },
             {
               name: 'inflation_metrics',
@@ -501,7 +607,7 @@ export default function ManualTecnicoPage() {
                 ['inflacao', 'NUMERIC(6,3)', 'Inflação PrecoBR calculada (%)'],
                 ['ipca', 'NUMERIC(6,3)', 'IPCA oficial IBGE para comparação (%)'],
                 ['produtos', 'INTEGER', 'Número de produtos na amostra'],
-              ]
+              ],
             },
             {
               name: 'price_alerts',
@@ -512,7 +618,7 @@ export default function ManualTecnicoPage() {
                 ['chain_id', 'TEXT FK → supermarket_chains.id', 'Rede específica (opcional)'],
                 ['threshold_pct', 'NUMERIC(6,2)', 'Limiar de variação (%)'],
                 ['alert_status', 'ENUM(active,triggered,dismissed)', 'Status do alerta'],
-              ]
+              ],
             },
             {
               name: 'price_thresholds',
@@ -524,7 +630,7 @@ export default function ManualTecnicoPage() {
                 ['threshold_type', 'TEXT CHECK(pct,brl)', 'Tipo de limiar: percentual ou valor R$'],
                 ['threshold_value', 'NUMERIC(10,2)', 'Valor do limiar'],
                 ['active', 'BOOLEAN', 'Se o limiar está ativo'],
-              ]
+              ],
             },
             {
               name: 'threshold_alerts',
@@ -538,7 +644,7 @@ export default function ManualTecnicoPage() {
                 ['change_pct', 'NUMERIC(6,2)', 'Variação percentual'],
                 ['dismissed', 'BOOLEAN', 'Se foi dispensado pelo usuário'],
                 ['triggered_at', 'TIMESTAMPTZ', 'Data/hora do disparo'],
-              ]
+              ],
             },
             {
               name: 'user_profiles',
@@ -549,7 +655,7 @@ export default function ManualTecnicoPage() {
                 ['full_name', 'TEXT', 'Nome completo'],
                 ['role', 'ENUM(viewer,analyst,admin)', 'Nível de acesso'],
                 ['is_active', 'BOOLEAN', 'Se a conta está ativa'],
-              ]
+              ],
             },
             {
               name: 'watchlist',
@@ -560,7 +666,7 @@ export default function ManualTecnicoPage() {
                 ['product_id', 'TEXT FK → products.id', 'Produto monitorado'],
                 ['target_price', 'NUMERIC(10,2)', 'Preço-alvo para notificação (opcional)'],
                 ['created_at', 'TIMESTAMPTZ', 'Data de adição à watchlist'],
-              ]
+              ],
             },
             {
               name: 'price_forecasts',
@@ -574,7 +680,7 @@ export default function ManualTecnicoPage() {
                 ['confidence_high', 'NUMERIC(10,2)', 'Limite superior do intervalo de confiança'],
                 ['model_type', 'TEXT', 'Tipo de modelo usado (linear, arima, etc.)'],
                 ['created_at', 'TIMESTAMPTZ', 'Data de geração da previsão'],
-              ]
+              ],
             },
             {
               name: 'anomaly_detections',
@@ -589,7 +695,7 @@ export default function ManualTecnicoPage() {
                 ['anomaly_type', 'TEXT', 'Tipo: spike, drop, outlier, trend_break'],
                 ['severity', 'TEXT', 'Severidade: low, medium, high, critical'],
                 ['detected_at', 'TIMESTAMPTZ', 'Data/hora da detecção'],
-              ]
+              ],
             },
             {
               name: 'duplicate_merge_decisions',
@@ -602,7 +708,7 @@ export default function ManualTecnicoPage() {
                 ['primary_product_id', 'TEXT', 'Produto principal (se merge)'],
                 ['decided_by', 'UUID FK → auth.users.id', 'Usuário que decidiu'],
                 ['decided_at', 'TIMESTAMPTZ', 'Data/hora da decisão'],
-              ]
+              ],
             },
             {
               name: 'user_alert_settings',
@@ -613,7 +719,7 @@ export default function ManualTecnicoPage() {
                 ['email_alerts_enabled', 'BOOLEAN', 'Receber alertas por email'],
                 ['weekly_summary_enabled', 'BOOLEAN', 'Receber resumo semanal por email'],
                 ['alert_frequency', 'TEXT', 'Frequência: immediate, daily, weekly'],
-              ]
+              ],
             },
             {
               name: 'dashboard_layouts',
@@ -624,7 +730,7 @@ export default function ManualTecnicoPage() {
                 ['name', 'TEXT NOT NULL', 'Nome do layout'],
                 ['config', 'JSONB NOT NULL', 'Configuração: KPIs, gráficos, widgets visíveis'],
                 ['is_default', 'BOOLEAN', 'Se é o layout padrão do usuário'],
-              ]
+              ],
             },
             {
               name: 'audit_logs',
@@ -638,11 +744,13 @@ export default function ManualTecnicoPage() {
                 ['details', 'JSONB', 'Detalhes adicionais da ação'],
                 ['ip_address', 'TEXT', 'Endereço IP do usuário'],
                 ['created_at', 'TIMESTAMPTZ', 'Data/hora da ação'],
-              ]
+              ],
             },
           ]?.map((table) => (
             <div key={table?.name} className="mb-8">
-              <h3 className="text-base font-bold text-foreground mb-1 font-mono bg-muted inline-block px-3 py-1 rounded">{table?.name}</h3>
+              <h3 className="text-base font-bold text-foreground mb-1 font-mono bg-muted inline-block px-3 py-1 rounded">
+                {table?.name}
+              </h3>
               <p className="text-sm text-muted-foreground mb-3">{table?.desc}</p>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
@@ -650,14 +758,18 @@ export default function ManualTecnicoPage() {
                     <tr className="bg-muted/60">
                       <th className="text-left p-2 font-semibold border border-border">Coluna</th>
                       <th className="text-left p-2 font-semibold border border-border">Tipo</th>
-                      <th className="text-left p-2 font-semibold border border-border">Descrição</th>
+                      <th className="text-left p-2 font-semibold border border-border">
+                        Descrição
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {table?.cols?.map(([col, type, desc], i) => (
                       <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
                         <td className="p-2 border border-border font-mono text-primary">{col}</td>
-                        <td className="p-2 border border-border font-mono text-muted-foreground">{type}</td>
+                        <td className="p-2 border border-border font-mono text-muted-foreground">
+                          {type}
+                        </td>
                         <td className="p-2 border border-border text-muted-foreground">{desc}</td>
                       </tr>
                     ))}
@@ -670,15 +782,21 @@ export default function ManualTecnicoPage() {
 
         {/* Section 5 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">5. Row Level Security (RLS) e Controle de Acesso</h2>
-          <p className="text-sm text-muted-foreground mb-4">Todas as tabelas têm RLS habilitado. As políticas são definidas por tabela e operação.</p>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            5. Row Level Security (RLS) e Controle de Acesso
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Todas as tabelas têm RLS habilitado. As políticas são definidas por tabela e operação.
+          </p>
           <div className="overflow-x-auto mb-6">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
                   <th className="text-left p-2 font-semibold border border-border">Tabela</th>
                   <th className="text-left p-2 font-semibold border border-border">SELECT</th>
-                  <th className="text-left p-2 font-semibold border border-border">INSERT/UPDATE/DELETE</th>
+                  <th className="text-left p-2 font-semibold border border-border">
+                    INSERT/UPDATE/DELETE
+                  </th>
                   <th className="text-left p-2 font-semibold border border-border">Observação</th>
                 </tr>
               </thead>
@@ -695,11 +813,36 @@ export default function ManualTecnicoPage() {
                   ['scan_config', 'Público', 'Público', 'Config de varredura'],
                   ['watchlist', 'Próprio usuário', 'Próprio usuário', 'Isolamento por user_id'],
                   ['price_forecasts', 'Público', 'service_role', 'Gerado pela Edge Function'],
-                  ['anomaly_detections', 'Analyst + Admin', 'service_role', 'Gerado pela Edge Function'],
-                  ['duplicate_merge_decisions', 'Analyst + Admin', 'Analyst + Admin', 'Decisões de merge'],
-                  ['user_alert_settings', 'Próprio usuário', 'Próprio usuário', 'Configurações pessoais'],
-                  ['user_profiles', 'Próprio perfil + Admin', 'Próprio perfil + Admin', 'RBAC aplicado'],
-                  ['dashboard_layouts', 'Próprio usuário', 'Próprio usuário', 'Isolamento por user_id'],
+                  [
+                    'anomaly_detections',
+                    'Analyst + Admin',
+                    'service_role',
+                    'Gerado pela Edge Function',
+                  ],
+                  [
+                    'duplicate_merge_decisions',
+                    'Analyst + Admin',
+                    'Analyst + Admin',
+                    'Decisões de merge',
+                  ],
+                  [
+                    'user_alert_settings',
+                    'Próprio usuário',
+                    'Próprio usuário',
+                    'Configurações pessoais',
+                  ],
+                  [
+                    'user_profiles',
+                    'Próprio perfil + Admin',
+                    'Próprio perfil + Admin',
+                    'RBAC aplicado',
+                  ],
+                  [
+                    'dashboard_layouts',
+                    'Próprio usuário',
+                    'Próprio usuário',
+                    'Isolamento por user_id',
+                  ],
                   ['audit_logs', 'Analyst + Admin', 'service_role', 'Imutável para usuários'],
                 ]?.map(([t, s, w, o], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
@@ -730,14 +873,22 @@ public.set_updated_at() → TRIGGER (BEFORE UPDATE)`}</pre>
 
         {/* Section 6 */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">6. Sistema de Autenticação e RBAC</h2>
-          <h3 className="text-base font-semibold mb-3">AuthContext (src/contexts/AuthContext.tsx)</h3>
-          <p className="text-sm text-muted-foreground mb-4">Contexto React global que gerencia sessão, perfil e permissões. Expõe:</p>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            6. Sistema de Autenticação e RBAC
+          </h2>
+          <h3 className="text-base font-semibold mb-3">
+            AuthContext (src/contexts/AuthContext.tsx)
+          </h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Contexto React global que gerencia sessão, perfil e permissões. Expõe:
+          </p>
           <div className="overflow-x-auto mb-6">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">Propriedade/Método</th>
+                  <th className="text-left p-2 font-semibold border border-border">
+                    Propriedade/Método
+                  </th>
                   <th className="text-left p-2 font-semibold border border-border">Tipo</th>
                   <th className="text-left p-2 font-semibold border border-border">Descrição</th>
                 </tr>
@@ -788,11 +939,18 @@ public.set_updated_at() → TRIGGER (BEFORE UPDATE)`}</pre>
 
         {/* Section 7 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">7. Edge Functions (Supabase)</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            7. Edge Functions (Supabase)
+          </h2>
 
           <h3 className="text-lg font-semibold mb-4">7.1 weekly-price-scan</h3>
-          <p className="text-sm text-muted-foreground mb-3"><strong>Localização:</strong> <code>supabase/functions/weekly-price-scan/index.ts</code></p>
-          <p className="text-sm text-muted-foreground mb-4">Edge Function principal responsável pela varredura semanal de preços. Executada via pg_cron toda quarta-feira às 02:00 UTC.</p>
+          <p className="text-sm text-muted-foreground mb-3">
+            <strong>Localização:</strong> <code>supabase/functions/weekly-price-scan/index.ts</code>
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Edge Function principal responsável pela varredura semanal de preços. Executada via
+            pg_cron toda quarta-feira às 02:00 UTC.
+          </p>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
             <pre>{`Fluxo de Execução:
 1. Recebe trigger do pg_cron ou chamada manual HTTP POST
@@ -815,8 +973,14 @@ public.set_updated_at() → TRIGGER (BEFORE UPDATE)`}</pre>
           </div>
 
           <h3 className="text-lg font-semibold mb-4">7.2 daily-price-scan</h3>
-          <p className="text-sm text-muted-foreground mb-3"><strong>Localização:</strong> <code>supabase/functions/daily-price-scan/index.ts</code></p>
-          <p className="text-sm text-muted-foreground mb-4">Edge Function para varredura diária em lotes. Divide o catálogo de produtos em fatias (chunks) e, a cada execução, lê os preços de uma fatia direto nos sites das redes habilitadas e com site configurado. Executada via pg_cron diariamente.</p>
+          <p className="text-sm text-muted-foreground mb-3">
+            <strong>Localização:</strong> <code>supabase/functions/daily-price-scan/index.ts</code>
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Edge Function para varredura diária em lotes. Divide o catálogo de produtos em fatias
+            (chunks) e, a cada execução, lê os preços de uma fatia direto nos sites das redes
+            habilitadas e com site configurado. Executada via pg_cron diariamente.
+          </p>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
             <pre>{`Diferenças em relação à varredura semanal:
 - Processa uma fatia do catálogo por execução (run id daily-<data>-chunk<N>)
@@ -831,9 +995,18 @@ public.set_updated_at() → TRIGGER (BEFORE UPDATE)`}</pre>
 Agendamento: todo dia às 06:00 UTC (exceto quarta-feira)`}</pre>
           </div>
 
-          <h3 className="text-lg font-semibold mb-4">7.2.1 Varredura Global (disparo manual completo)</h3>
-          <p className="text-sm text-muted-foreground mb-3"><strong>Localização:</strong> <code>src/lib/services/globalScan.ts</code> e <code>src/app/api/trigger-full-scan/route.ts</code></p>
-          <p className="text-sm text-muted-foreground mb-4">O botão <strong>"Varredura Global"</strong> (telas Gerenciar, Master Scan, Monitor de Varreduras e Scan Monitor) executa a varredura completa do catálogo em <strong>10 chunks sequenciais</strong>, orquestrados pelo navegador do administrador.</p>
+          <h3 className="text-lg font-semibold mb-4">
+            7.2.1 Varredura Global (disparo manual completo)
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3">
+            <strong>Localização:</strong> <code>src/lib/services/globalScan.ts</code> e{' '}
+            <code>src/app/api/trigger-full-scan/route.ts</code>
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            O botão <strong>"Varredura Global"</strong> (telas Gerenciar, Master Scan, Monitor de
+            Varreduras e Scan Monitor) executa a varredura completa do catálogo em{' '}
+            <strong>10 chunks sequenciais</strong>, orquestrados pelo navegador do administrador.
+          </p>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
             <pre>{`Fluxo da Varredura Global:
 1. startAndRunGlobalScan() inicializa scan_progress (scan_id = 'latest')
@@ -851,12 +1024,25 @@ Concluir em poucos segundos indica falha ou chunks ignorados.`}</pre>
           </div>
 
           <h3 className="text-lg font-semibold mb-4">7.3 send-price-alert-email</h3>
-          <p className="text-sm text-muted-foreground mb-3"><strong>Localização:</strong> <code>supabase/functions/send-price-alert-email/index.ts</code></p>
-          <p className="text-sm text-muted-foreground mb-4">Edge Function para envio de emails de alerta via Resend API. Suporta dois tipos de email: <code>threshold_breach</code> e <code>price_alert</code>.</p>
+          <p className="text-sm text-muted-foreground mb-3">
+            <strong>Localização:</strong>{' '}
+            <code>supabase/functions/send-price-alert-email/index.ts</code>
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Edge Function para envio de emails de alerta via Resend API. Suporta dois tipos de
+            email: <code>threshold_breach</code> e <code>price_alert</code>.
+          </p>
 
           <h3 className="text-lg font-semibold mb-4">7.4 send-weekly-summary</h3>
-          <p className="text-sm text-muted-foreground mb-3"><strong>Localização:</strong> <code>supabase/functions/send-weekly-summary/index.ts</code></p>
-          <p className="text-sm text-muted-foreground mb-4">Edge Function para envio do resumo semanal de preços por email. Enviado automaticamente após a varredura semanal para usuários com <code>weekly_summary_enabled=true</code> em <code>user_alert_settings</code>.</p>
+          <p className="text-sm text-muted-foreground mb-3">
+            <strong>Localização:</strong>{' '}
+            <code>supabase/functions/send-weekly-summary/index.ts</code>
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Edge Function para envio do resumo semanal de preços por email. Enviado automaticamente
+            após a varredura semanal para usuários com <code>weekly_summary_enabled=true</code> em{' '}
+            <code>user_alert_settings</code>.
+          </p>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
             <pre>{`Conteúdo do Resumo Semanal:
 - Inflação da semana (PrecoBR vs IPCA)
@@ -868,8 +1054,15 @@ Concluir em poucos segundos indica falha ou chunks ignorados.`}</pre>
           </div>
 
           <h3 className="text-lg font-semibold mb-4">7.5 admin-manage-users</h3>
-          <p className="text-sm text-muted-foreground mb-3"><strong>Localização:</strong> <code>supabase/functions/admin-manage-users/index.ts</code></p>
-          <p className="text-sm text-muted-foreground mb-4">Edge Function para operações administrativas de usuários que requerem <code>service_role</code>: criar usuários, alterar roles, ativar/desativar contas. Chamada pela tela <code>/admin/users</code>.</p>
+          <p className="text-sm text-muted-foreground mb-3">
+            <strong>Localização:</strong>{' '}
+            <code>supabase/functions/admin-manage-users/index.ts</code>
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Edge Function para operações administrativas de usuários que requerem{' '}
+            <code>service_role</code>: criar usuários, alterar roles, ativar/desativar contas.
+            Chamada pela tela <code>/admin/users</code>.
+          </p>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-4">
             <pre>{`Operações suportadas:
 - create_user: Cria usuário no Supabase Auth + user_profiles
@@ -883,9 +1076,16 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
 
         {/* Section 8 */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">8. Serviços e Camada de Dados</h2>
-          <h3 className="text-base font-semibold mb-3">dbService.ts (src/lib/services/dbService.ts)</h3>
-          <p className="text-sm text-muted-foreground mb-4">Módulo central de acesso ao banco. Todas as queries Supabase passam por este arquivo. Implementa tratamento de erros de schema e fallback gracioso.</p>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            8. Serviços e Camada de Dados
+          </h2>
+          <h3 className="text-base font-semibold mb-3">
+            dbService.ts (src/lib/services/dbService.ts)
+          </h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Módulo central de acesso ao banco. Todas as queries Supabase passam por este arquivo.
+            Implementa tratamento de erros de schema e fallback gracioso.
+          </p>
           <div className="overflow-x-auto mb-6">
             <table className="w-full text-xs border-collapse">
               <thead>
@@ -898,23 +1098,49 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
               <tbody className="text-muted-foreground">
                 {[
                   ['fetchChains()', 'Chain[] | null', 'Lista todas as redes de supermercado'],
-                  ['fetchTopMovers(limit)', 'Product[] | null', 'Produtos com maior variação de preço'],
-                  ['fetchScanHistory(limit)', 'ScanRun[] | null', 'Histórico de execuções de varredura'],
-                  ['fetchInflationMetrics(limit)', 'InflationMetric[] | null', 'Série histórica de inflação'],
+                  [
+                    'fetchTopMovers(limit)',
+                    'Product[] | null',
+                    'Produtos com maior variação de preço',
+                  ],
+                  [
+                    'fetchScanHistory(limit)',
+                    'ScanRun[] | null',
+                    'Histórico de execuções de varredura',
+                  ],
+                  [
+                    'fetchInflationMetrics(limit)',
+                    'InflationMetric[] | null',
+                    'Série histórica de inflação',
+                  ],
                   ['fetchScanConfig()', 'ScanConfig | null', 'Configuração atual do agendador'],
                   ['saveScanConfig(config)', 'boolean', 'Salva configuração do agendador'],
                   ['fetchPriceAlerts()', 'PriceAlert[] | null', 'Alertas de preço ativos'],
                   ['createPriceAlert(alert)', 'PriceAlert | null', 'Cria novo alerta de preço'],
                   ['deletePriceAlert(id)', 'boolean', 'Remove alerta de preço'],
-                  ['fetchPriceThresholds()', 'PriceThreshold[] | null', 'Lista limiares configurados'],
+                  [
+                    'fetchPriceThresholds()',
+                    'PriceThreshold[] | null',
+                    'Lista limiares configurados',
+                  ],
                   ['createPriceThreshold(threshold)', 'PriceThreshold | null', 'Cria novo limiar'],
-                  ['fetchThresholdAlerts(includeAll)', 'ThresholdAlert[] | null', 'Histórico de alertas disparados'],
+                  [
+                    'fetchThresholdAlerts(includeAll)',
+                    'ThresholdAlert[] | null',
+                    'Histórico de alertas disparados',
+                  ],
                   ['dismissThresholdAlert(id)', 'boolean', 'Dispensa um alerta'],
                   ['fetchProducts(limit)', 'Product[] | null', 'Lista produtos para seletor'],
-                  ['fetchDashboardKPIs()', 'DashboardKPIs | null', 'KPIs do dashboard (paralelo otimizado)'],
+                  [
+                    'fetchDashboardKPIs()',
+                    'DashboardKPIs | null',
+                    'KPIs do dashboard (paralelo otimizado)',
+                  ],
                 ]?.map(([fn, ret, desc], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
-                    <td className="p-2 border border-border font-mono text-primary text-xs">{fn}</td>
+                    <td className="p-2 border border-border font-mono text-primary text-xs">
+                      {fn}
+                    </td>
                     <td className="p-2 border border-border font-mono">{ret}</td>
                     <td className="p-2 border border-border">{desc}</td>
                   </tr>
@@ -926,17 +1152,51 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
 
         {/* Section 9 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">9. Componentes Principais</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            9. Componentes Principais
+          </h2>
           <div className="space-y-4">
             {[
-              { name: 'AppLayout.tsx', path: 'src/components/AppLayout.tsx', desc: 'Layout raiz da aplicação. Renderiza Sidebar, barra superior com NotificationsBell, ToastNotifications e o EngagementTracker. Gerencia estado collapsed da sidebar.' },
-              { name: 'Sidebar.tsx', path: 'src/components/Sidebar.tsx', desc: 'Navegação lateral com 50+ itens agrupados em: Principal, Análise, Pessoal, Sistema, Público, Fornecedores, Configurações. Filtra itens por role (minRole). Suporta modo colapsado.' },
-              { name: 'DashboardClient.tsx', path: 'src/app/components/DashboardClient.tsx', desc: 'Componente client-side do dashboard principal. Carrega KPIs, gráficos e widgets. Integra LayoutSwitcher para layouts personalizados.' },
-              { name: 'ToastNotifications.tsx', path: 'src/components/ToastNotifications.tsx', desc: 'Sistema de notificações toast em tempo real via Supabase Realtime. Subscreve a 4 eventos: threshold_alerts INSERT, scan_runs INSERT/UPDATE, export_logs INSERT. Auto-dismiss em 6s.' },
-              { name: 'NotificationsBell.tsx', path: 'src/components/NotificationsBell.tsx', desc: 'Sino de notificações na barra superior. Exibe badge com contagem de alertas não dispensados. Dropdown com lista de alertas recentes.' },
-              { name: 'RoleGuard.tsx', path: 'src/components/RoleGuard.tsx', desc: 'HOC/componente de guarda de autorização. Recebe minRole prop e redireciona ou renderiza fallback se o usuário não tiver permissão.' },
-              { name: 'InflationTrendChart.tsx', path: 'src/app/components/InflationTrendChart.tsx', desc: 'Gráfico de linha (Recharts) mostrando evolução da inflação PrecoBR vs IPCA. Usa padrão Inner para evitar problemas de hidratação.' },
-              { name: 'WatchlistWidget.tsx', path: 'src/app/components/WatchlistWidget.tsx', desc: 'Widget do dashboard que exibe produtos da watchlist do usuário com preços atuais e variações.' },
+              {
+                name: 'AppLayout.tsx',
+                path: 'src/components/AppLayout.tsx',
+                desc: 'Layout raiz da aplicação. Renderiza Sidebar, barra superior com NotificationsBell, ToastNotifications e o EngagementTracker. Gerencia estado collapsed da sidebar.',
+              },
+              {
+                name: 'Sidebar.tsx',
+                path: 'src/components/Sidebar.tsx',
+                desc: 'Navegação lateral com 50+ itens agrupados em: Principal, Análise, Pessoal, Sistema, Público, Fornecedores, Configurações. Filtra itens por role (minRole). Suporta modo colapsado.',
+              },
+              {
+                name: 'DashboardClient.tsx',
+                path: 'src/app/components/DashboardClient.tsx',
+                desc: 'Componente client-side do dashboard principal. Carrega KPIs, gráficos e widgets. Integra LayoutSwitcher para layouts personalizados.',
+              },
+              {
+                name: 'ToastNotifications.tsx',
+                path: 'src/components/ToastNotifications.tsx',
+                desc: 'Sistema de notificações toast em tempo real via Supabase Realtime. Subscreve a 4 eventos: threshold_alerts INSERT, scan_runs INSERT/UPDATE, export_logs INSERT. Auto-dismiss em 6s.',
+              },
+              {
+                name: 'NotificationsBell.tsx',
+                path: 'src/components/NotificationsBell.tsx',
+                desc: 'Sino de notificações na barra superior. Exibe badge com contagem de alertas não dispensados. Dropdown com lista de alertas recentes.',
+              },
+              {
+                name: 'RoleGuard.tsx',
+                path: 'src/components/RoleGuard.tsx',
+                desc: 'HOC/componente de guarda de autorização. Recebe minRole prop e redireciona ou renderiza fallback se o usuário não tiver permissão.',
+              },
+              {
+                name: 'InflationTrendChart.tsx',
+                path: 'src/app/components/InflationTrendChart.tsx',
+                desc: 'Gráfico de linha (Recharts) mostrando evolução da inflação PrecoBR vs IPCA. Usa padrão Inner para evitar problemas de hidratação.',
+              },
+              {
+                name: 'WatchlistWidget.tsx',
+                path: 'src/app/components/WatchlistWidget.tsx',
+                desc: 'Widget do dashboard que exibe produtos da watchlist do usuário com preços atuais e variações.',
+              },
             ]?.map((comp) => (
               <div key={comp?.name} className="border border-border rounded-lg p-4">
                 <h4 className="font-bold text-foreground font-mono">{comp?.name}</h4>
@@ -949,7 +1209,9 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
 
         {/* Section 10 */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">10. Sistema de Alertas e Notificações</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            10. Sistema de Alertas e Notificações
+          </h2>
           <h3 className="text-base font-semibold mb-3">Fluxo Completo de Alertas</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
             <pre>{`1. Usuário configura limiar em /configurar-alertas
@@ -975,13 +1237,16 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
 
         {/* Section 11 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">11. Integrações Externas</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            11. Integrações Externas
+          </h2>
           {[
             {
               name: 'Supabase',
               type: 'Backend-as-a-Service',
               desc: 'Plataforma principal de backend. Fornece PostgreSQL, autenticação JWT, Realtime via WebSockets, Edge Functions (Deno), Storage e pg_cron.',
-              config: 'NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY (cliente browser)\nSUPABASE_SERVICE_ROLE_KEY (Edge Functions)',
+              config:
+                'NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY (cliente browser)\nSUPABASE_SERVICE_ROLE_KEY (Edge Functions)',
             },
             {
               name: 'Resend',
@@ -1005,7 +1270,9 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
             <div key={int?.name} className="border border-border rounded-lg p-5 mb-4">
               <div className="flex items-center gap-3 mb-2">
                 <h3 className="font-bold text-foreground">{int?.name}</h3>
-                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{int?.type}</span>
+                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                  {int?.type}
+                </span>
               </div>
               <p className="text-sm text-muted-foreground mb-3">{int?.desc}</p>
               <div className="bg-muted rounded p-3 font-mono text-xs">
@@ -1017,7 +1284,9 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
 
         {/* Section 12 */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">12. Variáveis de Ambiente</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            12. Variáveis de Ambiente
+          </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
@@ -1030,18 +1299,38 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
               </thead>
               <tbody className="text-muted-foreground">
                 {[
-                  ['NEXT_PUBLIC_SUPABASE_URL', 'Sim', 'Browser + Server', 'URL do projeto Supabase'],
-                  ['NEXT_PUBLIC_SUPABASE_ANON_KEY', 'Sim', 'Browser + Server', 'Chave anon pública do Supabase'],
+                  [
+                    'NEXT_PUBLIC_SUPABASE_URL',
+                    'Sim',
+                    'Browser + Server',
+                    'URL do projeto Supabase',
+                  ],
+                  [
+                    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+                    'Sim',
+                    'Browser + Server',
+                    'Chave anon pública do Supabase',
+                  ],
                   ['NEXT_PUBLIC_SITE_URL', 'Sim', 'Browser', 'URL de produção da aplicação'],
                   ['NEXT_PUBLIC_GA_MEASUREMENT_ID', 'Não', 'Browser', 'ID do Google Analytics 4'],
                   ['NEXT_PUBLIC_ADSENSE_ID', 'Não', 'Browser', 'ID do Google AdSense'],
                   ['RESEND_API_KEY', 'Não', 'Edge Function Secret', 'Chave API Resend para emails'],
-                  ['SUPABASE_SERVICE_ROLE_KEY', 'Não', 'Edge Function Secret', 'Chave service_role para operações admin'],
+                  [
+                    'SUPABASE_SERVICE_ROLE_KEY',
+                    'Não',
+                    'Edge Function Secret',
+                    'Chave service_role para operações admin',
+                  ],
                   ['OPENAI_API_KEY', 'Não', 'Server', 'Chave OpenAI (reservado para uso futuro)'],
                   ['GEMINI_API_KEY', 'Não', 'Server', 'Chave Google Gemini (reservado)'],
                   ['ANTHROPIC_API_KEY', 'Não', 'Server', 'Chave Anthropic Claude (reservado)'],
                   ['PERPLEXITY_API_KEY', 'Não', 'Server', 'Chave Perplexity (reservado)'],
-                  ['NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'Não', 'Browser', 'Chave Stripe (reservado)'],
+                  [
+                    'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
+                    'Não',
+                    'Browser',
+                    'Chave Stripe (reservado)',
+                  ],
                 ]?.map(([v, o, e, d], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
                     <td className="p-2 border border-border font-mono text-primary">{v}</td>
@@ -1054,14 +1343,22 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
             </table>
           </div>
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mt-4 text-sm text-amber-700">
-            <strong>⚠️ Segurança:</strong> Variáveis com prefixo <code>NEXT_PUBLIC_</code> são expostas ao browser. Nunca use chaves secretas com este prefixo. Chaves de Edge Functions devem ser configuradas como Secrets no painel Supabase → Settings → Edge Functions → Secrets.
+            <strong>⚠️ Segurança:</strong> Variáveis com prefixo <code>NEXT_PUBLIC_</code> são
+            expostas ao browser. Nunca use chaves secretas com este prefixo. Chaves de Edge
+            Functions devem ser configuradas como Secrets no painel Supabase → Settings → Edge
+            Functions → Secrets.
           </div>
         </section>
 
         {/* Section 13 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">13. Migrações do Banco de Dados</h2>
-          <p className="text-sm text-muted-foreground mb-4">As migrações são aplicadas em ordem cronológica. Cada arquivo é idempotente (usa <code>IF NOT EXISTS</code>, <code>ON CONFLICT DO NOTHING</code>).</p>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            13. Migrações do Banco de Dados
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            As migrações são aplicadas em ordem cronológica. Cada arquivo é idempotente (usa{' '}
+            <code>IF NOT EXISTS</code>, <code>ON CONFLICT DO NOTHING</code>).
+          </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
@@ -1072,39 +1369,131 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
               </thead>
               <tbody className="text-muted-foreground">
                 {[
-                  ['20260905082907_precobrdb.sql', 'Schema inicial: supermarket_chains, products, chain_prices, scan_runs, inflation_metrics, price_alerts, scan_config. ENUMs, índices, RLS.'],
-                  ['20260905090000_weekly_scan_cron.sql', 'Configuração do pg_cron para varredura semanal automática toda quarta às 02:00 UTC.'],
-                  ['20260905100000_add_new_chains.sql', 'Adiciona 5 novas redes: Atacadão, Tauste, Tenda, OBA, Spani.'],
-                  ['20260905110000_chain_prices_indexes.sql', 'Índices adicionais em chain_prices para otimização de queries de histórico.'],
-                  ['20260905120000_cesta_basica.sql', 'Tabelas para Cesta Básica DIEESE: cesta_basica_items, cesta_basica_history.'],
-                  ['20260905130000_cesta_basica_scan_write.sql', 'Permissões de escrita para a Edge Function popular dados da cesta básica.'],
-                  ['20260905140000_price_thresholds.sql', 'Tabelas price_thresholds e threshold_alerts. Índices e RLS. Grants para service_role.'],
-                  ['20260905150000_brand_analytics.sql', 'Tabelas e views para analytics por marca: brand_price_trends, brand_market_share.'],
-                  ['20260905160000_rbac_user_roles.sql', 'RBAC completo: ENUM app_role, tabela user_profiles, funções get_user_role/has_min_role, trigger handle_new_user, políticas RLS, usuários mock.'],
-                  ['20260905170000_seed_chain_prices.sql', 'Dados seed iniciais de chain_prices (valores de exemplo). Removidos pela migração 20261019090000 assim que existirem preços reais varridos.'],
-                  ['20260905180000_seed_cesta_basica.sql', 'Itens da Cesta Básica DIEESE e preços seed de exemplo. Os preços seed são removidos pela migração 20261019090000 após a primeira varredura real; os itens permanecem.'],
-                  ['20260905190000_threshold_alerts_acknowledged.sql', 'Adiciona coluna acknowledged à threshold_alerts para controle de leitura.'],
-                  ['20260905210000_audit_logs.sql', 'Tabela audit_logs com RLS restritivo. Apenas service_role pode inserir.'],
-                  ['20260905220000_dashboard_query_indexes.sql', '9 índices de performance para queries do dashboard.'],
-                  ['20260905230000_dashboard_layouts.sql', 'Tabela dashboard_layouts com JSONB config, is_default flag, RLS por user_id.'],
-                  ['20260906082315_add_username_fix_auth.sql', 'Correção de autenticação: adiciona username e corrige raw_app_meta_data.'],
-                  ['20260906230000_watchlist.sql', 'Tabela watchlist com RLS por user_id. Índices para queries de watchlist.'],
-                  ['20260906235900_watchlist_price_alerts.sql', 'Alertas de preço-alvo para itens da watchlist.'],
-                  ['20260907000100_fix_admin_role_sync.sql', 'Correção de sincronização de roles admin entre user_profiles e auth.users.'],
-                  ['20260907010000_salary_basket_reports.sql', 'Tabelas para relatórios de impacto salarial: salary_basket_configs, salary_basket_history.'],
-                  ['20260908040000_price_forecasts.sql', 'Tabela price_forecasts para previsões de preços. Índices e RLS.'],
-                  ['20260908050000_weekly_summary_cron.sql', 'Configuração do pg_cron para envio do resumo semanal após a varredura.'],
-                  ['20260908060000_anomaly_detections.sql', 'Tabela anomaly_detections para registro de anomalias detectadas. RLS restritivo.'],
-                  ['20260908180000_user_alert_settings.sql', 'Tabela user_alert_settings para preferências de notificação por usuário.'],
-                  ['20260915083347_fix_brand_analytics_security_invoker.sql', 'Correção de security invoker nas views de brand analytics.'],
-                  ['20260915093500_duplicate_merge_decisions.sql', 'Tabela duplicate_merge_decisions para rastrear decisões de merge de duplicados.'],
-                  ['20260919014100_add_missing_inflation_weeks.sql', 'Adiciona semanas faltantes em inflation_metrics para completar histórico.'],
-                  ['20260919031000_add_20_more_products_chain_prices.sql', 'Adiciona 20 novos produtos ao catálogo com preços históricos.'],
-                  ['20260924034800_daily_scan_cron.sql', 'Configuração do pg_cron para varredura diária (daily-price-scan) às 06:00 UTC.'],
-                  ['20260924223000_update_admin_password.sql', 'Ajuste de acesso administrativo inicial (detalhes de credenciais omitidos por segurança).'],
+                  [
+                    '20260905082907_precobrdb.sql',
+                    'Schema inicial: supermarket_chains, products, chain_prices, scan_runs, inflation_metrics, price_alerts, scan_config. ENUMs, índices, RLS.',
+                  ],
+                  [
+                    '20260905090000_weekly_scan_cron.sql',
+                    'Configuração do pg_cron para varredura semanal automática toda quarta às 02:00 UTC.',
+                  ],
+                  [
+                    '20260905100000_add_new_chains.sql',
+                    'Adiciona 5 novas redes: Atacadão, Tauste, Tenda, OBA, Spani.',
+                  ],
+                  [
+                    '20260905110000_chain_prices_indexes.sql',
+                    'Índices adicionais em chain_prices para otimização de queries de histórico.',
+                  ],
+                  [
+                    '20260905120000_cesta_basica.sql',
+                    'Tabelas para Cesta Básica DIEESE: cesta_basica_items, cesta_basica_history.',
+                  ],
+                  [
+                    '20260905130000_cesta_basica_scan_write.sql',
+                    'Permissões de escrita para a Edge Function popular dados da cesta básica.',
+                  ],
+                  [
+                    '20260905140000_price_thresholds.sql',
+                    'Tabelas price_thresholds e threshold_alerts. Índices e RLS. Grants para service_role.',
+                  ],
+                  [
+                    '20260905150000_brand_analytics.sql',
+                    'Tabelas e views para analytics por marca: brand_price_trends, brand_market_share.',
+                  ],
+                  [
+                    '20260905160000_rbac_user_roles.sql',
+                    'RBAC completo: ENUM app_role, tabela user_profiles, funções get_user_role/has_min_role, trigger handle_new_user, políticas RLS, usuários mock.',
+                  ],
+                  [
+                    '20260905170000_seed_chain_prices.sql',
+                    'Dados seed iniciais de chain_prices (valores de exemplo). Removidos pela migração 20261019090000 assim que existirem preços reais varridos.',
+                  ],
+                  [
+                    '20260905180000_seed_cesta_basica.sql',
+                    'Itens da Cesta Básica DIEESE e preços seed de exemplo. Os preços seed são removidos pela migração 20261019090000 após a primeira varredura real; os itens permanecem.',
+                  ],
+                  [
+                    '20260905190000_threshold_alerts_acknowledged.sql',
+                    'Adiciona coluna acknowledged à threshold_alerts para controle de leitura.',
+                  ],
+                  [
+                    '20260905210000_audit_logs.sql',
+                    'Tabela audit_logs com RLS restritivo. Apenas service_role pode inserir.',
+                  ],
+                  [
+                    '20260905220000_dashboard_query_indexes.sql',
+                    '9 índices de performance para queries do dashboard.',
+                  ],
+                  [
+                    '20260905230000_dashboard_layouts.sql',
+                    'Tabela dashboard_layouts com JSONB config, is_default flag, RLS por user_id.',
+                  ],
+                  [
+                    '20260906082315_add_username_fix_auth.sql',
+                    'Correção de autenticação: adiciona username e corrige raw_app_meta_data.',
+                  ],
+                  [
+                    '20260906230000_watchlist.sql',
+                    'Tabela watchlist com RLS por user_id. Índices para queries de watchlist.',
+                  ],
+                  [
+                    '20260906235900_watchlist_price_alerts.sql',
+                    'Alertas de preço-alvo para itens da watchlist.',
+                  ],
+                  [
+                    '20260907000100_fix_admin_role_sync.sql',
+                    'Correção de sincronização de roles admin entre user_profiles e auth.users.',
+                  ],
+                  [
+                    '20260907010000_salary_basket_reports.sql',
+                    'Tabelas para relatórios de impacto salarial: salary_basket_configs, salary_basket_history.',
+                  ],
+                  [
+                    '20260908040000_price_forecasts.sql',
+                    'Tabela price_forecasts para previsões de preços. Índices e RLS.',
+                  ],
+                  [
+                    '20260908050000_weekly_summary_cron.sql',
+                    'Configuração do pg_cron para envio do resumo semanal após a varredura.',
+                  ],
+                  [
+                    '20260908060000_anomaly_detections.sql',
+                    'Tabela anomaly_detections para registro de anomalias detectadas. RLS restritivo.',
+                  ],
+                  [
+                    '20260908180000_user_alert_settings.sql',
+                    'Tabela user_alert_settings para preferências de notificação por usuário.',
+                  ],
+                  [
+                    '20260915083347_fix_brand_analytics_security_invoker.sql',
+                    'Correção de security invoker nas views de brand analytics.',
+                  ],
+                  [
+                    '20260915093500_duplicate_merge_decisions.sql',
+                    'Tabela duplicate_merge_decisions para rastrear decisões de merge de duplicados.',
+                  ],
+                  [
+                    '20260919014100_add_missing_inflation_weeks.sql',
+                    'Adiciona semanas faltantes em inflation_metrics para completar histórico.',
+                  ],
+                  [
+                    '20260919031000_add_20_more_products_chain_prices.sql',
+                    'Adiciona 20 novos produtos ao catálogo com preços históricos.',
+                  ],
+                  [
+                    '20260924034800_daily_scan_cron.sql',
+                    'Configuração do pg_cron para varredura diária (daily-price-scan) às 06:00 UTC.',
+                  ],
+                  [
+                    '20260924223000_update_admin_password.sql',
+                    'Ajuste de acesso administrativo inicial (detalhes de credenciais omitidos por segurança).',
+                  ],
                 ]?.map(([file, desc], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
-                    <td className="p-2 border border-border font-mono text-primary text-xs">{file}</td>
+                    <td className="p-2 border border-border font-mono text-primary text-xs">
+                      {file}
+                    </td>
                     <td className="p-2 border border-border">{desc}</td>
                   </tr>
                 ))}
@@ -1115,40 +1504,98 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
 
         {/* Section 14 */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">14. Performance e Índices</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            14. Performance e Índices
+          </h2>
           <ul className="text-sm text-muted-foreground space-y-3 list-disc pl-5">
-            <li><strong>fetchDashboardKPIs:</strong> Usa <code>Promise.all</code> para executar 4 queries em paralelo. Reduz tempo de carregamento em ~75%.</li>
-            <li><strong>Seleção de colunas:</strong> Todas as queries usam <code>select('col1, col2')</code> em vez de <code>select('*')</code>.</li>
-            <li><strong>Limite em chain_prices:</strong> Cap de 5.000 registros na query de KPIs para evitar over-fetching.</li>
-            <li><strong>9 índices de performance</strong> (migração 20260905220000): idx_chain_prices_product_scanned, idx_products_status_avg_price, idx_inflation_metrics_date_desc, idx_scan_runs_date_desc, idx_threshold_alerts_dismissed_triggered, idx_price_thresholds_active_type, idx_user_profiles_role_active, idx_dashboard_layouts_user_default, idx_audit_logs_user_created.</li>
-            <li><strong>Componentes Inner:</strong> Gráficos Recharts usam padrão de componente interno (<code>*Inner.tsx</code>) com <code>dynamic import</code> e <code>ssr: false</code> para evitar erros de hidratação.</li>
+            <li>
+              <strong>fetchDashboardKPIs:</strong> Usa <code>Promise.all</code> para executar 4
+              queries em paralelo. Reduz tempo de carregamento em ~75%.
+            </li>
+            <li>
+              <strong>Seleção de colunas:</strong> Todas as queries usam{' '}
+              <code>select('col1, col2')</code> em vez de <code>select('*')</code>.
+            </li>
+            <li>
+              <strong>Limite em chain_prices:</strong> Cap de 5.000 registros na query de KPIs para
+              evitar over-fetching.
+            </li>
+            <li>
+              <strong>9 índices de performance</strong> (migração 20260905220000):
+              idx_chain_prices_product_scanned, idx_products_status_avg_price,
+              idx_inflation_metrics_date_desc, idx_scan_runs_date_desc,
+              idx_threshold_alerts_dismissed_triggered, idx_price_thresholds_active_type,
+              idx_user_profiles_role_active, idx_dashboard_layouts_user_default,
+              idx_audit_logs_user_created.
+            </li>
+            <li>
+              <strong>Componentes Inner:</strong> Gráficos Recharts usam padrão de componente
+              interno (<code>*Inner.tsx</code>) com <code>dynamic import</code> e{' '}
+              <code>ssr: false</code> para evitar erros de hidratação.
+            </li>
           </ul>
         </section>
 
         {/* Section 15 */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">15. Segurança</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            15. Segurança
+          </h2>
           <ul className="text-sm text-muted-foreground space-y-3 list-disc pl-5">
-            <li><strong>RLS em todas as tabelas:</strong> Nenhuma tabela é acessível sem política explícita.</li>
-            <li><strong>JWT Supabase:</strong> Autenticação via tokens JWT com expiração automática e refresh.</li>
-            <li><strong>RBAC no frontend:</strong> RoleGuard e verificações de role em cada rota protegida.</li>
-            <li><strong>RBAC no banco:</strong> Políticas RLS verificam role via <code>has_min_role()</code> para tabelas sensíveis.</li>
-            <li><strong>Variáveis de ambiente:</strong> Chaves secretas nunca expostas ao browser (sem prefixo NEXT_PUBLIC_).</li>
-            <li><strong>Edge Function secrets:</strong> RESEND_API_KEY e SUPABASE_SERVICE_ROLE_KEY armazenados como secrets no Supabase.</li>
-            <li><strong>Audit trail:</strong> Todas as ações críticas registradas em audit_logs com user_id, IP e timestamp.</li>
-            <li><strong>Sem exposição de schema:</strong> Erros de banco são capturados e logados silenciosamente.</li>
+            <li>
+              <strong>RLS em todas as tabelas:</strong> Nenhuma tabela é acessível sem política
+              explícita.
+            </li>
+            <li>
+              <strong>JWT Supabase:</strong> Autenticação via tokens JWT com expiração automática e
+              refresh.
+            </li>
+            <li>
+              <strong>RBAC no frontend:</strong> RoleGuard e verificações de role em cada rota
+              protegida.
+            </li>
+            <li>
+              <strong>RBAC no banco:</strong> Políticas RLS verificam role via{' '}
+              <code>has_min_role()</code> para tabelas sensíveis.
+            </li>
+            <li>
+              <strong>Variáveis de ambiente:</strong> Chaves secretas nunca expostas ao browser (sem
+              prefixo NEXT_PUBLIC_).
+            </li>
+            <li>
+              <strong>Edge Function secrets:</strong> RESEND_API_KEY e SUPABASE_SERVICE_ROLE_KEY
+              armazenados como secrets no Supabase.
+            </li>
+            <li>
+              <strong>Audit trail:</strong> Todas as ações críticas registradas em audit_logs com
+              user_id, IP e timestamp.
+            </li>
+            <li>
+              <strong>Sem exposição de schema:</strong> Erros de banco são capturados e logados
+              silenciosamente.
+            </li>
           </ul>
         </section>
 
         {/* Section 16 */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">16. Implantação e DevOps</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            16. Implantação e DevOps
+          </h2>
           <h3 className="text-base font-semibold mb-3">Ambiente de Produção</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
-            <li><strong>URL:</strong> https://precobr1178.builtwithrocket.new</li>
-            <li><strong>Domínio Customizado:</strong> https://precobr.com.br</li>
-            <li><strong>Plataforma:</strong> Rocket.new (baseado em Vercel)</li>
-            <li><strong>Build:</strong> <code>next build</code> — gera bundle otimizado com SSR/SSG</li>
+            <li>
+              <strong>URL:</strong> https://precobr1178.builtwithrocket.new
+            </li>
+            <li>
+              <strong>Domínio Customizado:</strong> https://precobr.com.br
+            </li>
+            <li>
+              <strong>Plataforma:</strong> Rocket.new (baseado em Vercel)
+            </li>
+            <li>
+              <strong>Build:</strong> <code>next build</code> — gera bundle otimizado com SSR/SSG
+            </li>
           </ul>
           <h3 className="text-base font-semibold mb-3">Comandos de Desenvolvimento</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
@@ -1190,9 +1637,16 @@ $$);`}</pre>
         {/* ===== NEW SECTIONS v2.0 ===== */}
 
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.0</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">17. Instalação e Setup Completo</h2>
-          <p className="text-sm text-muted-foreground mb-6">Procedimento completo para instalar e configurar o sistema PrecoBR do zero em um novo ambiente.</p>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.0
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            17. Instalação e Setup Completo
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Procedimento completo para instalar e configurar o sistema PrecoBR do zero em um novo
+            ambiente.
+          </p>
 
           <h3 className="text-base font-semibold mb-3">Pré-requisitos</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
@@ -1216,11 +1670,17 @@ npm run build`}</pre>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>Acesse app.supabase.com e crie um novo projeto</li>
             <li>Aguarde o provisionamento do banco de dados (~2 minutos)</li>
-            <li>Acesse Settings → API e copie: <code>Project URL</code> e <code>anon public key</code></li>
-            <li>Acesse Settings → API e copie: <code>service_role key</code> (manter em segredo)</li>
+            <li>
+              Acesse Settings → API e copie: <code>Project URL</code> e <code>anon public key</code>
+            </li>
+            <li>
+              Acesse Settings → API e copie: <code>service_role key</code> (manter em segredo)
+            </li>
           </ol>
 
-          <h3 className="text-base font-semibold mb-3">Passo 3 — Configurar Variáveis de Ambiente</h3>
+          <h3 className="text-base font-semibold mb-3">
+            Passo 3 — Configurar Variáveis de Ambiente
+          </h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
             <pre>{`# Edite o arquivo .env na raiz do projeto:
 NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
@@ -1278,12 +1738,21 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 SELECT * FROM pg_extension;`}</pre>
           </div>
 
-          <h3 className="text-base font-semibold mb-3">Passo 7 — Configurar Autenticação Supabase</h3>
+          <h3 className="text-base font-semibold mb-3">
+            Passo 7 — Configurar Autenticação Supabase
+          </h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>Acesse Authentication → Settings no painel Supabase</li>
-            <li>Configure <strong>Site URL</strong>: <code>https://seu-dominio.com</code></li>
-            <li>Adicione <strong>Redirect URLs</strong>: <code>https://seu-dominio.com/auth/callback</code></li>
-            <li>Habilite <strong>Email confirmations</strong> se desejar verificação de email</li>
+            <li>
+              Configure <strong>Site URL</strong>: <code>https://seu-dominio.com</code>
+            </li>
+            <li>
+              Adicione <strong>Redirect URLs</strong>:{' '}
+              <code>https://seu-dominio.com/auth/callback</code>
+            </li>
+            <li>
+              Habilite <strong>Email confirmations</strong> se desejar verificação de email
+            </li>
             <li>Configure o template de email de boas-vindas se necessário</li>
           </ol>
 
@@ -1299,9 +1768,15 @@ ALTER PUBLICATION supabase_realtime ADD TABLE export_logs;`}</pre>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>No Rocket.new ou Vercel, conecte o repositório</li>
             <li>Configure as variáveis de ambiente na plataforma (mesmo conteúdo do .env)</li>
-            <li>Execute o deploy: <code>npm run build</code> é executado automaticamente</li>
+            <li>
+              Execute o deploy: <code>npm run build</code> é executado automaticamente
+            </li>
             <li>Verifique o build log para erros</li>
-            <li>Acesse a URL de produção e faça login com uma conta de administrador previamente provisionada (as credenciais são fornecidas por canal seguro e nunca registradas neste manual)</li>
+            <li>
+              Acesse a URL de produção e faça login com uma conta de administrador previamente
+              provisionada (as credenciais são fornecidas por canal seguro e nunca registradas neste
+              manual)
+            </li>
           </ol>
 
           <h3 className="text-base font-semibold mb-3">Passo 10 — Verificação Pós-Deploy</h3>
@@ -1311,40 +1786,90 @@ ALTER PUBLICATION supabase_realtime ADD TABLE export_logs;`}</pre>
                 <tr className="bg-muted">
                   <th className="text-left p-3 font-semibold border border-border">Verificação</th>
                   <th className="text-left p-3 font-semibold border border-border">Como Testar</th>
-                  <th className="text-left p-3 font-semibold border border-border">Resultado Esperado</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Resultado Esperado
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr><td className="p-3 border border-border">Login</td><td className="p-3 border border-border">Acessar /login com uma conta de administrador autorizada</td><td className="p-3 border border-border">Redirecionado ao dashboard</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border">Dashboard</td><td className="p-3 border border-border">Verificar KPIs carregados</td><td className="p-3 border border-border">Dados exibidos sem erros</td></tr>
-                <tr><td className="p-3 border border-border">Realtime</td><td className="p-3 border border-border">Verificar console do browser</td><td className="p-3 border border-border">Sem erros de WebSocket</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border">Edge Functions</td><td className="p-3 border border-border">Executar varredura manual</td><td className="p-3 border border-border">Toast de conclusão exibido</td></tr>
-                <tr><td className="p-3 border border-border">Email</td><td className="p-3 border border-border">Enviar email de teste em Templates</td><td className="p-3 border border-border">Email recebido na caixa de entrada</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border">API Pública</td><td className="p-3 border border-border">GET /api/v1/products</td><td className="p-3 border border-border">JSON com lista de produtos</td></tr>
+                <tr>
+                  <td className="p-3 border border-border">Login</td>
+                  <td className="p-3 border border-border">
+                    Acessar /login com uma conta de administrador autorizada
+                  </td>
+                  <td className="p-3 border border-border">Redirecionado ao dashboard</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border">Dashboard</td>
+                  <td className="p-3 border border-border">Verificar KPIs carregados</td>
+                  <td className="p-3 border border-border">Dados exibidos sem erros</td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border">Realtime</td>
+                  <td className="p-3 border border-border">Verificar console do browser</td>
+                  <td className="p-3 border border-border">Sem erros de WebSocket</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border">Edge Functions</td>
+                  <td className="p-3 border border-border">Executar varredura manual</td>
+                  <td className="p-3 border border-border">Toast de conclusão exibido</td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border">Email</td>
+                  <td className="p-3 border border-border">Enviar email de teste em Templates</td>
+                  <td className="p-3 border border-border">Email recebido na caixa de entrada</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border">API Pública</td>
+                  <td className="p-3 border border-border">GET /api/v1/products</td>
+                  <td className="p-3 border border-border">JSON com lista de produtos</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </section>
 
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.0</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">18. Novas Edge Functions (v2.0)</h2>
-          <p className="text-sm text-muted-foreground mb-6">Detalhamento técnico das Edge Functions adicionadas na versão 2.0.</p>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.0
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            18. Novas Edge Functions (v2.0)
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Detalhamento técnico das Edge Functions adicionadas na versão 2.0.
+          </p>
 
           <h3 className="text-base font-semibold mb-3">Variáveis de Ambiente das Edge Functions</h3>
           <div className="overflow-x-auto mb-6">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">Variável de Ambiente</th>
+                  <th className="text-left p-2 font-semibold border border-border">
+                    Variável de Ambiente
+                  </th>
                   <th className="text-left p-2 font-semibold border border-border">Obrigatória</th>
                   <th className="text-left p-2 font-semibold border border-border">Usada por</th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr><td className="p-2 border border-border font-mono">SUPABASE_URL</td><td className="p-2 border border-border">Sim</td><td className="p-2 border border-border">Todas as Edge Functions</td></tr>
-                <tr className="bg-muted/20"><td className="p-2 border border-border font-mono">SUPABASE_SERVICE_ROLE_KEY</td><td className="p-2 border border-border">Sim</td><td className="p-2 border border-border">Todas as Edge Functions</td></tr>
-                <tr><td className="p-2 border border-border font-mono">RESEND_API_KEY</td><td className="p-2 border border-border">Não</td><td className="p-2 border border-border">send-price-alert-email, send-weekly-summary</td></tr>
+                <tr>
+                  <td className="p-2 border border-border font-mono">SUPABASE_URL</td>
+                  <td className="p-2 border border-border">Sim</td>
+                  <td className="p-2 border border-border">Todas as Edge Functions</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-2 border border-border font-mono">SUPABASE_SERVICE_ROLE_KEY</td>
+                  <td className="p-2 border border-border">Sim</td>
+                  <td className="p-2 border border-border">Todas as Edge Functions</td>
+                </tr>
+                <tr>
+                  <td className="p-2 border border-border font-mono">RESEND_API_KEY</td>
+                  <td className="p-2 border border-border">Não</td>
+                  <td className="p-2 border border-border">
+                    send-price-alert-email, send-weekly-summary
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1374,9 +1899,15 @@ Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type
         </section>
 
         <section className="mb-12">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.0</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">19. Novas Tabelas do Banco (v2.0)</h2>
-          <p className="text-sm text-muted-foreground mb-6">Resumo das tabelas adicionadas na versão 2.0 e suas migrações correspondentes.</p>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.0
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            19. Novas Tabelas do Banco (v2.0)
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Resumo das tabelas adicionadas na versão 2.0 e suas migrações correspondentes.
+          </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
@@ -1388,14 +1919,46 @@ Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type
               </thead>
               <tbody className="text-muted-foreground">
                 {[
-                  ['watchlist', '20260906230000_watchlist.sql', 'Lista de acompanhamento de produtos por usuário'],
-                  ['watchlist_price_alerts', '20260906235900_watchlist_price_alerts.sql', 'Alertas de preço-alvo para itens da watchlist'],
-                  ['price_forecasts', '20260908040000_price_forecasts.sql', 'Previsões de preços por produto'],
-                  ['anomaly_detections', '20260908060000_anomaly_detections.sql', 'Anomalias de preço detectadas automaticamente'],
-                  ['user_alert_settings', '20260908180000_user_alert_settings.sql', 'Preferências de notificação por usuário'],
-                  ['duplicate_merge_decisions', '20260915093500_duplicate_merge_decisions.sql', 'Decisões de resolução de duplicados'],
-                  ['salary_basket_configs', '20260907010000_salary_basket_reports.sql', 'Configurações de cestas para relatórios salariais'],
-                  ['salary_basket_history', '20260907010000_salary_basket_reports.sql', 'Histórico mensal de custo de cestas salariais'],
+                  [
+                    'watchlist',
+                    '20260906230000_watchlist.sql',
+                    'Lista de acompanhamento de produtos por usuário',
+                  ],
+                  [
+                    'watchlist_price_alerts',
+                    '20260906235900_watchlist_price_alerts.sql',
+                    'Alertas de preço-alvo para itens da watchlist',
+                  ],
+                  [
+                    'price_forecasts',
+                    '20260908040000_price_forecasts.sql',
+                    'Previsões de preços por produto',
+                  ],
+                  [
+                    'anomaly_detections',
+                    '20260908060000_anomaly_detections.sql',
+                    'Anomalias de preço detectadas automaticamente',
+                  ],
+                  [
+                    'user_alert_settings',
+                    '20260908180000_user_alert_settings.sql',
+                    'Preferências de notificação por usuário',
+                  ],
+                  [
+                    'duplicate_merge_decisions',
+                    '20260915093500_duplicate_merge_decisions.sql',
+                    'Decisões de resolução de duplicados',
+                  ],
+                  [
+                    'salary_basket_configs',
+                    '20260907010000_salary_basket_reports.sql',
+                    'Configurações de cestas para relatórios salariais',
+                  ],
+                  [
+                    'salary_basket_history',
+                    '20260907010000_salary_basket_reports.sql',
+                    'Histórico mensal de custo de cestas salariais',
+                  ],
                 ]?.map(([t, m, d], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
                     <td className="p-3 border border-border font-mono text-primary text-xs">{t}</td>
@@ -1409,9 +1972,16 @@ Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type
         </section>
 
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.0</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">20. API Pública REST</h2>
-          <p className="text-sm text-muted-foreground mb-6">O PrecoBR expõe uma API REST pública via Next.js API Routes. Os endpoints estão em <code>src/app/api/v1/</code>.</p>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.0
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            20. API Pública REST
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            O PrecoBR expõe uma API REST pública via Next.js API Routes. Os endpoints estão em{' '}
+            <code>src/app/api/v1/</code>.
+          </p>
 
           <h3 className="text-base font-semibold mb-3">Endpoints Disponíveis</h3>
           {[
@@ -1453,7 +2023,9 @@ Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type
           ]?.map((ep) => (
             <div key={ep?.path} className="border border-border rounded-lg p-4 mb-4">
               <div className="flex items-center gap-3 mb-2">
-                <span className="bg-green-500/10 text-green-600 text-xs font-bold px-2 py-1 rounded font-mono">{ep?.method}</span>
+                <span className="bg-green-500/10 text-green-600 text-xs font-bold px-2 py-1 rounded font-mono">
+                  {ep?.method}
+                </span>
                 <code className="text-sm font-mono text-primary">{ep?.path}</code>
               </div>
               <p className="text-sm text-muted-foreground mb-2">{ep?.desc}</p>
@@ -1471,7 +2043,10 @@ Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type
           ))}
 
           <h3 className="text-base font-semibold mb-3 mt-6">Autenticação da API</h3>
-          <p className="text-sm text-muted-foreground mb-4">Os endpoints <code>/api/v1/</code> são públicos e não requerem autenticação. Rate limiting é aplicado pelo Vercel/Rocket.new (100 req/min por IP).</p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Os endpoints <code>/api/v1/</code> são públicos e não requerem autenticação. Rate
+            limiting é aplicado pelo Vercel/Rocket.new (100 req/min por IP).
+          </p>
 
           <h3 className="text-base font-semibold mb-3">Exemplo de Uso</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs">
@@ -1487,9 +2062,15 @@ curl https://precobr1178.builtwithrocket.new/api/v1/price-trends?weeks=8`}</pre>
         </section>
 
         <section className="mb-12">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.0</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">21. Hooks e Contextos Adicionais</h2>
-          <p className="text-sm text-muted-foreground mb-6">Hooks React customizados disponíveis no projeto.</p>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.0
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            21. Hooks e Contextos Adicionais
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Hooks React customizados disponíveis no projeto.
+          </p>
           <div className="space-y-4">
             {[
               {
@@ -1523,9 +2104,15 @@ curl https://precobr1178.builtwithrocket.new/api/v1/price-trends?weeks=8`}</pre>
         </section>
 
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.0</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">22. Troubleshooting e Diagnóstico</h2>
-          <p className="text-sm text-muted-foreground mb-6">Guia de resolução dos problemas mais comuns encontrados em produção.</p>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.0
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            22. Troubleshooting e Diagnóstico
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Guia de resolução dos problemas mais comuns encontrados em produção.
+          </p>
 
           {[
             {
@@ -1604,18 +2191,61 @@ curl https://precobr1178.builtwithrocket.new/api/v1/price-trends?weeks=8`}</pre>
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Onde Encontrar</th>
-                  <th className="text-left p-3 font-semibold border border-border">O Que Verificar</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Onde Encontrar
+                  </th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    O Que Verificar
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr><td className="p-3 border border-border font-semibold">Browser Console (F12)</td><td className="p-3 border border-border">Erros de rede, erros de hidratação, erros de WebSocket</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border font-semibold">Supabase → Logs → API</td><td className="p-3 border border-border">Queries com erro, queries lentas, erros de RLS</td></tr>
-                <tr><td className="p-3 border border-border font-semibold">Supabase → Edge Functions → Logs</td><td className="p-3 border border-border">Erros de execução das Edge Functions, timeouts</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border font-semibold">Supabase → Auth → Logs</td><td className="p-3 border border-border">Falhas de login, tokens expirados, erros de signup</td></tr>
-                <tr><td className="p-3 border border-border font-semibold">Vercel/Rocket.new → Deployments</td><td className="p-3 border border-border">Erros de build, erros de runtime do servidor Next.js</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border font-semibold">Resend Dashboard</td><td className="p-3 border border-border">Emails enviados, bounces, erros de entrega</td></tr>
-                <tr><td className="p-3 border border-border font-semibold">/trilha-auditoria</td><td className="p-3 border border-border">Ações de usuários, alterações de dados, eventos do sistema</td></tr>
+                <tr>
+                  <td className="p-3 border border-border font-semibold">Browser Console (F12)</td>
+                  <td className="p-3 border border-border">
+                    Erros de rede, erros de hidratação, erros de WebSocket
+                  </td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border font-semibold">Supabase → Logs → API</td>
+                  <td className="p-3 border border-border">
+                    Queries com erro, queries lentas, erros de RLS
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-semibold">
+                    Supabase → Edge Functions → Logs
+                  </td>
+                  <td className="p-3 border border-border">
+                    Erros de execução das Edge Functions, timeouts
+                  </td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border font-semibold">Supabase → Auth → Logs</td>
+                  <td className="p-3 border border-border">
+                    Falhas de login, tokens expirados, erros de signup
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-semibold">
+                    Vercel/Rocket.new → Deployments
+                  </td>
+                  <td className="p-3 border border-border">
+                    Erros de build, erros de runtime do servidor Next.js
+                  </td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border font-semibold">Resend Dashboard</td>
+                  <td className="p-3 border border-border">
+                    Emails enviados, bounces, erros de entrega
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-semibold">/trilha-auditoria</td>
+                  <td className="p-3 border border-border">
+                    Ações de usuários, alterações de dados, eventos do sistema
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1623,12 +2253,19 @@ curl https://precobr1178.builtwithrocket.new/api/v1/price-trends?weeks=8`}</pre>
 
         {/* Section 23 — Subscription Gate */}
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.0</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">23. ★ NOVO — Portão de Assinaturas (Subscription Gate)</h2>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.0
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            23. ★ NOVO — Portão de Assinaturas (Subscription Gate)
+          </h2>
 
           <h3 className="text-base font-semibold mb-3">Visão Geral</h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            O <strong>Subscription Gate</strong> é um mecanismo de controle de acesso que permite ao administrador habilitar ou desabilitar o cadastro de novos usuários em tempo real, sem necessidade de deploy ou alteração de código. O estado é persistido na tabela <code>scan_config</code> e lido dinamicamente pela tela de login.
+            O <strong>Subscription Gate</strong> é um mecanismo de controle de acesso que permite ao
+            administrador habilitar ou desabilitar o cadastro de novos usuários em tempo real, sem
+            necessidade de deploy ou alteração de código. O estado é persistido na tabela{' '}
+            <code>scan_config</code> e lido dinamicamente pela tela de login.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Esquema do Banco de Dados</h3>
@@ -1643,7 +2280,9 @@ ALTER TABLE public.scan_config
 -- O admin altera via toggle em /admin/gerenciar → aba Acesso`}</pre>
           </div>
 
-          <h3 className="text-base font-semibold mb-3">Funções de Serviço (<code>dbService.ts</code>)</h3>
+          <h3 className="text-base font-semibold mb-3">
+            Funções de Serviço (<code>dbService.ts</code>)
+          </h3>
           <div className="bg-muted rounded-xl p-4 font-mono text-xs mb-6 overflow-x-auto">
             <pre>{`// Leitura do estado atual do portão
 export async function fetchSubscriptionGateStatus(): Promise<boolean> {
@@ -1662,41 +2301,75 @@ export async function updateSubscriptionGateStatus(open: boolean): Promise<void>
 }`}</pre>
           </div>
 
-          <h3 className="text-base font-semibold mb-3">Toggle Administrativo — <code>/admin/gerenciar</code></h3>
+          <h3 className="text-base font-semibold mb-3">
+            Toggle Administrativo — <code>/admin/gerenciar</code>
+          </h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            A aba <strong>Acesso</strong> no painel <code>/admin/gerenciar</code> renderiza um card com toggle que:
+            A aba <strong>Acesso</strong> no painel <code>/admin/gerenciar</code> renderiza um card
+            com toggle que:
           </p>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
-            <li>Carrega o estado atual via <code>fetchSubscriptionGateStatus()</code> ao montar o componente</li>
-            <li>Exibe o estado como <em>Aberto</em> (verde) ou <em>Fechado</em> (vermelho)</li>
-            <li>Persiste a alteração via <code>updateSubscriptionGateStatus(newState)</code> ao clicar no toggle</li>
-            <li>Registra a ação na tabela <code>audit_logs</code> com o campo <code>action = 'subscription_gate_toggle'</code></li>
+            <li>
+              Carrega o estado atual via <code>fetchSubscriptionGateStatus()</code> ao montar o
+              componente
+            </li>
+            <li>
+              Exibe o estado como <em>Aberto</em> (verde) ou <em>Fechado</em> (vermelho)
+            </li>
+            <li>
+              Persiste a alteração via <code>updateSubscriptionGateStatus(newState)</code> ao clicar
+              no toggle
+            </li>
+            <li>
+              Registra a ação na tabela <code>audit_logs</code> com o campo{' '}
+              <code>action = 'subscription_gate_toggle'</code>
+            </li>
             <li>Exibe feedback visual (toast) confirmando a alteração</li>
           </ul>
 
-          <h3 className="text-base font-semibold mb-3">Aviso na Tela de Login — <code>/login</code></h3>
+          <h3 className="text-base font-semibold mb-3">
+            Aviso na Tela de Login — <code>/login</code>
+          </h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            A página de login consulta o estado do portão via <code>fetchSubscriptionGateStatus()</code> no <code>useEffect</code> inicial e renderiza um banner informativo:
+            A página de login consulta o estado do portão via{' '}
+            <code>fetchSubscriptionGateStatus()</code> no <code>useEffect</code> inicial e renderiza
+            um banner informativo:
           </p>
           <div className="overflow-x-auto mb-6">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Valor em <code>scan_config</code></th>
-                  <th className="text-left p-3 font-semibold border border-border">Banner exibido</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Valor em <code>scan_config</code>
+                  </th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Banner exibido
+                  </th>
                   <th className="text-left p-3 font-semibold border border-border">Cor</th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
                 <tr>
-                  <td className="p-3 border border-border font-mono text-xs">accept_new_subscribers = false</td>
+                  <td className="p-3 border border-border font-mono text-xs">
+                    accept_new_subscribers = false
+                  </td>
                   <td className="p-3 border border-border">🔒 Cadastros fechados</td>
-                  <td className="p-3 border border-border"><span className="inline-block bg-red-500/10 text-red-600 px-2 py-0.5 rounded text-xs">Vermelho</span></td>
+                  <td className="p-3 border border-border">
+                    <span className="inline-block bg-red-500/10 text-red-600 px-2 py-0.5 rounded text-xs">
+                      Vermelho
+                    </span>
+                  </td>
                 </tr>
                 <tr className="bg-muted/20">
-                  <td className="p-3 border border-border font-mono text-xs">accept_new_subscribers = true</td>
+                  <td className="p-3 border border-border font-mono text-xs">
+                    accept_new_subscribers = true
+                  </td>
                   <td className="p-3 border border-border">✅ Cadastros abertos</td>
-                  <td className="p-3 border border-border"><span className="inline-block bg-green-500/10 text-green-600 px-2 py-0.5 rounded text-xs">Verde</span></td>
+                  <td className="p-3 border border-border">
+                    <span className="inline-block bg-green-500/10 text-green-600 px-2 py-0.5 rounded text-xs">
+                      Verde
+                    </span>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -1719,23 +2392,39 @@ Visitante acessa /login
           <h3 className="text-base font-semibold mb-3">Estado Inicial e Padrão</h3>
           <div className="border border-amber-500/30 bg-amber-500/10 rounded-lg p-4 mb-6">
             <p className="text-sm text-amber-700 leading-relaxed">
-              <strong>⚠️ Importante:</strong> A coluna <code>accept_new_subscribers</code> é criada com <code>DEFAULT false</code>. Isso significa que, após a migração, o portão estará <strong>fechado por padrão</strong>. O admin deve abrir explicitamente quando desejar aceitar novos cadastros.
+              <strong>⚠️ Importante:</strong> A coluna <code>accept_new_subscribers</code> é criada
+              com <code>DEFAULT false</code>. Isso significa que, após a migração, o portão estará{' '}
+              <strong>fechado por padrão</strong>. O admin deve abrir explicitamente quando desejar
+              aceitar novos cadastros.
             </p>
           </div>
 
           <h3 className="text-base font-semibold mb-3">Segurança e RLS</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-4">
-            <li>A leitura de <code>scan_config.accept_new_subscribers</code> é permitida para todos (incluindo usuários não autenticados) para que a tela de login possa exibir o aviso</li>
-            <li>A escrita (UPDATE) é restrita a usuários com role <code>admin</code> via RLS</li>
-            <li>Toda alteração é auditada em <code>audit_logs</code> com o <code>user_id</code> do admin responsável</li>
+            <li>
+              A leitura de <code>scan_config.accept_new_subscribers</code> é permitida para todos
+              (incluindo usuários não autenticados) para que a tela de login possa exibir o aviso
+            </li>
+            <li>
+              A escrita (UPDATE) é restrita a usuários com role <code>admin</code> via RLS
+            </li>
+            <li>
+              Toda alteração é auditada em <code>audit_logs</code> com o <code>user_id</code> do
+              admin responsável
+            </li>
           </ul>
         </section>
 
         {/* Section 24 — Price Spike Alerts Technical */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">24. ★ NOVO — Alertas de Pico de Preço: Arquitetura Técnica</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            24. ★ NOVO — Alertas de Pico de Preço: Arquitetura Técnica
+          </h2>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            O componente <code>PriceSpikeAlerts</code> detecta variações abruptas de preço nos estados selecionados. Ele consulta a tabela <code>anomaly_detections</code> (com produto e rede associados) e mostra um estado vazio ou de erro quando não há dados; nenhum pico é gerado artificialmente.
+            O componente <code>PriceSpikeAlerts</code> detecta variações abruptas de preço nos
+            estados selecionados. Ele consulta a tabela <code>anomaly_detections</code> (com produto
+            e rede associados) e mostra um estado vazio ou de erro quando não há dados; nenhum pico
+            é gerado artificialmente.
           </p>
           <h3 className="text-base font-semibold mb-3">Arquivo</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -1762,15 +2451,27 @@ pct_change >= 5   → 'low'    // Monitoramento passivo`}</pre>
           <h3 className="text-base font-semibold mb-3">Props</h3>
           <div className="overflow-x-auto mb-4">
             <table className="w-full text-sm border border-border rounded-xl overflow-hidden">
-              <thead><tr className="bg-muted"><th className="text-left px-4 py-2 border border-border">Prop</th><th className="text-left px-4 py-2 border border-border">Tipo</th><th className="text-left px-4 py-2 border border-border">Descrição</th></tr></thead>
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left px-4 py-2 border border-border">Prop</th>
+                  <th className="text-left px-4 py-2 border border-border">Tipo</th>
+                  <th className="text-left px-4 py-2 border border-border">Descrição</th>
+                </tr>
+              </thead>
               <tbody>
                 {[
-                  ['selectedStates', 'string[]', 'Códigos dos estados selecionados no Analytics Regional'],
+                  [
+                    'selectedStates',
+                    'string[]',
+                    'Códigos dos estados selecionados no Analytics Regional',
+                  ],
                   ['refreshKey', 'number?', 'Incrementar para forçar re-fetch dos dados'],
                 ]?.map(([prop, tipo, desc]) => (
                   <tr key={prop} className="border-b border-border">
                     <td className="px-4 py-2 border border-border font-mono text-xs">{prop}</td>
-                    <td className="px-4 py-2 border border-border text-muted-foreground font-mono text-xs">{tipo}</td>
+                    <td className="px-4 py-2 border border-border text-muted-foreground font-mono text-xs">
+                      {tipo}
+                    </td>
                     <td className="px-4 py-2 border border-border text-muted-foreground">{desc}</td>
                   </tr>
                 ))}
@@ -1795,9 +2496,14 @@ pct_change >= 5   → 'low'    // Monitoramento passivo`}</pre>
 
         {/* Section 25 — Schedule Regional Scans Technical */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">25. ★ NOVO — Agendamento de Varreduras Regionais: Implementação</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            25. ★ NOVO — Agendamento de Varreduras Regionais: Implementação
+          </h2>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            O componente <code>ScheduleRegionalScans</code> gerencia agendamentos de varredura segmentados por estado. Lê configurações da tabela <code>scan_config</code>, exibe histórico de <code>scan_logs</code> e dispara varreduras via <code>POST /api/trigger-scan</code>.
+            O componente <code>ScheduleRegionalScans</code> gerencia agendamentos de varredura
+            segmentados por estado. Lê configurações da tabela <code>scan_config</code>, exibe
+            histórico de <code>scan_logs</code> e dispara varreduras via{' '}
+            <code>POST /api/trigger-scan</code>.
           </p>
           <h3 className="text-base font-semibold mb-3">Arquivo</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -1815,16 +2521,32 @@ pct_change >= 5   → 'low'    // Monitoramento passivo`}</pre>
           <h3 className="text-base font-semibold mb-3">Tabelas Consultadas</h3>
           <div className="overflow-x-auto mb-4">
             <table className="w-full text-sm border border-border rounded-xl overflow-hidden">
-              <thead><tr className="bg-muted"><th className="text-left px-4 py-2 border border-border">Tabela</th><th className="text-left px-4 py-2 border border-border">Operação</th><th className="text-left px-4 py-2 border border-border">Finalidade</th></tr></thead>
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left px-4 py-2 border border-border">Tabela</th>
+                  <th className="text-left px-4 py-2 border border-border">Operação</th>
+                  <th className="text-left px-4 py-2 border border-border">Finalidade</th>
+                </tr>
+              </thead>
               <tbody>
                 {[
-                  ['scan_config', 'SELECT', 'Lê last_daily_scan e last_weekly_scan para exibir última execução'],
-                  ['scan_logs', 'SELECT', 'Histórico das últimas 5 varreduras com status e duração'],
+                  [
+                    'scan_config',
+                    'SELECT',
+                    'Lê last_daily_scan e last_weekly_scan para exibir última execução',
+                  ],
+                  [
+                    'scan_logs',
+                    'SELECT',
+                    'Histórico das últimas 5 varreduras com status e duração',
+                  ],
                   ['audit_logs', 'INSERT', 'Registra criação e disparo de agendamentos regionais'],
                 ]?.map(([tab, op, fin]) => (
                   <tr key={tab} className="border-b border-border">
                     <td className="px-4 py-2 border border-border font-mono text-xs">{tab}</td>
-                    <td className="px-4 py-2 border border-border text-muted-foreground font-mono text-xs">{op}</td>
+                    <td className="px-4 py-2 border border-border text-muted-foreground font-mono text-xs">
+                      {op}
+                    </td>
                     <td className="px-4 py-2 border border-border text-muted-foreground">{fin}</td>
                   </tr>
                 ))}
@@ -1855,9 +2577,13 @@ function nextRunLabel(freq: 'daily' | 'weekly' | 'manual'): string`}</pre>
 
         {/* Section 26 — Regional Chain Inventory Technical */}
         <section className="mb-12 print-page-break">
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">26. ★ NOVO — Inventário de Redes Regionais: Schema e API</h2>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            26. ★ NOVO — Inventário de Redes Regionais: Schema e API
+          </h2>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            O componente <code>RegionalChainInventory</code> gerencia o inventário de redes de supermercado por estado. Lê e escreve na tabela <code>chains</code>, com suporte a busca, paginação (20 por página), ativação/desativação e adição de novas redes.
+            O componente <code>RegionalChainInventory</code> gerencia o inventário de redes de
+            supermercado por estado. Lê e escreve na tabela <code>chains</code>, com suporte a
+            busca, paginação (20 por página), ativação/desativação e adição de novas redes.
           </p>
           <h3 className="text-base font-semibold mb-3">Arquivo</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -1911,19 +2637,29 @@ supabase.from('chains')
           </div>
           <h3 className="text-base font-semibold mb-3">Auditoria</h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            Toda adição de rede e toda operação de "Popular" são registradas em <code>audit_logs</code> com as actions <code>regional_chain_added</code> e <code>regional_inventory_populated</code>, respectivamente, incluindo o <code>user_id</code> do operador responsável.
+            Toda adição de rede e toda operação de "Popular" são registradas em{' '}
+            <code>audit_logs</code> com as actions <code>regional_chain_added</code> e{' '}
+            <code>regional_inventory_populated</code>, respectivamente, incluindo o{' '}
+            <code>user_id</code> do operador responsável.
           </p>
           <div className="border border-amber-500/30 bg-amber-500/10 rounded-lg p-4">
             <p className="text-sm text-amber-700 leading-relaxed">
-              <strong>⚠️ RLS:</strong> A tabela <code>chains</code> deve ter políticas RLS que permitam INSERT/UPDATE apenas para roles <code>admin</code> e <code>master_admin</code>. Leitura (SELECT) é permitida para todos os roles autenticados.
+              <strong>⚠️ RLS:</strong> A tabela <code>chains</code> deve ter políticas RLS que
+              permitam INSERT/UPDATE apenas para roles <code>admin</code> e{' '}
+              <code>master_admin</code>. Leitura (SELECT) é permitida para todos os roles
+              autenticados.
             </p>
           </div>
         </section>
 
         {/* Section 27 — Admin Scan Monitor Architecture */}
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.1</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">27. ★ NOVO — Monitor de Varreduras Admin: Arquitetura</h2>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.1
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            27. ★ NOVO — Monitor de Varreduras Admin: Arquitetura
+          </h2>
 
           <h3 className="text-base font-semibold mb-3">Arquivo Principal</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -1942,8 +2678,16 @@ supabase.from('chains')
               </thead>
               <tbody className="text-muted-foreground">
                 {[
-                  ['supermarket_chains', 'SELECT', 'Lista todas as redes com status, coverage_rate, last_scan, enabled'],
-                  ['scan_runs', 'SELECT', 'Histórico de execuções para calcular completion rate e gráfico de tendência'],
+                  [
+                    'supermarket_chains',
+                    'SELECT',
+                    'Lista todas as redes com status, coverage_rate, last_scan, enabled',
+                  ],
+                  [
+                    'scan_runs',
+                    'SELECT',
+                    'Histórico de execuções para calcular completion rate e gráfico de tendência',
+                  ],
                 ]?.map(([t, o, d], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
                     <td className="p-3 border border-border font-mono text-xs text-primary">{t}</td>
@@ -2002,13 +2746,23 @@ notifyStatus[chainId] = 'idle' | 'sending' | 'sent' | 'error'`}</pre>
           <h3 className="text-base font-semibold mb-3">Gráficos (Recharts)</h3>
           <div className="space-y-3 mb-6">
             {[
-              { nome: 'Cobertura por Rede', tipo: 'BarChart', desc: 'Eixo X = nome da rede (short_name), Eixo Y = coverage_rate (%). Dados: chains ordenadas por coverage_rate DESC.' },
-              { nome: 'Histórico de Conclusão', tipo: 'LineChart', desc: 'Eixo X = data da varredura (run_date), Eixo Y = completion rate calculado. Dados: últimas 10 entradas de scan_runs.' },
+              {
+                nome: 'Cobertura por Rede',
+                tipo: 'BarChart',
+                desc: 'Eixo X = nome da rede (short_name), Eixo Y = coverage_rate (%). Dados: chains ordenadas por coverage_rate DESC.',
+              },
+              {
+                nome: 'Histórico de Conclusão',
+                tipo: 'LineChart',
+                desc: 'Eixo X = data da varredura (run_date), Eixo Y = completion rate calculado. Dados: últimas 10 entradas de scan_runs.',
+              },
             ]?.map((g) => (
               <div key={g?.nome} className="border border-border rounded-lg p-4">
                 <div className="flex items-center gap-3 mb-2">
                   <span className="font-bold text-foreground text-sm">{g?.nome}</span>
-                  <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded font-mono">{g?.tipo}</span>
+                  <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded font-mono">
+                    {g?.tipo}
+                  </span>
                 </div>
                 <p className="text-sm text-muted-foreground">{g?.desc}</p>
               </div>
@@ -2017,19 +2771,28 @@ notifyStatus[chainId] = 'idle' | 'sending' | 'sent' | 'error'`}</pre>
 
           <h3 className="text-base font-semibold mb-3">Acesso — Middleware e RoleGuard</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            A rota <code>/admin/scan-monitor</code> está protegida pelo middleware (<code>src/middleware.ts</code>) que bloqueia acesso para roles abaixo de <code>admin</code>. A página também usa <code>RoleGuard</code> internamente como segunda camada.
+            A rota <code>/admin/scan-monitor</code> está protegida pelo middleware (
+            <code>src/middleware.ts</code>) que bloqueia acesso para roles abaixo de{' '}
+            <code>admin</code>. A página também usa <code>RoleGuard</code> internamente como segunda
+            camada.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Navegação — Sidebar</h3>
           <p className="text-sm text-muted-foreground">
-            Item <strong>"Monitor de Varreduras"</strong> adicionado ao grupo <strong>Configurações</strong> em <code>src/components/Sidebar.tsx</code> com <code>minRole: 'admin'</code> e rota <code>/admin/scan-monitor</code>.
+            Item <strong>"Monitor de Varreduras"</strong> adicionado ao grupo{' '}
+            <strong>Configurações</strong> em <code>src/components/Sidebar.tsx</code> com{' '}
+            <code>minRole: 'admin'</code> e rota <code>/admin/scan-monitor</code>.
           </p>
         </section>
 
         {/* Section 28 — Middleware Route Guards */}
         <section className="mb-12">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.1</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">28. ★ NOVO — Middleware de Proteção de Rotas</h2>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.1
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            28. ★ NOVO — Middleware de Proteção de Rotas
+          </h2>
 
           <h3 className="text-base font-semibold mb-3">Arquivo</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -2103,22 +2866,43 @@ export const config = {
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr><td className="p-3 border border-border">Sem sessão</td><td className="p-3 border border-border font-mono text-xs">/login</td><td className="p-3 border border-border font-mono text-xs">?redirect=/caminho-original</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border">Role insuficiente</td><td className="p-3 border border-border font-mono text-xs">/</td><td className="p-3 border border-border">Nenhum</td></tr>
-                <tr><td className="p-3 border border-border">Role válido</td><td className="p-3 border border-border">Página solicitada</td><td className="p-3 border border-border">Nenhum</td></tr>
+                <tr>
+                  <td className="p-3 border border-border">Sem sessão</td>
+                  <td className="p-3 border border-border font-mono text-xs">/login</td>
+                  <td className="p-3 border border-border font-mono text-xs">
+                    ?redirect=/caminho-original
+                  </td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border">Role insuficiente</td>
+                  <td className="p-3 border border-border font-mono text-xs">/</td>
+                  <td className="p-3 border border-border">Nenhum</td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border">Role válido</td>
+                  <td className="p-3 border border-border">Página solicitada</td>
+                  <td className="p-3 border border-border">Nenhum</td>
+                </tr>
               </tbody>
             </table>
           </div>
 
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm text-amber-700">
-            <strong>⚠️ Importante:</strong> O middleware é executado no Edge Runtime do Next.js, antes do React. Ele não tem acesso ao contexto React (<code>AuthContext</code>). A verificação de role é feita diretamente via Supabase server client com cookies de sessão.
+            <strong>⚠️ Importante:</strong> O middleware é executado no Edge Runtime do Next.js,
+            antes do React. Ele não tem acesso ao contexto React (<code>AuthContext</code>). A
+            verificação de role é feita diretamente via Supabase server client com cookies de
+            sessão.
           </div>
         </section>
 
         {/* Section 29 — notify-scan-failure API */}
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.1</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">29. ★ NOVO — API notify-scan-failure</h2>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.1
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            29. ★ NOVO — API notify-scan-failure
+          </h2>
 
           <h3 className="text-base font-semibold mb-3">Arquivo</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -2135,10 +2919,24 @@ export const config = {
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr><td className="p-3 border border-border font-semibold">Método</td><td className="p-3 border border-border font-mono">POST</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border font-semibold">URL</td><td className="p-3 border border-border font-mono">/api/notify-scan-failure</td></tr>
-                <tr><td className="p-3 border border-border font-semibold">Autenticação</td><td className="p-3 border border-border">Sessão Supabase (cookie) — requer role admin</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border font-semibold">Content-Type</td><td className="p-3 border border-border font-mono">application/json</td></tr>
+                <tr>
+                  <td className="p-3 border border-border font-semibold">Método</td>
+                  <td className="p-3 border border-border font-mono">POST</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border font-semibold">URL</td>
+                  <td className="p-3 border border-border font-mono">/api/notify-scan-failure</td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-semibold">Autenticação</td>
+                  <td className="p-3 border border-border">
+                    Sessão Supabase (cookie) — requer role admin
+                  </td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border font-semibold">Content-Type</td>
+                  <td className="p-3 border border-border font-mono">application/json</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -2178,9 +2976,14 @@ return { success: true, notified: admins.length }`}</pre>
           <h3 className="text-base font-semibold mb-3">Template do Email</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
             <li>Cabeçalho com logo PrecoBR e cor de alerta (vermelho)</li>
-            <li>Título: <em>"⚠️ Falha na Varredura — [Nome da Rede]"</em></li>
+            <li>
+              Título: <em>"⚠️ Falha na Varredura — [Nome da Rede]"</em>
+            </li>
             <li>Tabela com: Rede, Status, Cobertura, Último Scan</li>
-            <li>Botão CTA: <em>"Ver Monitor de Varreduras"</em> → link para <code>/admin/scan-monitor</code></li>
+            <li>
+              Botão CTA: <em>"Ver Monitor de Varreduras"</em> → link para{' '}
+              <code>/admin/scan-monitor</code>
+            </li>
             <li>Rodapé com data/hora do envio</li>
           </ul>
 
@@ -2197,14 +3000,19 @@ return { success: true, notified: admins.length }`}</pre>
           </div>
 
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm text-amber-700">
-            <strong>⚠️ Dependência:</strong> Requer <code>RESEND_API_KEY</code> configurado no arquivo <code>.env</code>. Sem esta chave, o endpoint retornará erro 500.
+            <strong>⚠️ Dependência:</strong> Requer <code>RESEND_API_KEY</code> configurado no
+            arquivo <code>.env</code>. Sem esta chave, o endpoint retornará erro 500.
           </div>
         </section>
 
         {/* Section 30 — Regional Data Migration */}
         <section className="mb-12">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.1</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">30. ★ NOVO — Migração de Dados Regionais (Outras Regiões)</h2>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.1
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            30. ★ NOVO — Migração de Dados Regionais (Outras Regiões)
+          </h2>
 
           <h3 className="text-base font-semibold mb-3">Arquivo de Migração</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -2213,7 +3021,10 @@ return { success: true, notified: admins.length }`}</pre>
 
           <h3 className="text-base font-semibold mb-3">Objetivo</h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            Popular a tabela <code>chain_prices</code> com dados de preços para as redes das regiões Sudeste, Centro-Oeste, Norte e Nordeste. Antes desta migração, apenas as redes da região Sul possuíam dados de preços, causando dashboards regionais vazios para as demais regiões.
+            Popular a tabela <code>chain_prices</code> com dados de preços para as redes das regiões
+            Sudeste, Centro-Oeste, Norte e Nordeste. Antes desta migração, apenas as redes da região
+            Sul possuíam dados de preços, causando dashboards regionais vazios para as demais
+            regiões.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Estrutura da Migração</h3>
@@ -2245,26 +3056,64 @@ WHERE c.coverage_region = 'Sudeste'
               <thead>
                 <tr className="bg-muted">
                   <th className="text-left p-3 font-semibold border border-border">Região</th>
-                  <th className="text-left p-3 font-semibold border border-border">Multiplicador</th>
-                  <th className="text-left p-3 font-semibold border border-border">Justificativa</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Multiplicador
+                  </th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Justificativa
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr><td className="p-3 border border-border">Sul</td><td className="p-3 border border-border font-mono">1.00</td><td className="p-3 border border-border">Referência (média nacional)</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border">Sudeste</td><td className="p-3 border border-border font-mono">1.00</td><td className="p-3 border border-border">Na média nacional</td></tr>
-                <tr><td className="p-3 border border-border">Centro-Oeste</td><td className="p-3 border border-border font-mono">1.03</td><td className="p-3 border border-border">+3% — custo logístico moderado</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border">Norte</td><td className="p-3 border border-border font-mono">1.05 – 1.12</td><td className="p-3 border border-border">+5–12% — alto custo logístico (Amazônia)</td></tr>
-                <tr><td className="p-3 border border-border">Nordeste</td><td className="p-3 border border-border font-mono">1.05 – 1.12</td><td className="p-3 border border-border">+5–12% — custo logístico e menor concorrência</td></tr>
+                <tr>
+                  <td className="p-3 border border-border">Sul</td>
+                  <td className="p-3 border border-border font-mono">1.00</td>
+                  <td className="p-3 border border-border">Referência (média nacional)</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border">Sudeste</td>
+                  <td className="p-3 border border-border font-mono">1.00</td>
+                  <td className="p-3 border border-border">Na média nacional</td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border">Centro-Oeste</td>
+                  <td className="p-3 border border-border font-mono">1.03</td>
+                  <td className="p-3 border border-border">+3% — custo logístico moderado</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border">Norte</td>
+                  <td className="p-3 border border-border font-mono">1.05 – 1.12</td>
+                  <td className="p-3 border border-border">
+                    +5–12% — alto custo logístico (Amazônia)
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border">Nordeste</td>
+                  <td className="p-3 border border-border font-mono">1.05 – 1.12</td>
+                  <td className="p-3 border border-border">
+                    +5–12% — custo logístico e menor concorrência
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
 
           <h3 className="text-base font-semibold mb-3">Volume de Dados Inseridos</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
-            <li><strong>Total de registros:</strong> 450 (45 redes × 10 produtos core)</li>
-            <li><strong>Regiões cobertas:</strong> Sudeste, Centro-Oeste, Norte, Nordeste</li>
-            <li><strong>Produtos core:</strong> Arroz, Feijão, Óleo, Açúcar, Farinha, Leite, Café, Macarrão, Sal, Manteiga</li>
-            <li><strong>Idempotência:</strong> DELETE + INSERT garante que re-execuções não duplicam dados</li>
+            <li>
+              <strong>Total de registros:</strong> 450 (45 redes × 10 produtos core)
+            </li>
+            <li>
+              <strong>Regiões cobertas:</strong> Sudeste, Centro-Oeste, Norte, Nordeste
+            </li>
+            <li>
+              <strong>Produtos core:</strong> Arroz, Feijão, Óleo, Açúcar, Farinha, Leite, Café,
+              Macarrão, Sal, Manteiga
+            </li>
+            <li>
+              <strong>Idempotência:</strong> DELETE + INSERT garante que re-execuções não duplicam
+              dados
+            </li>
           </ul>
 
           <h3 className="text-base font-semibold mb-3">Tabelas Afetadas</h3>
@@ -2278,9 +3127,21 @@ WHERE c.coverage_region = 'Sudeste'
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                <tr><td className="p-3 border border-border font-mono text-xs">chain_prices</td><td className="p-3 border border-border">DELETE + INSERT</td><td className="p-3 border border-border">Apenas redes das regiões afetadas</td></tr>
-                <tr className="bg-muted/20"><td className="p-3 border border-border font-mono text-xs">products</td><td className="p-3 border border-border">SELECT (leitura)</td><td className="p-3 border border-border">Referência para avg_price base</td></tr>
-                <tr><td className="p-3 border border-border font-mono text-xs">supermarket_chains</td><td className="p-3 border border-border">SELECT (leitura)</td><td className="p-3 border border-border">Filtra por coverage_region</td></tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs">chain_prices</td>
+                  <td className="p-3 border border-border">DELETE + INSERT</td>
+                  <td className="p-3 border border-border">Apenas redes das regiões afetadas</td>
+                </tr>
+                <tr className="bg-muted/20">
+                  <td className="p-3 border border-border font-mono text-xs">products</td>
+                  <td className="p-3 border border-border">SELECT (leitura)</td>
+                  <td className="p-3 border border-border">Referência para avg_price base</td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs">supermarket_chains</td>
+                  <td className="p-3 border border-border">SELECT (leitura)</td>
+                  <td className="p-3 border border-border">Filtra por coverage_region</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -2288,8 +3149,12 @@ WHERE c.coverage_region = 'Sudeste'
 
         {/* Section 31 — Monitor de Produtos Technical */}
         <section className="mb-12 print-page-break">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">Novo na v2.1</div>
-          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">31. ★ NOVO — Monitor de Produtos: Implementação Técnica</h2>
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo na v2.1
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            31. ★ NOVO — Monitor de Produtos: Implementação Técnica
+          </h2>
 
           <h3 className="text-base font-semibold mb-3">Arquivo Principal</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
@@ -2310,8 +3175,16 @@ WHERE c.coverage_region = 'Sudeste'
                 {[
                   ['products', 'SELECT', 'Busca de produtos para adicionar ao monitoramento'],
                   ['chain_prices', 'SELECT', 'Preços por rede para cada produto monitorado'],
-                  ['watchlist', 'SELECT / INSERT / DELETE', 'Persiste a lista de produtos monitorados por usuário'],
-                  ['price_thresholds', 'SELECT / INSERT / UPDATE', 'Alertas de preço (min/max R$) por produto'],
+                  [
+                    'watchlist',
+                    'SELECT / INSERT / DELETE',
+                    'Persiste a lista de produtos monitorados por usuário',
+                  ],
+                  [
+                    'price_thresholds',
+                    'SELECT / INSERT / UPDATE',
+                    'Alertas de preço (min/max R$) por produto',
+                  ],
                   ['threshold_alerts', 'SELECT', 'Alertas disparados para exibir banners'],
                 ]?.map(([t, o, d], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
@@ -2390,17 +3263,26 @@ const filteredProducts = monitoredProducts
 
           <h3 className="text-base font-semibold mb-3">Persistência de Alertas</h3>
           <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-            Os alertas de preço configurados no Monitor de Produtos são salvos na tabela <code>price_thresholds</code> com <code>target_type = 'product'</code> e <code>threshold_type = 'brl'</code>. Cada produto pode ter até dois limiares: um para preço mínimo e um para preço máximo.
+            Os alertas de preço configurados no Monitor de Produtos são salvos na tabela{' '}
+            <code>price_thresholds</code> com <code>target_type = 'product'</code> e{' '}
+            <code>threshold_type = 'brl'</code>. Cada produto pode ter até dois limiares: um para
+            preço mínimo e um para preço máximo.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Navegação — Sidebar</h3>
           <p className="text-sm text-muted-foreground">
-            Item <strong>"Monitor de Produtos"</strong> adicionado ao grupo <strong>Principal</strong> em <code>src/components/Sidebar.tsx</code> com <code>minRole: 'analyst'</code> e rota <code>/monitorar-produtos</code>.
+            Item <strong>"Monitor de Produtos"</strong> adicionado ao grupo{' '}
+            <strong>Principal</strong> em <code>src/components/Sidebar.tsx</code> com{' '}
+            <code>minRole: 'analyst'</code> e rota <code>/monitorar-produtos</code>.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Migrações Relacionadas</h3>
           <p className="text-sm text-muted-foreground">
-            O Monitor de Produtos utiliza as tabelas existentes <code>watchlist</code>, <code>price_thresholds</code> e <code>threshold_alerts</code> — não requer novas migrações. As tabelas foram criadas nas migrações <code>20260906230000_watchlist.sql</code> e <code>20260905140000_price_thresholds.sql</code>.
+            O Monitor de Produtos utiliza as tabelas existentes <code>watchlist</code>,{' '}
+            <code>price_thresholds</code> e <code>threshold_alerts</code> — não requer novas
+            migrações. As tabelas foram criadas nas migrações{' '}
+            <code>20260906230000_watchlist.sql</code> e{' '}
+            <code>20260905140000_price_thresholds.sql</code>.
           </p>
         </section>
 
@@ -2415,12 +3297,27 @@ const filteredProducts = monitoredProducts
 
       <style jsx global>{`
         @media print {
-          .no-print { display: none !important; }
-          .manual-content { max-width: 100% !important; padding: 20px !important; }
-          body { background: white !important; color: black !important; }
-          .print-page-break { page-break-before: always; }
-          table { page-break-inside: avoid; }
-          pre { white-space: pre-wrap; word-break: break-word; }
+          .no-print {
+            display: none !important;
+          }
+          .manual-content {
+            max-width: 100% !important;
+            padding: 20px !important;
+          }
+          body {
+            background: white !important;
+            color: black !important;
+          }
+          .print-page-break {
+            page-break-before: always;
+          }
+          table {
+            page-break-inside: avoid;
+          }
+          pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+          }
         }
       `}</style>
     </AppLayout>

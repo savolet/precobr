@@ -2,7 +2,16 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
 import { createClient } from '@/lib/supabase/client';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { classifyError, type SupabaseErrorKind } from '@/lib/supabaseValidation';
@@ -37,20 +46,30 @@ function CustomTooltip({ active, payload, label, chainMeta }: CustomTooltipProps
   return (
     <div className="bg-card border border-border rounded-lg p-3 shadow-lg text-sm">
       <p className="font-semibold text-foreground mb-2">{label}</p>
-      {payload.filter((p) => p.value > 0).map((p) => (
-        <div key={p.name} className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
-            <span className="text-muted-foreground">{chainMeta[p.name]?.shortName ?? p.name}</span>
-          </span>
-          <span className="font-semibold tabular-nums text-foreground">R$ {Number(p.value).toFixed(2)}</span>
-        </div>
-      ))}
+      {payload
+        .filter((p) => p.value > 0)
+        .map((p) => (
+          <div key={p.name} className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
+              <span className="text-muted-foreground">
+                {chainMeta[p.name]?.shortName ?? p.name}
+              </span>
+            </span>
+            <span className="font-semibold tabular-nums text-foreground">
+              R$ {Number(p.value).toFixed(2)}
+            </span>
+          </div>
+        ))}
     </div>
   );
 }
 
-export default function GeoChainHeatmap({ selectedState, selectedChain, refreshKey }: GeoChainHeatmapProps) {
+export default function GeoChainHeatmap({
+  selectedState,
+  selectedChain,
+  refreshKey,
+}: GeoChainHeatmapProps) {
   const [chartData, setChartData] = useState<ChainCategoryData[]>([]);
   const [chainMeta, setChainMeta] = useState<Record<string, ChainMeta>>({});
   const [visibleChains, setVisibleChains] = useState<string[]>([]);
@@ -68,7 +87,9 @@ export default function GeoChainHeatmap({ selectedState, selectedChain, refreshK
     const { data, error } = await fetchAllRowsResult<any>((from, to) => {
       let q = supabase
         .from('chain_prices')
-        .select('chain_id, price, products(category), supermarket_chains(id, name, short_name, color)')
+        .select(
+          'chain_id, price, products(category), supermarket_chains(id, name, short_name, color)'
+        )
         .eq('in_stock', true)
         .order('id', { ascending: true })
         .range(from, to);
@@ -154,7 +175,9 @@ export default function GeoChainHeatmap({ selectedState, selectedChain, refreshK
         <div>
           <h2 className="section-header">Preço Médio por Rede e Categoria</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {selectedChain === 'all' ? 'Comparativo entre redes por categoria de produto' : `Categorias da rede selecionada`}
+            {selectedChain === 'all'
+              ? 'Comparativo entre redes por categoria de produto'
+              : `Categorias da rede selecionada`}
           </p>
         </div>
       </div>
@@ -180,7 +203,11 @@ export default function GeoChainHeatmap({ selectedState, selectedChain, refreshK
       ) : (
         <div className="flex-1 min-h-0" style={{ minHeight: 280 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 4 }} barCategoryGap="20%">
+            <BarChart
+              data={chartData}
+              margin={{ top: 4, right: 8, left: 0, bottom: 4 }}
+              barCategoryGap="20%"
+            >
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="category"

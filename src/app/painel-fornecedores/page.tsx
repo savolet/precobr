@@ -4,7 +4,25 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Building2, Package, TrendingUp, TrendingDown, Minus, Search, Filter, ChevronDown, ChevronUp, Star, AlertCircle, CheckCircle2, RefreshCw, Download, Eye, ArrowUpDown, Loader2 } from 'lucide-react';
+import {
+  Building2,
+  Package,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Search,
+  Filter,
+  ChevronDown,
+  ChevronUp,
+  Star,
+  AlertCircle,
+  CheckCircle2,
+  RefreshCw,
+  Download,
+  Eye,
+  ArrowUpDown,
+  Loader2,
+} from 'lucide-react';
 import {
   BarChart,
   Bar,
@@ -77,12 +95,19 @@ interface TrendRow {
 }
 
 const LINE_COLORS = [
-  '#ef4444', '#3b82f6', '#f59e0b', '#10b981', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  '#ef4444',
+  '#3b82f6',
+  '#f59e0b',
+  '#10b981',
+  '#8b5cf6',
+  '#ec4899',
+  '#14b8a6',
+  '#f97316',
+  '#6366f1',
+  '#84cc16',
 ];
 
-const fmt = (v: number) =>
-  v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 const num = (v: number | string | null | undefined): number => {
   if (v === null || v === undefined) return 0;
@@ -137,10 +162,7 @@ function CoverageBar({ count, total }: { count: number; total: number }) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-        <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
       </div>
       <span className="text-xs text-muted-foreground whitespace-nowrap">
         {count}/{total}
@@ -205,7 +227,9 @@ function ChainPricesDetail({ productId }: { productId: string }) {
     return <p className="text-xs text-danger py-2">{error}</p>;
   }
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground py-2">Sem preços por rede para este produto.</p>;
+    return (
+      <p className="text-sm text-muted-foreground py-2">Sem preços por rede para este produto.</p>
+    );
   }
 
   return (
@@ -223,7 +247,8 @@ function ChainPricesDetail({ productId }: { productId: string }) {
                 cp.isLowest
                   ? 'bg-success/10 border border-success/20'
                   : cp.isHighest
-                  ? 'bg-danger/10 border border-danger/20' :'bg-background border border-border'
+                    ? 'bg-danger/10 border border-danger/20'
+                    : 'bg-background border border-border'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -238,7 +263,8 @@ function ChainPricesDetail({ productId }: { productId: string }) {
                       cp.delta7d > 0
                         ? 'text-danger'
                         : cp.delta7d < 0
-                        ? 'text-success' :'text-muted-foreground'
+                          ? 'text-success'
+                          : 'text-muted-foreground'
                     }`}
                   >
                     {cp.delta7d > 0 ? '+' : ''}
@@ -334,9 +360,7 @@ function ProductRow({
             {product.category}
           </span>
         </td>
-        <td className="px-4 py-3 text-sm font-medium text-foreground">
-          {fmt(product.avgPrice)}
-        </td>
+        <td className="px-4 py-3 text-sm font-medium text-foreground">{fmt(product.avgPrice)}</td>
         <td className="px-4 py-3">
           <div className="text-xs space-y-0.5">
             <div className="text-success font-medium">{fmt(product.minPrice)}</div>
@@ -354,12 +378,14 @@ function ProductRow({
             <TrendIcon trend={product.trend} />
             <span
               className={`text-xs ${
-                product.trend === 'up' ?'text-danger'
-                  : product.trend === 'down' ?'text-success' :'text-muted-foreground'
+                product.trend === 'up'
+                  ? 'text-danger'
+                  : product.trend === 'down'
+                    ? 'text-success'
+                    : 'text-muted-foreground'
               }`}
             >
-              {product.trend === 'up' ?'Subindo'
-                : product.trend === 'down' ?'Caindo' :'Estável'}
+              {product.trend === 'up' ? 'Subindo' : product.trend === 'down' ? 'Caindo' : 'Estável'}
             </span>
           </div>
         </td>
@@ -408,7 +434,7 @@ export default function PainelFornecedoresPage() {
     const mapped = ((data ?? []) as PanelRow[]).map(mapPanelRow);
     setProducts(mapped);
     setSelectedProductId((prev) =>
-      prev && mapped.some((p) => p.id === prev) ? prev : mapped[0]?.id ?? ''
+      prev && mapped.some((p) => p.id === prev) ? prev : (mapped[0]?.id ?? '')
     );
     setLastRefresh(new Date().toLocaleString('pt-BR'));
     setLoading(false);
@@ -507,9 +533,27 @@ export default function PainelFornecedoresPage() {
   }, [products]);
 
   const handleExport = () => {
-    const header = ['Produto', 'Marca', 'EAN', 'Categoria', 'Preço Médio', 'Mínimo', 'Máximo', 'Cobertura'];
+    const header = [
+      'Produto',
+      'Marca',
+      'EAN',
+      'Categoria',
+      'Preço Médio',
+      'Mínimo',
+      'Máximo',
+      'Cobertura',
+    ];
     const lines = filtered.map((p) =>
-      [p.name, p.brand, p.ean, p.category, p.avgPrice.toFixed(2), p.minPrice.toFixed(2), p.maxPrice.toFixed(2), `${p.coverageCount}/${p.totalChains}`]
+      [
+        p.name,
+        p.brand,
+        p.ean,
+        p.category,
+        p.avgPrice.toFixed(2),
+        p.minPrice.toFixed(2),
+        p.maxPrice.toFixed(2),
+        `${p.coverageCount}/${p.totalChains}`,
+      ]
         .map((c) => `"${String(c).replace(/"/g, '""')}"`)
         .join(',')
     );
@@ -548,9 +592,7 @@ export default function PainelFornecedoresPage() {
               />
               Somente meu portfólio
             </label>
-            <span className="text-xs text-muted-foreground">
-              Atualizado: {lastRefresh || '—'}
-            </span>
+            <span className="text-xs text-muted-foreground">Atualizado: {lastRefresh || '—'}</span>
             <button
               onClick={loadProducts}
               disabled={loading}
@@ -751,7 +793,10 @@ export default function PainelFornecedoresPage() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground text-sm">
+                    <td
+                      colSpan={7}
+                      className="px-4 py-12 text-center text-muted-foreground text-sm"
+                    >
                       <span className="inline-flex items-center gap-2">
                         <Loader2 size={14} className="animate-spin" />
                         Carregando produtos…
@@ -760,9 +805,13 @@ export default function PainelFornecedoresPage() {
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground text-sm">
+                    <td
+                      colSpan={7}
+                      className="px-4 py-12 text-center text-muted-foreground text-sm"
+                    >
                       {portfolioOnly && products.length === 0
-                        ? 'Seu portfólio está vazio ou sem preços coletados.' :'Nenhum produto encontrado.'}
+                        ? 'Seu portfólio está vazio ou sem preços coletados.'
+                        : 'Nenhum produto encontrado.'}
                     </td>
                   </tr>
                 ) : (
@@ -771,9 +820,7 @@ export default function PainelFornecedoresPage() {
                       key={product.id}
                       product={product}
                       isExpanded={expandedId === product.id}
-                      onToggle={() =>
-                        setExpandedId(expandedId === product.id ? null : product.id)
-                      }
+                      onToggle={() => setExpandedId(expandedId === product.id ? null : product.id)}
                     />
                   ))
                 )}

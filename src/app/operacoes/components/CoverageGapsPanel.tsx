@@ -58,10 +58,7 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
           .select('id, name, short_name, scan_status, coverage_rate, enabled')
           .eq('enabled', true)
           .order('stores', { ascending: false }),
-        supabase
-          .from('products')
-          .select('id, category')
-          .limit(500),
+        supabase.from('products').select('id, category').limit(500),
         supabase
           .from('chain_prices')
           .select('chain_id, product_id, products(category)')
@@ -90,11 +87,13 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
         let coverage = 0;
         if (weekRuns.length > 0) {
           // Use avg chains_scanned / total enabled chains as coverage proxy
-          const avgChains = weekRuns.reduce((s, r) => s + (r.chains_scanned ?? 0), 0) / weekRuns.length;
+          const avgChains =
+            weekRuns.reduce((s, r) => s + (r.chains_scanned ?? 0), 0) / weekRuns.length;
           coverage = chains.length > 0 ? Math.min(100, (avgChains / chains.length) * 100) : 0;
         } else if (chains.length > 0) {
           // Use chain coverage_rate average as fallback
-          const avgCoverage = chains.reduce((s, c) => s + Number(c.coverage_rate ?? 0), 0) / chains.length;
+          const avgCoverage =
+            chains.reduce((s, c) => s + Number(c.coverage_rate ?? 0), 0) / chains.length;
           coverage = avgCoverage;
         }
 
@@ -119,10 +118,14 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
       const chainCategoryActual: Record<string, Record<string, Set<string>>> = {};
       for (const cp of chainPrices) {
         // The join can come back as an object or a one-element array depending on the relation shape.
-        const prod = (Array.isArray(cp.products) ? cp.products[0] : cp.products) as { category: string | null } | null | undefined;
+        const prod = (Array.isArray(cp.products) ? cp.products[0] : cp.products) as
+          | { category: string | null }
+          | null
+          | undefined;
         const cat = prod?.category ?? 'Outros';
         if (!chainCategoryActual[cp.chain_id]) chainCategoryActual[cp.chain_id] = {};
-        if (!chainCategoryActual[cp.chain_id][cat]) chainCategoryActual[cp.chain_id][cat] = new Set();
+        if (!chainCategoryActual[cp.chain_id][cat])
+          chainCategoryActual[cp.chain_id][cat] = new Set();
         chainCategoryActual[cp.chain_id][cat].add(cp.product_id);
       }
 
@@ -154,9 +157,10 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
     load();
   }, [timeRange, selectedChain]);
 
-  const avgCoverage = trendData.length > 0
-    ? Math.round(trendData.reduce((s, d) => s + d.coverage, 0) / trendData.length)
-    : 0;
+  const avgCoverage =
+    trendData.length > 0
+      ? Math.round(trendData.reduce((s, d) => s + d.coverage, 0) / trendData.length)
+      : 0;
 
   return (
     <div className="card p-5">
@@ -164,8 +168,13 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
         <div>
           <h2 className="text-sm font-bold text-foreground">Lacunas de Cobertura</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Cobertura média: <span className={`font-bold ${avgCoverage >= 80 ? 'text-success' : avgCoverage >= 65 ? 'text-warning' : 'text-danger'}`}>{avgCoverage}%</span>
-            {' '}· meta: 90%
+            Cobertura média:{' '}
+            <span
+              className={`font-bold ${avgCoverage >= 80 ? 'text-success' : avgCoverage >= 65 ? 'text-warning' : 'text-danger'}`}
+            >
+              {avgCoverage}%
+            </span>{' '}
+            · meta: 90%
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-xs text-warning bg-warning/10 px-2 py-1 rounded-lg border border-warning/20">
@@ -195,15 +204,51 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
                     <stop offset="95%" stopColor="var(--color-primary, #3b82f6)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border, #e5e7eb)" vertical={false} />
-                <XAxis dataKey="week" tick={{ fontSize: 9, fill: 'var(--color-muted-foreground, #6b7280)' }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 9, fill: 'var(--color-muted-foreground, #6b7280)' }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                <Tooltip
-                  formatter={(v: number, name: string) => [`${v}%`, name === 'coverage' ? 'Cobertura' : 'Meta']}
-                  contentStyle={{ background: 'var(--color-card, #fff)', border: '1px solid var(--color-border, #e5e7eb)', borderRadius: 8, fontSize: 11 }}
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--color-border, #e5e7eb)"
+                  vertical={false}
                 />
-                <Area type="monotone" dataKey="target" stroke="var(--color-muted-foreground, #9ca3af)" strokeDasharray="4 2" strokeWidth={1} fill="none" />
-                <Area type="monotone" dataKey="coverage" stroke="var(--color-primary, #3b82f6)" strokeWidth={2} fill="url(#covGrad)" />
+                <XAxis
+                  dataKey="week"
+                  tick={{ fontSize: 9, fill: 'var(--color-muted-foreground, #6b7280)' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  tick={{ fontSize: 9, fill: 'var(--color-muted-foreground, #6b7280)' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip
+                  formatter={(v: number, name: string) => [
+                    `${v}%`,
+                    name === 'coverage' ? 'Cobertura' : 'Meta',
+                  ]}
+                  contentStyle={{
+                    background: 'var(--color-card, #fff)',
+                    border: '1px solid var(--color-border, #e5e7eb)',
+                    borderRadius: 8,
+                    fontSize: 11,
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="target"
+                  stroke="var(--color-muted-foreground, #9ca3af)"
+                  strokeDasharray="4 2"
+                  strokeWidth={1}
+                  fill="none"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="coverage"
+                  stroke="var(--color-primary, #3b82f6)"
+                  strokeWidth={2}
+                  fill="url(#covGrad)"
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -211,15 +256,22 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
           {/* Gap list */}
           {gaps.length > 0 ? (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Maiores Lacunas</p>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Maiores Lacunas
+              </p>
               {gaps.map((g, i) => (
-                <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-muted/40 hover:bg-muted/70 transition-colors">
+                <div
+                  key={i}
+                  className="flex items-center gap-3 p-2 rounded-lg bg-muted/40 hover:bg-muted/70 transition-colors"
+                >
                   <div className="w-6 h-6 rounded-md bg-danger/10 flex items-center justify-center flex-shrink-0">
                     <AlertTriangle size={11} className="text-danger" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-semibold text-foreground truncate">{g.chain}</span>
+                      <span className="text-xs font-semibold text-foreground truncate">
+                        {g.chain}
+                      </span>
                       <span className="text-xs text-muted-foreground">·</span>
                       <span className="text-xs text-muted-foreground truncate">{g.category}</span>
                     </div>
@@ -235,7 +287,9 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
                       </span>
                     </div>
                   </div>
-                  <span className="text-xs font-bold text-danger tabular-nums flex-shrink-0">-{g.gapPct}%</span>
+                  <span className="text-xs font-bold text-danger tabular-nums flex-shrink-0">
+                    -{g.gapPct}%
+                  </span>
                 </div>
               ))}
             </div>

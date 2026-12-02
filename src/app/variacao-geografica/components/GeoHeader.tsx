@@ -22,11 +22,7 @@ export default function GeoHeader({ onRefresh }: GeoHeaderProps) {
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <button
-          onClick={onRefresh}
-          className="btn-ghost"
-          title="Atualizar dados"
-        >
+        <button onClick={onRefresh} className="btn-ghost" title="Atualizar dados">
           <RefreshCw size={15} />
           <span className="hidden sm:inline">Atualizar</span>
         </button>

@@ -1,9 +1,30 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { RefreshCw, Download, Calendar, ChevronDown, FileText, Table2, FileDown } from 'lucide-react';
-import { exportPriceDataset, exportDashboardCSV, exportDashboardPDF, type InflationTrendRow, type TopMoverExportRow, type LiveProductRow, type LiveChainIndexRow } from '@/lib/exportData';
-import { fetchDashboardKPIs, fetchInflationMetrics, fetchTopMovers, fetchChainPriceIndex } from '@/lib/services/dbService';
+import {
+  RefreshCw,
+  Download,
+  Calendar,
+  ChevronDown,
+  FileText,
+  Table2,
+  FileDown,
+} from 'lucide-react';
+import {
+  exportPriceDataset,
+  exportDashboardCSV,
+  exportDashboardPDF,
+  type InflationTrendRow,
+  type TopMoverExportRow,
+  type LiveProductRow,
+  type LiveChainIndexRow,
+} from '@/lib/exportData';
+import {
+  fetchDashboardKPIs,
+  fetchInflationMetrics,
+  fetchTopMovers,
+  fetchChainPriceIndex,
+} from '@/lib/services/dbService';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface DashboardHeaderProps {
@@ -12,7 +33,11 @@ interface DashboardHeaderProps {
   onManualRefresh?: () => void | Promise<void>;
 }
 
-export default function DashboardHeader({ subtitle, onScanComplete, onManualRefresh }: DashboardHeaderProps) {
+export default function DashboardHeader({
+  subtitle,
+  onScanComplete,
+  onManualRefresh,
+}: DashboardHeaderProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -90,53 +115,82 @@ export default function DashboardHeader({ subtitle, onScanComplete, onManualRefr
     ]);
 
     const kpis = kpisRaw ?? {
-      avgPrice: 0, weeklyInflation: null, weeklyInflationDelta: null, weeklySamples: 0,
-      weeklySpanDays: null, weeklyPartial: false,
-      monthlyInflation: null, monthlyInflationDelta: null, monthlySamples: 0,
-      monthlySpanDays: null, monthlyPartial: false,
-      annualInflation: null, annualInflationDelta: null, annualSamples: 0,
-      annualSpanDays: null, annualPartial: false, annualInsufficient: false,
-      kpiComputedAt: null, kpiIsStale: false,
+      avgPrice: 0,
+      weeklyInflation: null,
+      weeklyInflationDelta: null,
+      weeklySamples: 0,
+      weeklySpanDays: null,
+      weeklyPartial: false,
+      monthlyInflation: null,
+      monthlyInflationDelta: null,
+      monthlySamples: 0,
+      monthlySpanDays: null,
+      monthlyPartial: false,
+      annualInflation: null,
+      annualInflationDelta: null,
+      annualSamples: 0,
+      annualSpanDays: null,
+      annualPartial: false,
+      annualInsufficient: false,
+      kpiComputedAt: null,
+      kpiIsStale: false,
       newestObservation: null,
-      totalProducts: 0, newProductsThisWeek: 0,
-      activeChains: 0, totalChains: 0, failedChain: null,
+      totalProducts: 0,
+      newProductsThisWeek: 0,
+      activeChains: 0,
+      totalChains: 0,
+      failedChain: null,
     };
 
-    const inflationTrends: InflationTrendRow[] = (metricsRaw ?? []).map((m: { week_label?: string; week_date: string; inflacao: number; ipca: number | null }) => ({
-      week: m.week_label ?? m.week_date,
-      PrecoBR: Number(m.inflacao),
-      IPCA: m.ipca === null || m.ipca === undefined ? null : Number(m.ipca),
-    }));
+    const inflationTrends: InflationTrendRow[] = (metricsRaw ?? []).map(
+      (m: { week_label?: string; week_date: string; inflacao: number; ipca: number | null }) => ({
+        week: m.week_label ?? m.week_date,
+        PrecoBR: Number(m.inflacao),
+        IPCA: m.ipca === null || m.ipca === undefined ? null : Number(m.ipca),
+      })
+    );
 
     const rawMovers = topMoversRaw ?? [];
-    const topMoversData: TopMoverExportRow[] = rawMovers.map((p: {
-      name: string; brand?: string | null; category?: string | null; ean?: string | null;
-      avg_price?: number | null;
-      min_price?: number | null;
-      max_price?: number | null;
-      weekly_change?: number | null;
-      monthly_change?: number | null;
-      yearly_change?: number | null;
-      price_spread?: number | null;
-      cheapest_chain?: string | null;
-      most_expensive_chain?: string | null;
-      product_status?: string | null;
-    }) => ({
-      name: p.name,
-      brand: p.brand ?? '',
-      category: p.category ?? '',
-      ean: p.ean ?? '',
-      avgPrice: p.avg_price ?? 0,
-      minPrice: p.min_price ?? 0,
-      maxPrice: p.max_price ?? 0,
-      weeklyChange: p.weekly_change ?? 0,
-      monthlyChange: p.monthly_change ?? 0,
-      yearlyChange: p.yearly_change ?? 0,
-      priceSpread: p.price_spread ?? 0,
-      cheapestChain: p.cheapest_chain ?? '-',
-      mostExpensiveChain: p.most_expensive_chain ?? '-',
-      status: p.product_status === 'flagged' ? 'Alerta' : p.product_status === 'new' ? 'Novo' : p.product_status === 'archived' ? 'Arquivado' : 'Monitorado',
-    }));
+    const topMoversData: TopMoverExportRow[] = rawMovers.map(
+      (p: {
+        name: string;
+        brand?: string | null;
+        category?: string | null;
+        ean?: string | null;
+        avg_price?: number | null;
+        min_price?: number | null;
+        max_price?: number | null;
+        weekly_change?: number | null;
+        monthly_change?: number | null;
+        yearly_change?: number | null;
+        price_spread?: number | null;
+        cheapest_chain?: string | null;
+        most_expensive_chain?: string | null;
+        product_status?: string | null;
+      }) => ({
+        name: p.name,
+        brand: p.brand ?? '',
+        category: p.category ?? '',
+        ean: p.ean ?? '',
+        avgPrice: p.avg_price ?? 0,
+        minPrice: p.min_price ?? 0,
+        maxPrice: p.max_price ?? 0,
+        weeklyChange: p.weekly_change ?? 0,
+        monthlyChange: p.monthly_change ?? 0,
+        yearlyChange: p.yearly_change ?? 0,
+        priceSpread: p.price_spread ?? 0,
+        cheapestChain: p.cheapest_chain ?? '-',
+        mostExpensiveChain: p.most_expensive_chain ?? '-',
+        status:
+          p.product_status === 'flagged'
+            ? 'Alerta'
+            : p.product_status === 'new'
+              ? 'Novo'
+              : p.product_status === 'archived'
+                ? 'Arquivado'
+                : 'Monitorado',
+      })
+    );
 
     return { kpis, inflationTrends, topMoversData };
   }
@@ -189,7 +243,12 @@ export default function DashboardHeader({ subtitle, onScanComplete, onManualRefr
               className="btn-secondary flex items-center gap-1.5"
               title="Exportar KPIs, tendências e maiores variações em CSV"
             >
-              <FileText size={14} className={exportingFormat === 'csv' ? 'animate-bounce text-green-600' : 'text-green-600'} />
+              <FileText
+                size={14}
+                className={
+                  exportingFormat === 'csv' ? 'animate-bounce text-green-600' : 'text-green-600'
+                }
+              />
               <span className="hidden sm:inline text-xs font-semibold">
                 {exportingFormat === 'csv' ? 'Gerando...' : 'CSV'}
               </span>
@@ -202,7 +261,12 @@ export default function DashboardHeader({ subtitle, onScanComplete, onManualRefr
               className="btn-secondary flex items-center gap-1.5"
               title="Exportar relatório completo do painel em PDF"
             >
-              <FileDown size={14} className={exportingFormat === 'pdf' ? 'animate-bounce text-red-600' : 'text-red-600'} />
+              <FileDown
+                size={14}
+                className={
+                  exportingFormat === 'pdf' ? 'animate-bounce text-red-600' : 'text-red-600'
+                }
+              />
               <span className="hidden sm:inline text-xs font-semibold">
                 {exportingFormat === 'pdf' ? 'Gerando...' : 'PDF'}
               </span>
@@ -211,20 +275,27 @@ export default function DashboardHeader({ subtitle, onScanComplete, onManualRefr
             {/* Full dataset export dropdown */}
             <div className="relative" ref={menuRef}>
               <button
-                onClick={() => setShowExportMenu(prev => !prev)}
+                onClick={() => setShowExportMenu((prev) => !prev)}
                 disabled={isBusy}
                 className="btn-secondary flex items-center gap-1"
                 title="Exportar dataset completo de preços"
               >
                 <Download size={14} className={isExporting ? 'animate-bounce' : ''} />
-                <span className="hidden sm:inline">{isExporting ? 'Exportando...' : 'Dataset'}</span>
-                <ChevronDown size={12} className={`hidden sm:inline transition-transform duration-150 ${showExportMenu ? 'rotate-180' : ''}`} />
+                <span className="hidden sm:inline">
+                  {isExporting ? 'Exportando...' : 'Dataset'}
+                </span>
+                <ChevronDown
+                  size={12}
+                  className={`hidden sm:inline transition-transform duration-150 ${showExportMenu ? 'rotate-180' : ''}`}
+                />
               </button>
 
               {showExportMenu && (
                 <div className="absolute right-0 top-full mt-1.5 w-56 bg-card border border-border rounded-xl shadow-lg z-50 overflow-hidden">
                   <div className="px-3 py-2 border-b border-border">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Dataset completo de preços</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      Dataset completo de preços
+                    </p>
                   </div>
                   <button
                     onClick={() => handleExport('csv')}
@@ -243,7 +314,9 @@ export default function DashboardHeader({ subtitle, onScanComplete, onManualRefr
                     <Table2 size={15} className="text-blue-600 flex-shrink-0" />
                     <div>
                       <p className="font-medium">Excel (.xls)</p>
-                      <p className="text-xs text-muted-foreground">Abre direto no Microsoft Excel</p>
+                      <p className="text-xs text-muted-foreground">
+                        Abre direto no Microsoft Excel
+                      </p>
                     </div>
                   </button>
                   <div className="px-4 py-2 border-t border-border bg-muted/40">
@@ -279,13 +352,8 @@ export default function DashboardHeader({ subtitle, onScanComplete, onManualRefr
               : 'Apenas o Master Admin pode iniciar varreduras manuais'
           }
         >
-          <RefreshCw
-            size={14}
-            className={isRefreshing ? 'animate-spin' : ''}
-          />
-          <span className="hidden sm:inline">
-            {isRefreshing ? 'Varrendo...' : 'Varrer Agora'}
-          </span>
+          <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+          <span className="hidden sm:inline">{isRefreshing ? 'Varrendo...' : 'Varrer Agora'}</span>
         </button>
       </div>
     </div>

@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const supabase = await createClient();
@@ -26,19 +23,22 @@ export async function GET(
       .order('scanned_at', { ascending: false })
       .limit(50);
 
-    return NextResponse.json({
-      data: {
-        ...product,
-        chain_prices: pricesError ? [] : (prices ?? []),
+    return NextResponse.json(
+      {
+        data: {
+          ...product,
+          chain_prices: pricesError ? [] : (prices ?? []),
+        },
       },
-    }, {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-      },
-    });
+      {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (e: unknown) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

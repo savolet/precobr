@@ -4,7 +4,21 @@ import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import AppLayout from '@/components/AppLayout';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, SlidersHorizontal, X, ChevronRight, TrendingUp, TrendingDown, Minus, Package, ArrowUpDown, Globe, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import {
+  Search,
+  SlidersHorizontal,
+  X,
+  ChevronRight,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Package,
+  ArrowUpDown,
+  Globe,
+  CheckCircle,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 interface Product {
@@ -59,12 +73,14 @@ function WeeklyBadge({ pct }: { pct: number | null }) {
   if (pct < -0.1)
     return (
       <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success bg-success/10 px-1.5 py-0.5 rounded-full">
-        <TrendingDown size={10} />{pct.toFixed(1)}%
+        <TrendingDown size={10} />
+        {pct.toFixed(1)}%
       </span>
     );
   return (
     <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
-      <Minus size={10} />0%
+      <Minus size={10} />
+      0%
     </span>
   );
 }
@@ -95,7 +111,10 @@ async function searchExternalChains(term: string): Promise<ExternalSearchResult[
   try {
     const url = `https://mercado.carrefour.com.br/api/catalog_system/pub/products/search?ft=${encodeURIComponent(term)}&_from=0&_to=9`;
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PrecoBR/1.0)', Accept: 'application/json' },
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; PrecoBR/1.0)',
+        Accept: 'application/json',
+      },
       signal: AbortSignal.timeout(10000),
     });
     if (res.ok) {
@@ -209,10 +228,16 @@ function BuscaContent() {
     const supabase = createClient();
     Promise.all([
       supabase.from('products').select('category').not('category', 'is', null),
-      supabase.from('supermarket_chains').select('id, name, short_name').eq('enabled', true).order('name', { ascending: true }),
+      supabase
+        .from('supermarket_chains')
+        .select('id, name, short_name')
+        .eq('enabled', true)
+        .order('name', { ascending: true }),
     ]).then(([catRes, chainRes]) => {
       if (catRes.data && catRes.data.length > 0) {
-        const unique = Array.from(new Set(catRes.data.map((r) => r.category).filter(Boolean))) as string[];
+        const unique = Array.from(
+          new Set(catRes.data.map((r) => r.category).filter(Boolean))
+        ) as string[];
         if (unique.length > 0) setCategories(unique.sort());
       }
       if (chainRes.data && chainRes.data.length > 0) {
@@ -337,13 +362,16 @@ function BuscaContent() {
         {/* Page header */}
         <div className="mb-6">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
-            <Link href="/" className="hover:text-primary transition-colors">Painel</Link>
+            <Link href="/" className="hover:text-primary transition-colors">
+              Painel
+            </Link>
             <ChevronRight size={12} />
             <span className="text-foreground font-medium">Busca de Produtos</span>
           </div>
           <h1 className="page-title">Busca de Produtos</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Encontre produtos por nome, EAN, categoria, rede ou faixa de preço e acesse o detalhe completo de preços.
+            Encontre produtos por nome, EAN, categoria, rede ou faixa de preço e acesse o detalhe
+            completo de preços.
           </p>
         </div>
 
@@ -351,7 +379,10 @@ function BuscaContent() {
         <form onSubmit={handleSubmit} className="mb-4">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+              />
               <input
                 type="text"
                 value={query}
@@ -374,7 +405,8 @@ function BuscaContent() {
               onClick={() => setShowFilters((v) => !v)}
               className={`flex items-center gap-1.5 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all ${
                 showFilters || hasActiveFilters
-                  ? 'bg-primary/10 border-primary/30 text-primary' :'border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted'
+                  ? 'bg-primary/10 border-primary/30 text-primary'
+                  : 'border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
             >
               <SlidersHorizontal size={15} />
@@ -392,7 +424,9 @@ function BuscaContent() {
           {showFilters && (
             <div className="mt-3 p-4 rounded-xl border border-border bg-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">EAN / Código de barras</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  EAN / Código de barras
+                </label>
                 <input
                   type="text"
                   value={ean}
@@ -402,7 +436,9 @@ function BuscaContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">Categoria</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  Categoria
+                </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -410,12 +446,16 @@ function BuscaContent() {
                 >
                   <option value="">Todas as categorias</option>
                   {categories.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">Rede / Supermercado</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  Rede / Supermercado
+                </label>
                 <select
                   value={chain}
                   onChange={(e) => setChain(e.target.value)}
@@ -423,12 +463,16 @@ function BuscaContent() {
                 >
                   <option value="">Todas as redes</option>
                   {chains.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">Preço mínimo (R$)</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  Preço mínimo (R$)
+                </label>
                 <input
                   type="number"
                   min="0"
@@ -440,7 +484,9 @@ function BuscaContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">Preço máximo (R$)</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  Preço máximo (R$)
+                </label>
                 <input
                   type="number"
                   min="0"
@@ -480,8 +526,12 @@ function BuscaContent() {
         {!loading && searched && results.length === 0 && (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <Package size={40} className="text-muted-foreground mb-3 opacity-40" />
-            <p className="text-foreground font-medium">Nenhum produto encontrado no banco de dados</p>
-            <p className="text-sm text-muted-foreground mt-1">Tente ajustar os termos de busca ou filtros.</p>
+            <p className="text-foreground font-medium">
+              Nenhum produto encontrado no banco de dados
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Tente ajustar os termos de busca ou filtros.
+            </p>
 
             {/* External search status */}
             {externalSearching && (
@@ -496,7 +546,8 @@ function BuscaContent() {
                 <div className="flex items-center gap-2 mb-3">
                   <Globe size={16} className="text-primary" />
                   <span className="text-sm font-semibold text-foreground">
-                    {externalFound.length} produto{externalFound.length !== 1 ? 's' : ''} encontrado{externalFound.length !== 1 ? 's' : ''} em redes externas
+                    {externalFound.length} produto{externalFound.length !== 1 ? 's' : ''} encontrado
+                    {externalFound.length !== 1 ? 's' : ''} em redes externas
                   </span>
                 </div>
                 <div className="space-y-2 mb-4">
@@ -505,9 +556,13 @@ function BuscaContent() {
                       <div>
                         <span className="font-medium text-foreground">{p.name}</span>
                         {p.brand && <span className="text-muted-foreground ml-1">· {p.brand}</span>}
-                        <span className="text-xs text-muted-foreground ml-2">via {p.chainName}</span>
+                        <span className="text-xs text-muted-foreground ml-2">
+                          via {p.chainName}
+                        </span>
                       </div>
-                      <span className="font-semibold tabular-nums text-foreground">{formatPrice(p.price)}</span>
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {formatPrice(p.price)}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -520,9 +575,15 @@ function BuscaContent() {
                   className="btn-primary text-sm flex items-center gap-2"
                 >
                   {externalAdding ? (
-                    <><Loader2 size={14} className="animate-spin" />Adicionando ao banco…</>
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Adicionando ao banco…
+                    </>
                   ) : (
-                    <><CheckCircle size={14} />Adicionar ao banco de dados</>
+                    <>
+                      <CheckCircle size={14} />
+                      Adicionar ao banco de dados
+                    </>
                   )}
                 </button>
               </div>
@@ -542,11 +603,15 @@ function BuscaContent() {
               </div>
             )}
 
-            {!externalSearching && externalFound.length === 0 && !externalAdded && !externalError && query.trim() && (
-              <div className="mt-4 text-xs text-muted-foreground">
-                Busca externa concluída — produto não encontrado nas redes disponíveis.
-              </div>
-            )}
+            {!externalSearching &&
+              externalFound.length === 0 &&
+              !externalAdded &&
+              !externalError &&
+              query.trim() && (
+                <div className="mt-4 text-xs text-muted-foreground">
+                  Busca externa concluída — produto não encontrado nas redes disponíveis.
+                </div>
+              )}
           </div>
         )}
 
@@ -554,7 +619,9 @@ function BuscaContent() {
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <Search size={40} className="text-muted-foreground mb-3 opacity-30" />
             <p className="text-foreground font-medium">Digite um termo para buscar</p>
-            <p className="text-sm text-muted-foreground mt-1">Pesquise por nome, EAN, categoria, rede ou faixa de preço.</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Pesquise por nome, EAN, categoria, rede ou faixa de preço.
+            </p>
           </div>
         )}
 
@@ -562,7 +629,8 @@ function BuscaContent() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs text-muted-foreground">
-                {results.length} produto{results.length !== 1 ? 's' : ''} encontrado{results.length !== 1 ? 's' : ''}
+                {results.length} produto{results.length !== 1 ? 's' : ''} encontrado
+                {results.length !== 1 ? 's' : ''}
               </p>
               {/* Sort control */}
               <div className="flex items-center gap-2">
@@ -574,7 +642,9 @@ function BuscaContent() {
                   className="text-xs px-2 py-1.5 rounded-lg border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                 >
                   {SORT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -583,11 +653,21 @@ function BuscaContent() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Produto</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Categoria</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">EAN</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Preço médio</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden sm:table-cell">Semana</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      Produto
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">
+                      Categoria
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">
+                      EAN
+                    </th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      Preço médio
+                    </th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden sm:table-cell">
+                      Semana
+                    </th>
                     <th className="px-4 py-3 w-10" />
                   </tr>
                 </thead>
@@ -596,21 +676,30 @@ function BuscaContent() {
                     <tr key={p.id} className="hover:bg-muted/30 transition-colors group">
                       <td className="px-4 py-3">
                         <div className="font-medium text-foreground leading-tight">{p.name}</div>
-                        {p.brand && <div className="text-xs text-muted-foreground mt-0.5">{p.brand}</div>}
+                        {p.brand && (
+                          <div className="text-xs text-muted-foreground mt-0.5">{p.brand}</div>
+                        )}
                         {p.product_status === 'new' && (
-                          <span className="inline-block text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full mt-0.5">Novo</span>
+                          <span className="inline-block text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full mt-0.5">
+                            Novo
+                          </span>
                         )}
                       </td>
                       <td className="px-4 py-3 hidden md:table-cell">
                         <span className="text-xs text-muted-foreground">
-                          {p.category ?? '—'}{p.subcategory ? ` · ${p.subcategory}` : ''}
+                          {p.category ?? '—'}
+                          {p.subcategory ? ` · ${p.subcategory}` : ''}
                         </span>
                       </td>
                       <td className="px-4 py-3 hidden lg:table-cell">
-                        <span className="font-mono text-xs text-muted-foreground tabular-nums">{p.ean ?? '—'}</span>
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                          {p.ean ?? '—'}
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <span className="font-semibold tabular-nums text-foreground">{formatPrice(p.avg_price)}</span>
+                        <span className="font-semibold tabular-nums text-foreground">
+                          {formatPrice(p.avg_price)}
+                        </span>
                         {p.min_price != null && p.max_price != null && (
                           <div className="text-xs text-muted-foreground tabular-nums">
                             {formatPrice(p.min_price)} – {formatPrice(p.max_price)}

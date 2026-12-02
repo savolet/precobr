@@ -98,8 +98,11 @@ function timeAgo(dateStr: string | null | undefined): string {
 function fmtDateTime(dateStr: string | null | undefined): string {
   if (!dateStr) return '—';
   return new Date(dateStr).toLocaleString('pt-BR', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -149,10 +152,20 @@ function ChainStatusDot({ status }: { status: string | null | undefined }) {
     return <span className="w-2 h-2 rounded-full bg-warning flex-shrink-0" title="Parcial" />;
   if (status === 'error' || status === 'failed')
     return <span className="w-2 h-2 rounded-full bg-danger flex-shrink-0" title="Falhou" />;
-  return <span className="w-2 h-2 rounded-full bg-muted-foreground/30 flex-shrink-0" title="Sem dados" />;
+  return (
+    <span className="w-2 h-2 rounded-full bg-muted-foreground/30 flex-shrink-0" title="Sem dados" />
+  );
 }
 
-function ProgressBar({ value, max, colorClass = 'bg-primary' }: { value: number; max: number; colorClass?: string }) {
+function ProgressBar({
+  value,
+  max,
+  colorClass = 'bg-primary',
+}: {
+  value: number;
+  max: number;
+  colorClass?: string;
+}) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
@@ -171,13 +184,19 @@ export default function MasterScanDashboardPage() {
   const [scanProgress, setScanProgress] = useState<ScanProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [triggering, setTriggering] = useState(false);
-  const [triggerResult, setTriggerResult] = useState<{ ok: boolean; message: string; chunks?: QueueItem[] } | null>(null);
+  const [triggerResult, setTriggerResult] = useState<{
+    ok: boolean;
+    message: string;
+    chunks?: QueueItem[];
+  } | null>(null);
   const [lastSummary, setLastSummary] = useState<GlobalScanSummary | null>(null);
   const [stopping, setStopping] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
   const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
-  const [historyFilter, setHistoryFilter] = useState<'all' | 'success' | 'partial' | 'failed'>('all');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'success' | 'partial' | 'failed'>(
+    'all'
+  );
   const autoRefreshRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [tick, setTick] = useState(0);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -191,11 +210,15 @@ export default function MasterScanDashboardPage() {
     const [{ data: chainsData }, { data: runsData }, { data: progressData }] = await Promise.all([
       supabase
         .from('supermarket_chains')
-        .select('id, name, short_name, scan_status, last_scan_at:last_scan, coverage_rate, enabled, stores, region')
+        .select(
+          'id, name, short_name, scan_status, last_scan_at:last_scan, coverage_rate, enabled, stores, region'
+        )
         .order('stores', { ascending: false }),
       supabase
         .from('scan_runs')
-        .select('id, run_date, run_time, chains_scanned, products_found, new_products, price_changes, avg_inflation, run_status, created_at')
+        .select(
+          'id, run_date, run_time, chains_scanned, products_found, new_products, price_changes, avg_inflation, run_status, created_at'
+        )
         .order('created_at', { ascending: false })
         .limit(30),
       supabase
@@ -213,12 +236,16 @@ export default function MasterScanDashboardPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   // Tick for live elapsed timers
   useEffect(() => {
     tickRef.current = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => { if (tickRef.current) clearInterval(tickRef.current); };
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+    };
   }, []);
 
   // Auto-refresh
@@ -228,7 +255,9 @@ export default function MasterScanDashboardPage() {
     } else {
       if (autoRefreshRef.current) clearInterval(autoRefreshRef.current);
     }
-    return () => { if (autoRefreshRef.current) clearInterval(autoRefreshRef.current); };
+    return () => {
+      if (autoRefreshRef.current) clearInterval(autoRefreshRef.current);
+    };
   }, [autoRefresh, loadData]);
 
   // Realtime subscription
@@ -236,10 +265,16 @@ export default function MasterScanDashboardPage() {
     const supabase = createClient();
     const channel = supabase
       .channel(`master-scan-dashboard-${Math.random().toString(36).slice(2, 8)}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'scan_runs' }, () => loadData())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'scan_progress' }, () => loadData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'scan_runs' }, () =>
+        loadData()
+      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'scan_progress' }, () =>
+        loadData()
+      )
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [loadData]);
 
   async function triggerGlobalScan() {
@@ -247,7 +282,9 @@ export default function MasterScanDashboardPage() {
     setTriggerResult(null);
     try {
       const supabase = createClient();
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (!token) {
         setTriggerResult({ ok: false, message: 'Sessão expirada. Faça login novamente.' });
@@ -260,12 +297,20 @@ export default function MasterScanDashboardPage() {
       const json = await res.json();
       setTriggerResult({
         ok: res.ok,
-        message: json.message ?? (res.ok ? 'Varredura iniciada com sucesso.' : json.error ?? 'Erro ao iniciar varredura.'),
+        message:
+          json.message ??
+          (res.ok
+            ? 'Varredura iniciada com sucesso.'
+            : (json.error ?? 'Erro ao iniciar varredura.')),
       });
       if (res.ok) {
         await loadData();
         // Execute the 10 chunks in sequence from the browser, awaiting each real response
-        const summary = await runGlobalScan({ onProgress: () => { void loadData(); } });
+        const summary = await runGlobalScan({
+          onProgress: () => {
+            void loadData();
+          },
+        });
         setLastSummary(summary);
         setTriggerResult({
           ok: summary.ok,
@@ -273,7 +318,7 @@ export default function MasterScanDashboardPage() {
             ? `Varredura global concluída: ${summary.completedChunks}/${summary.totalChunks} lotes, ${summary.pricesUpdated} preços gravados.`
             : summary.cancelled
               ? `Varredura interrompida após ${summary.completedChunks}/${summary.totalChunks} lotes.`
-              : summary.errorMessage ?? 'Falha na varredura global.',
+              : (summary.errorMessage ?? 'Falha na varredura global.'),
         });
         await loadData();
       }
@@ -285,12 +330,15 @@ export default function MasterScanDashboardPage() {
   }
 
   async function stopAllScans() {
-    if (!window.confirm('Interromper todas as varreduras em andamento e limpar as travadas?')) return;
+    if (!window.confirm('Interromper todas as varreduras em andamento e limpar as travadas?'))
+      return;
     setStopping(true);
     setTriggerResult(null);
     try {
       const supabase = createClient();
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (!token) {
         setTriggerResult({ ok: false, message: 'Sessão expirada. Faça login novamente.' });
@@ -315,21 +363,41 @@ export default function MasterScanDashboardPage() {
 
   // ── Derived metrics ────────────────────────────────────────
   const enabledChains = chains.filter((c) => c.enabled !== false);
-  const successChains = enabledChains.filter((c) => c.scan_status === 'success' || c.scan_status === 'completed');
-  const warningChains = enabledChains.filter((c) => c.scan_status === 'warning' || c.scan_status === 'partial');
-  const errorChains = enabledChains.filter((c) => c.scan_status === 'error' || c.scan_status === 'failed');
-  const unknownChains = enabledChains.filter((c) => !c.scan_status || (c.scan_status !== 'success' && c.scan_status !== 'completed' && c.scan_status !== 'warning' && c.scan_status !== 'partial' && c.scan_status !== 'error' && c.scan_status !== 'failed'));
+  const successChains = enabledChains.filter(
+    (c) => c.scan_status === 'success' || c.scan_status === 'completed'
+  );
+  const warningChains = enabledChains.filter(
+    (c) => c.scan_status === 'warning' || c.scan_status === 'partial'
+  );
+  const errorChains = enabledChains.filter(
+    (c) => c.scan_status === 'error' || c.scan_status === 'failed'
+  );
+  const unknownChains = enabledChains.filter(
+    (c) =>
+      !c.scan_status ||
+      (c.scan_status !== 'success' &&
+        c.scan_status !== 'completed' &&
+        c.scan_status !== 'warning' &&
+        c.scan_status !== 'partial' &&
+        c.scan_status !== 'error' &&
+        c.scan_status !== 'failed')
+  );
 
-  const avgCoverage = enabledChains.length > 0
-    ? Math.round(enabledChains.reduce((sum, c) => sum + (c.coverage_rate ?? 0), 0) / enabledChains.length)
-    : 0;
+  const avgCoverage =
+    enabledChains.length > 0
+      ? Math.round(
+          enabledChains.reduce((sum, c) => sum + (c.coverage_rate ?? 0), 0) / enabledChains.length
+        )
+      : 0;
 
   const latestRun = scanRuns[0] ?? null;
 
   const filteredRuns = scanRuns.filter((r) => {
     if (historyFilter === 'all') return true;
-    if (historyFilter === 'success') return r.run_status === 'completed' || r.run_status === 'success';
-    if (historyFilter === 'partial') return r.run_status === 'partial' || r.run_status === 'warning';
+    if (historyFilter === 'success')
+      return r.run_status === 'completed' || r.run_status === 'success';
+    if (historyFilter === 'partial')
+      return r.run_status === 'partial' || r.run_status === 'warning';
     if (historyFilter === 'failed') return r.run_status === 'error' || r.run_status === 'failed';
     return true;
   });
@@ -344,7 +412,6 @@ export default function MasterScanDashboardPage() {
     <AppLayout>
       <RoleGuard minRole="master_admin">
         <div className="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-xl mx-auto space-y-6">
-
           {/* ── Header ── */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -352,7 +419,9 @@ export default function MasterScanDashboardPage() {
                 <Shield size={20} className="text-primary" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Painel Master — Varredura Global</h1>
+                <h1 className="text-xl font-bold text-foreground">
+                  Painel Master — Varredura Global
+                </h1>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Disparo manual · fila de execução · histórico por rede
                 </p>
@@ -368,7 +437,8 @@ export default function MasterScanDashboardPage() {
                 onClick={() => setAutoRefresh((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   autoRefresh
-                    ? 'bg-success/10 text-success border-success/20 hover:bg-success/20' :'bg-muted text-muted-foreground border-border hover:bg-muted/80'
+                    ? 'bg-success/10 text-success border-success/20 hover:bg-success/20'
+                    : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
                 }`}
               >
                 {autoRefresh ? <Wifi size={13} /> : <WifiOff size={13} />}
@@ -392,8 +462,12 @@ export default function MasterScanDashboardPage() {
                 <Activity size={14} className="text-muted-foreground" />
                 <span className="text-xs text-muted-foreground font-medium">Redes Ativas</span>
               </div>
-              <p className="text-2xl font-bold text-foreground tabular-nums">{enabledChains.length}</p>
-              <p className="text-xs text-muted-foreground mt-1">{successChains.length} com sucesso</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums">
+                {enabledChains.length}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {successChains.length} com sucesso
+              </p>
             </div>
             <div className="bg-card border border-border rounded-xl p-4">
               <div className="flex items-center gap-2 mb-2">
@@ -401,7 +475,10 @@ export default function MasterScanDashboardPage() {
                 <span className="text-xs text-muted-foreground font-medium">Taxa de Sucesso</span>
               </div>
               <p className="text-2xl font-bold text-foreground tabular-nums">
-                {enabledChains.length > 0 ? Math.round((successChains.length / enabledChains.length) * 100) : 0}%
+                {enabledChains.length > 0
+                  ? Math.round((successChains.length / enabledChains.length) * 100)
+                  : 0}
+                %
               </p>
               <p className="text-xs text-muted-foreground mt-1">{errorChains.length} com falha</p>
             </div>
@@ -427,7 +504,6 @@ export default function MasterScanDashboardPage() {
 
           {/* ── Global Trigger + Queue Status ── */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
             {/* Trigger Panel */}
             <div className="bg-card border border-border rounded-xl p-5">
               <div className="flex items-center gap-2 mb-4">
@@ -435,8 +511,8 @@ export default function MasterScanDashboardPage() {
                 <h2 className="text-sm font-bold text-foreground">Disparar Varredura Global</h2>
               </div>
               <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
-                Inicia uma varredura completa em todas as redes ativas. O processo é dividido em 10 lotes
-                executados a cada 5 minutos. Exclusivo para <strong>master_admin</strong>.
+                Inicia uma varredura completa em todas as redes ativas. O processo é dividido em 10
+                lotes executados a cada 5 minutos. Exclusivo para <strong>master_admin</strong>.
               </p>
 
               <div className="flex items-center gap-3 mb-4 p-3 rounded-lg bg-muted/50 border border-border">
@@ -462,11 +538,17 @@ export default function MasterScanDashboardPage() {
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {triggering ? (
-                  <><RefreshCw size={15} className="animate-spin" /> Iniciando…</>
+                  <>
+                    <RefreshCw size={15} className="animate-spin" /> Iniciando…
+                  </>
                 ) : isGlobalRunning ? (
-                  <><Activity size={15} className="animate-pulse" /> Varredura em andamento…</>
+                  <>
+                    <Activity size={15} className="animate-pulse" /> Varredura em andamento…
+                  </>
                 ) : (
-                  <><Play size={15} /> Iniciar Varredura Global</>
+                  <>
+                    <Play size={15} /> Iniciar Varredura Global
+                  </>
                 )}
               </button>
 
@@ -477,20 +559,32 @@ export default function MasterScanDashboardPage() {
                   className="w-full mt-3 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-danger/10 text-danger border border-danger/20 text-sm font-semibold hover:bg-danger/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {stopping ? (
-                    <><RefreshCw size={15} className="animate-spin" /> Interrompendo…</>
+                    <>
+                      <RefreshCw size={15} className="animate-spin" /> Interrompendo…
+                    </>
                   ) : (
-                    <><XCircle size={15} /> Parar varreduras{runningRunsCount > 0 ? ` (${runningRunsCount} em execução)` : ''}</>
+                    <>
+                      <XCircle size={15} /> Parar varreduras
+                      {runningRunsCount > 0 ? ` (${runningRunsCount} em execução)` : ''}
+                    </>
                   )}
                 </button>
               )}
 
               {triggerResult && (
-                <div className={`mt-3 p-3 rounded-lg text-xs border ${
-                  triggerResult.ok
-                    ? 'bg-success/10 border-success/20 text-success' :'bg-danger/10 border-danger/20 text-danger'
-                }`}>
+                <div
+                  className={`mt-3 p-3 rounded-lg text-xs border ${
+                    triggerResult.ok
+                      ? 'bg-success/10 border-success/20 text-success'
+                      : 'bg-danger/10 border-danger/20 text-danger'
+                  }`}
+                >
                   <div className="flex items-start gap-2">
-                    {triggerResult.ok ? <CheckCircle2 size={13} className="mt-0.5 flex-shrink-0" /> : <XCircle size={13} className="mt-0.5 flex-shrink-0" />}
+                    {triggerResult.ok ? (
+                      <CheckCircle2 size={13} className="mt-0.5 flex-shrink-0" />
+                    ) : (
+                      <XCircle size={13} className="mt-0.5 flex-shrink-0" />
+                    )}
                     <span>{triggerResult.message}</span>
                   </div>
                 </div>
@@ -505,9 +599,7 @@ export default function MasterScanDashboardPage() {
                   <ListChecks size={16} className="text-primary" />
                   <h2 className="text-sm font-bold text-foreground">Fila de Execução</h2>
                 </div>
-                {scanProgress && (
-                  <StatusBadge status={scanProgress.status} />
-                )}
+                {scanProgress && <StatusBadge status={scanProgress.status} />}
               </div>
 
               {scanProgress ? (
@@ -523,8 +615,11 @@ export default function MasterScanDashboardPage() {
                       value={scanProgress.completed_chunks}
                       max={scanProgress.total_chunks}
                       colorClass={
-                        scanProgress.status === 'completed' ? 'bg-success' :
-                        scanProgress.status === 'error' ? 'bg-danger' : 'bg-primary'
+                        scanProgress.status === 'completed'
+                          ? 'bg-success'
+                          : scanProgress.status === 'error'
+                            ? 'bg-danger'
+                            : 'bg-primary'
                       }
                     />
                   </div>
@@ -532,17 +627,23 @@ export default function MasterScanDashboardPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="p-2.5 rounded-lg bg-muted/50 border border-border">
                       <p className="text-xs text-muted-foreground mb-0.5">Iniciado em</p>
-                      <p className="text-xs font-semibold text-foreground">{fmtDateTime(scanProgress.started_at)}</p>
+                      <p className="text-xs font-semibold text-foreground">
+                        {fmtDateTime(scanProgress.started_at)}
+                      </p>
                     </div>
                     <div className="p-2.5 rounded-lg bg-muted/50 border border-border">
                       <p className="text-xs text-muted-foreground mb-0.5">Concluído em</p>
-                      <p className="text-xs font-semibold text-foreground">{fmtDateTime(scanProgress.completed_at)}</p>
+                      <p className="text-xs font-semibold text-foreground">
+                        {fmtDateTime(scanProgress.completed_at)}
+                      </p>
                     </div>
                   </div>
 
                   {scanProgress.error_message && (
                     <div className="p-2.5 rounded-lg bg-danger/10 border border-danger/20">
-                      <p className="text-xs text-danger font-medium">Erro: {scanProgress.error_message}</p>
+                      <p className="text-xs text-danger font-medium">
+                        Erro: {scanProgress.error_message}
+                      </p>
                     </div>
                   )}
 
@@ -555,13 +656,20 @@ export default function MasterScanDashboardPage() {
                           <div
                             key={chunk.chunk}
                             className={`flex flex-col items-center justify-center p-1.5 rounded-lg border text-xs font-semibold ${
-                              chunk.status === 'triggered' ?'bg-success/10 border-success/20 text-success'
-                                : chunk.status === 'error' ?'bg-danger/10 border-danger/20 text-danger' :'bg-muted border-border text-muted-foreground'
+                              chunk.status === 'triggered'
+                                ? 'bg-success/10 border-success/20 text-success'
+                                : chunk.status === 'error'
+                                  ? 'bg-danger/10 border-danger/20 text-danger'
+                                  : 'bg-muted border-border text-muted-foreground'
                             }`}
                           >
                             <span>#{chunk.chunk}</span>
                             <span className="text-[10px] font-normal mt-0.5 opacity-70">
-                              {chunk.status === 'triggered' ? '✓' : chunk.status === 'error' ? '✗' : '…'}
+                              {chunk.status === 'triggered'
+                                ? '✓'
+                                : chunk.status === 'error'
+                                  ? '✗'
+                                  : '…'}
                             </span>
                           </div>
                         ))}
@@ -573,7 +681,9 @@ export default function MasterScanDashboardPage() {
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                   <Timer size={28} className="text-muted-foreground/40 mb-2" />
                   <p className="text-sm text-muted-foreground">Nenhuma varredura em andamento</p>
-                  <p className="text-xs text-muted-foreground/60 mt-1">Dispare uma varredura global para ver o progresso aqui</p>
+                  <p className="text-xs text-muted-foreground/60 mt-1">
+                    Dispare uma varredura global para ver o progresso aqui
+                  </p>
                 </div>
               )}
             </div>
@@ -587,10 +697,22 @@ export default function MasterScanDashboardPage() {
                 <h2 className="text-sm font-bold text-foreground">Status por Rede</h2>
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-success inline-block" /> {successChains.length} ok</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-warning inline-block" /> {warningChains.length} parcial</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-danger inline-block" /> {errorChains.length} falha</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-muted-foreground/30 inline-block" /> {unknownChains.length} sem dados</span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-success inline-block" />{' '}
+                  {successChains.length} ok
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-warning inline-block" />{' '}
+                  {warningChains.length} parcial
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-danger inline-block" />{' '}
+                  {errorChains.length} falha
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-muted-foreground/30 inline-block" />{' '}
+                  {unknownChains.length} sem dados
+                </span>
               </div>
             </div>
 
@@ -605,8 +727,11 @@ export default function MasterScanDashboardPage() {
                 {enabledChains.map((chain) => {
                   const coverageRate = chain.coverage_rate ?? 0;
                   const coverageColor =
-                    coverageRate >= 90 ? 'bg-success' :
-                    coverageRate >= 70 ? 'bg-warning' : 'bg-danger';
+                    coverageRate >= 90
+                      ? 'bg-success'
+                      : coverageRate >= 70
+                        ? 'bg-warning'
+                        : 'bg-danger';
                   return (
                     <div
                       key={chain.id}
@@ -614,7 +739,10 @@ export default function MasterScanDashboardPage() {
                     >
                       <div className="flex items-center gap-1.5">
                         <ChainStatusDot status={chain.scan_status} />
-                        <span className="text-xs font-semibold text-foreground truncate flex-1" title={chain.name}>
+                        <span
+                          className="text-xs font-semibold text-foreground truncate flex-1"
+                          title={chain.name}
+                        >
                           {chain.short_name ?? chain.name}
                         </span>
                       </div>
@@ -625,8 +753,12 @@ export default function MasterScanDashboardPage() {
                         />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] text-muted-foreground">{timeAgo(chain.last_scan_at)}</span>
-                        <span className="text-[10px] font-semibold text-muted-foreground">{coverageRate}%</span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {timeAgo(chain.last_scan_at)}
+                        </span>
+                        <span className="text-[10px] font-semibold text-muted-foreground">
+                          {coverageRate}%
+                        </span>
                       </div>
                     </div>
                   );
@@ -641,7 +773,9 @@ export default function MasterScanDashboardPage() {
               <div className="flex items-center gap-2">
                 <Clock size={16} className="text-primary" />
                 <h2 className="text-sm font-bold text-foreground">Histórico de Varreduras</h2>
-                <span className="text-xs text-muted-foreground">({filteredRuns.length} registros)</span>
+                <span className="text-xs text-muted-foreground">
+                  ({filteredRuns.length} registros)
+                </span>
               </div>
               <div className="flex items-center gap-1.5">
                 {(['all', 'success', 'partial', 'failed'] as const).map((f) => (
@@ -654,7 +788,13 @@ export default function MasterScanDashboardPage() {
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
-                    {f === 'all' ? 'Todos' : f === 'success' ? 'Sucesso' : f === 'partial' ? 'Parcial' : 'Falha'}
+                    {f === 'all'
+                      ? 'Todos'
+                      : f === 'success'
+                        ? 'Sucesso'
+                        : f === 'partial'
+                          ? 'Parcial'
+                          : 'Falha'}
                   </button>
                 ))}
               </div>
@@ -688,17 +828,23 @@ export default function MasterScanDashboardPage() {
                           </p>
                           <p className="text-[11px] text-muted-foreground">
                             {run.chains_scanned != null ? `${run.chains_scanned} redes` : '—'} ·{' '}
-                            {fmtNum(run.products_found)} produtos ·{' '}
-                            {fmtNum(run.price_changes)} variações
+                            {fmtNum(run.products_found)} produtos · {fmtNum(run.price_changes)}{' '}
+                            variações
                           </p>
                         </div>
                         <div className="flex items-center gap-3 flex-shrink-0">
                           {run.avg_inflation != null && (
-                            <span className={`text-xs font-semibold tabular-nums ${run.avg_inflation > 0 ? 'text-danger' : 'text-success'}`}>
+                            <span
+                              className={`text-xs font-semibold tabular-nums ${run.avg_inflation > 0 ? 'text-danger' : 'text-success'}`}
+                            >
                               {fmtPct(run.avg_inflation)}
                             </span>
                           )}
-                          {isExpanded ? <ChevronUp size={14} className="text-muted-foreground" /> : <ChevronDown size={14} className="text-muted-foreground" />}
+                          {isExpanded ? (
+                            <ChevronUp size={14} className="text-muted-foreground" />
+                          ) : (
+                            <ChevronDown size={14} className="text-muted-foreground" />
+                          )}
                         </div>
                       </button>
 
@@ -706,28 +852,53 @@ export default function MasterScanDashboardPage() {
                         <div className="px-4 pb-4 pt-2 bg-muted/20 border-t border-border">
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div>
-                              <p className="text-[11px] text-muted-foreground mb-0.5">Redes varridas</p>
-                              <p className="text-sm font-bold text-foreground tabular-nums">{fmtNum(run.chains_scanned)}</p>
+                              <p className="text-[11px] text-muted-foreground mb-0.5">
+                                Redes varridas
+                              </p>
+                              <p className="text-sm font-bold text-foreground tabular-nums">
+                                {fmtNum(run.chains_scanned)}
+                              </p>
                             </div>
                             <div>
-                              <p className="text-[11px] text-muted-foreground mb-0.5">Produtos encontrados</p>
+                              <p className="text-[11px] text-muted-foreground mb-0.5">
+                                Produtos encontrados
+                              </p>
                               <div className="flex items-center gap-1.5">
                                 <Package size={12} className="text-muted-foreground" />
-                                <p className="text-sm font-bold text-foreground tabular-nums">{fmtNum(run.products_found)}</p>
+                                <p className="text-sm font-bold text-foreground tabular-nums">
+                                  {fmtNum(run.products_found)}
+                                </p>
                                 {run.new_products != null && (
-                                  <span className="text-xs text-success">+{fmtNum(run.new_products)} novos</span>
+                                  <span className="text-xs text-success">
+                                    +{fmtNum(run.new_products)} novos
+                                  </span>
                                 )}
                               </div>
                             </div>
                             <div>
-                              <p className="text-[11px] text-muted-foreground mb-0.5">Variações de preço</p>
-                              <p className="text-sm font-bold text-foreground tabular-nums">{fmtNum(run.price_changes)}</p>
+                              <p className="text-[11px] text-muted-foreground mb-0.5">
+                                Variações de preço
+                              </p>
+                              <p className="text-sm font-bold text-foreground tabular-nums">
+                                {fmtNum(run.price_changes)}
+                              </p>
                             </div>
                             <div>
-                              <p className="text-[11px] text-muted-foreground mb-0.5">Inflação média</p>
+                              <p className="text-[11px] text-muted-foreground mb-0.5">
+                                Inflação média
+                              </p>
                               <div className="flex items-center gap-1">
-                                <TrendingUp size={12} className={run.avg_inflation != null && run.avg_inflation > 0 ? 'text-danger' : 'text-success'} />
-                                <p className={`text-sm font-bold tabular-nums ${run.avg_inflation != null && run.avg_inflation > 0 ? 'text-danger' : 'text-success'}`}>
+                                <TrendingUp
+                                  size={12}
+                                  className={
+                                    run.avg_inflation != null && run.avg_inflation > 0
+                                      ? 'text-danger'
+                                      : 'text-success'
+                                  }
+                                />
+                                <p
+                                  className={`text-sm font-bold tabular-nums ${run.avg_inflation != null && run.avg_inflation > 0 ? 'text-danger' : 'text-success'}`}
+                                >
                                   {fmtPct(run.avg_inflation)}
                                 </p>
                               </div>
@@ -741,7 +912,6 @@ export default function MasterScanDashboardPage() {
               </div>
             )}
           </div>
-
         </div>
       </RoleGuard>
     </AppLayout>

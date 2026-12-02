@@ -5,7 +5,6 @@ import { AlertTriangle, AlertOctagon } from 'lucide-react';
 import { fetchLastSuccessfulScan, type LastSuccessfulScan } from '@/lib/services/dbService';
 import Icon from '@/components/ui/AppIcon';
 
-
 const STALE_AFTER_DAYS = 8;
 
 /**
@@ -43,7 +42,8 @@ export default function StaleScanBanner({ refreshKey }: { refreshKey?: number })
   const danger = days === null || days > 14;
   const Icon = danger ? AlertOctagon : AlertTriangle;
   const tone = danger
-    ? 'bg-danger/5 border-danger/30 text-danger' :'bg-warning/5 border-warning/30 text-warning';
+    ? 'bg-danger/5 border-danger/30 text-danger'
+    : 'bg-warning/5 border-warning/30 text-warning';
   const lastRunNote =
     info.lastRunStatus && info.lastRunStatus !== 'completed' && info.lastRunStatus !== 'partial'
       ? ` Última tentativa: ${info.lastRunStatus}${info.lastRunReason ? ` — ${info.lastRunReason}` : ''}.`
@@ -54,11 +54,13 @@ export default function StaleScanBanner({ refreshKey }: { refreshKey?: number })
       <Icon size={16} className="mt-0.5 flex-shrink-0" />
       <div className="min-w-0">
         <p className="text-sm font-semibold">
-          {days === null ? 'Nenhuma varredura bem-sucedida registrada' : `Última varredura há ${days} dias`}
+          {days === null
+            ? 'Nenhuma varredura bem-sucedida registrada'
+            : `Última varredura há ${days} dias`}
         </p>
         <p className="text-xs text-foreground/70 mt-0.5">
-          Os indicadores de inflação só refletem preços reais coletados; sem varreduras recentes eles ficam
-          desatualizados.{lastRunNote}
+          Os indicadores de inflação só refletem preços reais coletados; sem varreduras recentes
+          eles ficam desatualizados.{lastRunNote}
         </p>
       </div>
     </div>

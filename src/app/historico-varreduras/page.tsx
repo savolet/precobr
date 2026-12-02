@@ -13,7 +13,23 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
-import { RefreshCw, Activity, Package, Timer, TrendingUp, Gauge, ShieldAlert, Clock, Link2Off, AlertTriangle, CheckCircle2, XCircle, SkipForward, Target, Save } from 'lucide-react';
+import {
+  RefreshCw,
+  Activity,
+  Package,
+  Timer,
+  TrendingUp,
+  Gauge,
+  ShieldAlert,
+  Clock,
+  Link2Off,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  SkipForward,
+  Target,
+  Save,
+} from 'lucide-react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
@@ -71,13 +87,31 @@ const FAILURE_META: Record<FailureCategory, { label: string; badge: string }> = 
 
 function classifyFailure(message: string | null): FailureCategory {
   const m = (message ?? '').toLowerCase();
-  if (m.includes('bloque') || m.includes('blocked') || m.includes('http 403') || m.includes('http 401') || m.includes('http 429') || m.includes('negado') || m.includes('denied')) {
+  if (
+    m.includes('bloque') ||
+    m.includes('blocked') ||
+    m.includes('http 403') ||
+    m.includes('http 401') ||
+    m.includes('http 429') ||
+    m.includes('negado') ||
+    m.includes('denied')
+  ) {
     return 'access_denied';
   }
-  if (m.includes('timeout') || m.includes('timed out') || m.includes('aborted') || m.includes('tempo limite')) {
+  if (
+    m.includes('timeout') ||
+    m.includes('timed out') ||
+    m.includes('aborted') ||
+    m.includes('tempo limite')
+  ) {
     return 'timeout';
   }
-  if (m.includes('sem catálogo') || m.includes('sem catalogo') || m.includes('sem url') || m.includes('no url')) {
+  if (
+    m.includes('sem catálogo') ||
+    m.includes('sem catalogo') ||
+    m.includes('sem url') ||
+    m.includes('no url')
+  ) {
     return 'no_url';
   }
   return 'other';
@@ -115,7 +149,16 @@ const PERIODS = [
   { id: 'p-90', label: '90 dias', days: 90 },
 ];
 
-const CHAIN_COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+const CHAIN_COLORS = [
+  '#2563eb',
+  '#16a34a',
+  '#f59e0b',
+  '#dc2626',
+  '#7c3aed',
+  '#0891b2',
+  '#db2777',
+  '#65a30d',
+];
 
 function dayKey(iso: string): string {
   return iso.slice(0, 10);
@@ -216,9 +259,19 @@ export default function HistoricoVarredurasPage() {
   }, [results]);
 
   const chainSummaries: ChainSummary[] = useMemo(() => {
-    const map = new Map<string, { name: string; cov: number[]; dur: number[]; prod: number; chg: number; n: number }>();
+    const map = new Map<
+      string,
+      { name: string; cov: number[]; dur: number[]; prod: number; chg: number; n: number }
+    >();
     results.forEach((r) => {
-      const entry = map.get(r.chain_id) ?? { name: r.chain_name, cov: [], dur: [], prod: 0, chg: 0, n: 0 };
+      const entry = map.get(r.chain_id) ?? {
+        name: r.chain_name,
+        cov: [],
+        dur: [],
+        prod: 0,
+        chg: 0,
+        n: 0,
+      };
       entry.cov.push(Number(r.coverage_rate ?? 0));
       if (r.duration_ms != null) entry.dur.push(r.duration_ms / 1000);
       entry.prod += r.products_found ?? 0;
@@ -277,7 +330,9 @@ export default function HistoricoVarredurasPage() {
     const totalProducts = results.reduce((s, r) => s + (r.products_found ?? 0), 0);
     const totalChanges = results.reduce((s, r) => s + (r.price_changes ?? 0), 0);
     const avgCov = avg(results.map((r) => Number(r.coverage_rate ?? 0)));
-    const avgDur = avg(results.filter((r) => r.duration_ms != null).map((r) => (r.duration_ms as number) / 1000));
+    const avgDur = avg(
+      results.filter((r) => r.duration_ms != null).map((r) => (r.duration_ms as number) / 1000)
+    );
     return { totalProducts, totalChanges, avgCov, avgDur, runCount: runs.length };
   }, [results, runs]);
 
@@ -286,7 +341,9 @@ export default function HistoricoVarredurasPage() {
     results.forEach((r) => totals.set(r.chain_id, (totals.get(r.chain_id) ?? 0) + 1));
     const map = new Map<string, ChainFailure>();
     results.forEach((r) => {
-      const failed = (r.products_found ?? 0) === 0 && (r.result_status === 'error' || r.result_status === 'warning');
+      const failed =
+        (r.products_found ?? 0) === 0 &&
+        (r.result_status === 'error' || r.result_status === 'warning');
       if (!failed) return;
       const category = classifyFailure(r.error_message);
       const reason = r.error_message?.trim() || 'Nenhum produto encontrado';
@@ -315,7 +372,12 @@ export default function HistoricoVarredurasPage() {
   }, [results]);
 
   const failureCounts = useMemo(() => {
-    const counts: Record<FailureCategory, number> = { access_denied: 0, timeout: 0, no_url: 0, other: 0 };
+    const counts: Record<FailureCategory, number> = {
+      access_denied: 0,
+      timeout: 0,
+      no_url: 0,
+      other: 0,
+    };
     chainFailures.forEach((f) => {
       counts[f.category] += 1;
     });
@@ -323,7 +385,10 @@ export default function HistoricoVarredurasPage() {
   }, [chainFailures]);
 
   const visibleFailures = useMemo(
-    () => (failureFilter === 'all' ? chainFailures : chainFailures.filter((f) => f.category === failureFilter)),
+    () =>
+      failureFilter === 'all'
+        ? chainFailures
+        : chainFailures.filter((f) => f.category === failureFilter),
     [chainFailures, failureFilter]
   );
 
@@ -337,21 +402,20 @@ export default function HistoricoVarredurasPage() {
       const matched = r.products_matched ?? found;
       const saved = r.prices_saved ?? found;
       const attempted = r.products_attempted;
-      const skipped = r.products_skipped ?? (attempted != null ? Math.max(0, attempted - matched) : 0);
-      const entry =
-        map.get(r.run_id) ??
-        {
-          runId: r.run_id,
-          at: ts,
-          attempted: 0,
-          succeeded: 0,
-          failed: 0,
-          attemptedProducts: 0,
-          matched: 0,
-          saved: 0,
-          skipped: 0,
-          rows: [],
-        };
+      const skipped =
+        r.products_skipped ?? (attempted != null ? Math.max(0, attempted - matched) : 0);
+      const entry = map.get(r.run_id) ?? {
+        runId: r.run_id,
+        at: ts,
+        attempted: 0,
+        succeeded: 0,
+        failed: 0,
+        attemptedProducts: 0,
+        matched: 0,
+        saved: 0,
+        skipped: 0,
+        rows: [],
+      };
       entry.attempted += 1;
       if (found > 0) entry.succeeded += 1;
       else entry.failed += 1;
@@ -363,7 +427,9 @@ export default function HistoricoVarredurasPage() {
       entry.rows.push(r);
       map.set(r.run_id, entry);
     });
-    return Array.from(map.values()).sort((a, b) => String(b.at ?? '').localeCompare(String(a.at ?? '')));
+    return Array.from(map.values()).sort((a, b) =>
+      String(b.at ?? '').localeCompare(String(a.at ?? ''))
+    );
   }, [results]);
 
   const activeRun: RunOutcome | null = useMemo(() => {
@@ -398,10 +464,13 @@ export default function HistoricoVarredurasPage() {
                 <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Activity size={16} className="text-primary" />
                 </div>
-                <h1 className="text-xl font-bold text-foreground">Histórico de Desempenho das Varreduras</h1>
+                <h1 className="text-xl font-bold text-foreground">
+                  Histórico de Desempenho das Varreduras
+                </h1>
               </div>
               <p className="text-sm text-muted-foreground">
-                Tendências de cobertura, produtos encontrados, variações de preço por rede e duração das varreduras
+                Tendências de cobertura, produtos encontrados, variações de preço por rede e duração
+                das varreduras
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -412,7 +481,8 @@ export default function HistoricoVarredurasPage() {
                     onClick={() => setDays(p.days)}
                     className={`px-3 py-2 text-sm font-medium transition-colors ${
                       days === p.days
-                        ? 'bg-primary text-white' :'bg-card text-muted-foreground hover:bg-muted'
+                        ? 'bg-primary text-white'
+                        : 'bg-card text-muted-foreground hover:bg-muted'
                     }`}
                   >
                     {p.label}
@@ -438,18 +508,45 @@ export default function HistoricoVarredurasPage() {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
             {[
-              { label: 'Varreduras', value: fmtNum(kpis.runCount), icon: <RefreshCw size={14} />, color: 'text-foreground' },
-              { label: 'Cobertura média', value: `${kpis.avgCov.toFixed(1)}%`, icon: <Gauge size={14} />, color: 'text-primary' },
-              { label: 'Produtos encontrados', value: fmtNum(kpis.totalProducts), icon: <Package size={14} />, color: 'text-success' },
-              { label: 'Variações de preço', value: fmtNum(kpis.totalChanges), icon: <TrendingUp size={14} />, color: 'text-warning' },
-              { label: 'Duração média / rede', value: fmtDuration(kpis.avgDur), icon: <Timer size={14} />, color: 'text-foreground' },
+              {
+                label: 'Varreduras',
+                value: fmtNum(kpis.runCount),
+                icon: <RefreshCw size={14} />,
+                color: 'text-foreground',
+              },
+              {
+                label: 'Cobertura média',
+                value: `${kpis.avgCov.toFixed(1)}%`,
+                icon: <Gauge size={14} />,
+                color: 'text-primary',
+              },
+              {
+                label: 'Produtos encontrados',
+                value: fmtNum(kpis.totalProducts),
+                icon: <Package size={14} />,
+                color: 'text-success',
+              },
+              {
+                label: 'Variações de preço',
+                value: fmtNum(kpis.totalChanges),
+                icon: <TrendingUp size={14} />,
+                color: 'text-warning',
+              },
+              {
+                label: 'Duração média / rede',
+                value: fmtDuration(kpis.avgDur),
+                icon: <Timer size={14} />,
+                color: 'text-foreground',
+              },
             ].map((k) => (
               <div key={k.label} className="card p-3 flex flex-col gap-1">
                 <div className={`flex items-center gap-1.5 ${k.color}`}>
                   {k.icon}
                   <span className="text-xs font-medium text-muted-foreground">{k.label}</span>
                 </div>
-                <p className={`text-lg font-bold tabular-nums ${k.color}`}>{loading ? '…' : k.value}</p>
+                <p className={`text-lg font-bold tabular-nums ${k.color}`}>
+                  {loading ? '…' : k.value}
+                </p>
               </div>
             ))}
           </div>
@@ -460,10 +557,13 @@ export default function HistoricoVarredurasPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <Target size={16} className="text-primary" />
-                    <h2 className="text-sm font-semibold text-foreground">Resultado da varredura</h2>
+                    <h2 className="text-sm font-semibold text-foreground">
+                      Resultado da varredura
+                    </h2>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Redes tentadas, sucessos e falhas, produtos associados, preços salvos e itens ignorados
+                    Redes tentadas, sucessos e falhas, produtos associados, preços salvos e itens
+                    ignorados
                   </p>
                 </div>
                 <select
@@ -482,14 +582,47 @@ export default function HistoricoVarredurasPage() {
 
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 p-4">
                 {[
-                  { label: 'Redes tentadas', value: activeRun.attempted, icon: <Activity size={14} />, color: 'text-foreground' },
-                  { label: 'Redes com sucesso', value: activeRun.succeeded, icon: <CheckCircle2 size={14} />, color: 'text-success' },
-                  { label: 'Redes com falha', value: activeRun.failed, icon: <XCircle size={14} />, color: 'text-danger' },
-                  { label: 'Produtos associados', value: activeRun.matched, icon: <Package size={14} />, color: 'text-primary' },
-                  { label: 'Preços salvos', value: activeRun.saved, icon: <Save size={14} />, color: 'text-success' },
-                  { label: 'Itens ignorados', value: activeRun.skipped, icon: <SkipForward size={14} />, color: 'text-warning' },
+                  {
+                    label: 'Redes tentadas',
+                    value: activeRun.attempted,
+                    icon: <Activity size={14} />,
+                    color: 'text-foreground',
+                  },
+                  {
+                    label: 'Redes com sucesso',
+                    value: activeRun.succeeded,
+                    icon: <CheckCircle2 size={14} />,
+                    color: 'text-success',
+                  },
+                  {
+                    label: 'Redes com falha',
+                    value: activeRun.failed,
+                    icon: <XCircle size={14} />,
+                    color: 'text-danger',
+                  },
+                  {
+                    label: 'Produtos associados',
+                    value: activeRun.matched,
+                    icon: <Package size={14} />,
+                    color: 'text-primary',
+                  },
+                  {
+                    label: 'Preços salvos',
+                    value: activeRun.saved,
+                    icon: <Save size={14} />,
+                    color: 'text-success',
+                  },
+                  {
+                    label: 'Itens ignorados',
+                    value: activeRun.skipped,
+                    icon: <SkipForward size={14} />,
+                    color: 'text-warning',
+                  },
                 ].map((k) => (
-                  <div key={k.label} className="rounded-lg border border-border p-3 flex flex-col gap-1">
+                  <div
+                    key={k.label}
+                    className="rounded-lg border border-border p-3 flex flex-col gap-1"
+                  >
                     <div className={`flex items-center gap-1.5 ${k.color}`}>
                       {k.icon}
                       <span className="text-xs font-medium text-muted-foreground">{k.label}</span>
@@ -519,7 +652,9 @@ export default function HistoricoVarredurasPage() {
                       const matched = r.products_matched ?? found;
                       const saved = r.prices_saved ?? found;
                       const attempted = r.products_attempted;
-                      const skipped = r.products_skipped ?? (attempted != null ? Math.max(0, attempted - matched) : null);
+                      const skipped =
+                        r.products_skipped ??
+                        (attempted != null ? Math.max(0, attempted - matched) : null);
                       const cat = classifyFailure(r.error_message);
                       return (
                         <tr key={`${r.run_id}-${r.chain_id}`} className="border-t border-border">
@@ -530,15 +665,21 @@ export default function HistoricoVarredurasPage() {
                                 Sucesso
                               </span>
                             ) : (
-                              <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${FAILURE_META[cat].badge}`}>
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${FAILURE_META[cat].badge}`}
+                              >
                                 {FAILURE_META[cat].label}
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-2 text-right tabular-nums">{attempted != null ? fmtNum(attempted) : '—'}</td>
+                          <td className="px-4 py-2 text-right tabular-nums">
+                            {attempted != null ? fmtNum(attempted) : '—'}
+                          </td>
                           <td className="px-4 py-2 text-right tabular-nums">{fmtNum(matched)}</td>
                           <td className="px-4 py-2 text-right tabular-nums">{fmtNum(saved)}</td>
-                          <td className="px-4 py-2 text-right tabular-nums">{skipped != null ? fmtNum(skipped) : '—'}</td>
+                          <td className="px-4 py-2 text-right tabular-nums">
+                            {skipped != null ? fmtNum(skipped) : '—'}
+                          </td>
                           <td className="px-4 py-2 text-muted-foreground max-w-md">
                             {ok ? '—' : r.error_message?.trim() || 'Nenhum produto encontrado'}
                           </td>
@@ -567,19 +708,52 @@ export default function HistoricoVarredurasPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {([
-                    { id: 'all', label: 'Todas', count: chainFailures.length, icon: <AlertTriangle size={12} /> },
-                    { id: 'access_denied', label: 'Acesso negado', count: failureCounts.access_denied, icon: <ShieldAlert size={12} /> },
-                    { id: 'timeout', label: 'Timeout', count: failureCounts.timeout, icon: <Clock size={12} /> },
-                    { id: 'no_url', label: 'Sem URL', count: failureCounts.no_url, icon: <Link2Off size={12} /> },
-                    { id: 'other', label: 'Outros', count: failureCounts.other, icon: <AlertTriangle size={12} /> },
-                  ] as { id: 'all' | FailureCategory; label: string; count: number; icon: React.ReactNode }[]).map((f) => (
+                  {(
+                    [
+                      {
+                        id: 'all',
+                        label: 'Todas',
+                        count: chainFailures.length,
+                        icon: <AlertTriangle size={12} />,
+                      },
+                      {
+                        id: 'access_denied',
+                        label: 'Acesso negado',
+                        count: failureCounts.access_denied,
+                        icon: <ShieldAlert size={12} />,
+                      },
+                      {
+                        id: 'timeout',
+                        label: 'Timeout',
+                        count: failureCounts.timeout,
+                        icon: <Clock size={12} />,
+                      },
+                      {
+                        id: 'no_url',
+                        label: 'Sem URL',
+                        count: failureCounts.no_url,
+                        icon: <Link2Off size={12} />,
+                      },
+                      {
+                        id: 'other',
+                        label: 'Outros',
+                        count: failureCounts.other,
+                        icon: <AlertTriangle size={12} />,
+                      },
+                    ] as {
+                      id: 'all' | FailureCategory;
+                      label: string;
+                      count: number;
+                      icon: React.ReactNode;
+                    }[]
+                  ).map((f) => (
                     <button
                       key={f.id}
                       onClick={() => setFailureFilter(f.id)}
                       className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                         failureFilter === f.id
-                          ? 'bg-primary text-white border-primary' :'bg-card text-muted-foreground border-border hover:bg-muted'
+                          ? 'bg-primary text-white border-primary'
+                          : 'bg-card text-muted-foreground border-border hover:bg-muted'
                       }`}
                     >
                       {f.icon}
@@ -610,7 +784,9 @@ export default function HistoricoVarredurasPage() {
                         <tr key={`${f.chainId}-${f.category}`} className="border-t border-border">
                           <td className="px-4 py-2 font-medium text-foreground">{f.chainName}</td>
                           <td className="px-4 py-2">
-                            <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${FAILURE_META[f.category].badge}`}>
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${FAILURE_META[f.category].badge}`}
+                            >
                               {FAILURE_META[f.category].label}
                             </span>
                           </td>
@@ -633,7 +809,9 @@ export default function HistoricoVarredurasPage() {
           {!loading && !hasData && !error && (
             <div className="card p-10 text-center">
               <Activity size={28} className="mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm font-semibold text-foreground">Nenhum resultado de varredura no período</p>
+              <p className="text-sm font-semibold text-foreground">
+                Nenhum resultado de varredura no período
+              </p>
               <p className="text-sm text-muted-foreground mt-1">
                 Os gráficos aparecem assim que varreduras concluídas gravarem resultados por rede.
               </p>
@@ -644,7 +822,9 @@ export default function HistoricoVarredurasPage() {
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-6">
               <div className="card p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-1">Taxa de cobertura</h2>
-                <p className="text-xs text-muted-foreground mb-3">Média diária entre todas as redes (%)</p>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Média diária entre todas as redes (%)
+                </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={dailySeries}>
@@ -652,7 +832,14 @@ export default function HistoricoVarredurasPage() {
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
                       <Tooltip />
-                      <Line type="monotone" dataKey="coverage" name="Cobertura (%)" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line
+                        type="monotone"
+                        dataKey="coverage"
+                        name="Cobertura (%)"
+                        stroke="#2563eb"
+                        strokeWidth={2}
+                        dot={{ r: 3 }}
+                      />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -660,7 +847,9 @@ export default function HistoricoVarredurasPage() {
 
               <div className="card p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-1">Produtos encontrados</h2>
-                <p className="text-xs text-muted-foreground mb-3">Total diário somando todas as redes</p>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Total diário somando todas as redes
+                </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={dailySeries}>
@@ -668,15 +857,24 @@ export default function HistoricoVarredurasPage() {
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
-                      <Bar dataKey="products" name="Produtos" fill="#16a34a" radius={[4, 4, 0, 0]} />
+                      <Bar
+                        dataKey="products"
+                        name="Produtos"
+                        fill="#16a34a"
+                        radius={[4, 4, 0, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               <div className="card p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-1">Variações de preço por rede</h2>
-                <p className="text-xs text-muted-foreground mb-3">Total de variações detectadas no período</p>
+                <h2 className="text-sm font-semibold text-foreground mb-1">
+                  Variações de preço por rede
+                </h2>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Total de variações detectadas no período
+                </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chainChangeChart} layout="vertical" margin={{ left: 24 }}>
@@ -684,15 +882,24 @@ export default function HistoricoVarredurasPage() {
                       <XAxis type="number" tick={{ fontSize: 11 }} />
                       <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11 }} />
                       <Tooltip />
-                      <Bar dataKey="priceChanges" name="Variações" fill="#f59e0b" radius={[0, 4, 4, 0]} />
+                      <Bar
+                        dataKey="priceChanges"
+                        name="Variações"
+                        fill="#f59e0b"
+                        radius={[0, 4, 4, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               <div className="card p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-1">Duração das varreduras</h2>
-                <p className="text-xs text-muted-foreground mb-3">Duração média diária por rede (segundos)</p>
+                <h2 className="text-sm font-semibold text-foreground mb-1">
+                  Duração das varreduras
+                </h2>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Duração média diária por rede (segundos)
+                </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={dailySeries}>
@@ -700,15 +907,26 @@ export default function HistoricoVarredurasPage() {
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} unit="s" />
                       <Tooltip />
-                      <Line type="monotone" dataKey="durationSec" name="Duração (s)" stroke="#7c3aed" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line
+                        type="monotone"
+                        dataKey="durationSec"
+                        name="Duração (s)"
+                        stroke="#7c3aed"
+                        strokeWidth={2}
+                        dot={{ r: 3 }}
+                      />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               <div className="card p-4 xl:col-span-2">
-                <h2 className="text-sm font-semibold text-foreground mb-1">Cobertura por rede ao longo do tempo</h2>
-                <p className="text-xs text-muted-foreground mb-3">As 5 redes com mais variações de preço (%)</p>
+                <h2 className="text-sm font-semibold text-foreground mb-1">
+                  Cobertura por rede ao longo do tempo
+                </h2>
+                <p className="text-xs text-muted-foreground mb-3">
+                  As 5 redes com mais variações de preço (%)
+                </p>
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chainCoverageSeries.rows}>
@@ -757,10 +975,16 @@ export default function HistoricoVarredurasPage() {
                       <tr key={c.chainId} className="border-t border-border">
                         <td className="px-4 py-2 font-medium text-foreground">{c.chainName}</td>
                         <td className="px-4 py-2 text-right tabular-nums">{fmtNum(c.scans)}</td>
-                        <td className="px-4 py-2 text-right tabular-nums">{c.avgCoverage.toFixed(1)}%</td>
+                        <td className="px-4 py-2 text-right tabular-nums">
+                          {c.avgCoverage.toFixed(1)}%
+                        </td>
                         <td className="px-4 py-2 text-right tabular-nums">{fmtNum(c.products)}</td>
-                        <td className="px-4 py-2 text-right tabular-nums">{fmtNum(c.priceChanges)}</td>
-                        <td className="px-4 py-2 text-right tabular-nums">{fmtDuration(c.avgDurationSec)}</td>
+                        <td className="px-4 py-2 text-right tabular-nums">
+                          {fmtNum(c.priceChanges)}
+                        </td>
+                        <td className="px-4 py-2 text-right tabular-nums">
+                          {fmtDuration(c.avgDurationSec)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -15,7 +15,8 @@ function ConfidenceBadge({ value }: { value: number }) {
     value >= 85
       ? 'bg-rose-500/15 text-rose-500 border-rose-500/30'
       : value >= 60
-      ? 'bg-amber-500/15 text-amber-500 border-amber-500/30' :'bg-slate-500/15 text-slate-400 border-slate-500/30';
+        ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+        : 'bg-slate-500/15 text-slate-400 border-slate-500/30';
   return (
     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${color}`}>
       {value}%
@@ -34,7 +35,9 @@ export default function DuplicateGroupList({ groups, selectedGroupId, onSelect }
     return (
       <div className="bg-card border border-border/60 rounded-xl p-10 flex flex-col items-center justify-center gap-3 text-center">
         <CheckCircle2 size={36} className="text-emerald-500/50" />
-        <p className="text-sm text-muted-foreground">Nenhum grupo encontrado com os filtros aplicados.</p>
+        <p className="text-sm text-muted-foreground">
+          Nenhum grupo encontrado com os filtros aplicados.
+        </p>
       </div>
     );
   }
@@ -46,7 +49,7 @@ export default function DuplicateGroupList({ groups, selectedGroupId, onSelect }
         <span className="text-xs text-muted-foreground">{groups.length} grupos</span>
       </div>
       <div className="divide-y divide-border/40 max-h-[600px] overflow-y-auto">
-        {groups.map(group => (
+        {groups.map((group) => (
           <button
             key={group.id}
             onClick={() => onSelect(group)}
@@ -57,21 +60,32 @@ export default function DuplicateGroupList({ groups, selectedGroupId, onSelect }
             <StatusIcon status={group.status} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-medium text-foreground truncate">{group.productName}</span>
+                <span className="text-sm font-medium text-foreground truncate">
+                  {group.productName}
+                </span>
                 <ConfidenceBadge value={group.confidence} />
               </div>
               <div className="flex items-center gap-3 mt-1 flex-wrap">
                 <span className="text-xs text-muted-foreground">{group.category}</span>
                 <span className="text-xs text-muted-foreground">•</span>
-                <span className="text-xs text-muted-foreground">{group.products.length} variantes</span>
+                <span className="text-xs text-muted-foreground">
+                  {group.products.length} variantes
+                </span>
                 <span className="text-xs text-muted-foreground">•</span>
                 <span className="text-xs text-muted-foreground">
-                  {group.products.flatMap(p => p.chains).filter((v, i, a) => a.indexOf(v) === i).length} redes
+                  {
+                    group.products.flatMap((p) => p.chains).filter((v, i, a) => a.indexOf(v) === i)
+                      .length
+                  }{' '}
+                  redes
                 </span>
               </div>
               <div className="flex gap-1 mt-1.5 flex-wrap">
-                {group.matchReasons.map(r => (
-                  <span key={r} className="text-[10px] bg-muted/60 text-muted-foreground px-1.5 py-0.5 rounded">
+                {group.matchReasons.map((r) => (
+                  <span
+                    key={r}
+                    className="text-[10px] bg-muted/60 text-muted-foreground px-1.5 py-0.5 rounded"
+                  >
                     {r}
                   </span>
                 ))}

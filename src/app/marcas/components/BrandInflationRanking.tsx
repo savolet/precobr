@@ -22,7 +22,12 @@ interface BrandInflationRankingProps {
   onSelectBrand: (brand: string | null) => void;
 }
 
-type SortKey = 'avg_yearly_change' | 'avg_monthly_change' | 'avg_weekly_change' | 'avg_price' | 'product_count';
+type SortKey =
+  | 'avg_yearly_change'
+  | 'avg_monthly_change'
+  | 'avg_weekly_change'
+  | 'avg_price'
+  | 'product_count';
 
 function ChangeCell({ value }: { value: number }) {
   const abs = Math.abs(value);
@@ -35,12 +40,15 @@ function ChangeCell({ value }: { value: number }) {
   if (value < -0.5)
     return (
       <span className="inline-flex items-center gap-0.5 text-success font-semibold text-xs">
-        <TrendingDown size={12} />{value.toFixed(1)}%
+        <TrendingDown size={12} />
+        {value.toFixed(1)}%
       </span>
     );
   return (
     <span className="inline-flex items-center gap-0.5 text-muted-foreground text-xs">
-      <Minus size={12} />{value >= 0 ? '+' : ''}{value.toFixed(1)}%
+      <Minus size={12} />
+      {value >= 0 ? '+' : ''}
+      {value.toFixed(1)}%
     </span>
   );
 }
@@ -71,7 +79,11 @@ export default function BrandInflationRanking({
 
   const SortIcon = ({ col }: { col: SortKey }) =>
     sortKey === col ? (
-      sortDir === 'desc' ? <ChevronDown size={12} className="inline" /> : <ChevronUp size={12} className="inline" />
+      sortDir === 'desc' ? (
+        <ChevronDown size={12} className="inline" />
+      ) : (
+        <ChevronUp size={12} className="inline" />
+      )
     ) : null;
 
   const cols: { key: SortKey; label: string }[] = [
@@ -100,16 +112,24 @@ export default function BrandInflationRanking({
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Ranking de Inflação por Marca</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{brands.length} marcas • clique para filtrar</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {brands.length} marcas • clique para filtrar
+          </p>
         </div>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/30">
-              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground w-6">#</th>
-              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Marca</th>
-              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Categorias</th>
+              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground w-6">
+                #
+              </th>
+              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                Marca
+              </th>
+              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                Categorias
+              </th>
               {cols.map((c) => (
                 <th
                   key={c.key}
@@ -129,8 +149,7 @@ export default function BrandInflationRanking({
                   key={brand.brand}
                   onClick={() => onSelectBrand(isSelected ? null : brand.brand)}
                   className={`border-b border-border/50 cursor-pointer transition-colors ${
-                    isSelected
-                      ? 'bg-primary/8 hover:bg-primary/12' :'hover:bg-muted/40'
+                    isSelected ? 'bg-primary/8 hover:bg-primary/12' : 'hover:bg-muted/40'
                   }`}
                 >
                   <td className="px-4 py-3 text-xs text-muted-foreground font-mono">{idx + 1}</td>
@@ -142,9 +161,13 @@ export default function BrandInflationRanking({
                         </span>
                       </div>
                       <div>
-                        <p className="font-semibold text-foreground text-xs leading-tight">{brand.brand}</p>
+                        <p className="font-semibold text-foreground text-xs leading-tight">
+                          {brand.brand}
+                        </p>
                         {brand.flagged_count > 0 && (
-                          <span className="text-xs text-danger">⚠ {brand.flagged_count} alertas</span>
+                          <span className="text-xs text-danger">
+                            ⚠ {brand.flagged_count} alertas
+                          </span>
                         )}
                       </div>
                     </div>
@@ -152,22 +175,35 @@ export default function BrandInflationRanking({
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1 max-w-[180px]">
                       {(brand.categories ?? []).slice(0, 2).map((cat) => (
-                        <span key={cat} className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
+                        <span
+                          key={cat}
+                          className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded"
+                        >
                           {cat}
                         </span>
                       ))}
                       {(brand.categories ?? []).length > 2 && (
-                        <span className="text-xs text-muted-foreground">+{brand.categories.length - 2}</span>
+                        <span className="text-xs text-muted-foreground">
+                          +{brand.categories.length - 2}
+                        </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right"><ChangeCell value={brand.avg_yearly_change ?? 0} /></td>
-                  <td className="px-4 py-3 text-right"><ChangeCell value={brand.avg_monthly_change ?? 0} /></td>
-                  <td className="px-4 py-3 text-right"><ChangeCell value={brand.avg_weekly_change ?? 0} /></td>
+                  <td className="px-4 py-3 text-right">
+                    <ChangeCell value={brand.avg_yearly_change ?? 0} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <ChangeCell value={brand.avg_monthly_change ?? 0} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <ChangeCell value={brand.avg_weekly_change ?? 0} />
+                  </td>
                   <td className="px-4 py-3 text-right text-xs font-mono text-foreground">
                     R$ {(brand.avg_price ?? 0).toFixed(2)}
                   </td>
-                  <td className="px-4 py-3 text-right text-xs text-muted-foreground">{brand.product_count}</td>
+                  <td className="px-4 py-3 text-right text-xs text-muted-foreground">
+                    {brand.product_count}
+                  </td>
                 </tr>
               );
             })}

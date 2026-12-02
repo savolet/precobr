@@ -3,7 +3,27 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import Link from 'next/link';
-import { Bell, BellOff, BellRing, ChevronRight, ExternalLink, Package, Plus, RefreshCw, Search, Trash2, TrendingDown, TrendingUp, Minus, X, Check, AlertTriangle, CheckCircle2, SlidersHorizontal, Eye,  } from 'lucide-react';
+import {
+  Bell,
+  BellOff,
+  BellRing,
+  ChevronRight,
+  ExternalLink,
+  Package,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  TrendingDown,
+  TrendingUp,
+  Minus,
+  X,
+  Check,
+  AlertTriangle,
+  CheckCircle2,
+  SlidersHorizontal,
+  Eye,
+} from 'lucide-react';
 import {
   fetchWatchlist,
   removeFromWatchlist,
@@ -56,12 +76,14 @@ function ChangeIndicator({ change }: { change: number | null }) {
   if (change < 0)
     return (
       <span className="flex items-center gap-1 text-success text-xs font-semibold tabular-nums">
-        <TrendingDown size={12} />{change.toFixed(1)}%
+        <TrendingDown size={12} />
+        {change.toFixed(1)}%
       </span>
     );
   return (
     <span className="flex items-center gap-1 text-muted-foreground text-xs font-semibold">
-      <Minus size={12} />0%
+      <Minus size={12} />
+      0%
     </span>
   );
 }
@@ -153,10 +175,11 @@ export default function MonitorarProdutosPage() {
       if (all) {
         const q = productSearch.toLowerCase();
         const filtered = (all as Product[])
-          .filter((p) =>
-            p.name?.toLowerCase().includes(q) ||
-            p.brand?.toLowerCase().includes(q) ||
-            p.category?.toLowerCase().includes(q)
+          .filter(
+            (p) =>
+              p.name?.toLowerCase().includes(q) ||
+              p.brand?.toLowerCase().includes(q) ||
+              p.category?.toLowerCase().includes(q)
           )
           .slice(0, 8);
         setProductResults(filtered);
@@ -200,8 +223,10 @@ export default function MonitorarProdutosPage() {
   async function saveAlert() {
     if (!alertEdit) return;
     setSavingAlert(alertEdit.productId);
-    const minNum = alertEdit.minVal.trim() !== '' ? parseFloat(alertEdit.minVal.replace(',', '.')) : null;
-    const maxNum = alertEdit.maxVal.trim() !== '' ? parseFloat(alertEdit.maxVal.replace(',', '.')) : null;
+    const minNum =
+      alertEdit.minVal.trim() !== '' ? parseFloat(alertEdit.minVal.replace(',', '.')) : null;
+    const maxNum =
+      alertEdit.maxVal.trim() !== '' ? parseFloat(alertEdit.maxVal.replace(',', '.')) : null;
     const ok = await updateWatchlistAlert(alertEdit.productId, minNum, maxNum);
     if (ok) {
       setItems((prev) =>
@@ -222,7 +247,12 @@ export default function MonitorarProdutosPage() {
     setItems((prev) =>
       prev.map((i) =>
         i.product_id === productId
-          ? { ...i, alert_triggered: false, alert_triggered_chain: null, alert_triggered_price: null }
+          ? {
+              ...i,
+              alert_triggered: false,
+              alert_triggered_chain: null,
+              alert_triggered_price: null,
+            }
           : i
       )
     );
@@ -252,7 +282,9 @@ export default function MonitorarProdutosPage() {
         <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto">
           {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4">
-            <Link href="/" className="hover:text-primary transition-colors duration-150">Painel</Link>
+            <Link href="/" className="hover:text-primary transition-colors duration-150">
+              Painel
+            </Link>
             <ChevronRight size={12} />
             <span className="text-foreground font-medium">Monitor de Produtos</span>
           </div>
@@ -265,22 +297,16 @@ export default function MonitorarProdutosPage() {
                 Monitor de Produtos
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Salve produtos para acompanhar, defina alertas de preço personalizados e receba notificações quando os limites forem cruzados.
+                Salve produtos para acompanhar, defina alertas de preço personalizados e receba
+                notificações quando os limites forem cruzados.
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={loadWatchlist}
-                className="btn-ghost"
-                title="Atualizar"
-              >
+              <button onClick={loadWatchlist} className="btn-ghost" title="Atualizar">
                 <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
                 Atualizar
               </button>
-              <button
-                onClick={() => setShowAddPanel((v) => !v)}
-                className="btn-primary"
-              >
+              <button onClick={() => setShowAddPanel((v) => !v)} className="btn-primary">
                 <Plus size={15} />
                 Adicionar Produto
               </button>
@@ -296,14 +322,21 @@ export default function MonitorarProdutosPage() {
                   Buscar e Adicionar Produto ao Monitor
                 </h2>
                 <button
-                  onClick={() => { setShowAddPanel(false); setProductSearch(''); setProductResults([]); }}
+                  onClick={() => {
+                    setShowAddPanel(false);
+                    setProductSearch('');
+                    setProductResults([]);
+                  }}
                   className="p-1 rounded text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <X size={14} />
                 </button>
               </div>
               <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
                 <input
                   type="text"
                   placeholder="Buscar por nome, marca ou categoria..."
@@ -329,11 +362,15 @@ export default function MonitorarProdutosPage() {
                         className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-muted/40 transition-colors"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground truncate">{product.name}</p>
+                          <p className="text-sm font-medium text-foreground truncate">
+                            {product.name}
+                          </p>
                           <p className="text-xs text-muted-foreground">
                             {[product.brand, product.category].filter(Boolean).join(' · ')}
                             {product.avg_price != null && (
-                              <span className="ml-2 text-primary font-medium">{formatPrice(product.avg_price)}</span>
+                              <span className="ml-2 text-primary font-medium">
+                                {formatPrice(product.avg_price)}
+                              </span>
                             )}
                           </p>
                         </div>
@@ -364,7 +401,9 @@ export default function MonitorarProdutosPage() {
               {productSearch.trim() && !searchingProducts && productResults.length === 0 && (
                 <p className="text-xs text-muted-foreground mt-3 text-center py-4">
                   Nenhum produto encontrado para "{productSearch}".{' '}
-                  <Link href="/busca" className="text-primary hover:underline">Busca avançada →</Link>
+                  <Link href="/busca" className="text-primary hover:underline">
+                    Busca avançada →
+                  </Link>
                 </p>
               )}
             </div>
@@ -377,8 +416,8 @@ export default function MonitorarProdutosPage() {
               <p className="text-sm font-medium text-foreground">
                 {triggeredCount === 1
                   ? '1 alerta de preço foi disparado'
-                  : `${triggeredCount} alertas de preço foram disparados`}
-                {' '}— verifique os produtos abaixo.
+                  : `${triggeredCount} alertas de preço foram disparados`}{' '}
+                — verifique os produtos abaixo.
               </p>
               <button
                 onClick={() => setFilterMode('triggered')}
@@ -407,7 +446,9 @@ export default function MonitorarProdutosPage() {
             </div>
             <div className="card px-4 py-3">
               <p className="text-xs text-muted-foreground metric-label">Alertas disparados</p>
-              <p className={`text-2xl font-bold tabular-nums ${triggeredCount > 0 ? 'text-warning' : 'text-muted-foreground'}`}>
+              <p
+                className={`text-2xl font-bold tabular-nums ${triggeredCount > 0 ? 'text-warning' : 'text-muted-foreground'}`}
+              >
                 {triggeredCount}
               </p>
             </div>
@@ -417,7 +458,10 @@ export default function MonitorarProdutosPage() {
           {items.length > 0 && (
             <div className="flex items-center gap-3 mb-5 flex-wrap">
               <div className="relative flex-1 min-w-[200px] max-w-xs">
-                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search
+                  size={13}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
                 <input
                   type="text"
                   placeholder="Filtrar produtos..."
@@ -427,11 +471,13 @@ export default function MonitorarProdutosPage() {
                 />
               </div>
               <div className="flex items-center gap-1 bg-muted/50 rounded-lg p-1">
-                {([
-                  { key: 'all', label: 'Todos', count: items.length },
-                  { key: 'with_alert', label: 'Com alerta', count: withAlertCount },
-                  { key: 'triggered', label: 'Disparados', count: triggeredCount },
-                ] as { key: FilterMode; label: string; count: number }[]).map((f) => (
+                {(
+                  [
+                    { key: 'all', label: 'Todos', count: items.length },
+                    { key: 'with_alert', label: 'Com alerta', count: withAlertCount },
+                    { key: 'triggered', label: 'Disparados', count: triggeredCount },
+                  ] as { key: FilterMode; label: string; count: number }[]
+                ).map((f) => (
                   <button
                     key={f.key}
                     onClick={() => setFilterMode(f.key)}
@@ -442,9 +488,13 @@ export default function MonitorarProdutosPage() {
                     }`}
                   >
                     {f.label}
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                      filterMode === f.key ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-                    }`}>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                        filterMode === f.key
+                          ? 'bg-primary/10 text-primary'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
                       {f.count}
                     </span>
                   </button>
@@ -477,14 +527,14 @@ export default function MonitorarProdutosPage() {
               <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
                 <Eye size={28} className="text-primary" />
               </div>
-              <h2 className="text-lg font-semibold text-foreground mb-2">Nenhum produto monitorado</h2>
+              <h2 className="text-lg font-semibold text-foreground mb-2">
+                Nenhum produto monitorado
+              </h2>
               <p className="text-sm text-muted-foreground max-w-xs mb-6">
-                Adicione produtos para acompanhar variações de preço e receber alertas quando os limites forem atingidos.
+                Adicione produtos para acompanhar variações de preço e receber alertas quando os
+                limites forem atingidos.
               </p>
-              <button
-                onClick={() => setShowAddPanel(true)}
-                className="btn-primary"
-              >
+              <button onClick={() => setShowAddPanel(true)} className="btn-primary">
                 <Plus size={14} />
                 Adicionar Produto
               </button>
@@ -492,8 +542,16 @@ export default function MonitorarProdutosPage() {
           ) : filteredItems.length === 0 ? (
             <div className="card flex flex-col items-center justify-center py-12 text-center">
               <Search size={24} className="text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground">Nenhum produto encontrado para os filtros aplicados.</p>
-              <button onClick={() => { setFilterMode('all'); setSearchQuery(''); }} className="btn-ghost mt-3 text-xs">
+              <p className="text-sm text-muted-foreground">
+                Nenhum produto encontrado para os filtros aplicados.
+              </p>
+              <button
+                onClick={() => {
+                  setFilterMode('all');
+                  setSearchQuery('');
+                }}
+                className="btn-ghost mt-3 text-xs"
+              >
                 Limpar filtros
               </button>
             </div>
@@ -511,7 +569,9 @@ export default function MonitorarProdutosPage() {
                   <div
                     key={item.id}
                     className={`card flex flex-col transition-all duration-200 ${
-                      item.alert_triggered ? 'ring-2 ring-warning/60 shadow-lg shadow-warning/10' : ''
+                      item.alert_triggered
+                        ? 'ring-2 ring-warning/60 shadow-lg shadow-warning/10'
+                        : ''
                     }`}
                   >
                     {/* Triggered alert banner */}
@@ -522,7 +582,8 @@ export default function MonitorarProdutosPage() {
                           <span className="text-xs font-semibold text-warning truncate">
                             Alerta disparado
                             {item.alert_triggered_chain && ` — ${item.alert_triggered_chain}`}
-                            {item.alert_triggered_price != null && `: ${formatPrice(item.alert_triggered_price)}`}
+                            {item.alert_triggered_price != null &&
+                              `: ${formatPrice(item.alert_triggered_price)}`}
                           </span>
                         </div>
                         <button
@@ -541,21 +602,27 @@ export default function MonitorarProdutosPage() {
                     <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-semibold text-foreground text-sm leading-tight truncate" title={buildFullProductName({ name: item.product_name })}>
+                          <h3
+                            className="font-semibold text-foreground text-sm leading-tight truncate"
+                            title={buildFullProductName({ name: item.product_name })}
+                          >
                             {buildFullProductName({ name: item.product_name })}
                           </h3>
                           <ChangeIndicator change={summary?.weekly_change ?? null} />
                         </div>
                         {item.product_category && (
-                          <p className="text-xs text-muted-foreground mt-0.5">{item.product_category}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {item.product_category}
+                          </p>
                         )}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
-                          onClick={() => isEditing ? setAlertEdit(null) : openAlertEdit(item)}
+                          onClick={() => (isEditing ? setAlertEdit(null) : openAlertEdit(item))}
                           className={`p-1.5 rounded-md transition-all duration-150 ${
                             hasAlert
-                              ? 'text-primary bg-primary/10 hover:bg-primary/20' :'text-muted-foreground hover:text-primary hover:bg-primary/10'
+                              ? 'text-primary bg-primary/10 hover:bg-primary/20'
+                              : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
                           }`}
                           title={hasAlert ? 'Editar alerta de preço' : 'Configurar alerta de preço'}
                         >
@@ -598,11 +665,15 @@ export default function MonitorarProdutosPage() {
                               placeholder="ex: 4,50"
                               value={alertEdit.minVal}
                               onChange={(e) =>
-                                setAlertEdit((prev) => prev ? { ...prev, minVal: e.target.value } : prev)
+                                setAlertEdit((prev) =>
+                                  prev ? { ...prev, minVal: e.target.value } : prev
+                                )
                               }
                               className="w-full text-xs px-2.5 py-1.5 rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                             />
-                            <p className="text-[10px] text-muted-foreground mt-0.5">Alerta quando preço ≤ este valor</p>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                              Alerta quando preço ≤ este valor
+                            </p>
                           </div>
                           <div>
                             <label className="text-xs text-muted-foreground block mb-1">
@@ -615,11 +686,15 @@ export default function MonitorarProdutosPage() {
                               placeholder="ex: 8,90"
                               value={alertEdit.maxVal}
                               onChange={(e) =>
-                                setAlertEdit((prev) => prev ? { ...prev, maxVal: e.target.value } : prev)
+                                setAlertEdit((prev) =>
+                                  prev ? { ...prev, maxVal: e.target.value } : prev
+                                )
                               }
                               className="w-full text-xs px-2.5 py-1.5 rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                             />
-                            <p className="text-[10px] text-muted-foreground mt-0.5">Alerta quando preço ≥ este valor</p>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                              Alerta quando preço ≥ este valor
+                            </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -646,7 +721,12 @@ export default function MonitorarProdutosPage() {
                                 setItems((prev) =>
                                   prev.map((i) =>
                                     i.product_id === item.product_id
-                                      ? { ...i, alert_min: null, alert_max: null, alert_triggered: false }
+                                      ? {
+                                          ...i,
+                                          alert_min: null,
+                                          alert_max: null,
+                                          alert_triggered: false,
+                                        }
                                       : i
                                   )
                                 );
@@ -720,31 +800,48 @@ export default function MonitorarProdutosPage() {
                     {/* Chain prices */}
                     <div className="px-5 py-3 flex-1">
                       {chains.length === 0 ? (
-                        <p className="text-xs text-muted-foreground italic">Sem dados de preço disponíveis</p>
+                        <p className="text-xs text-muted-foreground italic">
+                          Sem dados de preço disponíveis
+                        </p>
                       ) : (
                         <div className="space-y-1.5">
                           {chains.map((c) => {
-                            const isCheapest = minPrice !== null && c.price === minPrice && chains.length > 1;
-                            const isExpensive = maxPrice !== null && c.price === maxPrice && chains.length > 1;
+                            const isCheapest =
+                              minPrice !== null && c.price === minPrice && chains.length > 1;
+                            const isExpensive =
+                              maxPrice !== null && c.price === maxPrice && chains.length > 1;
                             return (
-                              <div key={c.chain_name} className="flex items-center justify-between gap-2">
+                              <div
+                                key={c.chain_name}
+                                className="flex items-center justify-between gap-2"
+                              >
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <div
                                     className="w-2 h-2 rounded-full flex-shrink-0"
                                     style={{ backgroundColor: c.color ?? '#6B7280' }}
                                   />
-                                  <span className="text-xs text-muted-foreground truncate">{c.chain_name}</span>
+                                  <span className="text-xs text-muted-foreground truncate">
+                                    {c.chain_name}
+                                  </span>
                                 </div>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   <span
                                     className={`text-xs font-semibold tabular-nums ${
-                                      isCheapest ? 'text-success' : isExpensive ? 'text-danger' : 'text-foreground'
+                                      isCheapest
+                                        ? 'text-success'
+                                        : isExpensive
+                                          ? 'text-danger'
+                                          : 'text-foreground'
                                     }`}
                                   >
                                     {formatPrice(c.price)}
                                   </span>
-                                  {isCheapest && <span className="text-[9px] text-success font-bold">↓</span>}
-                                  {isExpensive && <span className="text-[9px] text-danger font-bold">↑</span>}
+                                  {isCheapest && (
+                                    <span className="text-[9px] text-success font-bold">↓</span>
+                                  )}
+                                  {isExpensive && (
+                                    <span className="text-[9px] text-danger font-bold">↑</span>
+                                  )}
                                 </div>
                               </div>
                             );
@@ -781,7 +878,9 @@ export default function MonitorarProdutosPage() {
               <BellRing size={15} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground leading-relaxed">
                 <span className="font-medium text-foreground">Como funcionam as notificações:</span>{' '}
-                Os alertas são verificados automaticamente durante as varreduras de preço semanais. Quando um preço cruzar o limite definido, o produto será marcado como disparado aqui e você receberá uma notificação no sistema.{' '}
+                Os alertas são verificados automaticamente durante as varreduras de preço semanais.
+                Quando um preço cruzar o limite definido, o produto será marcado como disparado aqui
+                e você receberá uma notificação no sistema.{' '}
                 <Link href="/alertas-preco" className="text-primary hover:underline">
                   Configurar alertas avançados →
                 </Link>

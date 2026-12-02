@@ -59,36 +59,18 @@ export function useRealtimeScanRefresh() {
 
     const channel = supabase
       .channel(`scan-refresh-channel-${Math.random().toString(36).slice(2, 8)}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'scan_runs' }, (payload) => {
-        const row = payload.new as {
-          id?: string;
-          price_changes?: number;
-          new_products?: number;
-          products_found?: number;
-          avg_inflation?: number;
-          run_status?: string;
-        };
-        queueRefresh({
-          scanRunId: row.id,
-          priceChanges: row.price_changes,
-          newProducts: row.new_products,
-          productsFound: row.products_found,
-          avgInflation: row.avg_inflation,
-          runStatus: row.run_status,
-          triggeredBy: 'scan_run',
-          at: new Date(),
-        });
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'scan_runs' }, (payload) => {
-        const row = payload.new as {
-          id?: string;
-          price_changes?: number;
-          new_products?: number;
-          products_found?: number;
-          avg_inflation?: number;
-          run_status?: string;
-        };
-        if (row.run_status === 'completed' || row.run_status === 'partial' || row.run_status === 'failed') {
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'scan_runs' },
+        (payload) => {
+          const row = payload.new as {
+            id?: string;
+            price_changes?: number;
+            new_products?: number;
+            products_found?: number;
+            avg_inflation?: number;
+            run_status?: string;
+          };
           queueRefresh({
             scanRunId: row.id,
             priceChanges: row.price_changes,
@@ -100,7 +82,37 @@ export function useRealtimeScanRefresh() {
             at: new Date(),
           });
         }
-      })
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'scan_runs' },
+        (payload) => {
+          const row = payload.new as {
+            id?: string;
+            price_changes?: number;
+            new_products?: number;
+            products_found?: number;
+            avg_inflation?: number;
+            run_status?: string;
+          };
+          if (
+            row.run_status === 'completed' ||
+            row.run_status === 'partial' ||
+            row.run_status === 'failed'
+          ) {
+            queueRefresh({
+              scanRunId: row.id,
+              priceChanges: row.price_changes,
+              newProducts: row.new_products,
+              productsFound: row.products_found,
+              avgInflation: row.avg_inflation,
+              runStatus: row.run_status,
+              triggeredBy: 'scan_run',
+              at: new Date(),
+            });
+          }
+        }
+      )
       .on('postgres_changes', { event: '*', schema: 'public', table: 'inflation_metrics' }, () => {
         queueRefresh({ triggeredBy: 'inflation_metrics', at: new Date() });
       })

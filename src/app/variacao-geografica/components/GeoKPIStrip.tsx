@@ -36,13 +36,12 @@ export default function GeoKPIStrip({ refreshKey }: GeoKPIStripProps) {
     const supabase = createClient();
 
     const [chainsRes, productsRes, chainPricesRes] = await Promise.all([
-      supabase
-        .from('supermarket_chains')
-        .select('id, name, short_name')
-        .eq('enabled', true),
+      supabase.from('supermarket_chains').select('id, name, short_name').eq('enabled', true),
       supabase
         .from('products')
-        .select('avg_price, price_spread, min_price, max_price, cheapest_chain, most_expensive_chain')
+        .select(
+          'avg_price, price_spread, min_price, max_price, cheapest_chain, most_expensive_chain'
+        )
         .eq('product_status', 'tracked'),
       // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
       fetchAllRowsResult<any>((from, to) =>
@@ -80,7 +79,10 @@ export default function GeoKPIStrip({ refreshKey }: GeoKPIStripProps) {
     // Compute avg price per chain
     const chainAvgMap: Record<string, { total: number; count: number; name: string }> = {};
     for (const cp of chainPrices) {
-      const chainName = (cp.supermarket_chains as any)?.short_name || (cp.supermarket_chains as any)?.name || cp.chain_id;
+      const chainName =
+        (cp.supermarket_chains as any)?.short_name ||
+        (cp.supermarket_chains as any)?.name ||
+        cp.chain_id;
       if (!chainAvgMap[cp.chain_id]) {
         chainAvgMap[cp.chain_id] = { total: 0, count: 0, name: chainName };
       }
@@ -207,7 +209,9 @@ export default function GeoKPIStrip({ refreshKey }: GeoKPIStripProps) {
             {kpi.icon}
           </div>
           <div>
-            <p className={`font-bold tabular-nums leading-tight ${kpi.smallValue ? 'text-base' : 'text-xl'} ${kpi.valueClass ?? 'text-foreground'}`}>
+            <p
+              className={`font-bold tabular-nums leading-tight ${kpi.smallValue ? 'text-base' : 'text-xl'} ${kpi.valueClass ?? 'text-foreground'}`}
+            >
               {kpi.value}
             </p>
             <p className="metric-label mt-0.5">{kpi.label}</p>

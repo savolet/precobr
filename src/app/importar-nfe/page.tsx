@@ -5,7 +5,20 @@ import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { FileText, Upload, CheckCircle2, XCircle, ChevronDown, ChevronUp, Download, Trash2, Eye, EyeOff, Info, Loader2,  } from 'lucide-react';
+import {
+  FileText,
+  Upload,
+  CheckCircle2,
+  XCircle,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Trash2,
+  Eye,
+  EyeOff,
+  Info,
+  Loader2,
+} from 'lucide-react';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface NFeProduct {
@@ -160,9 +173,19 @@ function formatCurrency(val: number): string {
 }
 
 // ── Product Row ───────────────────────────────────────────────────────────────
-function ProductRow({ p, selected, onToggle }: { p: NFeProduct; selected: boolean; onToggle: () => void }) {
+function ProductRow({
+  p,
+  selected,
+  onToggle,
+}: {
+  p: NFeProduct;
+  selected: boolean;
+  onToggle: () => void;
+}) {
   return (
-    <tr className={`border-b border-white/5 transition-colors ${selected ? 'bg-emerald-500/5' : 'hover:bg-white/3'}`}>
+    <tr
+      className={`border-b border-white/5 transition-colors ${selected ? 'bg-emerald-500/5' : 'hover:bg-white/3'}`}
+    >
       <td className="py-2 px-3">
         <input
           type="checkbox"
@@ -172,11 +195,17 @@ function ProductRow({ p, selected, onToggle }: { p: NFeProduct; selected: boolea
         />
       </td>
       <td className="py-2 px-3 text-xs text-muted-foreground font-mono">{p.cProd}</td>
-      <td className="py-2 px-3 text-sm text-foreground max-w-[200px] truncate" title={p.xProd}>{p.xProd}</td>
+      <td className="py-2 px-3 text-sm text-foreground max-w-[200px] truncate" title={p.xProd}>
+        {p.xProd}
+      </td>
       <td className="py-2 px-3 text-xs text-muted-foreground font-mono">{p.cEAN || '—'}</td>
       <td className="py-2 px-3 text-xs text-muted-foreground">{p.cNCM || '—'}</td>
-      <td className="py-2 px-3 text-xs text-right text-muted-foreground">{p.qCom.toLocaleString('pt-BR')} {p.uCom}</td>
-      <td className="py-2 px-3 text-sm text-right font-medium text-emerald-400">{formatCurrency(p.vUnCom)}</td>
+      <td className="py-2 px-3 text-xs text-right text-muted-foreground">
+        {p.qCom.toLocaleString('pt-BR')} {p.uCom}
+      </td>
+      <td className="py-2 px-3 text-sm text-right font-medium text-emerald-400">
+        {formatCurrency(p.vUnCom)}
+      </td>
       <td className="py-2 px-3 text-sm text-right text-foreground">{formatCurrency(p.vProd)}</td>
     </tr>
   );
@@ -225,7 +254,9 @@ function NFeCard({
           </div>
           <div>
             <p className="text-sm font-medium text-foreground">{result.fileName}</p>
-            <p className="text-xs text-muted-foreground">NF-e nº {nfe.nNF} · {formatDate(nfe.dhEmi)}</p>
+            <p className="text-xs text-muted-foreground">
+              NF-e nº {nfe.nNF} · {formatDate(nfe.dhEmi)}
+            </p>
           </div>
         </div>
         <button
@@ -242,8 +273,12 @@ function NFeCard({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 border-b border-white/5">
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">Emitente</p>
-              <p className="text-sm font-medium text-foreground truncate" title={nfe.emitXNome}>{nfe.emitXNome}</p>
-              {nfe.emitXFant && <p className="text-xs text-muted-foreground truncate">{nfe.emitXFant}</p>}
+              <p className="text-sm font-medium text-foreground truncate" title={nfe.emitXNome}>
+                {nfe.emitXNome}
+              </p>
+              {nfe.emitXFant && (
+                <p className="text-xs text-muted-foreground truncate">{nfe.emitXFant}</p>
+              )}
             </div>
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">CNPJ</p>
@@ -251,7 +286,10 @@ function NFeCard({
             </div>
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">Localização</p>
-              <p className="text-sm text-foreground">{nfe.emitMun}{nfe.emitUF ? ` / ${nfe.emitUF}` : ''}</p>
+              <p className="text-sm text-foreground">
+                {nfe.emitMun}
+                {nfe.emitUF ? ` / ${nfe.emitUF}` : ''}
+              </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">Valor Total</p>
@@ -282,9 +320,15 @@ function NFeCard({
                   <th className="py-2 px-3 text-xs font-medium text-muted-foreground">Produto</th>
                   <th className="py-2 px-3 text-xs font-medium text-muted-foreground">EAN/GTIN</th>
                   <th className="py-2 px-3 text-xs font-medium text-muted-foreground">NCM</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">Qtd.</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">Preço Unit.</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">Total</th>
+                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                    Qtd.
+                  </th>
+                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                    Preço Unit.
+                  </th>
+                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                    Total
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -316,7 +360,11 @@ function NFeCard({
                 disabled={importing || selectedProducts.size === 0}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
               >
-                {importing ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                {importing ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Download size={14} />
+                )}
                 Importar Preços
               </button>
             )}
@@ -332,10 +380,16 @@ function HistoryRow({ imp }: { imp: SavedImport }) {
   return (
     <tr className="border-b border-white/5 hover:bg-white/3 transition-colors">
       <td className="py-3 px-4 text-sm text-foreground">{imp.emitente_nome}</td>
-      <td className="py-3 px-4 text-xs font-mono text-muted-foreground">{formatCNPJ(imp.emitente_cnpj)}</td>
-      <td className="py-3 px-4 text-sm text-muted-foreground">{imp.emitente_municipio}/{imp.emitente_uf}</td>
+      <td className="py-3 px-4 text-xs font-mono text-muted-foreground">
+        {formatCNPJ(imp.emitente_cnpj)}
+      </td>
+      <td className="py-3 px-4 text-sm text-muted-foreground">
+        {imp.emitente_municipio}/{imp.emitente_uf}
+      </td>
       <td className="py-3 px-4 text-sm text-muted-foreground">{formatDate(imp.data_emissao)}</td>
-      <td className="py-3 px-4 text-sm text-right text-emerald-400">{formatCurrency(imp.valor_total)}</td>
+      <td className="py-3 px-4 text-sm text-right text-emerald-400">
+        {formatCurrency(imp.valor_total)}
+      </td>
       <td className="py-3 px-4 text-sm text-right text-foreground">{imp.produtos_importados}</td>
       <td className="py-3 px-4 text-xs text-muted-foreground">{formatDate(imp.created_at)}</td>
     </tr>
@@ -362,43 +416,46 @@ export default function ImportarNFePage() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const processFiles = useCallback(async (files: FileList | File[]) => {
-    const fileArr = Array.from(files).filter(f => f.name.endsWith('.xml'));
-    if (fileArr.length === 0) {
-      showToast('error', 'Nenhum arquivo XML encontrado. Selecione arquivos .xml de NF-e.');
-      return;
-    }
-
-    const newResults: ImportResult[] = [];
-    const newSelectedMap = new Map<number, Set<number>>();
-
-    for (const file of fileArr) {
-      const text = await file.text();
-      const nfe = parseNFeXML(text);
-
-      if (!nfe) {
-        newResults.push({
-          fileName: file.name,
-          status: 'error',
-          errorMessage: 'Arquivo XML inválido ou não é uma NF-e válida.',
-        });
-      } else {
-        const idx = newResults.length;
-        newResults.push({ fileName: file.name, status: 'partial', nfe });
-        // Select all products by default
-        newSelectedMap.set(idx, new Set(nfe.products.map((_, i) => i)));
+  const processFiles = useCallback(
+    async (files: FileList | File[]) => {
+      const fileArr = Array.from(files).filter((f) => f.name.endsWith('.xml'));
+      if (fileArr.length === 0) {
+        showToast('error', 'Nenhum arquivo XML encontrado. Selecione arquivos .xml de NF-e.');
+        return;
       }
-    }
 
-    setResults(prev => {
-      const startIdx = prev.length;
-      newSelectedMap.forEach((v, k) => {
-        selectedMap.set(startIdx + k, v);
+      const newResults: ImportResult[] = [];
+      const newSelectedMap = new Map<number, Set<number>>();
+
+      for (const file of fileArr) {
+        const text = await file.text();
+        const nfe = parseNFeXML(text);
+
+        if (!nfe) {
+          newResults.push({
+            fileName: file.name,
+            status: 'error',
+            errorMessage: 'Arquivo XML inválido ou não é uma NF-e válida.',
+          });
+        } else {
+          const idx = newResults.length;
+          newResults.push({ fileName: file.name, status: 'partial', nfe });
+          // Select all products by default
+          newSelectedMap.set(idx, new Set(nfe.products.map((_, i) => i)));
+        }
+      }
+
+      setResults((prev) => {
+        const startIdx = prev.length;
+        newSelectedMap.forEach((v, k) => {
+          selectedMap.set(startIdx + k, v);
+        });
+        setSelectedMap(new Map(selectedMap));
+        return [...prev, ...newResults];
       });
-      setSelectedMap(new Map(selectedMap));
-      return [...prev, ...newResults];
-    });
-  }, [selectedMap]);
+    },
+    [selectedMap]
+  );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) processFiles(e.target.files);
@@ -462,7 +519,7 @@ export default function ImportarNFePage() {
       if (importErr) throw importErr;
 
       // Save individual product prices
-      const priceRows = selectedProducts.map(p => ({
+      const priceRows = selectedProducts.map((p) => ({
         nfe_import_id: importRecord.id,
         user_id: user.id,
         codigo_produto: p.cProd,
@@ -481,18 +538,14 @@ export default function ImportarNFePage() {
         data_emissao: nfe.dhEmi ? new Date(nfe.dhEmi).toISOString() : null,
       }));
 
-      const { error: pricesErr } = await supabase
-        .from('nfe_product_prices')
-        .insert(priceRows);
+      const { error: pricesErr } = await supabase.from('nfe_product_prices').insert(priceRows);
 
       if (pricesErr) throw pricesErr;
 
       // Update result status
-      setResults(prev =>
+      setResults((prev) =>
         prev.map((r, i) =>
-          i === resultIdx
-            ? { ...r, status: 'success', importedCount: selectedProducts.length }
-            : r
+          i === resultIdx ? { ...r, status: 'success', importedCount: selectedProducts.length } : r
         )
       );
 
@@ -530,9 +583,9 @@ export default function ImportarNFePage() {
     setSelectedMap(new Map());
   };
 
-  const pendingCount = results.filter(r => r.status === 'partial').length;
-  const successCount = results.filter(r => r.status === 'success').length;
-  const errorCount = results.filter(r => r.status === 'error').length;
+  const pendingCount = results.filter((r) => r.status === 'partial').length;
+  const successCount = results.filter((r) => r.status === 'success').length;
+  const errorCount = results.filter((r) => r.status === 'error').length;
 
   return (
     <RoleGuard minRole="viewer">
@@ -548,7 +601,8 @@ export default function ImportarNFePage() {
                 <h1 className="text-2xl font-bold text-foreground">Importar NF-e / SEFAZ</h1>
               </div>
               <p className="text-sm text-muted-foreground ml-12">
-                Importe preços de produtos diretamente de Notas Fiscais Eletrônicas (XML) para enriquecer a base de dados.
+                Importe preços de produtos diretamente de Notas Fiscais Eletrônicas (XML) para
+                enriquecer a base de dados.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -566,7 +620,11 @@ export default function ImportarNFePage() {
                 disabled={loadingHistory}
                 className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 hover:bg-white/5 text-muted-foreground text-sm transition-colors"
               >
-                {loadingHistory ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
+                {loadingHistory ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Eye size={14} />
+                )}
                 Histórico
               </button>
             </div>
@@ -576,10 +634,25 @@ export default function ImportarNFePage() {
           {results.length > 0 && (
             <div className="grid grid-cols-3 gap-3">
               {[
-                { label: 'Aguardando Importação', value: pendingCount, color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-                { label: 'Importados com Sucesso', value: successCount, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-                { label: 'Erros de Leitura', value: errorCount, color: 'text-red-400', bg: 'bg-red-500/10' },
-              ].map(kpi => (
+                {
+                  label: 'Aguardando Importação',
+                  value: pendingCount,
+                  color: 'text-yellow-400',
+                  bg: 'bg-yellow-500/10',
+                },
+                {
+                  label: 'Importados com Sucesso',
+                  value: successCount,
+                  color: 'text-emerald-400',
+                  bg: 'bg-emerald-500/10',
+                },
+                {
+                  label: 'Erros de Leitura',
+                  value: errorCount,
+                  color: 'text-red-400',
+                  bg: 'bg-red-500/10',
+                },
+              ].map((kpi) => (
                 <div key={kpi.label} className={`rounded-xl border border-white/10 ${kpi.bg} p-4`}>
                   <p className={`text-2xl font-bold ${kpi.color}`}>{kpi.value}</p>
                   <p className="text-xs text-muted-foreground mt-1">{kpi.label}</p>
@@ -590,13 +663,18 @@ export default function ImportarNFePage() {
 
           {/* Drop Zone */}
           <div
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={`relative rounded-xl border-2 border-dashed transition-all cursor-pointer p-10 text-center
-              ${dragOver
-                ? 'border-blue-400 bg-blue-500/10' :'border-white/15 hover:border-white/30 hover:bg-white/3'
+              ${
+                dragOver
+                  ? 'border-blue-400 bg-blue-500/10'
+                  : 'border-white/15 hover:border-white/30 hover:bg-white/3'
               }`}
           >
             <input
@@ -608,15 +686,24 @@ export default function ImportarNFePage() {
               className="hidden"
             />
             <div className="flex flex-col items-center gap-3">
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${dragOver ? 'bg-blue-500/20' : 'bg-white/5'}`}>
-                <Upload size={28} className={dragOver ? 'text-blue-400' : 'text-muted-foreground'} />
+              <div
+                className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${dragOver ? 'bg-blue-500/20' : 'bg-white/5'}`}
+              >
+                <Upload
+                  size={28}
+                  className={dragOver ? 'text-blue-400' : 'text-muted-foreground'}
+                />
               </div>
               <div>
                 <p className="text-base font-medium text-foreground">
                   {dragOver ? 'Solte os arquivos aqui' : 'Arraste arquivos XML de NF-e'}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  ou <span className="text-blue-400 underline underline-offset-2">clique para selecionar</span> — múltiplos arquivos suportados
+                  ou{' '}
+                  <span className="text-blue-400 underline underline-offset-2">
+                    clique para selecionar
+                  </span>{' '}
+                  — múltiplos arquivos suportados
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground bg-white/5 rounded-lg px-3 py-1.5">
@@ -667,13 +754,28 @@ export default function ImportarNFePage() {
                   <table className="w-full text-left">
                     <thead>
                       <tr className="border-b border-white/5 bg-white/2">
-                        {['Emitente', 'CNPJ', 'Município/UF', 'Data Emissão', 'Valor Total', 'Produtos', 'Importado em'].map(h => (
-                          <th key={h} className="py-2 px-4 text-xs font-medium text-muted-foreground">{h}</th>
+                        {[
+                          'Emitente',
+                          'CNPJ',
+                          'Município/UF',
+                          'Data Emissão',
+                          'Valor Total',
+                          'Produtos',
+                          'Importado em',
+                        ].map((h) => (
+                          <th
+                            key={h}
+                            className="py-2 px-4 text-xs font-medium text-muted-foreground"
+                          >
+                            {h}
+                          </th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {history.map(imp => <HistoryRow key={imp.id} imp={imp} />)}
+                      {history.map((imp) => (
+                        <HistoryRow key={imp.id} imp={imp} />
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -686,13 +788,27 @@ export default function ImportarNFePage() {
             <div className="flex items-start gap-3">
               <Info size={16} className="text-blue-400 mt-0.5 shrink-0" />
               <div className="space-y-1">
-                <p className="text-sm font-medium text-foreground">Como funciona a importação NF-e</p>
+                <p className="text-sm font-medium text-foreground">
+                  Como funciona a importação NF-e
+                </p>
                 <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
-                  <li>Faça o download do XML da NF-e no portal da SEFAZ do seu estado ou pelo e-mail do fornecedor</li>
-                  <li>Arraste ou selecione os arquivos XML — múltiplas notas podem ser importadas de uma vez</li>
-                  <li>Selecione os produtos cujos preços deseja importar e clique em "Importar Preços"</li>
-                  <li>Os preços são salvos com CNPJ, município e data de emissão para análise regional</li>
-                  <li>Produtos com EAN/GTIN são automaticamente vinculados ao catálogo existente</li>
+                  <li>
+                    Faça o download do XML da NF-e no portal da SEFAZ do seu estado ou pelo e-mail
+                    do fornecedor
+                  </li>
+                  <li>
+                    Arraste ou selecione os arquivos XML — múltiplas notas podem ser importadas de
+                    uma vez
+                  </li>
+                  <li>
+                    Selecione os produtos cujos preços deseja importar e clique em "Importar Preços"
+                  </li>
+                  <li>
+                    Os preços são salvos com CNPJ, município e data de emissão para análise regional
+                  </li>
+                  <li>
+                    Produtos com EAN/GTIN são automaticamente vinculados ao catálogo existente
+                  </li>
                 </ul>
               </div>
             </div>
@@ -701,9 +817,14 @@ export default function ImportarNFePage() {
 
         {/* Toast */}
         {toast && (
-          <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium transition-all
-            ${toast.type === 'success' ?'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :'bg-red-500/10 border-red-500/20 text-red-400'
-            }`}>
+          <div
+            className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium transition-all
+            ${
+              toast.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                : 'bg-red-500/10 border-red-500/20 text-red-400'
+            }`}
+          >
             {toast.type === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
             {toast.msg}
           </div>

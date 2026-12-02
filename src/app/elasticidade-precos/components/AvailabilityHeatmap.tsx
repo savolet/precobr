@@ -42,20 +42,37 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
 
       const [chainsRes, pricesRes, productsRes] = await Promise.all([
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true).order('name'),
+        fetchAllRows<any>(
+          (from, to) =>
+            supabase
+              .from('chain_prices')
+              .select('price, scanned_at, product_id, chain_id, products(category)')
+              .gte('scanned_at', since)
+              .order('id', { ascending: true })
+              .range(from, to),
+          20_000
+        )
+          .then((data) => ({ data, error: null }))
+          .catch(() => ({ data: [] as any[], error: null })),
         fetchAllRows<any>((from, to) =>
-            supabase.from('chain_prices').select('price, scanned_at, product_id, chain_id, products(category)').gte('scanned_at', since).order('id', { ascending: true }).range(from, to), 20_000)
-            .then((data) => ({ data, error: null }))
-            .catch(() => ({ data: [] as any[], error: null })),
-        fetchAllRows<any>((from, to) => supabase.from('products').select('id, category').order('id', { ascending: true }).range(from, to)).then((data) => ({ data, error: null })).catch(() => ({ data: [] as any[], error: null })),
+          supabase
+            .from('products')
+            .select('id, category')
+            .order('id', { ascending: true })
+            .range(from, to)
+        )
+          .then((data) => ({ data, error: null }))
+          .catch(() => ({ data: [] as any[], error: null })),
       ]);
 
       const chains = chainsRes.data ?? [];
       const allPrices = pricesRes.data ?? [];
       const allProducts = productsRes.data ?? [];
 
-      const filteredProducts = selectedCategory === 'all'
-        ? allProducts
-        : allProducts.filter((p) => p.category === selectedCategory);
+      const filteredProducts =
+        selectedCategory === 'all'
+          ? allProducts
+          : allProducts.filter((p) => p.category === selectedCategory);
       const productIds = new Set(filteredProducts.map((p) => p.id));
       setTotalProducts(productIds.size);
 
@@ -118,21 +135,30 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
         <div className="space-y-2">
           {cells.map((cell) => (
             <div key={cell.chainId} className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground w-28 truncate flex-shrink-0">{cell.chainName}</span>
+              <span className="text-xs text-muted-foreground w-28 truncate flex-shrink-0">
+                {cell.chainName}
+              </span>
               <div className="flex-1 h-6 bg-muted rounded-md overflow-hidden relative">
                 <div
                   className={`h-full rounded-md transition-all duration-500 flex items-center justify-end pr-2 ${coverageColor(cell.coverage)}`}
                   style={{ width: `${Math.max(cell.coverage, 4)}%` }}
                 >
-                  <span className="text-xs font-semibold tabular-nums">{cell.coverage.toFixed(0)}%</span>
+                  <span className="text-xs font-semibold tabular-nums">
+                    {cell.coverage.toFixed(0)}%
+                  </span>
                 </div>
               </div>
               <span
                 className={`text-xs font-semibold tabular-nums w-14 text-right flex-shrink-0 ${
-                  cell.avgPriceChange > 0 ? 'text-danger' : cell.avgPriceChange < 0 ? 'text-success' : 'text-muted-foreground'
+                  cell.avgPriceChange > 0
+                    ? 'text-danger'
+                    : cell.avgPriceChange < 0
+                      ? 'text-success'
+                      : 'text-muted-foreground'
                 }`}
               >
-                {cell.avgPriceChange >= 0 ? '+' : ''}{cell.avgPriceChange.toFixed(1)}%
+                {cell.avgPriceChange >= 0 ? '+' : ''}
+                {cell.avgPriceChange.toFixed(1)}%
               </span>
             </div>
           ))}

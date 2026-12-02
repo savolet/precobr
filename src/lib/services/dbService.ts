@@ -12,7 +12,9 @@ function isSchemaError(error: unknown): boolean {
     if (cls === '23') return false;
   }
   if (e.message) {
-    return /relation.*does not exist|column.*does not exist|function.*does not exist|syntax error/i.test(e.message);
+    return /relation.*does not exist|column.*does not exist|function.*does not exist|syntax error/i.test(
+      e.message
+    );
   }
   return false;
 }
@@ -227,7 +229,9 @@ export async function fetchLatestScanRunProducts(
     // 2. Pick the most recent run that saved at least one price
     const runIds = runs.map((r) => r.id as string);
     // Paginated: 15 runs x up to ~80 chains can exceed the ~1000-row cap of a single PostgREST response.
-    const { data: results, error: resultsError } = await fetchAllRowsResult<Record<string, unknown>>((from, to) =>
+    const { data: results, error: resultsError } = await fetchAllRowsResult<
+      Record<string, unknown>
+    >((from, to) =>
       supabase
         .from('scan_chain_results')
         .select('run_id, chain_id, prices_saved, products_found, started_at, finished_at')
@@ -272,12 +276,18 @@ export async function fetchLatestScanRunProducts(
     const finishedTimes = chosenRows
       .map((row) => (row.finished_at ? new Date(String(row.finished_at)).getTime() : NaN))
       .filter((n) => Number.isFinite(n));
-    let endMs = (finishedTimes.length > 0 ? Math.max(...finishedTimes) : Date.now()) + 5000;
+    const endMs = (finishedTimes.length > 0 ? Math.max(...finishedTimes) : Date.now()) + 5000;
     const windowStart = new Date(startMs - 2000).toISOString();
     const windowEnd = new Date(endMs).toISOString();
 
     // 4. Prices saved during that run (PostgREST caps one response at 1000 rows: page through)
-    const prices: Array<{ product_id: string; chain_id: string; price: number; in_stock: boolean; scanned_at: string }> = [];
+    const prices: Array<{
+      product_id: string;
+      chain_id: string;
+      price: number;
+      in_stock: boolean;
+      scanned_at: string;
+    }> = [];
     let pricesError: { message: string } | null = null;
     for (let from = 0; from < 50000; from += 1000) {
       const { data: page, error: pageErr } = await supabase
@@ -324,7 +334,8 @@ export async function fetchLatestScanRunProducts(
     // 6. Product catalogue + chain names
     // Product ids are fetched in chunks: a single .in() with 1000 ids makes a very long URL and silently dropped ids beyond 1000.
     const productChunks: string[][] = [];
-    for (let i = 0; i < productIds.length; i += 200) productChunks.push(productIds.slice(i, i + 200));
+    for (let i = 0; i < productIds.length; i += 200)
+      productChunks.push(productIds.slice(i, i + 200));
     const [productsRes, { data: chainRows }] = await Promise.all([
       Promise.all(
         productChunks.map((ids) =>
@@ -514,9 +525,7 @@ export async function fetchInflationMetrics(limit = 52) {
  * Recomputes the weekly inflation series in the database (admin only) from real scraped prices.
  * p_weeks defaults to 3 (cheap). Longer backfills must use backfillInflationHistory (batched).
  */
-export async function refreshInflationMetrics(
-  weeks = 3
-): Promise<{
+export async function refreshInflationMetrics(weeks = 3): Promise<{
   ok: boolean;
   weeksWritten?: number;
   weeksUnchanged?: number;
@@ -534,7 +543,11 @@ export async function refreshInflationMetrics(
           : error.message,
       };
     }
-    const res = (data ?? {}) as { weeks_written?: number; weeks_unchanged?: number; weeks_skipped?: number };
+    const res = (data ?? {}) as {
+      weeks_written?: number;
+      weeks_unchanged?: number;
+      weeks_skipped?: number;
+    };
     return {
       ok: true,
       weeksWritten: Number(res.weeks_written ?? 0),
@@ -594,12 +607,19 @@ export async function refreshInflationKpiCacheByRegion(
   const errors: string[] = [];
   const { data: listed, error: listErr } = await supabase.rpc('refresh_inflation_kpi_cache');
   if (listErr) {
-    return { ok: false, error: `lista de regiões: ${listErr.message}`, regionsRefreshed: 0, regionsTotal: 0 };
+    return {
+      ok: false,
+      error: `lista de regiões: ${listErr.message}`,
+      regionsRefreshed: 0,
+      regionsTotal: 0,
+    };
   }
   const regions = ((listed as { regions?: string[] } | null)?.regions ?? []) as string[];
   let done = 0;
   for (const region of regions) {
-    const { error } = await supabase.rpc('refresh_inflation_kpi_cache_region', { p_region: region });
+    const { error } = await supabase.rpc('refresh_inflation_kpi_cache_region', {
+      p_region: region,
+    });
     if (error) {
       errors.push(
         isTimeoutMessage(error.code, error.message)
@@ -692,7 +712,11 @@ export async function backfillInflationHistory(
         : `Lote ${b + 1}/${totalBatches}: ${error.message}`;
       return { ...acc, ok: false, error: msg };
     }
-    const res = (data ?? {}) as { weeks_written?: number; weeks_unchanged?: number; weeks_skipped?: number };
+    const res = (data ?? {}) as {
+      weeks_written?: number;
+      weeks_unchanged?: number;
+      weeks_skipped?: number;
+    };
     acc.weeksWritten += Number(res.weeks_written ?? 0);
     acc.weeksUnchanged += Number(res.weeks_unchanged ?? 0);
     acc.weeksSkipped += Number(res.weeks_skipped ?? 0);
@@ -740,9 +764,11 @@ export async function fetchInflationCoverage(): Promise<InflationCoverage | null
       console.log('fetchInflationCoverage error:', error.message);
       return null;
     }
-    const row = (Array.isArray(data) ? data[0] : data) as
-      | { products_with_history?: number; pairs_with_history?: number; newest_observation?: string | null }
-      | null;
+    const row = (Array.isArray(data) ? data[0] : data) as {
+      products_with_history?: number;
+      pairs_with_history?: number;
+      newest_observation?: string | null;
+    } | null;
     if (!row) return null;
     return {
       productsWithHistory: Number(row.products_with_history ?? 0),
@@ -769,9 +795,11 @@ export async function fetchLastSuccessfulScan(): Promise<LastSuccessfulScan | nu
       console.log('fetchLastSuccessfulScan error:', error.message);
       return null;
     }
-    const row = (Array.isArray(data) ? data[0] : data) as
-      | { last_success_at?: string | null; last_run_status?: string | null; last_run_reason?: string | null }
-      | null;
+    const row = (Array.isArray(data) ? data[0] : data) as {
+      last_success_at?: string | null;
+      last_run_status?: string | null;
+      last_run_reason?: string | null;
+    } | null;
     if (!row) return null;
     return {
       lastSuccessAt: row.last_success_at ?? null,
@@ -900,7 +928,8 @@ export async function fetchChainScanPreferences(): Promise<ChainScanPreference[]
     interval_hours: Number(r.interval_hours),
     priority: (r.priority as ChainScanPreference['priority']) ?? 'normal',
     alert_drop_pct: r.alert_drop_pct === null ? null : Number(r.alert_drop_pct),
-    alert_min_coverage_pct: r.alert_min_coverage_pct === null ? null : Number(r.alert_min_coverage_pct),
+    alert_min_coverage_pct:
+      r.alert_min_coverage_pct === null ? null : Number(r.alert_min_coverage_pct),
     alerts_enabled: !!r.alerts_enabled,
   }));
 }
@@ -911,12 +940,10 @@ export async function saveChainScanPreferences(
   if (prefs.length === 0) return { ok: true };
   const supabase = createClient();
   const now = new Date().toISOString();
-  const { error } = await supabase
-    .from('chain_scan_preferences')
-    .upsert(
-      prefs.map((p) => ({ ...p, updated_at: now })),
-      { onConflict: 'chain_id' }
-    );
+  const { error } = await supabase.from('chain_scan_preferences').upsert(
+    prefs.map((p) => ({ ...p, updated_at: now })),
+    { onConflict: 'chain_id' }
+  );
   if (error) {
     console.log('saveChainScanPreferences error:', error.message);
     return { ok: false, error: error.message };
@@ -936,7 +963,15 @@ export interface ChainScraperOptions {
 export interface ChainStoreConfig {
   chain_id: string;
   store_url: string | null;
-  scraper_type: 'vtex' | 'magento' | 'html_regex' | 'carrefour' | 'assai' | 'pao_de_acucar' | 'custom' | 'none';
+  scraper_type:
+    | 'vtex'
+    | 'magento'
+    | 'html_regex'
+    | 'carrefour'
+    | 'assai'
+    | 'pao_de_acucar'
+    | 'custom'
+    | 'none';
   scraper_options: ChainScraperOptions | null;
   is_active: boolean;
   request_delay_ms: number;
@@ -982,22 +1017,20 @@ export async function saveChainStoreConfigs(
   if (configs.length === 0) return { ok: true };
   const supabase = createClient();
   const now = new Date().toISOString();
-  const { error } = await supabase
-    .from('chain_store_configs')
-    .upsert(
-      configs.map((c) => ({
-        chain_id: c.chain_id,
-        store_url: c.store_url && c.store_url.trim() ? c.store_url.trim() : null,
-        scraper_type: c.scraper_type,
-        scraper_options: c.scraper_options ?? null,
-        is_active: c.is_active,
-        request_delay_ms: c.request_delay_ms,
-        max_requests: c.max_requests,
-        notes: c.notes && c.notes.trim() ? c.notes.trim() : null,
-        updated_at: now,
-      })),
-      { onConflict: 'chain_id' }
-    );
+  const { error } = await supabase.from('chain_store_configs').upsert(
+    configs.map((c) => ({
+      chain_id: c.chain_id,
+      store_url: c.store_url && c.store_url.trim() ? c.store_url.trim() : null,
+      scraper_type: c.scraper_type,
+      scraper_options: c.scraper_options ?? null,
+      is_active: c.is_active,
+      request_delay_ms: c.request_delay_ms,
+      max_requests: c.max_requests,
+      notes: c.notes && c.notes.trim() ? c.notes.trim() : null,
+      updated_at: now,
+    })),
+    { onConflict: 'chain_id' }
+  );
   if (error) {
     console.log('saveChainStoreConfigs error:', error.message);
     return { ok: false, error: error.message };
@@ -1031,7 +1064,12 @@ export async function testChainStoreConfig(
   scraperType?: ChainStoreConfig['scraper_type'],
   scraperOptions?: ChainScraperOptions | null,
   term?: string
-): Promise<{ ok: boolean; status: 'ok' | 'blocked' | 'error'; message: string; details?: StoreTestDetails }> {
+): Promise<{
+  ok: boolean;
+  status: 'ok' | 'blocked' | 'error';
+  message: string;
+  details?: StoreTestDetails;
+}> {
   try {
     const res = await fetch('/api/test-store-url', {
       method: 'POST',
@@ -1049,7 +1087,11 @@ export async function testChainStoreConfig(
       durationMs?: number;
     } | null;
     if (!res.ok || !json?.status) {
-      return { ok: false, status: 'error', message: json?.error ?? `Falha ao testar (HTTP ${res.status})` };
+      return {
+        ok: false,
+        status: 'error',
+        message: json?.error ?? `Falha ao testar (HTTP ${res.status})`,
+      };
     }
     return {
       ok: json.status === 'ok',
@@ -1336,7 +1378,9 @@ interface InflationKpiRow {
 }
 
 const round2 = (v: number | null | undefined): number | null =>
-  v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 100) / 100;
+  v === null || v === undefined || !Number.isFinite(Number(v))
+    ? null
+    : Math.round(Number(v) * 100) / 100;
 
 const spanOf = (v: number | null | undefined): number | null =>
   v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Math.round(Number(v));
@@ -1385,7 +1429,10 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
 
     const [totalRes, newRes, avgPrice, chainsResult, kpiRes] = await Promise.all([
       supabase.from('products').select('id', { count: 'exact', head: true }),
-      supabase.from('products').select('id', { count: 'exact', head: true }).gte('discovered_at', weekAgo),
+      supabase
+        .from('products')
+        .select('id', { count: 'exact', head: true })
+        .gte('discovered_at', weekAgo),
       fetchAvgPrice(),
       chainsQuery,
       // All inflation figures come from the database, aggregated over chain_price_history (no row cap)
@@ -1403,7 +1450,9 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
       console.log('fetchDashboardKPIs inflation rpc error:', kpiRes.error.message);
     }
 
-    const kpiRow = (Array.isArray(kpiRes.data) ? kpiRes.data[0] : kpiRes.data) as InflationKpiRow | null;
+    const kpiRow = (
+      Array.isArray(kpiRes.data) ? kpiRes.data[0] : kpiRes.data
+    ) as InflationKpiRow | null;
 
     const weeklySamples = Number(kpiRow?.weekly_samples ?? 0);
     const monthlySamples = Number(kpiRow?.monthly_samples ?? 0);
@@ -1449,8 +1498,7 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
       (c) => c.scan_status !== 'error' && c.last_scan && String(c.last_scan) >= weekAgo
     ).length;
     const totalChains = enabledChains.length;
-    const failedChain =
-      enabledChains.find((c) => c.scan_status === 'error')?.name ?? null;
+    const failedChain = enabledChains.find((c) => c.scan_status === 'error')?.name ?? null;
 
     return {
       avgPrice: Math.round(avgPrice * 100) / 100,
@@ -1479,8 +1527,21 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
       totalChains,
       failedChain,
       weeklySource: describe('7d', weeklyInflation, weeklySamples, weeklySpanDays, weeklyPartial),
-      monthlySource: describe('30d', monthlyInflation, monthlySamples, monthlySpanDays, monthlyPartial),
-      annualSource: describe('365d', annualInflation, annualSamples, annualSpanDays, annualPartial, annualInsufficient),
+      monthlySource: describe(
+        '30d',
+        monthlyInflation,
+        monthlySamples,
+        monthlySpanDays,
+        monthlyPartial
+      ),
+      annualSource: describe(
+        '365d',
+        annualInflation,
+        annualSamples,
+        annualSpanDays,
+        annualPartial,
+        annualInsufficient
+      ),
     };
   } catch (e: unknown) {
     console.log('fetchDashboardKPIs error:', (e as Error).message);
@@ -1500,7 +1561,9 @@ export interface ChainPriceIndexRow {
   color: string;
 }
 
-export async function fetchChainPriceIndex(region?: string | null): Promise<ChainPriceIndexRow[] | null> {
+export async function fetchChainPriceIndex(
+  region?: string | null
+): Promise<ChainPriceIndexRow[] | null> {
   const supabase = createClient();
   try {
     let chainsQuery = supabase
@@ -1573,9 +1636,7 @@ export async function fetchChainPriceIndex(region?: string | null): Promise<Chai
     if (!allPrices.length) return [];
 
     // Total distinct products used in the index (cesta básica items + extra)
-    const cestaItemCount = cestaRes.data
-      ? new Set(cestaRes.data.map((r) => r.item_id)).size
-      : 0;
+    const cestaItemCount = cestaRes.data ? new Set(cestaRes.data.map((r) => r.item_id)).size : 0;
     const totalDistinctProducts = cestaItemCount + distinctExtraProductCount;
 
     // Compute global average price across the combined basket
@@ -1592,7 +1653,7 @@ export async function fetchChainPriceIndex(region?: string | null): Promise<Chai
       .filter((c) => byChain[c.id] && byChain[c.id].length > 0)
       .map((c) => {
         const chainPrices = byChain[c.id];
-        let avgPrice = chainPrices.reduce((s, v) => s + v, 0) / chainPrices.length;
+        const avgPrice = chainPrices.reduce((s, v) => s + v, 0) / chainPrices.length;
         const totalSum = chainPrices.reduce((s, v) => s + v, 0);
         const index = globalAvg > 0 ? Math.round((avgPrice / globalAvg) * 1000) / 10 : 100;
         return {
@@ -1661,14 +1722,13 @@ export async function addToWatchlist(item: {
   notes?: string | null;
 }): Promise<WatchlistItem | null> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return null;
   const { data, error } = await supabase
     .from('watchlist')
-    .upsert(
-      { ...item, user_id: user.id },
-      { onConflict: 'user_id,product_id' }
-    )
+    .upsert({ ...item, user_id: user.id }, { onConflict: 'user_id,product_id' })
     .select()
     .single();
   if (error) {
@@ -1680,7 +1740,9 @@ export async function addToWatchlist(item: {
 
 export async function removeFromWatchlist(productId: string): Promise<boolean> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return false;
   const { error } = await supabase
     .from('watchlist')
@@ -1696,7 +1758,9 @@ export async function removeFromWatchlist(productId: string): Promise<boolean> {
 
 export async function isInWatchlist(productId: string): Promise<boolean> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return false;
   const { data, error } = await supabase
     .from('watchlist')
@@ -1714,7 +1778,9 @@ export async function updateWatchlistAlert(
   alertMax: number | null
 ): Promise<boolean> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return false;
   const { error } = await supabase
     .from('watchlist')
@@ -1738,7 +1804,9 @@ export async function updateWatchlistAlert(
 
 export async function dismissWatchlistAlert(productId: string): Promise<boolean> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return false;
   const { error } = await supabase
     .from('watchlist')
@@ -1766,7 +1834,9 @@ export async function checkAndFlagWatchlistAlerts(
   chainPricesMap: Record<string, { chain_name: string; price: number }[]>
 ): Promise<number> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return 0;
 
   const { data: items, error } = await supabase
@@ -1830,7 +1900,10 @@ export interface ChainPriceRow {
   lastSeen: string;
 }
 
-export async function fetchChainPricesForProduct(productId: string, region?: string | null): Promise<ChainPriceRow[] | null> {
+export async function fetchChainPricesForProduct(
+  productId: string,
+  region?: string | null
+): Promise<ChainPriceRow[] | null> {
   const supabase = createClient();
   try {
     let chainsQuery = supabase
@@ -1865,7 +1938,7 @@ export async function fetchChainPricesForProduct(productId: string, region?: str
     const chains = chainsRes.data ?? [];
     const prices = pricesRes.data ?? [];
 
-    const latestByChain: Record<string, typeof prices[0]> = {};
+    const latestByChain: Record<string, (typeof prices)[0]> = {};
     for (const p of prices) {
       if (!latestByChain[p.chain_id]) {
         latestByChain[p.chain_id] = p;
@@ -1958,7 +2031,10 @@ export interface ProductScanHistoryEntry {
   status: string;
 }
 
-export async function fetchProductScanHistory(productId: string, limit = 10): Promise<ProductScanHistoryEntry[] | null> {
+export async function fetchProductScanHistory(
+  productId: string,
+  limit = 10
+): Promise<ProductScanHistoryEntry[] | null> {
   const supabase = createClient();
   try {
     // Snapshots of every scan (chain_price_history), falling back to chain_prices
@@ -2005,7 +2081,7 @@ export async function fetchProductScanHistory(productId: string, limit = 10): Pr
 
     const result: ProductScanHistoryEntry[] = entries.map(([dateKey, info], idx) => {
       const d = new Date(dateKey + 'T00:00:00');
-      let avgPrice = info.prices.reduce((a, b) => a + b, 0) / info.prices.length;
+      const avgPrice = info.prices.reduce((a, b) => a + b, 0) / info.prices.length;
       const priceChanges = info.changes.filter((c) => c !== 0).length;
       // Compute change vs previous entry
       const prevEntry = entries[idx + 1];
@@ -2041,7 +2117,10 @@ export interface ProductPriceHistoryPoint {
   [chainShortName: string]: number | string;
 }
 
-export async function fetchProductPriceHistory(productId: string, weeks = 12): Promise<ProductPriceHistoryPoint[] | null> {
+export async function fetchProductPriceHistory(
+  productId: string,
+  weeks = 12
+): Promise<ProductPriceHistoryPoint[] | null> {
   const supabase = createClient();
   try {
     const since = new Date();
@@ -2049,10 +2128,7 @@ export async function fetchProductPriceHistory(productId: string, weeks = 12): P
 
     // Paginated: PostgREST caps a single response at ~1000 rows, which silently dropped the newest prices.
     const [chainsRes, prices] = await Promise.all([
-      supabase
-        .from('supermarket_chains')
-        .select('id, short_name, name')
-        .eq('enabled', true),
+      supabase.from('supermarket_chains').select('id, short_name, name').eq('enabled', true),
       fetchAllRows<{ chain_id: string; price: number; scanned_at: string }>((from, to) =>
         supabase
           .from('chain_price_history')
@@ -2089,22 +2165,24 @@ export async function fetchProductPriceHistory(productId: string, weeks = 12): P
       chainMap[c.id] = c.short_name ?? c.name;
     }
 
-    const result: ProductPriceHistoryPoint[] = Object.entries(weekMap).map(([date, chainPrices]) => {
-      const point: ProductPriceHistoryPoint = { date };
-      let sum = 0;
-      let count = 0;
-      for (const [chainId, vals] of Object.entries(chainPrices)) {
-        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-        const shortName = chainMap[chainId];
-        if (shortName) {
-          point[shortName] = Math.round(avg * 100) / 100;
-          sum += avg;
-          count++;
+    const result: ProductPriceHistoryPoint[] = Object.entries(weekMap).map(
+      ([date, chainPrices]) => {
+        const point: ProductPriceHistoryPoint = { date };
+        let sum = 0;
+        let count = 0;
+        for (const [chainId, vals] of Object.entries(chainPrices)) {
+          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+          const shortName = chainMap[chainId];
+          if (shortName) {
+            point[shortName] = Math.round(avg * 100) / 100;
+            sum += avg;
+            count++;
+          }
         }
+        if (count > 0) point['Média'] = Math.round((sum / count) * 100) / 100;
+        return point;
       }
-      if (count > 0) point['Média'] = Math.round((sum / count) * 100) / 100;
-      return point;
-    });
+    );
 
     return result;
   } catch (e: unknown) {

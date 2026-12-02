@@ -20,7 +20,9 @@ function Toast({ toast, onClose }: { toast: ToastType; onClose: () => void }) {
   return (
     <div
       className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all ${
-        toast.kind === 'success' ?'bg-emerald-500/10 border-emerald-500/30 text-emerald-600' :'bg-rose-500/10 border-rose-500/30 text-rose-600'
+        toast.kind === 'success'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
+          : 'bg-rose-500/10 border-rose-500/30 text-rose-600'
       }`}
     >
       {toast.kind === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
@@ -152,16 +154,25 @@ function detectDuplicateGroups(
     for (let k = 1; k < candidates.length; k++) {
       const a = primary;
       const b = candidates[k];
-      if (a.ean && b.ean && a.ean === b.ean) { allReasons.add('EAN idêntico'); groupConfidence = Math.max(groupConfidence, 95); }
+      if (a.ean && b.ean && a.ean === b.ean) {
+        allReasons.add('EAN idêntico');
+        groupConfidence = Math.max(groupConfidence, 95);
+      }
       const sim = nameSimilarity(a.name, b.name);
-      if (sim >= 60) { allReasons.add(`Nome ${sim}% similar`); groupConfidence = Math.max(groupConfidence, sim); }
+      if (sim >= 60) {
+        allReasons.add(`Nome ${sim}% similar`);
+        groupConfidence = Math.max(groupConfidence, sim);
+      }
       if (a.category && b.category && a.category === b.category) allReasons.add('Mesma categoria');
-      if (a.brand && b.brand && a.brand.toLowerCase() === b.brand.toLowerCase()) allReasons.add('Mesma marca');
+      if (a.brand && b.brand && a.brand.toLowerCase() === b.brand.toLowerCase())
+        allReasons.add('Mesma marca');
     }
 
     const pastDecision = decisionMap.get(groupId);
     const status: 'pending' | 'merged' | 'dismissed' = pastDecision
-      ? (pastDecision.action === 'merged' ? 'merged' : 'dismissed')
+      ? pastDecision.action === 'merged'
+        ? 'merged'
+        : 'dismissed'
       : 'pending';
 
     const dupProducts: DuplicateProduct[] = candidates.map((p) => ({
@@ -200,8 +211,12 @@ export default function DetectorDuplicadosPage() {
   const [groups, setGroups] = useState<DuplicateGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedGroup, setSelectedGroup] = useState<DuplicateGroup | null>(null);
-  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'merged' | 'dismissed'>('all');
-  const [filterConfidence, setFilterConfidence] = useState<'all' | 'high' | 'medium' | 'low'>('all');
+  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'merged' | 'dismissed'>(
+    'all'
+  );
+  const [filterConfidence, setFilterConfidence] = useState<'all' | 'high' | 'medium' | 'low'>(
+    'all'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<ToastType>(null);
@@ -229,7 +244,9 @@ export default function DetectorDuplicadosPage() {
       ),
       supabase
         .from('duplicate_merge_decisions')
-        .select('group_id, action, canonical_product_id, confidence, match_reasons, product_name, decided_at')
+        .select(
+          'group_id, action, canonical_product_id, confidence, match_reasons, product_name, decided_at'
+        )
         .order('decided_at', { ascending: false }),
       fetchAllRowsResult<any>((from, to) =>
         supabase
@@ -270,7 +287,9 @@ export default function DetectorDuplicadosPage() {
     canonicalProductId?: string
   ) => {
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     const group = groups.find((g) => g.id === groupId);
     if (!group) return;
 
@@ -294,7 +313,9 @@ export default function DetectorDuplicadosPage() {
     setIsSaving(true);
     try {
       const group = groups.find((g) => g.id === groupId);
-      const duplicateIds = (group?.products ?? []).map((p) => p.id).filter((id) => id !== canonicalId);
+      const duplicateIds = (group?.products ?? [])
+        .map((p) => p.id)
+        .filter((id) => id !== canonicalId);
       if (duplicateIds.length === 0) throw new Error('Nenhum duplicado para unificar');
       // The database function re-points prices/alerts/watchlists to the canonical product in ONE transaction,
       // archives the duplicates and records the decision (duplicate_merge_decisions + audit_logs).
@@ -304,7 +325,10 @@ export default function DetectorDuplicadosPage() {
         p_group_id: groupId,
       });
       if (mergeError) throw mergeError;
-      const tables = (mergeResult?.tables ?? {}) as Record<string, { moved: number; dropped: number }>;
+      const tables = (mergeResult?.tables ?? {}) as Record<
+        string,
+        { moved: number; dropped: number }
+      >;
       const movedRows = Object.values(tables).reduce((sum, t) => sum + (t.moved ?? 0), 0);
       setGroups((prev) =>
         prev.map((g) =>
@@ -314,7 +338,10 @@ export default function DetectorDuplicadosPage() {
       setSelectedGroup((prev) =>
         prev?.id === groupId ? { ...prev, status: 'merged', canonicalProductId: canonicalId } : prev
       );
-      showToast(`Produtos unificados: ${duplicateIds.length} arquivado(s), ${movedRows} registro(s) movido(s) para o produto canônico.`, 'success');
+      showToast(
+        `Produtos unificados: ${duplicateIds.length} arquivado(s), ${movedRows} registro(s) movido(s) para o produto canônico.`,
+        'success'
+      );
     } catch (e) {
       const msg = e instanceof Error ? e.message : (e as { message?: string })?.message;
       showToast(`Erro ao unificar produtos${msg ? `: ${msg}` : '. Tente novamente.'}`, 'error');
@@ -327,12 +354,8 @@ export default function DetectorDuplicadosPage() {
     setIsSaving(true);
     try {
       await persistDecision(groupId, 'dismissed');
-      setGroups((prev) =>
-        prev.map((g) => (g.id === groupId ? { ...g, status: 'dismissed' } : g))
-      );
-      setSelectedGroup((prev) =>
-        prev?.id === groupId ? { ...prev, status: 'dismissed' } : prev
-      );
+      setGroups((prev) => prev.map((g) => (g.id === groupId ? { ...g, status: 'dismissed' } : g)));
+      setSelectedGroup((prev) => (prev?.id === groupId ? { ...prev, status: 'dismissed' } : prev));
       showToast('Grupo descartado e decisão salva com sucesso.', 'success');
     } catch {
       showToast('Erro ao salvar decisão. Tente novamente.', 'error');
@@ -346,14 +369,17 @@ export default function DetectorDuplicadosPage() {
     if (filterConfidence === 'high' && g.confidence < 85) return false;
     if (filterConfidence === 'medium' && (g.confidence < 60 || g.confidence >= 85)) return false;
     if (filterConfidence === 'low' && g.confidence >= 60) return false;
-    if (searchQuery && !g.productName.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    if (searchQuery && !g.productName.toLowerCase().includes(searchQuery.toLowerCase()))
+      return false;
     return true;
   });
 
   const pendingCount = groups.filter((g) => g.status === 'pending').length;
   const mergedCount = groups.filter((g) => g.status === 'merged').length;
   const dismissedCount = groups.filter((g) => g.status === 'dismissed').length;
-  const highConfidenceCount = groups.filter((g) => g.confidence >= 85 && g.status === 'pending').length;
+  const highConfidenceCount = groups.filter(
+    (g) => g.confidence >= 85 && g.status === 'pending'
+  ).length;
 
   return (
     <AppLayout>
@@ -365,7 +391,9 @@ export default function DetectorDuplicadosPage() {
             {loading ? (
               <div className="flex items-center justify-center py-20">
                 <Loader2 size={28} className="animate-spin text-primary" />
-                <span className="ml-3 text-sm text-muted-foreground">Analisando produtos para duplicatas…</span>
+                <span className="ml-3 text-sm text-muted-foreground">
+                  Analisando produtos para duplicatas…
+                </span>
               </div>
             ) : (
               <>

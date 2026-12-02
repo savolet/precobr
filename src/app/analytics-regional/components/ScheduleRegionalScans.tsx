@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Calendar, Play, Clock, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp, Loader2, MapPin } from 'lucide-react';
+import {
+  Calendar,
+  Play,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  MapPin,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { useAuth } from '@/contexts/AuthContext';
@@ -31,7 +41,12 @@ interface ScanLog {
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 function formatDateTime(d: Date): string {
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 function nextWeeklyRun(scanDay: number, scanHour: number): Date {
@@ -71,20 +86,19 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
           .select('id, run_date, run_time, chains_scanned, products_found, run_status, created_at')
           .order('created_at', { ascending: false })
           .limit(8),
-        supabase
-          .from('scan_progress')
-          .select('status')
-          .eq('scan_id', 'latest')
-          .maybeSingle(),
+        supabase.from('scan_progress').select('status').eq('scan_id', 'latest').maybeSingle(),
       ]);
 
       if (configRes.error) throw new Error(configRes.error.message);
       if (runsRes.error) throw new Error(runsRes.error.message);
 
       const runs = runsRes.data ?? [];
-      const lastCompleted = runs.find((r) => r.run_status === 'completed' || r.run_status === 'partial');
+      const lastCompleted = runs.find(
+        (r) => r.run_status === 'completed' || r.run_status === 'partial'
+      );
       const lastRunIso = lastCompleted?.created_at ? String(lastCompleted.created_at) : null;
-      const isRunning = progressRes.data?.status === 'running' || runs.some((r) => r.run_status === 'running');
+      const isRunning =
+        progressRes.data?.status === 'running' || runs.some((r) => r.run_status === 'running');
       const scanDay = configRes.data?.scan_day ?? 3;
       const scanHour = configRes.data?.scan_hour ?? 2;
 
@@ -105,8 +119,11 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
           id: String(r.id),
           started_at: r.created_at ? String(r.created_at) : `${r.run_date}T${r.run_time}`,
           status:
-            r.run_status === 'running' ?'running'
-              : r.run_status === 'failed'|| r.run_status === 'cancelled' ?'error' :'completed',
+            r.run_status === 'running'
+              ? 'running'
+              : r.run_status === 'failed' || r.run_status === 'cancelled'
+                ? 'error'
+                : 'completed',
           products_scanned: Number(r.products_found ?? 0),
           chains_scanned: Number(r.chains_scanned ?? 0),
         }))
@@ -120,7 +137,9 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
     }
   }, [selectedStates]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function handleRunNow(sched: ScanSchedule) {
     if (!canTriggerScan) return;
@@ -129,7 +148,9 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
       const res = await fetch('/api/trigger-scan', { method: 'POST' });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error((body as { error?: string }).error ?? `Falha ao iniciar varredura (${res.status})`);
+        throw new Error(
+          (body as { error?: string }).error ?? `Falha ao iniciar varredura (${res.status})`
+        );
       }
       await logAuditEvent({
         action: 'regional_scan_triggered',
@@ -179,7 +200,9 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
 
       {/* Toast */}
       {toast && (
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${toast.type === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-destructive/10 text-destructive border border-destructive/20'}`}>
+        <div
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${toast.type === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-destructive/10 text-destructive border border-destructive/20'}`}
+        >
           {toast.type === 'success' ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
           {toast.msg}
         </div>
@@ -189,7 +212,9 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
         <>
           {loading ? (
             <div className="space-y-2">
-              {[1, 2].map((i) => <div key={i} className="h-16 rounded-lg bg-muted animate-pulse" />)}
+              {[1, 2].map((i) => (
+                <div key={i} className="h-16 rounded-lg bg-muted animate-pulse" />
+              ))}
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center py-6 text-center">
@@ -200,12 +225,17 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
           ) : (
             <div className="space-y-2">
               {schedules.map((sched) => (
-                <div key={sched.id} className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card">
+                <div
+                  key={sched.id}
+                  className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card"
+                >
                   <div className="shrink-0">{STATUS_ICON[sched.status]}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-semibold text-foreground">{sched.label}</span>
-                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border capitalize">{sched.frequency}</span>
+                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border capitalize">
+                        {sched.frequency}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">
@@ -213,7 +243,10 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
                         Próxima: {sched.next_run ?? '—'}
                       </span>
                       <span>
-                        Última: {sched.last_run ? new Date(sched.last_run).toLocaleDateString('pt-BR') : 'Nenhuma varredura concluída'}
+                        Última:{' '}
+                        {sched.last_run
+                          ? new Date(sched.last_run).toLocaleDateString('pt-BR')
+                          : 'Nenhuma varredura concluída'}
                       </span>
                       <span className="flex items-center gap-1">
                         <MapPin size={10} />
@@ -226,11 +259,21 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
                   <button
                     type="button"
                     onClick={() => handleRunNow(sched)}
-                    disabled={runningId === sched.id || sched.status === 'running' || !canTriggerScan}
-                    title={canTriggerScan ? undefined : 'Apenas o Master Admin pode iniciar varreduras manuais'}
+                    disabled={
+                      runningId === sched.id || sched.status === 'running' || !canTriggerScan
+                    }
+                    title={
+                      canTriggerScan
+                        ? undefined
+                        : 'Apenas o Master Admin pode iniciar varreduras manuais'
+                    }
                     className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-medium hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                   >
-                    {runningId === sched.id ? <Loader2 size={11} className="animate-spin" /> : <Play size={11} />}
+                    {runningId === sched.id ? (
+                      <Loader2 size={11} className="animate-spin" />
+                    ) : (
+                      <Play size={11} />
+                    )}
                     Executar
                   </button>
                 </div>
@@ -240,7 +283,9 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
 
           {!loading && !loadError && (
             <div>
-              <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Histórico Recente</p>
+              <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
+                Histórico Recente
+              </p>
               {logs.length === 0 ? (
                 <p className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/50 border border-border">
                   Nenhuma varredura registrada ainda.
@@ -248,7 +293,10 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
               ) : (
                 <div className="space-y-1.5">
                   {logs.map((log) => (
-                    <div key={log.id} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-muted/50 border border-border text-xs">
+                    <div
+                      key={log.id}
+                      className="flex items-center gap-3 px-3 py-2 rounded-lg bg-muted/50 border border-border text-xs"
+                    >
                       {log.status === 'completed' ? (
                         <CheckCircle2 size={12} className="text-success shrink-0" />
                       ) : log.status === 'error' ? (
@@ -257,10 +305,18 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
                         <Loader2 size={12} className="text-primary animate-spin shrink-0" />
                       )}
                       <span className="text-muted-foreground">
-                        {new Date(log.started_at).toLocaleDateString('pt-BR')} {new Date(log.started_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(log.started_at).toLocaleDateString('pt-BR')}{' '}
+                        {new Date(log.started_at).toLocaleTimeString('pt-BR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
                       </span>
-                      <span className="text-foreground font-medium">{log.products_scanned.toLocaleString('pt-BR')} produtos</span>
-                      <span className="text-muted-foreground ml-auto">{log.chains_scanned} redes</span>
+                      <span className="text-foreground font-medium">
+                        {log.products_scanned.toLocaleString('pt-BR')} produtos
+                      </span>
+                      <span className="text-muted-foreground ml-auto">
+                        {log.chains_scanned} redes
+                      </span>
                     </div>
                   ))}
                 </div>

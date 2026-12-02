@@ -44,11 +44,13 @@ export default function AlertBanner() {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-danger">
-          {alertInfo.count} {alertInfo.count === 1 ? 'produto com alerta de preço' : 'produtos com alertas de preço'}
+          {alertInfo.count}{' '}
+          {alertInfo.count === 1 ? 'produto com alerta de preço' : 'produtos com alertas de preço'}
         </p>
         {preview && (
           <p className="text-xs text-muted-foreground mt-0.5">
-            {preview}{remaining > 0 ? ` · e mais ${remaining}` : ''}
+            {preview}
+            {remaining > 0 ? ` · e mais ${remaining}` : ''}
           </p>
         )}
       </div>

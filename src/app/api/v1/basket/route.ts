@@ -12,7 +12,9 @@ export async function GET(request: NextRequest) {
     // Fetch basket items
     const { data: items, error: itemsError } = await supabase
       .from('cesta_basica_items')
-      .select('product_name, category, unit, quantity, avg_price, monthly_change, cheapest_chain, cheapest_price')
+      .select(
+        'product_name, category, unit, quantity, avg_price, monthly_change, cheapest_chain, cheapest_price'
+      )
       .eq('basket_type', type)
       .order('category');
 
@@ -28,26 +30,30 @@ export async function GET(request: NextRequest) {
       .order('month_date', { ascending: false })
       .limit(limit);
 
-    const totalCost = items?.reduce((sum, item) => {
-      return sum + (item.avg_price ?? 0) * (item.quantity ?? 1);
-    }, 0) ?? 0;
+    const totalCost =
+      items?.reduce((sum, item) => {
+        return sum + (item.avg_price ?? 0) * (item.quantity ?? 1);
+      }, 0) ?? 0;
 
-    return NextResponse.json({
-      data: {
-        basket_type: type,
-        total_cost: parseFloat(totalCost.toFixed(2)),
-        items_count: items?.length ?? 0,
-        items: items ?? [],
-        history: historyError ? [] : (history ?? []),
+    return NextResponse.json(
+      {
+        data: {
+          basket_type: type,
+          total_cost: parseFloat(totalCost.toFixed(2)),
+          items_count: items?.length ?? 0,
+          items: items ?? [],
+          history: historyError ? [] : (history ?? []),
+        },
       },
-    }, {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
-      },
-    });
+      {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
+        },
+      }
+    );
   } catch (e: unknown) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

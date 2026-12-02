@@ -11,13 +11,16 @@ export default function SalaryReportHeader() {
         <div>
           <h1 className="text-xl font-bold text-foreground">Relatórios por Faixa Salarial</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Composição e custo da cesta básica por múltiplo do salário mínimo — com extensões de 10% a 50%
+            Composição e custo da cesta básica por múltiplo do salário mínimo — com extensões de 10%
+            a 50%
           </p>
         </div>
       </div>
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-info/10 border border-info/20 text-xs text-info max-w-xs">
         <Info size={13} className="flex-shrink-0" />
-        <span>Cesta padrão DIEESE com 13 produtos. Extensões ampliam as quantidades proporcionalmente.</span>
+        <span>
+          Cesta padrão DIEESE com 13 produtos. Extensões ampliam as quantidades proporcionalmente.
+        </span>
       </div>
     </div>
   );

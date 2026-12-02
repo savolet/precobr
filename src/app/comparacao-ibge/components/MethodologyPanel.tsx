@@ -92,9 +92,15 @@ export default function MethodologyPanel() {
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden sm:flex items-center gap-3 text-xs">
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-danger inline-block" /> Alto impacto</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-warning inline-block" /> Médio</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-success inline-block" /> Baixo</span>
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-danger inline-block" /> Alto impacto
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-warning inline-block" /> Médio
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-success inline-block" /> Baixo
+            </span>
           </div>
         </div>
       </div>
@@ -103,10 +109,18 @@ export default function MethodologyPanel() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/30">
-              <th className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-40">Dimensão</th>
-              <th className="text-left px-3 py-3 font-medium text-primary whitespace-nowrap">PrecoBR</th>
-              <th className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap">IBGE / IPCA</th>
-              <th className="text-center px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-28">Impacto</th>
+              <th className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-40">
+                Dimensão
+              </th>
+              <th className="text-left px-3 py-3 font-medium text-primary whitespace-nowrap">
+                PrecoBR
+              </th>
+              <th className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap">
+                IBGE / IPCA
+              </th>
+              <th className="text-center px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-28">
+                Impacto
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -118,14 +132,12 @@ export default function MethodologyPanel() {
                 <td className="px-5 py-3">
                   <span className="font-semibold text-foreground text-xs">{item.dimension}</span>
                 </td>
-                <td className="px-3 py-3 text-xs text-foreground max-w-xs">
-                  {item.precobr}
-                </td>
-                <td className="px-3 py-3 text-xs text-muted-foreground max-w-xs">
-                  {item.ibge}
-                </td>
+                <td className="px-3 py-3 text-xs text-foreground max-w-xs">{item.precobr}</td>
+                <td className="px-3 py-3 text-xs text-muted-foreground max-w-xs">{item.ibge}</td>
                 <td className="px-5 py-3 text-center">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${IMPACT_COLORS[item.impact]}`}>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${IMPACT_COLORS[item.impact]}`}
+                  >
                     {item.impact}
                   </span>
                 </td>
@@ -137,13 +149,17 @@ export default function MethodologyPanel() {
 
       <div className="px-5 py-3 border-t border-border">
         <button
-          onClick={() => setExpanded(v => !v)}
+          onClick={() => setExpanded((v) => !v)}
           className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
         >
           {expanded ? (
-            <><ChevronUp size={13} /> Mostrar menos</>
+            <>
+              <ChevronUp size={13} /> Mostrar menos
+            </>
           ) : (
-            <><ChevronDown size={13} /> Ver todas as {METHODOLOGY.length} dimensões</>
+            <>
+              <ChevronDown size={13} /> Ver todas as {METHODOLOGY.length} dimensões
+            </>
           )}
         </button>
       </div>
@@ -151,10 +167,11 @@ export default function MethodologyPanel() {
       {/* Summary note */}
       <div className="px-5 py-4 bg-muted/20 border-t border-border">
         <p className="text-xs text-muted-foreground leading-relaxed">
-          <strong className="text-foreground">Nota metodológica:</strong> A divergência sistemática de ~7–15% entre PrecoBR e IBGE/IPCA
-          reflete principalmente a frequência de coleta (semanal vs. mensal), a cobertura de redes regionais com margens distintas
-          e a ausência de ajuste hedônico no PrecoBR. Estratos de maior renda (A e B) apresentam maior divergência pois consomem
-          produtos com maior volatilidade de preço e menor padronização de qualidade.
+          <strong className="text-foreground">Nota metodológica:</strong> A divergência sistemática
+          de ~7–15% entre PrecoBR e IBGE/IPCA reflete principalmente a frequência de coleta (semanal
+          vs. mensal), a cobertura de redes regionais com margens distintas e a ausência de ajuste
+          hedônico no PrecoBR. Estratos de maior renda (A e B) apresentam maior divergência pois
+          consomem produtos com maior volatilidade de preço e menor padronização de qualidade.
         </p>
       </div>
     </div>

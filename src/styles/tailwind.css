@@ -5,32 +5,32 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  --primary: #0F4C81;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E2EBF5;
-  --secondary-foreground: #0F4C81;
-  --accent: #F59E0B;
-  --accent-foreground: #FFFFFF;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --card: #FFFFFF;
-  --card-foreground: #0F172A;
-  --border: #E2E8F0;
-  --input: #E2E8F0;
-  --ring: #0F4C81;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --primary: #0f4c81;
+  --primary-foreground: #ffffff;
+  --secondary: #e2ebf5;
+  --secondary-foreground: #0f4c81;
+  --accent: #f59e0b;
+  --accent-foreground: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0f4c81;
   --radius: 10px;
   --font-sans: 'Plus Jakarta Sans', sans-serif;
 
   --success: #059669;
-  --success-bg: #ECFDF5;
-  --danger: #DC2626;
-  --danger-bg: #FEF2F2;
-  --warning: #D97706;
-  --warning-bg: #FFFBEB;
-  --info: #0369A1;
-  --info-bg: #EFF6FF;
+  --success-bg: #ecfdf5;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --info: #0369a1;
+  --info-bg: #eff6ff;
 
   --sidebar-width: 288px;
   --sidebar-collapsed: 64px;
@@ -55,11 +55,19 @@
     scroll-behavior: smooth;
   }
 
-  h1, h2, h3, h4, h5, h6, p {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
     margin: 0;
   }
 
-  input, textarea, select {
+  input,
+  textarea,
+  select {
     font-family: var(--font-sans);
   }
 }
@@ -67,7 +75,7 @@
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
+    font-feature-settings: 'tnum';
   }
 
   .text-balance {
@@ -75,7 +83,9 @@
   }
 
   .sidebar-transition {
-    transition: width 300ms ease, transform 300ms ease;
+    transition:
+      width 300ms ease,
+      transform 300ms ease;
   }
 
   .fade-in {
@@ -109,23 +119,53 @@
     border-radius: 2px;
   }
 
-  .chain-badge-carrefour { background-color: #003087; color: #fff; }
-  .chain-badge-assai { background-color: #E30613; color: #fff; }
-  .chain-badge-mateus { background-color: #F97316; color: #fff; }
-  .chain-badge-bh { background-color: #7C3AED; color: #fff; }
-  .chain-badge-gpa { background-color: #009B3A; color: #fff; }
-  .chain-badge-muffato { background-color: #DC2626; color: #fff; }
-  .chain-badge-pereira { background-color: #0369A1; color: #fff; }
-  .chain-badge-martminas { background-color: #065F46; color: #fff; }
-  .chain-badge-cencosud { background-color: #1D4ED8; color: #fff; }
-  .chain-badge-koch { background-color: #92400E; color: #fff; }
+  .chain-badge-carrefour {
+    background-color: #003087;
+    color: #fff;
+  }
+  .chain-badge-assai {
+    background-color: #e30613;
+    color: #fff;
+  }
+  .chain-badge-mateus {
+    background-color: #f97316;
+    color: #fff;
+  }
+  .chain-badge-bh {
+    background-color: #7c3aed;
+    color: #fff;
+  }
+  .chain-badge-gpa {
+    background-color: #009b3a;
+    color: #fff;
+  }
+  .chain-badge-muffato {
+    background-color: #dc2626;
+    color: #fff;
+  }
+  .chain-badge-pereira {
+    background-color: #0369a1;
+    color: #fff;
+  }
+  .chain-badge-martminas {
+    background-color: #065f46;
+    color: #fff;
+  }
+  .chain-badge-cencosud {
+    background-color: #1d4ed8;
+    color: #fff;
+  }
+  .chain-badge-koch {
+    background-color: #92400e;
+    color: #fff;
+  }
 }
 
 @layer components {
   .btn-primary {
     @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold transition-all duration-150 hover:opacity-90 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
   }
-.btn-secondary  {
+  .btn-secondary {
     @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold transition-all duration-150 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
@@ -140,26 +180,26 @@
   .card {
     @apply bg-card rounded-xl border border-border shadow-sm;
   }
-.badge-success  {
+  .badge-success {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-success;
   }
-.badge-danger  {
+  .badge-danger {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-danger;
   }
-.badge-warning  {
+  .badge-warning {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-warning;
   }
-.badge-info  {
+  .badge-info {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-info;
   }
 
   .badge-neutral {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground;
   }
-.input-base  {
+  .input-base {
     @apply w-full px-3 py-2 rounded-lg border border-input bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:border-primary transition-colors duration-150;
   }
-.table-row-hover  {
+  .table-row-hover {
     @apply transition-colors duration-100;
   }
 
@@ -181,25 +221,45 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulseHighlight {
-  0% { background-color: transparent; }
-  30% { background-color: #FEF9C3; }
-  100% { background-color: transparent; }
+  0% {
+    background-color: transparent;
+  }
+  30% {
+    background-color: #fef9c3;
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 
 /* Toast progress bar animation */
 @keyframes toast-progress {
-  from { width: 100%; }
-  to   { width: 0%; }
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
 }
 
 .animate-toast-progress {

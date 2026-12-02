@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,  } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from 'recharts';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import DataErrorState from '@/components/ui/DataErrorState';
@@ -40,25 +49,43 @@ function CustomTooltip({ active, payload, label }: TooltipProps) {
       </div>
       <div className="flex justify-between gap-4 mt-1">
         <span className="text-muted-foreground">Registros</span>
-        <span className="font-semibold tabular-nums text-foreground">{d.priceCount.toLocaleString('pt-BR')}</span>
+        <span className="font-semibold tabular-nums text-foreground">
+          {d.priceCount.toLocaleString('pt-BR')}
+        </span>
       </div>
     </div>
   );
 }
 
 const STATE_COLORS = [
-  '#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#3b82f6',
-  '#a855f7', '#14b8a6', '#f97316', '#ec4899', '#84cc16',
+  '#6366f1',
+  '#22c55e',
+  '#f59e0b',
+  '#ef4444',
+  '#3b82f6',
+  '#a855f7',
+  '#14b8a6',
+  '#f97316',
+  '#ec4899',
+  '#84cc16',
 ];
 
-export default function StateComparisonChart({ selectedStates, refreshKey }: StateComparisonChartProps) {
+export default function StateComparisonChart({
+  selectedStates,
+  refreshKey,
+}: StateComparisonChartProps) {
   const [data, setData] = useState<StateRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (selectedStates.length === 0) { setData([]); setLoading(false); return; }
-    setLoading(true); setError(null);
+    if (selectedStates.length === 0) {
+      setData([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
     try {
       const supabase = createClient();
       const [chainsRes, priceRows] = await Promise.all([
@@ -109,33 +136,50 @@ export default function StateComparisonChart({ selectedStates, refreshKey }: Sta
     }
   }, [selectedStates, refreshKey]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="card p-5 h-full">
       <div className="mb-4">
         <h2 className="section-header">Comparação de Preço Médio por Estado</h2>
-        <p className="text-xs text-muted-foreground mt-1">Preço médio dos produtos monitorados por estado</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Preço médio dos produtos monitorados por estado
+        </p>
       </div>
       {loading ? (
         <div className="animate-pulse bg-muted rounded-xl h-[280px]" />
       ) : error ? (
         <DataErrorState kind="unknown" message={error} onRetry={load} minHeight="min-h-[280px]" />
       ) : data.length === 0 ? (
-        <DataErrorState kind="empty" message="Nenhum dado disponível para os estados selecionados." onRetry={load} minHeight="min-h-[280px]" />
+        <DataErrorState
+          kind="empty"
+          message="Nenhum dado disponível para os estados selecionados."
+          onRetry={load}
+          minHeight="min-h-[280px]"
+        />
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={data} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="state"
-              tick={{ fontSize: 12, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 12,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               tickFormatter={(v) => `R$${v.toFixed(0)}`}
-              tick={{ fontSize: 10, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 10,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
               width={52}
@@ -143,7 +187,11 @@ export default function StateComparisonChart({ selectedStates, refreshKey }: Sta
             <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.5 }} />
             <Bar dataKey="avgPrice" radius={[4, 4, 0, 0]} maxBarSize={48}>
               {data.map((entry, i) => (
-                <Cell key={entry.state} fill={STATE_COLORS[i % STATE_COLORS.length]} fillOpacity={0.85} />
+                <Cell
+                  key={entry.state}
+                  fill={STATE_COLORS[i % STATE_COLORS.length]}
+                  fillOpacity={0.85}
+                />
               ))}
             </Bar>
           </BarChart>

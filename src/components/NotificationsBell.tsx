@@ -122,7 +122,9 @@ export default function NotificationsBell() {
                     <AlertTriangle size={13} className="text-danger" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-foreground truncate">{a.product_name}</p>
+                    <p className="text-xs font-semibold text-foreground truncate">
+                      {a.product_name}
+                    </p>
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       {a.old_price !== null && (
                         <span className="text-xs text-muted-foreground">

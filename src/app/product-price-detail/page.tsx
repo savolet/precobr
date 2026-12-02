@@ -19,10 +19,14 @@ export default function ProductPriceDetailPage() {
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 mt-5">
             {/* Left: chart + table */}
             <div className="xl:col-span-2 flex flex-col gap-5">
-              <Suspense fallback={<div className="card p-5 animate-pulse h-[380px] bg-muted rounded-xl" />}>
+              <Suspense
+                fallback={<div className="card p-5 animate-pulse h-[380px] bg-muted rounded-xl" />}
+              >
                 <ProductPriceHistoryChart />
               </Suspense>
-              <Suspense fallback={<div className="card p-5 animate-pulse h-[320px] bg-muted rounded-xl" />}>
+              <Suspense
+                fallback={<div className="card p-5 animate-pulse h-[320px] bg-muted rounded-xl" />}
+              >
                 <ChainPriceTable />
               </Suspense>
             </div>

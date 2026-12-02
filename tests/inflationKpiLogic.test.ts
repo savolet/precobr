@@ -45,10 +45,13 @@ test('6. cache com mais de 24h (mas menos de 36h) continua não-desatualizado; a
 });
 
 test('8. cron sem segredo válido é rejeitado com 401', () => {
-  assert?.deepEqual(evaluateCronGate({ providedSecret: '', cronSecret: 'abc', bodySource: 'cron' }), {
-    allowed: false,
-    status: 401,
-  });
+  assert?.deepEqual(
+    evaluateCronGate({ providedSecret: '', cronSecret: 'abc', bodySource: 'cron' }),
+    {
+      allowed: false,
+      status: 401,
+    }
+  );
   assert?.deepEqual(evaluateCronGate({ providedSecret: 'errado', cronSecret: 'abc' }), {
     allowed: false,
     status: 401,
@@ -60,15 +63,21 @@ test('8. cron sem segredo válido é rejeitado com 401', () => {
 });
 
 test('8. cron com segredo válido passa; requisição não-cron não usa o caminho do scanner', () => {
-  assert?.deepEqual(evaluateCronGate({ providedSecret: 'abc', cronSecret: 'abc', bodySource: 'cron' }), {
-    allowed: true,
-  });
+  assert?.deepEqual(
+    evaluateCronGate({ providedSecret: 'abc', cronSecret: 'abc', bodySource: 'cron' }),
+    {
+      allowed: true,
+    }
+  );
   assert?.deepEqual(evaluateCronGate({ providedSecret: '', cronSecret: 'abc' }), { allowed: true });
 });
 
 test('Problema 3: varredura manual em chunks nunca recalcula por chunk', () => {
   for (let c = 0; c < 10; c++) {
-    assert?.equal(shouldRecomputeInChunk({ manual: true, chunkDefined: true, chunk: c, totalChunks: 10 }), false);
+    assert?.equal(
+      shouldRecomputeInChunk({ manual: true, chunkDefined: true, chunk: c, totalChunks: 10 }),
+      false
+    );
   }
 });
 

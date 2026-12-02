@@ -31,16 +31,20 @@ interface ChainRow {
 type SortKey = 'chainName' | 'avgPrice' | 'priceIndex' | 'weeklyChange' | 'productsTracked';
 
 function ChangeCell({ value }: { value: number }) {
-  if (Math.abs(value) < 0.005) return (
-    <span className="flex items-center gap-1 text-muted-foreground tabular-nums">
-      <Minus size={12} /> 0,0%
-    </span>
-  );
+  if (Math.abs(value) < 0.005)
+    return (
+      <span className="flex items-center gap-1 text-muted-foreground tabular-nums">
+        <Minus size={12} /> 0,0%
+      </span>
+    );
   const positive = value > 0;
   return (
-    <span className={`flex items-center gap-1 tabular-nums font-medium ${positive ? 'text-danger' : 'text-success'}`}>
+    <span
+      className={`flex items-center gap-1 tabular-nums font-medium ${positive ? 'text-danger' : 'text-success'}`}
+    >
       {positive ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-      {positive ? '+' : ''}{value.toFixed(2)}%
+      {positive ? '+' : ''}
+      {value.toFixed(2)}%
     </span>
   );
 }
@@ -49,7 +53,7 @@ function IndexBadge({ index }: { index: number }) {
   let cls = 'badge-neutral';
   if (index >= 1.15) cls = 'badge-danger';
   else if (index >= 1.05) cls = 'badge-warning';
-  else if (index <= 0.90) cls = 'badge-success';
+  else if (index <= 0.9) cls = 'badge-success';
   return <span className={cls}>{index.toFixed(2)}</span>;
 }
 
@@ -63,7 +67,11 @@ function timeAgo(dateStr: string | null): string {
   return `${days}d atrás`;
 }
 
-export default function GeoCityTable({ selectedChain, selectedCategory, refreshKey }: GeoCityTableProps) {
+export default function GeoCityTable({
+  selectedChain,
+  selectedCategory,
+  refreshKey,
+}: GeoCityTableProps) {
   const [rows, setRows] = useState<ChainRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortKey, setSortKey] = useState<SortKey>('priceIndex');
@@ -83,7 +91,9 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
       const { data, error } = await fetchAllRowsResult<any>((from, to) => {
         let q = supabase
           .from('chain_prices')
-          .select('chain_id, price, price_change, scanned_at, products(category), supermarket_chains(id, name, short_name, last_scan)')
+          .select(
+            'chain_id, price, price_change, scanned_at, products(category), supermarket_chains(id, name, short_name, last_scan)'
+          )
           .eq('in_stock', true)
           .order('id', { ascending: true })
           .range(from, to);
@@ -109,28 +119,34 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
       const hasValidPrices = data.some((r) => r.price !== null && Number(r.price) > 0);
       if (!hasValidPrices) {
         setErrorKind('incomplete');
-        setErrorMsg('Preços retornados são todos nulos ou zero. Execute uma varredura para atualizar os dados.');
+        setErrorMsg(
+          'Preços retornados são todos nulos ou zero. Execute uma varredura para atualizar os dados.'
+        );
         setLoading(false);
         return;
       }
 
       // Aggregate by chain + category
-      const aggMap: Record<string, {
-        chainId: string;
-        chainName: string;
-        chainShortName: string;
-        category: string;
-        prices: number[];
-        changes: number[];
-        lastScan: string | null;
-      }> = {};
+      const aggMap: Record<
+        string,
+        {
+          chainId: string;
+          chainName: string;
+          chainShortName: string;
+          category: string;
+          prices: number[];
+          changes: number[];
+          lastScan: string | null;
+        }
+      > = {};
 
       for (const row of data) {
         const sc = row.supermarket_chains as any;
         const cat = (row.products as any)?.category || 'Outros';
         if (!sc) continue;
 
-        if (selectedCategory !== 'all' && cat.toLowerCase() !== selectedCategory.toLowerCase()) continue;
+        if (selectedCategory !== 'all' && cat.toLowerCase() !== selectedCategory.toLowerCase())
+          continue;
 
         const key = `${row.chain_id}__${cat}`;
         if (!aggMap[key]) {
@@ -154,15 +170,15 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
       const allAvgs = Object.values(aggMap).map((v) =>
         v.prices.length > 0 ? v.prices.reduce((a, b) => a + b, 0) / v.prices.length : 0
       );
-      const globalAvg = allAvgs.length > 0 ? allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length : 1;
+      const globalAvg =
+        allAvgs.length > 0 ? allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length : 1;
 
       const result: ChainRow[] = Object.values(aggMap).map((v) => {
         const avg = v.prices.length > 0 ? v.prices.reduce((a, b) => a + b, 0) / v.prices.length : 0;
         const min = v.prices.length > 0 ? Math.min(...v.prices) : 0;
         const max = v.prices.length > 0 ? Math.max(...v.prices) : 0;
-        const weeklyChange = v.changes.length > 0
-          ? v.changes.reduce((a, b) => a + b, 0) / v.changes.length
-          : 0;
+        const weeklyChange =
+          v.changes.length > 0 ? v.changes.reduce((a, b) => a + b, 0) / v.changes.length : 0;
         return {
           chainId: v.chainId,
           chainName: v.chainName,
@@ -207,7 +223,8 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
     return [...data].sort((a, b) => {
       const va = a[sortKey] as number | string;
       const vb = b[sortKey] as number | string;
-      const cmp = typeof va === 'string' ? va.localeCompare(vb as string) : (va as number) - (vb as number);
+      const cmp =
+        typeof va === 'string' ? va.localeCompare(vb as string) : (va as number) - (vb as number);
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [rows, search, sortKey, sortDir]);
@@ -218,7 +235,10 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
       className="flex items-center gap-1 hover:text-foreground transition-colors"
     >
       {label}
-      <ArrowUpDown size={12} className={sortKey === col ? 'text-primary' : 'text-muted-foreground/50'} />
+      <ArrowUpDown
+        size={12}
+        className={sortKey === col ? 'text-primary' : 'text-muted-foreground/50'}
+      />
     </button>
   );
 
@@ -231,7 +251,10 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
           {!loading && <span className="badge-neutral">{filtered.length} registros</span>}
         </div>
         <div className="relative w-full sm:w-64">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
           <input
             type="text"
             placeholder="Buscar rede ou categoria..."
@@ -249,11 +272,7 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
           ))}
         </div>
       ) : errorKind ? (
-        <DataErrorState
-          kind={errorKind}
-          message={errorMsg}
-          minHeight="min-h-[200px]"
-        />
+        <DataErrorState kind={errorKind} message={errorMsg} minHeight="min-h-[200px]" />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -266,7 +285,9 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
                 <th className="text-right py-2.5 px-3 metric-label font-medium">
                   <SortBtn col="avgPrice" label="Preço Médio" />
                 </th>
-                <th className="text-right py-2.5 px-3 metric-label font-medium hidden md:table-cell">Min / Max</th>
+                <th className="text-right py-2.5 px-3 metric-label font-medium hidden md:table-cell">
+                  Min / Max
+                </th>
                 <th className="text-center py-2.5 px-3 metric-label font-medium">
                   <SortBtn col="priceIndex" label="Índice" />
                 </th>
@@ -276,7 +297,9 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
                 <th className="text-right py-2.5 px-3 metric-label font-medium hidden xl:table-cell">
                   <SortBtn col="productsTracked" label="Produtos" />
                 </th>
-                <th className="text-right py-2.5 px-3 metric-label font-medium hidden xl:table-cell">Última Varredura</th>
+                <th className="text-right py-2.5 px-3 metric-label font-medium hidden xl:table-cell">
+                  Última Varredura
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -309,7 +332,9 @@ export default function GeoCityTable({ selectedChain, selectedCategory, refreshK
                     <ChangeCell value={row.weeklyChange} />
                   </td>
                   <td className="py-3 px-3 text-right hidden xl:table-cell">
-                    <span className="tabular-nums text-muted-foreground">{row.productsTracked}</span>
+                    <span className="tabular-nums text-muted-foreground">
+                      {row.productsTracked}
+                    </span>
                   </td>
                   <td className="py-3 px-3 text-right hidden xl:table-cell">
                     <span className="text-xs text-muted-foreground">{row.lastScan}</span>

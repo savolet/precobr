@@ -1,7 +1,13 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { useCestaBasicaData, computeBasketTotal, inflationPct, LoadingSkeleton, ErrorState } from './cestaBasicaUtils';
+import {
+  useCestaBasicaData,
+  computeBasketTotal,
+  inflationPct,
+  LoadingSkeleton,
+  ErrorState,
+} from './cestaBasicaUtils';
 import { ChevronDown, ChevronUp, ArrowUpDown } from 'lucide-react';
 import { buildFullProductName, buildPriceContext } from '@/lib/priceContext';
 
@@ -28,10 +34,15 @@ export default function CestaBasicaTable() {
   }, [items, chainPrices, activeChains]);
 
   const sortedItems = useMemo(() => {
-    let filtered = selectedCategory === 'all' ? items : items.filter((i) => i.category === selectedCategory);
+    const filtered =
+      selectedCategory === 'all' ? items : items.filter((i) => i.category === selectedCategory);
     return [...filtered].sort((a, b) => {
-      if (sortKey === 'item') return sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
-      if (sortKey === 'category') return sortAsc ? a.category.localeCompare(b.category) : b.category.localeCompare(a.category);
+      if (sortKey === 'item')
+        return sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+      if (sortKey === 'category')
+        return sortAsc
+          ? a.category.localeCompare(b.category)
+          : b.category.localeCompare(a.category);
       // sort by chain price
       const pa = chainPrices.find((p) => p.item_id === a.id && p.chain_id === sortKey)?.price ?? 0;
       const pb = chainPrices.find((p) => p.item_id === b.id && p.chain_id === sortKey)?.price ?? 0;
@@ -41,21 +52,29 @@ export default function CestaBasicaTable() {
 
   function handleSort(key: SortKey) {
     if (sortKey === key) setSortAsc((v) => !v);
-    else { setSortKey(key); setSortAsc(true); }
+    else {
+      setSortKey(key);
+      setSortAsc(true);
+    }
   }
 
   function SortIcon({ col }: { col: SortKey }) {
     if (sortKey !== col) return <ArrowUpDown size={12} className="text-muted-foreground/50" />;
-    return sortAsc ? <ChevronUp size={12} className="text-primary" /> : <ChevronDown size={12} className="text-primary" />;
+    return sortAsc ? (
+      <ChevronUp size={12} className="text-primary" />
+    ) : (
+      <ChevronDown size={12} className="text-primary" />
+    );
   }
 
   if (loading) return <LoadingSkeleton />;
   if (error) return <ErrorState message={error} />;
-  if (!activeChains.length) return (
-    <div className="card p-8 text-center text-muted-foreground text-sm">
-      Nenhum dado de preço disponível. Execute uma varredura para popular a cesta básica.
-    </div>
-  );
+  if (!activeChains.length)
+    return (
+      <div className="card p-8 text-center text-muted-foreground text-sm">
+        Nenhum dado de preço disponível. Execute uma varredura para popular a cesta básica.
+      </div>
+    );
 
   return (
     <div className="card overflow-hidden">
@@ -63,7 +82,9 @@ export default function CestaBasicaTable() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-4 border-b border-border">
         <div>
           <h2 className="section-header">Preços por Item e Rede</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{items.length} itens · valores nominais em R$</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {items.length} itens · valores nominais em R$
+          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-muted-foreground">Categoria:</span>
@@ -71,7 +92,9 @@ export default function CestaBasicaTable() {
             <button
               onClick={() => setSelectedCategory('all')}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                selectedCategory === 'all' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+                selectedCategory === 'all'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground hover:text-foreground'
               }`}
             >
               Todos
@@ -81,7 +104,9 @@ export default function CestaBasicaTable() {
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                  selectedCategory === cat ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+                  selectedCategory === cat
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {cat}
@@ -97,12 +122,18 @@ export default function CestaBasicaTable() {
           <thead>
             <tr className="border-b border-border bg-muted/30">
               <th className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">
-                <button onClick={() => handleSort('item')} className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+                <button
+                  onClick={() => handleSort('item')}
+                  className="flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
                   Item <SortIcon col="item" />
                 </button>
               </th>
               <th className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap hidden md:table-cell">
-                <button onClick={() => handleSort('category')} className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+                <button
+                  onClick={() => handleSort('category')}
+                  className="flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
                   Categoria <SortIcon col="category" />
                 </button>
               </th>
@@ -138,7 +169,9 @@ export default function CestaBasicaTable() {
                   className={`border-b border-border/50 table-row-hover ${idx % 2 === 0 ? '' : 'bg-muted/20'} hover:bg-muted/40`}
                 >
                   <td className="px-5 py-3">
-                    <div className="font-medium text-foreground" title={fullName}>{fullName}</div>
+                    <div className="font-medium text-foreground" title={fullName}>
+                      {fullName}
+                    </div>
                     <div className="text-xs text-muted-foreground">{item.unit}</div>
                   </td>
                   <td className="px-3 py-3 text-xs text-muted-foreground hidden md:table-cell">
@@ -148,13 +181,18 @@ export default function CestaBasicaTable() {
                     const cp = rowPrices[ci];
                     if (!cp || !cp.in_stock) {
                       return (
-                        <td key={chain.id} className="px-3 py-3 text-right text-muted-foreground/40 text-xs">
+                        <td
+                          key={chain.id}
+                          className="px-3 py-3 text-right text-muted-foreground/40 text-xs"
+                        >
                           —
                         </td>
                       );
                     }
-                    const isCheapest = minPrice !== null && cp.price === minPrice && validPrices.length > 1;
-                    const isMostExpensive = maxPrice !== null && cp.price === maxPrice && validPrices.length > 1;
+                    const isCheapest =
+                      minPrice !== null && cp.price === minPrice && validPrices.length > 1;
+                    const isMostExpensive =
+                      maxPrice !== null && cp.price === maxPrice && validPrices.length > 1;
                     // Build price context for this cell
                     const ctx = buildPriceContext(null, 1);
                     return (
@@ -164,7 +202,8 @@ export default function CestaBasicaTable() {
                             isCheapest
                               ? 'text-success'
                               : isMostExpensive
-                              ? 'text-danger' :'text-foreground'
+                                ? 'text-danger'
+                                : 'text-foreground'
                           }`}
                           title={`${fullName} — ${chain.short_name}: R$ ${cp.price.toFixed(2)}`}
                         >
@@ -177,11 +216,15 @@ export default function CestaBasicaTable() {
                   <td className="px-5 py-3 text-right hidden lg:table-cell">
                     {(() => {
                       const cheapestCp = rowPrices.find((p) => p && p.price === minPrice);
-                      if (!cheapestCp || !cheapestCp.price_prev_month) return <span className="text-muted-foreground/40 text-xs">—</span>;
+                      if (!cheapestCp || !cheapestCp.price_prev_month)
+                        return <span className="text-muted-foreground/40 text-xs">—</span>;
                       const pct = inflationPct(cheapestCp.price, cheapestCp.price_prev_month);
                       return (
-                        <span className={`text-xs font-semibold ${pct > 0 ? 'text-danger' : pct < 0 ? 'text-success' : 'text-muted-foreground'}`}>
-                          {pct > 0 ? '+' : ''}{pct.toFixed(2)}%
+                        <span
+                          className={`text-xs font-semibold ${pct > 0 ? 'text-danger' : pct < 0 ? 'text-success' : 'text-muted-foreground'}`}
+                        >
+                          {pct > 0 ? '+' : ''}
+                          {pct.toFixed(2)}%
                         </span>
                       );
                     })()}

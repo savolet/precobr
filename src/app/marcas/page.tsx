@@ -59,7 +59,11 @@ export default function MarcasPage() {
       }
 
       // The view is the primary source; if it fails (not just empty), say so in the console before using the fallback.
-      if (viewError) console.warn('[marcas] brand_analytics unavailable, using products fallback:', viewError.message);
+      if (viewError)
+        console.warn(
+          '[marcas] brand_analytics unavailable, using products fallback:',
+          viewError.message
+        );
 
       // Fallback: aggregate directly from products table
       const { data: products, error: prodError } = await supabase
@@ -108,10 +112,13 @@ export default function MarcasPage() {
           product_names: sorted.map((p) => p.name),
           product_prices: sorted.map((p) => p.avg_price ?? 0),
           product_weekly_changes: sorted.map((p) => p.weekly_change ?? 0),
-          last_updated: prods.reduce((latest, p) => {
-            if (!p.last_updated) return latest;
-            return !latest || p.last_updated > latest ? p.last_updated : latest;
-          }, null as string | null),
+          last_updated: prods.reduce(
+            (latest, p) => {
+              if (!p.last_updated) return latest;
+              return !latest || p.last_updated > latest ? p.last_updated : latest;
+            },
+            null as string | null
+          ),
         };
       });
 
@@ -137,7 +144,7 @@ export default function MarcasPage() {
   }, [refreshKey, loadBrands]);
 
   const selectedBrandData = selectedBrand
-    ? brands.find((b) => b.brand === selectedBrand) ?? null
+    ? (brands.find((b) => b.brand === selectedBrand) ?? null)
     : null;
 
   return (
@@ -159,7 +166,11 @@ export default function MarcasPage() {
                     Tendências de preço, ranking de inflação e participação de mercado por marca
                     {lastRefresh && (
                       <span className="ml-2 opacity-60">
-                        • atualizado {lastRefresh.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                        • atualizado{' '}
+                        {lastRefresh.toLocaleTimeString('pt-BR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
                       </span>
                     )}
                   </p>
@@ -180,7 +191,11 @@ export default function MarcasPage() {
               <div className="mb-4 flex items-center gap-2 text-xs text-success bg-success/10 border border-success/20 rounded-lg px-3 py-2 w-fit">
                 <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse inline-block" />
                 Dados atualizados automaticamente às{' '}
-                {lastScanAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                {lastScanAt.toLocaleTimeString('pt-BR', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })}
               </div>
             )}
 

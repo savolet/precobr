@@ -5,7 +5,17 @@ import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import { useRealtimeScanRefresh } from '@/hooks/useRealtimeScanRefresh';
-import { Trophy, RefreshCw, Filter, BarChart3, ShoppingCart, MapPin, Star, Award, Medal,  } from 'lucide-react';
+import {
+  Trophy,
+  RefreshCw,
+  Filter,
+  BarChart3,
+  ShoppingCart,
+  MapPin,
+  Star,
+  Award,
+  Medal,
+} from 'lucide-react';
 import {
   BarChart,
   Bar,
@@ -158,7 +168,10 @@ export default function ScoreCompetitividadePage() {
 
   // Aggregate by chain for ranking view
   const chainRanking: AggregatedChain[] = React.useMemo(() => {
-    const map: Record<string, { total: number; count: number; categories: Record<string, number> }> = {};
+    const map: Record<
+      string,
+      { total: number; count: number; categories: Record<string, number> }
+    > = {};
     scores.forEach((s) => {
       if (!map[s.chain_name]) map[s.chain_name] = { total: 0, count: 0, categories: {} };
       map[s.chain_name].total += s.score;
@@ -198,9 +211,10 @@ export default function ScoreCompetitividadePage() {
 
   // KPIs
   const topChain = chainRanking[0];
-  const avgScore = chainRanking.length > 0
-    ? chainRanking.reduce((s, c) => s + c.avg_score, 0) / chainRanking.length
-    : 0;
+  const avgScore =
+    chainRanking.length > 0
+      ? chainRanking.reduce((s, c) => s + c.avg_score, 0) / chainRanking.length
+      : 0;
   const highCompetitive = chainRanking.filter((c) => c.avg_score >= 65).length;
 
   return (
@@ -208,7 +222,6 @@ export default function ScoreCompetitividadePage() {
       <RoleGuard minRole="viewer">
         <div className="min-h-screen bg-background">
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto space-y-5">
-
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
@@ -289,7 +302,9 @@ export default function ScoreCompetitividadePage() {
                     className="text-sm bg-muted border border-border rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                   >
                     {STATES.map((s) => (
-                      <option key={s.code} value={s.code}>{s.name}</option>
+                      <option key={s.code} value={s.code}>
+                        {s.name}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -301,7 +316,9 @@ export default function ScoreCompetitividadePage() {
                     className="text-sm bg-muted border border-border rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                   >
                     {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{c === 'ALL' ? 'Todas as categorias' : c}</option>
+                      <option key={c} value={c}>
+                        {c === 'ALL' ? 'Todas as categorias' : c}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -337,11 +354,30 @@ export default function ScoreCompetitividadePage() {
                       <h2 className="text-sm font-semibold text-foreground mb-4">Score por Rede</h2>
                       <ResponsiveContainer width="100%" height={280}>
                         <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 24 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                          <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-                          <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" width={90} />
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="var(--border)"
+                            horizontal={false}
+                          />
+                          <XAxis
+                            type="number"
+                            domain={[0, 100]}
+                            tick={{ fontSize: 11 }}
+                            stroke="var(--muted-foreground)"
+                          />
+                          <YAxis
+                            type="category"
+                            dataKey="name"
+                            tick={{ fontSize: 11 }}
+                            stroke="var(--muted-foreground)"
+                            width={90}
+                          />
                           <Tooltip
-                            contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8 }}
+                            contentStyle={{
+                              background: 'var(--card)',
+                              border: '1px solid var(--border)',
+                              borderRadius: 8,
+                            }}
                             formatter={(v: number) => [`${v} pts`, 'Score']}
                           />
                           <Bar dataKey="score" radius={[0, 4, 4, 0]}>
@@ -355,7 +391,9 @@ export default function ScoreCompetitividadePage() {
 
                     {/* Ranking Table */}
                     <div className="xl:col-span-2 bg-card border border-border rounded-xl p-5">
-                      <h2 className="text-sm font-semibold text-foreground mb-4">Classificação Completa</h2>
+                      <h2 className="text-sm font-semibold text-foreground mb-4">
+                        Classificação Completa
+                      </h2>
                       <div className="space-y-2 overflow-y-auto max-h-72">
                         {chainRanking.map((chain) => (
                           <div
@@ -366,7 +404,9 @@ export default function ScoreCompetitividadePage() {
                               <RankBadge rank={chain.rank} />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-semibold text-foreground truncate">{chain.chain_name}</p>
+                              <p className="text-xs font-semibold text-foreground truncate">
+                                {chain.chain_name}
+                              </p>
                               <ScoreBar score={chain.avg_score} />
                             </div>
                             <span
@@ -393,12 +433,19 @@ export default function ScoreCompetitividadePage() {
                 {/* Radar View */}
                 {viewMode === 'radar' && (
                   <div className="bg-card border border-border rounded-xl p-5">
-                    <h2 className="text-sm font-semibold text-foreground mb-1">Radar de Competitividade — Top 3 Redes</h2>
-                    <p className="text-xs text-muted-foreground mb-4">Comparação multidimensional por categoria</p>
+                    <h2 className="text-sm font-semibold text-foreground mb-1">
+                      Radar de Competitividade — Top 3 Redes
+                    </h2>
+                    <p className="text-xs text-muted-foreground mb-4">
+                      Comparação multidimensional por categoria
+                    </p>
                     <ResponsiveContainer width="100%" height={380}>
                       <RadarChart data={radarData}>
                         <PolarGrid stroke="var(--border)" />
-                        <PolarAngleAxis dataKey="category" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
+                        <PolarAngleAxis
+                          dataKey="category"
+                          tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+                        />
                         {top3.map((chain, i) => (
                           <Radar
                             key={chain.chain_name}
@@ -411,7 +458,11 @@ export default function ScoreCompetitividadePage() {
                         ))}
                         <Legend />
                         <Tooltip
-                          contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8 }}
+                          contentStyle={{
+                            background: 'var(--card)',
+                            border: '1px solid var(--border)',
+                            borderRadius: 8,
+                          }}
                         />
                       </RadarChart>
                     </ResponsiveContainer>
@@ -421,18 +472,27 @@ export default function ScoreCompetitividadePage() {
                 {/* Heatmap View */}
                 {viewMode === 'heatmap' && (
                   <div className="bg-card border border-border rounded-xl p-5 overflow-x-auto">
-                    <h2 className="text-sm font-semibold text-foreground mb-1">Heatmap de Scores</h2>
+                    <h2 className="text-sm font-semibold text-foreground mb-1">
+                      Heatmap de Scores
+                    </h2>
                     <p className="text-xs text-muted-foreground mb-4">Score por rede × categoria</p>
                     <table className="w-full text-xs border-collapse">
                       <thead>
                         <tr>
-                          <th className="text-left p-2 text-muted-foreground font-medium sticky left-0 bg-card">Rede</th>
+                          <th className="text-left p-2 text-muted-foreground font-medium sticky left-0 bg-card">
+                            Rede
+                          </th>
                           {radarCategories.map((cat) => (
-                            <th key={cat} className="p-2 text-muted-foreground font-medium text-center whitespace-nowrap">
+                            <th
+                              key={cat}
+                              className="p-2 text-muted-foreground font-medium text-center whitespace-nowrap"
+                            >
                               {cat}
                             </th>
                           ))}
-                          <th className="p-2 text-muted-foreground font-medium text-center">Média</th>
+                          <th className="p-2 text-muted-foreground font-medium text-center">
+                            Média
+                          </th>
                         </tr>
                       </thead>
                       <tbody>

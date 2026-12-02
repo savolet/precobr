@@ -76,15 +76,21 @@ export default function AnomalyFilters({
               onClick={() => onSeverityChange(s.value)}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-left transition-all duration-150 ${
                 severityFilter === s.value
-                  ? 'bg-primary/10 text-primary' :'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                  s.value === 'critical' ?'bg-danger'
-                    : s.value === 'high' ?'bg-orange-500'
-                    : s.value === 'medium' ?'bg-warning'
-                    : s.value === 'low' ?'bg-muted-foreground' :'bg-foreground'
+                  s.value === 'critical'
+                    ? 'bg-danger'
+                    : s.value === 'high'
+                      ? 'bg-orange-500'
+                      : s.value === 'medium'
+                        ? 'bg-warning'
+                        : s.value === 'low'
+                          ? 'bg-muted-foreground'
+                          : 'bg-foreground'
                 }`}
               />
               {s.label}
@@ -103,7 +109,8 @@ export default function AnomalyFilters({
               onClick={() => onStatusChange(s.value)}
               className={`px-3 py-2 rounded-lg text-sm font-medium text-left transition-all duration-150 ${
                 statusFilter === s.value
-                  ? 'bg-primary/10 text-primary' :'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
               {s.label}

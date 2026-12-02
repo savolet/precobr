@@ -1,12 +1,27 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { useCestaBasicaData, computeBasketTotal, inflationPct, LoadingSkeleton, ErrorState } from './cestaBasicaUtils';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts';
+import {
+  useCestaBasicaData,
+  computeBasketTotal,
+  inflationPct,
+  LoadingSkeleton,
+  ErrorState,
+} from './cestaBasicaUtils';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+  ReferenceLine,
+} from 'recharts';
 import { Wallet, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react';
 import Icon from '@/components/ui/AppIcon';
 import { SALARIO_MINIMO } from '@/lib/constants';
-
 
 const SALARY_MULTIPLES = [1, 1.5, 2, 3, 5];
 
@@ -26,10 +41,34 @@ function getSalaryStatus(pct: number): SalaryRow['status'] {
 }
 
 const STATUS_CONFIG = {
-  critical: { label: 'Crítico', color: '#DC2626', bg: 'bg-danger/10', text: 'text-danger', icon: AlertTriangle },
-  warning: { label: 'Elevado', color: '#D97706', bg: 'bg-warning/10', text: 'text-warning', icon: TrendingUp },
-  moderate: { label: 'Moderado', color: '#0369A1', bg: 'bg-info/10', text: 'text-info', icon: Wallet },
-  ok: { label: 'Confortável', color: '#059669', bg: 'bg-success/10', text: 'text-success', icon: CheckCircle },
+  critical: {
+    label: 'Crítico',
+    color: '#DC2626',
+    bg: 'bg-danger/10',
+    text: 'text-danger',
+    icon: AlertTriangle,
+  },
+  warning: {
+    label: 'Elevado',
+    color: '#D97706',
+    bg: 'bg-warning/10',
+    text: 'text-warning',
+    icon: TrendingUp,
+  },
+  moderate: {
+    label: 'Moderado',
+    color: '#0369A1',
+    bg: 'bg-info/10',
+    text: 'text-info',
+    icon: Wallet,
+  },
+  ok: {
+    label: 'Confortável',
+    color: '#059669',
+    bg: 'bg-success/10',
+    text: 'text-success',
+    icon: CheckCircle,
+  },
 };
 
 interface CustomTooltipProps {
@@ -43,9 +82,15 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   return (
     <div className="bg-card border border-border rounded-lg shadow-lg p-3 text-xs">
       <p className="font-semibold text-foreground mb-1">{d.label}</p>
-      <p className="text-muted-foreground">Salário: <span className="text-foreground font-medium">R$ {d.salary.toFixed(2)}</span></p>
-      <p className="text-muted-foreground">Cesta: <span className="text-danger font-medium">{payload[0].value.toFixed(1)}%</span></p>
-      <p className="text-muted-foreground">Sobra: <span className="text-success font-medium">R$ {d.remaining.toFixed(2)}</span></p>
+      <p className="text-muted-foreground">
+        Salário: <span className="text-foreground font-medium">R$ {d.salary.toFixed(2)}</span>
+      </p>
+      <p className="text-muted-foreground">
+        Cesta: <span className="text-danger font-medium">{payload[0].value.toFixed(1)}%</span>
+      </p>
+      <p className="text-muted-foreground">
+        Sobra: <span className="text-success font-medium">R$ {d.remaining.toFixed(2)}</span>
+      </p>
     </div>
   );
 }
@@ -127,7 +172,8 @@ export default function CestaBasicaSalaryImpact() {
               Comprometimento por Faixa
             </p>
             <span className="text-xs text-muted-foreground">
-              Cesta média: <span className="font-semibold text-foreground">R$ {avgBasketCost.toFixed(2)}</span>
+              Cesta média:{' '}
+              <span className="font-semibold text-foreground">R$ {avgBasketCost.toFixed(2)}</span>
             </span>
           </div>
           <div className="space-y-2.5">
@@ -135,7 +181,10 @@ export default function CestaBasicaSalaryImpact() {
               const cfg = STATUS_CONFIG[row.status];
               const Icon = cfg.icon;
               return (
-                <div key={row.label} className={`rounded-xl p-3.5 ${cfg.bg} border border-transparent`}>
+                <div
+                  key={row.label}
+                  className={`rounded-xl p-3.5 ${cfg.bg} border border-transparent`}
+                >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Icon size={14} className={cfg.text} />
@@ -148,7 +197,9 @@ export default function CestaBasicaSalaryImpact() {
                       <span className={`text-sm font-bold tabular-nums ${cfg.text}`}>
                         {row.pct.toFixed(1)}%
                       </span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${cfg.bg} ${cfg.text}`}>
+                      <span
+                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${cfg.bg} ${cfg.text}`}
+                      >
                         {cfg.label}
                       </span>
                     </div>
@@ -164,7 +215,12 @@ export default function CestaBasicaSalaryImpact() {
                     />
                   </div>
                   <div className="flex justify-between mt-1.5 text-xs text-muted-foreground">
-                    <span>Sobra: <span className="font-medium text-foreground">R$ {row.remaining.toFixed(2)}</span></span>
+                    <span>
+                      Sobra:{' '}
+                      <span className="font-medium text-foreground">
+                        R$ {row.remaining.toFixed(2)}
+                      </span>
+                    </span>
                     <span>para moradia, transporte, saúde...</span>
                   </div>
                 </div>
@@ -196,9 +252,24 @@ export default function CestaBasicaSalaryImpact() {
                     tickLine={false}
                     tickFormatter={(v) => `${v}%`}
                   />
-                  <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.4 }} />
-                  <ReferenceLine y={50} stroke="#DC2626" strokeDasharray="4 4" strokeWidth={1.5} label={{ value: '50%', position: 'right', fontSize: 10, fill: '#DC2626' }} />
-                  <ReferenceLine y={30} stroke="#D97706" strokeDasharray="4 4" strokeWidth={1} label={{ value: '30%', position: 'right', fontSize: 10, fill: '#D97706' }} />
+                  <Tooltip
+                    content={<CustomTooltip />}
+                    cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+                  />
+                  <ReferenceLine
+                    y={50}
+                    stroke="#DC2626"
+                    strokeDasharray="4 4"
+                    strokeWidth={1.5}
+                    label={{ value: '50%', position: 'right', fontSize: 10, fill: '#DC2626' }}
+                  />
+                  <ReferenceLine
+                    y={30}
+                    stroke="#D97706"
+                    strokeDasharray="4 4"
+                    strokeWidth={1}
+                    label={{ value: '30%', position: 'right', fontSize: 10, fill: '#D97706' }}
+                  />
                   <Bar dataKey="pct" radius={[4, 4, 0, 0]} maxBarSize={48}>
                     {chartData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.fill} />
@@ -230,14 +301,20 @@ export default function CestaBasicaSalaryImpact() {
                 <div className="text-right space-y-1">
                   <div className="text-xs text-muted-foreground">
                     Inflação mensal:{' '}
-                    <span className={`font-semibold ${cheapestInflationMonthly > 0 ? 'text-danger' : 'text-success'}`}>
-                      {cheapestInflationMonthly > 0 ? '+' : ''}{cheapestInflationMonthly.toFixed(2)}%
+                    <span
+                      className={`font-semibold ${cheapestInflationMonthly > 0 ? 'text-danger' : 'text-success'}`}
+                    >
+                      {cheapestInflationMonthly > 0 ? '+' : ''}
+                      {cheapestInflationMonthly.toFixed(2)}%
                     </span>
                   </div>
                   <div className="text-xs text-muted-foreground">
                     Inflação anual:{' '}
-                    <span className={`font-semibold ${cheapestInflationAnnual > 0 ? 'text-danger' : 'text-success'}`}>
-                      {cheapestInflationAnnual > 0 ? '+' : ''}{cheapestInflationAnnual.toFixed(2)}%
+                    <span
+                      className={`font-semibold ${cheapestInflationAnnual > 0 ? 'text-danger' : 'text-success'}`}
+                    >
+                      {cheapestInflationAnnual > 0 ? '+' : ''}
+                      {cheapestInflationAnnual.toFixed(2)}%
                     </span>
                   </div>
                 </div>
@@ -250,7 +327,9 @@ export default function CestaBasicaSalaryImpact() {
                   return (
                     <div key={mult} className="text-center">
                       <p className="text-xs text-muted-foreground">{mult} SM</p>
-                      <p className={`text-sm font-bold tabular-nums ${pct >= 50 ? 'text-danger' : pct >= 30 ? 'text-warning' : 'text-success'}`}>
+                      <p
+                        className={`text-sm font-bold tabular-nums ${pct >= 50 ? 'text-danger' : pct >= 30 ? 'text-warning' : 'text-success'}`}
+                      >
                         {pct.toFixed(1)}%
                       </p>
                     </div>

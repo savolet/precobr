@@ -10,7 +10,12 @@ interface Props {
   onChainChange: (v: string) => void;
 }
 
-export default function ElasticityFilters({ selectedCategory, onCategoryChange, selectedChain, onChainChange }: Props) {
+export default function ElasticityFilters({
+  selectedCategory,
+  onCategoryChange,
+  selectedChain,
+  onChainChange,
+}: Props) {
   const supabase = createClient();
   const [categories, setCategories] = useState<string[]>([]);
   const [chains, setChains] = useState<{ id: string; name: string }[]>([]);
@@ -21,7 +26,9 @@ export default function ElasticityFilters({ selectedCategory, onCategoryChange, 
         supabase.from('products').select('category').not('category', 'is', null).limit(500),
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true).order('name'),
       ]);
-      const cats = Array.from(new Set((catRes.data ?? []).map((r) => r.category).filter(Boolean))) as string[];
+      const cats = Array.from(
+        new Set((catRes.data ?? []).map((r) => r.category).filter(Boolean))
+      ) as string[];
       setCategories(cats.sort());
       setChains(chainRes.data ?? []);
     }
@@ -31,7 +38,9 @@ export default function ElasticityFilters({ selectedCategory, onCategoryChange, 
   return (
     <div className="card p-4 flex items-center gap-4 flex-wrap">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">Categoria:</span>
+        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+          Categoria:
+        </span>
         <select
           value={selectedCategory}
           onChange={(e) => onCategoryChange(e.target.value)}
@@ -39,7 +48,9 @@ export default function ElasticityFilters({ selectedCategory, onCategoryChange, 
         >
           <option value="all">Todas</option>
           {categories.map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>
+              {c}
+            </option>
           ))}
         </select>
       </div>
@@ -52,7 +63,9 @@ export default function ElasticityFilters({ selectedCategory, onCategoryChange, 
         >
           <option value="all">Todas</option>
           {chains.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
           ))}
         </select>
       </div>

@@ -350,8 +350,11 @@ export default function ConfiguracoesPage() {
   const rawRole = profile?.role ?? 'viewer';
   // master_admin has the same access level as admin on this page
   const currentRole: 'viewer' | 'analyst' | 'admin' =
-    rawRole === 'master_admin'|| rawRole === 'admin' ?'admin'
-      : rawRole === 'analyst' ?'analyst' :'viewer';
+    rawRole === 'master_admin' || rawRole === 'admin'
+      ? 'admin'
+      : rawRole === 'analyst'
+        ? 'analyst'
+        : 'viewer';
   const tier = tierInfo[currentRole] ?? tierInfo.viewer;
 
   return (
@@ -467,9 +470,7 @@ export default function ConfiguracoesPage() {
                       type={showPwd ? 'text' : 'password'}
                       className="input-base pr-10"
                       value={passwordForm.next}
-                      onChange={(e) =>
-                        setPasswordForm((f) => ({ ...f, next: e.target.value }))
-                      }
+                      onChange={(e) => setPasswordForm((f) => ({ ...f, next: e.target.value }))}
                       placeholder="Mínimo 8 caracteres"
                     />
                     <button
@@ -488,9 +489,7 @@ export default function ConfiguracoesPage() {
                       type={showPwd ? 'text' : 'password'}
                       className="input-base"
                       value={passwordForm.confirm}
-                      onChange={(e) =>
-                        setPasswordForm((f) => ({ ...f, confirm: e.target.value }))
-                      }
+                      onChange={(e) => setPasswordForm((f) => ({ ...f, confirm: e.target.value }))}
                       placeholder="Repita a senha"
                     />
                   </div>
@@ -632,8 +631,11 @@ export default function ConfiguracoesPage() {
             <div>
               <p className={`text-sm font-semibold ${tier.color}`}>{tier.label}</p>
               <p className="text-xs text-muted-foreground">
-                {currentRole === 'admin' ?'Acesso total a todos os recursos'
-                  : currentRole === 'analyst' ?'Acesso a análises avançadas e exportações' :'Acesso a visualizações públicas e watchlist'}
+                {currentRole === 'admin'
+                  ? 'Acesso total a todos os recursos'
+                  : currentRole === 'analyst'
+                    ? 'Acesso a análises avançadas e exportações'
+                    : 'Acesso a visualizações públicas e watchlist'}
               </p>
             </div>
             {currentRole === 'admin' && (
@@ -794,9 +796,7 @@ function UsageStat({
               style={{ width: `${pct}%` }}
             />
           </div>
-          <p className="text-xs text-muted-foreground">
-            de {limit === 999 ? '∞' : limit}
-          </p>
+          <p className="text-xs text-muted-foreground">de {limit === 999 ? '∞' : limit}</p>
         </>
       )}
     </div>

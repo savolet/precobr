@@ -86,47 +86,52 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
   // Build category-level savings: for each category, find which chain is cheapest
   const categories = Array.from(new Set(items.map((i) => i.category))).filter(Boolean);
 
-  const categorySavings: CategorySavings[] = categories.map((cat) => {
-    const catItems = items.filter((i) => i.category === cat);
+  const categorySavings: CategorySavings[] = categories
+    .map((cat) => {
+      const catItems = items.filter((i) => i.category === cat);
 
-    let bestChainName = '';
-    let bestPrice = Infinity;
-    let worstPrice = 0;
+      let bestChainName = '';
+      let bestPrice = Infinity;
+      let worstPrice = 0;
 
-    // Compare chains only on the same footing: a chain that prices fewer items of the category has a lower sum
-    // for the wrong reason, so only chains with the best coverage take part in the comparison.
-    const perChain = chains.map((chain) => {
-      let catTotal = 0;
-      let covered = 0;
-      for (const item of catItems) {
-        const cp = chainPrices.find((p) => p.item_id === item.id && p.chain_id === chain.id && p.in_stock);
-        if (cp) {
-          catTotal += cp.price;
-          covered++;
+      // Compare chains only on the same footing: a chain that prices fewer items of the category has a lower sum
+      // for the wrong reason, so only chains with the best coverage take part in the comparison.
+      const perChain = chains.map((chain) => {
+        let catTotal = 0;
+        let covered = 0;
+        for (const item of catItems) {
+          const cp = chainPrices.find(
+            (p) => p.item_id === item.id && p.chain_id === chain.id && p.in_stock
+          );
+          if (cp) {
+            catTotal += cp.price;
+            covered++;
+          }
         }
-      }
-      return { chain, catTotal, covered };
-    });
-    const maxCovered = Math.max(0, ...perChain.map((c) => c.covered));
+        return { chain, catTotal, covered };
+      });
+      const maxCovered = Math.max(0, ...perChain.map((c) => c.covered));
 
-    for (const { chain, catTotal, covered } of perChain) {
-      if (covered === 0 || covered < maxCovered) continue;
-      if (catTotal < bestPrice) {
-        bestPrice = catTotal;
-        bestChainName = chain.short_name || chain.name;
+      for (const { chain, catTotal, covered } of perChain) {
+        if (covered === 0 || covered < maxCovered) continue;
+        if (catTotal < bestPrice) {
+          bestPrice = catTotal;
+          bestChainName = chain.short_name || chain.name;
+        }
+        if (catTotal > worstPrice) worstPrice = catTotal;
       }
-      if (catTotal > worstPrice) worstPrice = catTotal;
-    }
 
-    return {
-      category: cat,
-      bestChainName,
-      bestPrice: bestPrice === Infinity ? 0 : bestPrice,
-      worstPrice,
-      savings: worstPrice - (bestPrice === Infinity ? 0 : bestPrice),
-      itemCount: catItems.length,
-    };
-  }).filter((c) => c.bestPrice > 0).sort((a, b) => b.savings - a.savings);
+      return {
+        category: cat,
+        bestChainName,
+        bestPrice: bestPrice === Infinity ? 0 : bestPrice,
+        worstPrice,
+        savings: worstPrice - (bestPrice === Infinity ? 0 : bestPrice),
+        itemCount: catItems.length,
+      };
+    })
+    .filter((c) => c.bestPrice > 0)
+    .sort((a, b) => b.savings - a.savings);
 
   // Compute total potential savings
   const totalSavings = categorySavings.reduce((acc, c) => acc + c.savings, 0);
@@ -151,7 +156,9 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
 
       <div className="p-5">
         {categorySavings.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">Sem dados suficientes para análise por categoria.</p>
+          <p className="text-sm text-muted-foreground text-center py-6">
+            Sem dados suficientes para análise por categoria.
+          </p>
         ) : (
           <div className="space-y-2.5">
             {/* Header row */}
@@ -171,7 +178,9 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
                   className="grid grid-cols-12 gap-2 items-center px-3 py-2.5 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors"
                 >
                   <div className="col-span-3">
-                    <span className="text-sm font-medium text-foreground truncate block">{cat.category}</span>
+                    <span className="text-sm font-medium text-foreground truncate block">
+                      {cat.category}
+                    </span>
                     <span className="text-xs text-muted-foreground">{cat.itemCount} itens</span>
                   </div>
                   <div className="col-span-2 text-right">
@@ -195,7 +204,9 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
                         <span className="text-sm font-bold tabular-nums text-success">
                           R$ {cat.savings.toFixed(2)}
                         </span>
-                        <div className="text-xs text-muted-foreground">{savingsPct.toFixed(0)}% menos</div>
+                        <div className="text-xs text-muted-foreground">
+                          {savingsPct.toFixed(0)}% menos
+                        </div>
                       </div>
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
@@ -215,8 +226,9 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
             <strong className="text-foreground">
               R$ {budget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </strong>
-            , compre cada categoria na rede mais barata indicada acima. A economia potencial total é de{' '}
-            <strong className="text-success">R$ {totalSavings.toFixed(2)}</strong> em relação a comprar tudo na rede mais cara.
+            , compre cada categoria na rede mais barata indicada acima. A economia potencial total é
+            de <strong className="text-success">R$ {totalSavings.toFixed(2)}</strong> em relação a
+            comprar tudo na rede mais cara.
           </p>
         </div>
       </div>

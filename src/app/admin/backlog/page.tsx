@@ -49,7 +49,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'price-forecasting',
     title: 'Previsão de Preços',
-    description: 'Usar tendências históricas para prever preços da próxima semana por produto e rede.',
+    description:
+      'Usar tendências históricas para prever preços da próxima semana por produto e rede.',
     category: 'Inteligência',
     priority: 'high',
     status: 'done',
@@ -60,7 +61,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'anomaly-detection',
     title: 'Detecção de Anomalias',
-    description: 'Sinalizar automaticamente picos de preço estatisticamente incomuns vs. padrões sazonais.',
+    description:
+      'Sinalizar automaticamente picos de preço estatisticamente incomuns vs. padrões sazonais.',
     category: 'Inteligência',
     priority: 'high',
     status: 'done',
@@ -93,7 +95,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'wholesale-coverage',
     title: 'v1.9 — Cobertura de Atacado',
-    description: 'Comparação de preços entre varejo e atacado — Atacadão, Assaí, Makro e outros atacadistas.',
+    description:
+      'Comparação de preços entre varejo e atacado — Atacadão, Assaí, Makro e outros atacadistas.',
     category: 'Inteligência',
     priority: 'high',
     status: 'done',
@@ -104,7 +107,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'api-plans',
     title: 'v2.0 — API com Planos de Acesso',
-    description: 'Monetização da API com planos Free, Pro e Enterprise. Gerenciamento de chaves e rate limits.',
+    description:
+      'Monetização da API com planos Free, Pro e Enterprise. Gerenciamento de chaves e rate limits.',
     category: 'Operações',
     priority: 'high',
     status: 'done',
@@ -115,7 +119,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'supplier-panel',
     title: 'v2.1 — Painel para Fornecedores',
-    description: 'Fabricantes acompanham como seus produtos estão precificados em cada rede varejista, com spread e tendências.',
+    description:
+      'Fabricantes acompanham como seus produtos estão precificados em cada rede varejista, com spread e tendências.',
     category: 'Inteligência',
     priority: 'high',
     status: 'done',
@@ -126,7 +131,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'scheduled-exports',
     title: 'v2.2 — Exportação Agendada',
-    description: 'Relatórios CSV e PDF enviados automaticamente por e-mail em horários definidos (diário, semanal, mensal).',
+    description:
+      'Relatórios CSV e PDF enviados automaticamente por e-mail em horários definidos (diário, semanal, mensal).',
     category: 'Operações',
     priority: 'high',
     status: 'done',
@@ -137,7 +143,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'weekly-email-digest',
     title: 'Resumo Semanal por E-mail',
-    description: 'Resumo automatizado via Resend com maiores variações, inflação e watchlist toda segunda-feira.',
+    description:
+      'Resumo automatizado via Resend com maiores variações, inflação e watchlist toda segunda-feira.',
     category: 'Notificações',
     priority: 'high',
     status: 'done',
@@ -147,7 +154,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'whatsapp-telegram-alerts',
     title: 'v1.7 — Bot de Alertas WhatsApp/Telegram',
-    description: 'Notificações de violação de limites via WhatsApp (Twilio) e Telegram Bot API além do canal de e-mail existente.',
+    description:
+      'Notificações de violação de limites via WhatsApp (Twilio) e Telegram Bot API além do canal de e-mail existente.',
     category: 'Notificações',
     priority: 'medium',
     status: 'pending',
@@ -157,7 +165,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'budget-planner',
     title: 'Planejador de Orçamento',
-    description: 'Usuário informa orçamento mensal e recebe recomendação de cesta otimizada por rede.',
+    description:
+      'Usuário informa orçamento mensal e recebe recomendação de cesta otimizada por rede.',
     category: 'Ferramentas',
     priority: 'medium',
     status: 'pending',
@@ -167,7 +176,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'cheapest-basket',
     title: 'Montador de Cesta Mais Barata',
-    description: 'Dada uma lista de compras, encontrar a rede ou combinação que minimiza o gasto total.',
+    description:
+      'Dada uma lista de compras, encontrar a rede ou combinação que minimiza o gasto total.',
     category: 'Ferramentas',
     priority: 'high',
     status: 'pending',
@@ -177,7 +187,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'public-transparency',
     title: 'Página Pública de Transparência',
-    description: 'Landing page sem login com tendências de preços agregadas para SEO e confiança pública.',
+    description:
+      'Landing page sem login com tendências de preços agregadas para SEO e confiança pública.',
     category: 'Ferramentas',
     priority: 'low',
     status: 'pending',
@@ -187,7 +198,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'scan-health-dashboard',
     title: 'Dashboard de Saúde dos Scans',
-    description: 'Rastrear taxas de sucesso, padrões de falha e atualidade dos dados por rede ao longo do tempo.',
+    description:
+      'Rastrear taxas de sucesso, padrões de falha e atualidade dos dados por rede ao longo do tempo.',
     category: 'Operações',
     priority: 'medium',
     status: 'pending',
@@ -197,7 +209,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'duplicate-detector',
     title: 'Detector de Produtos Duplicados',
-    description: 'Sinalizar conflitos de EAN ou produtos cadastrados duas vezes com nomes diferentes.',
+    description:
+      'Sinalizar conflitos de EAN ou produtos cadastrados duas vezes com nomes diferentes.',
     category: 'Operações',
     priority: 'low',
     status: 'pending',
@@ -207,7 +220,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'api-layer',
     title: 'Camada de API',
-    description: 'Expor dados de preços via API REST para ferramentas externas e stakeholders consultarem.',
+    description:
+      'Expor dados de preços via API REST para ferramentas externas e stakeholders consultarem.',
     category: 'Operações',
     priority: 'medium',
     status: 'pending',
@@ -216,11 +230,34 @@ const FEATURES: BacklogFeature[] = [
   },
 ];
 
-const STATUS_CONFIG: Record<FeatureStatus, { label: string; icon: React.ReactNode; color: string; bg: string }> = {
-  done: { label: 'Concluído', icon: <CheckCircle2 size={14} />, color: 'text-success', bg: 'bg-success/10' },
-  in_progress: { label: 'Em andamento', icon: <PlayCircle size={14} />, color: 'text-primary', bg: 'bg-primary/10' },
-  pending: { label: 'Pendente', icon: <Circle size={14} />, color: 'text-muted-foreground', bg: 'bg-muted' },
-  blocked: { label: 'Bloqueado', icon: <Pause size={14} />, color: 'text-danger', bg: 'bg-danger/10' },
+const STATUS_CONFIG: Record<
+  FeatureStatus,
+  { label: string; icon: React.ReactNode; color: string; bg: string }
+> = {
+  done: {
+    label: 'Concluído',
+    icon: <CheckCircle2 size={14} />,
+    color: 'text-success',
+    bg: 'bg-success/10',
+  },
+  in_progress: {
+    label: 'Em andamento',
+    icon: <PlayCircle size={14} />,
+    color: 'text-primary',
+    bg: 'bg-primary/10',
+  },
+  pending: {
+    label: 'Pendente',
+    icon: <Circle size={14} />,
+    color: 'text-muted-foreground',
+    bg: 'bg-muted',
+  },
+  blocked: {
+    label: 'Bloqueado',
+    icon: <Pause size={14} />,
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+  },
 };
 
 const PRIORITY_CONFIG: Record<FeaturePriority, { label: string; color: string }> = {
@@ -235,9 +272,10 @@ export default function BacklogPage() {
   const [selectedCategory, setSelectedCategory] = useState('Todos');
   const [features, setFeatures] = useState<BacklogFeature[]>(FEATURES);
 
-  const filtered = selectedCategory === 'Todos'
-    ? features
-    : features.filter((f) => f.category === selectedCategory);
+  const filtered =
+    selectedCategory === 'Todos'
+      ? features
+      : features.filter((f) => f.category === selectedCategory);
 
   const stats = {
     total: features.length,
@@ -269,7 +307,8 @@ export default function BacklogPage() {
                 <h1 className="page-title">Backlog de Funcionalidades</h1>
               </div>
               <p className="text-sm text-muted-foreground">
-                {stats.total} funcionalidades planejadas · {stats.done} concluídas · {stats.in_progress} em andamento
+                {stats.total} funcionalidades planejadas · {stats.done} concluídas ·{' '}
+                {stats.in_progress} em andamento
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-lg">
@@ -298,7 +337,9 @@ export default function BacklogPage() {
                 return (
                   <div key={key} className="flex items-center gap-1.5">
                     <span className={cfg.color}>{cfg.icon}</span>
-                    <span className="text-xs text-muted-foreground">{cfg.label}: <strong className="text-foreground">{count}</strong></span>
+                    <span className="text-xs text-muted-foreground">
+                      {cfg.label}: <strong className="text-foreground">{count}</strong>
+                    </span>
                   </div>
                 );
               })}
@@ -334,7 +375,9 @@ export default function BacklogPage() {
                 >
                   {/* Index */}
                   <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-bold text-muted-foreground">{String(idx + 1).padStart(2, '0')}</span>
+                    <span className="text-xs font-bold text-muted-foreground">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
                   </div>
 
                   {/* Icon */}
@@ -346,10 +389,16 @@ export default function BacklogPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
                       <span className="text-sm font-semibold text-foreground">{feature.title}</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{feature.category}</span>
-                      <span className={`text-xs font-medium ${priorityCfg.color}`}>● {priorityCfg.label}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                        {feature.category}
+                      </span>
+                      <span className={`text-xs font-medium ${priorityCfg.color}`}>
+                        ● {priorityCfg.label}
+                      </span>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {feature.description}
+                    </p>
                     <div className="flex items-center gap-3 mt-2">
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock size={11} /> Esforço: {feature.effort}

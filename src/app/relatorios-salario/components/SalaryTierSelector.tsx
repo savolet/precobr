@@ -2,13 +2,47 @@ import React from 'react';
 import { Wallet } from 'lucide-react';
 import { SALARIO_MINIMO } from '@/lib/constants';
 
-
 const TIERS = [
-  { value: 1, label: '1 SM', salary: SALARIO_MINIMO * 1, color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30' },
-  { value: 2, label: '2 SM', salary: SALARIO_MINIMO * 2, color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30' },
-  { value: 3, label: '3 SM', salary: SALARIO_MINIMO * 3, color: 'text-info', bg: 'bg-info/10', border: 'border-info/30' },
-  { value: 4, label: '4 SM', salary: SALARIO_MINIMO * 4, color: 'text-accent', bg: 'bg-accent/10', border: 'border-accent/30' },
-  { value: 5, label: '5 SM', salary: SALARIO_MINIMO * 5, color: 'text-success', bg: 'bg-success/10', border: 'border-success/30' },
+  {
+    value: 1,
+    label: '1 SM',
+    salary: SALARIO_MINIMO * 1,
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    border: 'border-danger/30',
+  },
+  {
+    value: 2,
+    label: '2 SM',
+    salary: SALARIO_MINIMO * 2,
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+    border: 'border-warning/30',
+  },
+  {
+    value: 3,
+    label: '3 SM',
+    salary: SALARIO_MINIMO * 3,
+    color: 'text-info',
+    bg: 'bg-info/10',
+    border: 'border-info/30',
+  },
+  {
+    value: 4,
+    label: '4 SM',
+    salary: SALARIO_MINIMO * 4,
+    color: 'text-accent',
+    bg: 'bg-accent/10',
+    border: 'border-accent/30',
+  },
+  {
+    value: 5,
+    label: '5 SM',
+    salary: SALARIO_MINIMO * 5,
+    color: 'text-success',
+    bg: 'bg-success/10',
+    border: 'border-success/30',
+  },
 ];
 
 interface Props {

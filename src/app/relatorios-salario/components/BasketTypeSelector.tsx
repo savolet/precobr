@@ -2,7 +2,7 @@ import React from 'react';
 import { ShoppingBasket } from 'lucide-react';
 
 const BASKET_TYPES = [
-  { value: 'cesta',    label: 'Cesta',    ext: 0,  desc: 'Padrão DIEESE' },
+  { value: 'cesta', label: 'Cesta', ext: 0, desc: 'Padrão DIEESE' },
   { value: 'cesta-10', label: 'Cesta+10', ext: 10, desc: '+10% nas quantidades' },
   { value: 'cesta-20', label: 'Cesta+20', ext: 20, desc: '+20% nas quantidades' },
   { value: 'cesta-30', label: 'Cesta+30', ext: 30, desc: '+30% nas quantidades' },
@@ -33,20 +33,17 @@ export default function BasketTypeSelector({ selected, onChange }: Props) {
               onClick={() => onChange(bt.value)}
               className={`rounded-xl p-3 text-center transition-all duration-150 border ${
                 isSelected
-                  ? 'bg-accent/10 border-accent/30 text-accent' :'bg-muted/30 border-border text-muted-foreground hover:bg-muted/60'
+                  ? 'bg-accent/10 border-accent/30 text-accent'
+                  : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted/60'
               }`}
             >
               <div className={`text-sm font-bold ${isSelected ? 'text-accent' : ''}`}>
                 {bt.label}
               </div>
               {bt.ext > 0 && (
-                <div className="text-xs mt-0.5 font-medium text-muted-foreground">
-                  +{bt.ext}%
-                </div>
+                <div className="text-xs mt-0.5 font-medium text-muted-foreground">+{bt.ext}%</div>
               )}
-              {bt.ext === 0 && (
-                <div className="text-xs mt-0.5 text-muted-foreground">Base</div>
-              )}
+              {bt.ext === 0 && <div className="text-xs mt-0.5 text-muted-foreground">Base</div>}
             </button>
           );
         })}

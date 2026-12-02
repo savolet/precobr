@@ -64,7 +64,12 @@ export default function SavingsBreakdownTable({
             subtotal: Math.round(cp.price * item.quantity * 100) / 100,
           };
         })
-        .filter(Boolean) as { chainName: string; chainColor: string; price: number; subtotal: number }[];
+        .filter(Boolean) as {
+        chainName: string;
+        chainColor: string;
+        price: number;
+        subtotal: number;
+      }[];
 
       if (itemPrices.length === 0) return null;
 
@@ -97,7 +102,9 @@ export default function SavingsBreakdownTable({
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <BarChart3 size={15} className="text-muted-foreground" />
-          <h2 className="text-sm font-semibold text-foreground">Detalhamento de Economias por Item</h2>
+          <h2 className="text-sm font-semibold text-foreground">
+            Detalhamento de Economias por Item
+          </h2>
         </div>
         {totalPotentialSaving > 0 && (
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20">
@@ -128,7 +135,9 @@ export default function SavingsBreakdownTable({
             <div className="text-lg font-bold tabular-nums text-accent">
               R$ {multiVsSingle > 0 ? multiVsSingle.toFixed(2) : '0,00'}
             </div>
-            <div className="text-xs text-muted-foreground mt-0.5">Economia adicional multi-rede</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              Economia adicional multi-rede
+            </div>
           </div>
         </div>
 
@@ -156,7 +165,9 @@ export default function SavingsBreakdownTable({
                     <span className="text-xs font-bold text-muted-foreground">{step.step}</span>
                   </div>
                   <div className="col-span-4">
-                    <span className="text-sm font-medium text-foreground truncate block">{step.itemName}</span>
+                    <span className="text-sm font-medium text-foreground truncate block">
+                      {step.itemName}
+                    </span>
                     <span className="text-xs text-muted-foreground">
                       {step.qty % 1 === 0 ? step.qty : step.qty.toFixed(1)} {step.category}
                     </span>
@@ -179,9 +190,12 @@ export default function SavingsBreakdownTable({
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
                     )}
-                    {step.prices.length > 1 && (
-                      isExpanded ? <ChevronUp size={12} className="text-muted-foreground" /> : <ChevronDown size={12} className="text-muted-foreground" />
-                    )}
+                    {step.prices.length > 1 &&
+                      (isExpanded ? (
+                        <ChevronUp size={12} className="text-muted-foreground" />
+                      ) : (
+                        <ChevronDown size={12} className="text-muted-foreground" />
+                      ))}
                   </div>
                 </button>
 
@@ -203,7 +217,9 @@ export default function SavingsBreakdownTable({
                               className="w-2 h-2 rounded-full shrink-0"
                               style={{ backgroundColor: cp.chainColor || '#6366f1' }}
                             />
-                            <span className="text-xs font-medium text-foreground">{cp.chainName}</span>
+                            <span className="text-xs font-medium text-foreground">
+                              {cp.chainName}
+                            </span>
                             {isCheapest && (
                               <span className="text-xs text-success font-bold">✓ Mais barato</span>
                             )}
@@ -235,7 +251,10 @@ export default function SavingsBreakdownTable({
         <div className="mt-4 rounded-xl border border-accent/20 bg-accent/5 p-3.5">
           <p className="text-xs font-semibold text-accent mb-1">💡 Como usar este detalhamento</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Clique em cada item para ver os preços em todas as redes. A coluna <strong className="text-foreground">Economia</strong> mostra quanto você poupa comprando aquele item na rede mais barata em vez da mais cara. Some todas as economias para obter o potencial máximo da estratégia multi-rede.
+            Clique em cada item para ver os preços em todas as redes. A coluna{' '}
+            <strong className="text-foreground">Economia</strong> mostra quanto você poupa comprando
+            aquele item na rede mais barata em vez da mais cara. Some todas as economias para obter
+            o potencial máximo da estratégia multi-rede.
           </p>
         </div>
       </div>

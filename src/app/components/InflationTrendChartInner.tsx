@@ -63,8 +63,11 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
       {inflacao && ipca && (
         <div className="flex items-center justify-between gap-4 mt-2 pt-2 border-t border-border">
           <span className="text-muted-foreground text-xs">Diferença</span>
-          <span className={`font-bold tabular-nums text-xs ${inflacao.value - ipca.value > 0 ? 'text-danger' : 'text-success'}`}>
-            {inflacao.value - ipca.value > 0 ? '+' : ''}{(inflacao.value - ipca.value).toFixed(2)}%
+          <span
+            className={`font-bold tabular-nums text-xs ${inflacao.value - ipca.value > 0 ? 'text-danger' : 'text-success'}`}
+          >
+            {inflacao.value - ipca.value > 0 ? '+' : ''}
+            {(inflacao.value - ipca.value).toFixed(2)}%
           </span>
         </div>
       )}
@@ -117,7 +120,9 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
           setLoading(false);
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [refreshKey, mountKey]);
 
   useEffect(() => {
@@ -157,7 +162,8 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
           <div className="relative group/info">
             <Info size={14} className="text-muted-foreground cursor-help" />
             <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1.5 bg-foreground text-primary-foreground text-xs rounded-lg whitespace-nowrap opacity-0 group-hover/info:opacity-100 transition-opacity duration-150 pointer-events-none z-10 max-w-[220px]">
-              Variação média de preços vs semana anterior em todas as redes — dados reais de SEFAZ e VTEX
+              Variação média de preços vs semana anterior em todas as redes — dados reais de SEFAZ e
+              VTEX
             </div>
           </div>
         </div>
@@ -222,13 +228,21 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="week"
-              tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 11,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
               interval={periodCount <= 12 ? 1 : periodCount <= 26 ? 3 : 6}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 11,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${v}%`}

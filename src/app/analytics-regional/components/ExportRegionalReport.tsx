@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FileDown, FileText, Loader2, CheckCircle2, MapPin, BarChart2, TrendingUp, Store } from 'lucide-react';
+import {
+  FileDown,
+  FileText,
+  Loader2,
+  CheckCircle2,
+  MapPin,
+  BarChart2,
+  TrendingUp,
+  Store,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -56,7 +65,13 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
     const supabase = createClient();
     const results: {
       chains: { name: string; state: string; stores: number }[];
-      prices: { chain_name: string; price: number; product_name: string; category: string; state: string }[];
+      prices: {
+        chain_name: string;
+        price: number;
+        product_name: string;
+        category: string;
+        state: string;
+      }[];
     } = { chains: [], prices: [] };
 
     if (selectedStates.length === 0) return results;
@@ -68,28 +83,38 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         .eq('enabled', true)
         .in('state', selectedStates)
         .order('state'),
-      fetchAllRows<Record<string, unknown>>((from, to) =>
-        supabase
-          .from('chain_prices')
-          .select('chain_name, price, products(name, category), supermarket_chains!inner(state)')
-          .eq('in_stock', true)
-          .in('supermarket_chains.state', selectedStates)
-          .order('id')
-          .range(from, to) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: { message: string } | null }>
+      fetchAllRows<Record<string, unknown>>(
+        (from, to) =>
+          supabase
+            .from('chain_prices')
+            .select('chain_name, price, products(name, category), supermarket_chains!inner(state)')
+            .eq('in_stock', true)
+            .in('supermarket_chains.state', selectedStates)
+            .order('id')
+            .range(from, to) as unknown as PromiseLike<{
+            data: Record<string, unknown>[] | null;
+            error: { message: string } | null;
+          }>
       ),
     ]);
 
     results.chains = (chainsRes.data ?? []) as typeof results.chains;
 
-    const prices: { chain_name: string; price: number; product_name: string; category: string; state: string }[] = [];
+    const prices: {
+      chain_name: string;
+      price: number;
+      product_name: string;
+      category: string;
+      state: string;
+    }[] = [];
     for (let i = 0; i < rawPrices.length; i++) {
       const r = rawPrices[i];
       prices.push({
         chain_name: (r.chain_name as string) ?? '',
         price: Number(r.price),
-        product_name: (r.products as Record<string, unknown>)?.name as string ?? '',
-        category: (r.products as Record<string, unknown>)?.category as string ?? '',
-        state: (r.supermarket_chains as Record<string, unknown>)?.state as string ?? '',
+        product_name: ((r.products as Record<string, unknown>)?.name as string) ?? '',
+        category: ((r.products as Record<string, unknown>)?.category as string) ?? '',
+        state: ((r.supermarket_chains as Record<string, unknown>)?.state as string) ?? '',
       });
     }
     results.prices = prices;
@@ -112,7 +137,8 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
 
       if (activeSections.has('kpis') && chains.length > 0) {
         const totalStores = chains.reduce((s, c) => s + (c.stores ?? 0), 0);
-        const avgPrice = prices.length > 0 ? prices.reduce((s, p) => s + p.price, 0) / prices.length : 0;
+        const avgPrice =
+          prices.length > 0 ? prices.reduce((s, p) => s + p.price, 0) / prices.length : 0;
         lines.push('"=== KPIs REGIONAIS ==="');
         lines.push('"Métrica";"Valor"');
         lines.push(`"Redes Monitoradas";"${chains.length}"`);
@@ -135,18 +161,28 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         lines.push('"=== RELATÓRIO DE PREÇOS ==="');
         lines.push('"Produto";"Categoria";"Rede";"Estado";"Preço (R$)"');
         prices.slice(0, 500).forEach((p) => {
-          lines.push(`"${p.product_name}";"${p.category}";"${p.chain_name}";"${p.state}";"${p.price.toFixed(2)}"`);
+          lines.push(
+            `"${p.product_name}";"${p.category}";"${p.chain_name}";"${p.state}";"${p.price.toFixed(2)}"`
+          );
         });
         lines.push('');
       }
 
-      downloadFile(lines.join('\r\n'), `precobr_regional_${statesStr.replace(/,\s*/g, '-')}_${ts}.csv`, 'text/csv;charset=utf-8;');
+      downloadFile(
+        lines.join('\r\n'),
+        `precobr_regional_${statesStr.replace(/,\s*/g, '-')}_${ts}.csv`,
+        'text/csv;charset=utf-8;'
+      );
 
       await logAuditEvent({
         action: 'regional_report_exported',
         entity_type: 'report',
         entity_id: null,
-        details: { format: 'CSV', states: statesStr, sections: Array.from(activeSections).join(', ') },
+        details: {
+          format: 'CSV',
+          states: statesStr,
+          sections: Array.from(activeSections).join(', '),
+        },
       });
 
       setDone('csv');
@@ -166,9 +202,11 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
       const generatedAt = new Date().toLocaleString('pt-BR');
       const statesStr = selectedStates.join(', ');
       const totalStores = chains.reduce((s, c) => s + (c.stores ?? 0), 0);
-      const avgPrice = prices.length > 0 ? prices.reduce((s, p) => s + p.price, 0) / prices.length : 0;
+      const avgPrice =
+        prices.length > 0 ? prices.reduce((s, p) => s + p.price, 0) / prices.length : 0;
 
-      const kpisHTML = activeSections.has('kpis') ? `
+      const kpisHTML = activeSections.has('kpis')
+        ? `
         <h2 style="color:#1e3a5f;font-size:15px;margin:20px 0 8px;border-bottom:2px solid #e5e7eb;padding-bottom:5px;">📊 KPIs Regionais</h2>
         <table style="width:100%;border-collapse:collapse;font-size:12px;">
           <thead><tr style="background:#1e3a5f;color:#fff;">
@@ -181,9 +219,12 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
             <tr style="background:#f9fafb;"><td style="padding:5px 10px;">Preço Médio Regional</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${escapeHtml(avgPrice > 0 ? fmtBRL(avgPrice) : '—')}</td></tr>
             <tr><td style="padding:5px 10px;">Estados Selecionados</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${escapeHtml(selectedStates.length)}</td></tr>
           </tbody>
-        </table>` : '';
+        </table>`
+        : '';
 
-      const chainsHTML = activeSections.has('chains') && chains.length > 0 ? `
+      const chainsHTML =
+        activeSections.has('chains') && chains.length > 0
+          ? `
         <h2 style="color:#1e3a5f;font-size:15px;margin:20px 0 8px;border-bottom:2px solid #e5e7eb;padding-bottom:5px;">🏪 Redes por Estado</h2>
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
           <thead><tr style="background:#1e3a5f;color:#fff;">
@@ -192,15 +233,22 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
             <th style="padding:6px 10px;text-align:right;">Lojas</th>
           </tr></thead>
           <tbody>
-            ${chains.map((c, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
+            ${chains
+              .map(
+                (c, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
               <td style="padding:5px 10px;font-weight:600;">${escapeHtml(c.name)}</td>
               <td style="padding:5px 10px;font-family:monospace;color:#6b7280;">${escapeHtml(c.state)}</td>
               <td style="padding:5px 10px;text-align:right;">${escapeHtml(c.stores ?? 0)}</td>
-            </tr>`).join('')}
+            </tr>`
+              )
+              .join('')}
           </tbody>
-        </table>` : '';
+        </table>`
+          : '';
 
-      const priceHTML = activeSections.has('price-report') && prices.length > 0 ? `
+      const priceHTML =
+        activeSections.has('price-report') && prices.length > 0
+          ? `
         <h2 style="color:#1e3a5f;font-size:15px;margin:20px 0 8px;border-bottom:2px solid #e5e7eb;padding-bottom:5px;">💰 Relatório de Preços (top 100)</h2>
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
           <thead><tr style="background:#1e3a5f;color:#fff;">
@@ -211,15 +259,21 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
             <th style="padding:6px 10px;text-align:right;">Preço</th>
           </tr></thead>
           <tbody>
-            ${prices.slice(0, 100).map((p, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
+            ${prices
+              .slice(0, 100)
+              .map(
+                (p, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#fff'};">
               <td style="padding:5px 10px;">${escapeHtml(p.product_name || '—')}</td>
               <td style="padding:5px 10px;color:#6b7280;">${escapeHtml(p.category || '—')}</td>
               <td style="padding:5px 10px;">${escapeHtml(p.chain_name)}</td>
               <td style="padding:5px 10px;font-family:monospace;color:#6b7280;">${escapeHtml(p.state)}</td>
               <td style="padding:5px 10px;text-align:right;font-weight:600;">R$ ${escapeHtml(p.price.toFixed(2))}</td>
-            </tr>`).join('')}
+            </tr>`
+              )
+              .join('')}
           </tbody>
-        </table>` : '';
+        </table>`
+          : '';
 
       const html = `<html><head><meta charset="UTF-8">
 <style>
@@ -243,14 +297,20 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         win.document.write(html);
         win.document.close();
         win.focus();
-        setTimeout(() => { win.print(); }, 500);
+        setTimeout(() => {
+          win.print();
+        }, 500);
       }
 
       await logAuditEvent({
         action: 'regional_report_exported',
         entity_type: 'report',
         entity_id: null,
-        details: { format: 'PDF', states: statesStr, sections: Array.from(activeSections).join(', ') },
+        details: {
+          format: 'PDF',
+          states: statesStr,
+          sections: Array.from(activeSections).join(', '),
+        },
       });
 
       setDone('pdf');
@@ -274,7 +334,9 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         <div>
           <h3 className="text-sm font-semibold text-foreground">Exportar Relatório Regional</h3>
           <p className="text-xs text-muted-foreground">
-            {isDisabled ? 'Selecione estados para exportar' : `${selectedStates.length} estado${selectedStates.length > 1 ? 's' : ''} selecionado${selectedStates.length > 1 ? 's' : ''}`}
+            {isDisabled
+              ? 'Selecione estados para exportar'
+              : `${selectedStates.length} estado${selectedStates.length > 1 ? 's' : ''} selecionado${selectedStates.length > 1 ? 's' : ''}`}
           </p>
         </div>
       </div>
@@ -283,7 +345,10 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
       {!isDisabled && (
         <div className="flex flex-wrap gap-1.5">
           {selectedStates.map((s) => (
-            <span key={s} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-mono font-medium">
+            <span
+              key={s}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-mono font-medium"
+            >
               <MapPin size={9} /> {s}
             </span>
           ))}

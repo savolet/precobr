@@ -3,12 +3,33 @@
 import React, { useState, useEffect } from 'react';
 import AppLayout from '@/components/AppLayout';
 import Link from 'next/link';
-import { ChevronRight, TrendingUp, TrendingDown, Flame, RefreshCw, BarChart2, AlertTriangle } from 'lucide-react';
+import {
+  ChevronRight,
+  TrendingUp,
+  TrendingDown,
+  Flame,
+  RefreshCw,
+  BarChart2,
+  AlertTriangle,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRealtimeScanRefresh } from '@/hooks/useRealtimeScanRefresh';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from 'recharts';
 import DataErrorState from '@/components/ui/DataErrorState';
-import { classifyError, validateInflationData, type SupabaseErrorKind } from '@/lib/supabaseValidation';
+import {
+  classifyError,
+  validateInflationData,
+  type SupabaseErrorKind,
+} from '@/lib/supabaseValidation';
 
 interface PriceSpike {
   productId: string;
@@ -74,7 +95,9 @@ export default function InflacaoDiariaPage() {
     const [productsRes, metricsRes] = await Promise.all([
       supabase
         .from('products')
-        .select('id, name, brand, category, avg_price, min_price, max_price, weekly_change, cheapest_chain')
+        .select(
+          'id, name, brand, category, avg_price, min_price, max_price, weekly_change, cheapest_chain'
+        )
         .not('weekly_change', 'is', null)
         .order('weekly_change', { ascending: false })
         .limit(100),
@@ -146,7 +169,10 @@ export default function InflacaoDiariaPage() {
         weekDate: metrics[0].week_date,
         weekLabel: metrics[0].week_label,
         inflacao: Number(metrics[0].inflacao),
-        ipca: metrics[0].ipca === null || metrics[0].ipca === undefined ? null : Number(metrics[0].ipca),
+        ipca:
+          metrics[0].ipca === null || metrics[0].ipca === undefined
+            ? null
+            : Number(metrics[0].ipca),
         produtos: metrics[0].produtos,
       });
       setRecentMetrics(
@@ -169,9 +195,8 @@ export default function InflacaoDiariaPage() {
   }, [refreshKey]);
 
   const displayList = tab === 'spikes' ? spikes : drops;
-  const avgSpike = spikes.length > 0
-    ? spikes.reduce((s, p) => s + p.weeklyChange, 0) / spikes.length
-    : 0;
+  const avgSpike =
+    spikes.length > 0 ? spikes.reduce((s, p) => s + p.weeklyChange, 0) / spikes.length : 0;
 
   return (
     <AppLayout>
@@ -179,7 +204,9 @@ export default function InflacaoDiariaPage() {
         <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto">
           {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4">
-            <Link href="/" className="hover:text-primary transition-colors">Painel</Link>
+            <Link href="/" className="hover:text-primary transition-colors">
+              Painel
+            </Link>
             <ChevronRight size={12} />
             <span className="text-foreground font-medium">Inflação Diária</span>
           </div>
@@ -219,7 +246,9 @@ export default function InflacaoDiariaPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="bg-card border border-border rounded-xl p-4">
               <div className="text-xs text-muted-foreground mb-1">Inflação do dia</div>
-              <div className={`text-2xl font-bold tabular-nums ${(todayMetric?.inflacao ?? 0) >= 0 ? 'text-danger' : 'text-success'}`}>
+              <div
+                className={`text-2xl font-bold tabular-nums ${(todayMetric?.inflacao ?? 0) >= 0 ? 'text-danger' : 'text-success'}`}
+              >
                 {loading ? '—' : formatPct(todayMetric?.inflacao ?? 0)}
               </div>
               <div className="text-xs text-muted-foreground mt-1">média dos produtos</div>
@@ -245,7 +274,7 @@ export default function InflacaoDiariaPage() {
             <div className="bg-card border border-border rounded-xl p-4">
               <div className="text-xs text-muted-foreground mb-1">Produtos monitorados</div>
               <div className="text-2xl font-bold tabular-nums text-foreground">
-                {loading ? '—' : todayMetric?.produtos ?? (spikes.length + drops.length)}
+                {loading ? '—' : (todayMetric?.produtos ?? spikes.length + drops.length)}
               </div>
               <div className="text-xs text-muted-foreground mt-1">com variação registrada</div>
             </div>
@@ -256,20 +285,38 @@ export default function InflacaoDiariaPage() {
             <div className="bg-card border border-border rounded-xl p-5 mb-6">
               <div className="flex items-center gap-2 mb-4">
                 <BarChart2 size={16} className="text-primary" />
-                <h2 className="text-sm font-semibold text-foreground">Tendência de Inflação (últimas {recentMetrics.length} varreduras)</h2>
+                <h2 className="text-sm font-semibold text-foreground">
+                  Tendência de Inflação (últimas {recentMetrics.length} varreduras)
+                </h2>
               </div>
               <ResponsiveContainer width="100%" height={160}>
                 <BarChart data={recentMetrics} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="weekLabel" tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} />
-                  <YAxis tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} tickFormatter={(v) => `${v}%`} />
+                  <XAxis
+                    dataKey="weekLabel"
+                    tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                    tickFormatter={(v) => `${v}%`}
+                  />
                   <Tooltip
                     formatter={(v: number) => [`${v.toFixed(2)}%`, 'Inflação']}
-                    contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 12 }}
+                    contentStyle={{
+                      background: 'var(--card)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 8,
+                      fontSize: 12,
+                    }}
                   />
                   <Bar dataKey="inflacao" radius={[4, 4, 0, 0]}>
                     {recentMetrics.map((m, i) => (
-                      <Cell key={i} fill={m.inflacao >= 0 ? 'var(--danger, #ef4444)' : 'var(--success, #22c55e)'} />
+                      <Cell
+                        key={i}
+                        fill={
+                          m.inflacao >= 0 ? 'var(--danger, #ef4444)' : 'var(--success, #22c55e)'
+                        }
+                      />
                     ))}
                   </Bar>
                 </BarChart>
@@ -282,25 +329,33 @@ export default function InflacaoDiariaPage() {
             <button
               onClick={() => setTab('spikes')}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                tab === 'spikes' ? 'bg-card shadow-sm text-danger' : 'text-muted-foreground hover:text-foreground'
+                tab === 'spikes'
+                  ? 'bg-card shadow-sm text-danger'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <TrendingUp size={14} />
               Top 20 Altas
               {spikes.length > 0 && (
-                <span className="text-xs bg-danger/10 text-danger px-1.5 py-0.5 rounded-full">{spikes.length}</span>
+                <span className="text-xs bg-danger/10 text-danger px-1.5 py-0.5 rounded-full">
+                  {spikes.length}
+                </span>
               )}
             </button>
             <button
               onClick={() => setTab('drops')}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                tab === 'drops' ? 'bg-card shadow-sm text-success' : 'text-muted-foreground hover:text-foreground'
+                tab === 'drops'
+                  ? 'bg-card shadow-sm text-success'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <TrendingDown size={14} />
               Top 20 Quedas
               {drops.length > 0 && (
-                <span className="text-xs bg-success/10 text-success px-1.5 py-0.5 rounded-full">{drops.length}</span>
+                <span className="text-xs bg-success/10 text-success px-1.5 py-0.5 rounded-full">
+                  {drops.length}
+                </span>
               )}
             </button>
           </div>
@@ -325,13 +380,25 @@ export default function InflacaoDiariaPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-8">#</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Produto</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Categoria</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Preço médio</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Variação</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-8">
+                      #
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      Produto
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">
+                      Categoria
+                    </th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      Preço médio
+                    </th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      Variação
+                    </th>
                     <th className="px-4 py-3 hidden lg:table-cell w-32">
-                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Intensidade</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                        Intensidade
+                      </span>
                     </th>
                     <th className="px-4 py-3 w-10" />
                   </tr>
@@ -342,22 +409,32 @@ export default function InflacaoDiariaPage() {
                     return (
                       <tr key={p.productId} className="hover:bg-muted/30 transition-colors group">
                         <td className="px-4 py-3">
-                          <span className={`text-xs font-bold tabular-nums ${idx < 3 ? (isSpike ? 'text-danger' : 'text-success') : 'text-muted-foreground'}`}>
+                          <span
+                            className={`text-xs font-bold tabular-nums ${idx < 3 ? (isSpike ? 'text-danger' : 'text-success') : 'text-muted-foreground'}`}
+                          >
                             {idx + 1}
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="font-medium text-foreground leading-tight">{p.productName}</div>
-                          {p.brand && <div className="text-xs text-muted-foreground mt-0.5">{p.brand}</div>}
+                          <div className="font-medium text-foreground leading-tight">
+                            {p.productName}
+                          </div>
+                          {p.brand && (
+                            <div className="text-xs text-muted-foreground mt-0.5">{p.brand}</div>
+                          )}
                           {p.cheapestChain && (
-                            <div className="text-xs text-muted-foreground mt-0.5">Mais barato: {p.cheapestChain}</div>
+                            <div className="text-xs text-muted-foreground mt-0.5">
+                              Mais barato: {p.cheapestChain}
+                            </div>
                           )}
                         </td>
                         <td className="px-4 py-3 hidden md:table-cell">
                           <span className="text-xs text-muted-foreground">{p.category ?? '—'}</span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <span className="font-semibold tabular-nums text-foreground">{formatPrice(p.avgPrice)}</span>
+                          <span className="font-semibold tabular-nums text-foreground">
+                            {formatPrice(p.avgPrice)}
+                          </span>
                           {p.minPrice != null && p.maxPrice != null && (
                             <div className="text-xs text-muted-foreground tabular-nums">
                               {formatPrice(p.minPrice)} – {formatPrice(p.maxPrice)}
@@ -365,9 +442,11 @@ export default function InflacaoDiariaPage() {
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <span className={`inline-flex items-center gap-0.5 text-sm font-bold tabular-nums px-2 py-1 rounded-lg ${
-                            isSpike ? 'text-danger bg-danger/10' : 'text-success bg-success/10'
-                          }`}>
+                          <span
+                            className={`inline-flex items-center gap-0.5 text-sm font-bold tabular-nums px-2 py-1 rounded-lg ${
+                              isSpike ? 'text-danger bg-danger/10' : 'text-success bg-success/10'
+                            }`}
+                          >
                             {isSpike ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                             {formatPct(p.weeklyChange)}
                           </span>

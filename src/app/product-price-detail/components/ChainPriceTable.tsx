@@ -2,22 +2,47 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUp, ArrowDown, ExternalLink, CheckCircle2, XCircle, Info, MapPin } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowDown,
+  ExternalLink,
+  CheckCircle2,
+  XCircle,
+  Info,
+  MapPin,
+} from 'lucide-react';
 import { fetchChainPricesForProduct, type ChainPriceRow } from '@/lib/services/dbService';
 import { buildPriceContext, getPriceContextBadgeProps } from '@/lib/priceContext';
 import { createClient } from '@/lib/supabase/client';
 
 // ── Brazilian states for filter ───────────────────────────────────────────────
 const STATES = [
-  { code: 'AC', name: 'Acre' }, { code: 'AL', name: 'Alagoas' }, { code: 'AP', name: 'Amapá' },
-  { code: 'AM', name: 'Amazonas' }, { code: 'BA', name: 'Bahia' }, { code: 'CE', name: 'Ceará' },
-  { code: 'DF', name: 'Distrito Federal' }, { code: 'ES', name: 'Espírito Santo' }, { code: 'GO', name: 'Goiás' },
-  { code: 'MA', name: 'Maranhão' }, { code: 'MT', name: 'Mato Grosso' }, { code: 'MS', name: 'Mato Grosso do Sul' },
-  { code: 'MG', name: 'Minas Gerais' }, { code: 'PA', name: 'Pará' }, { code: 'PB', name: 'Paraíba' },
-  { code: 'PR', name: 'Paraná' }, { code: 'PE', name: 'Pernambuco' }, { code: 'PI', name: 'Piauí' },
-  { code: 'RJ', name: 'Rio de Janeiro' }, { code: 'RN', name: 'Rio Grande do Norte' },
-  { code: 'RS', name: 'Rio Grande do Sul' }, { code: 'RO', name: 'Rondônia' }, { code: 'RR', name: 'Roraima' },
-  { code: 'SC', name: 'Santa Catarina' }, { code: 'SP', name: 'São Paulo' }, { code: 'SE', name: 'Sergipe' },
+  { code: 'AC', name: 'Acre' },
+  { code: 'AL', name: 'Alagoas' },
+  { code: 'AP', name: 'Amapá' },
+  { code: 'AM', name: 'Amazonas' },
+  { code: 'BA', name: 'Bahia' },
+  { code: 'CE', name: 'Ceará' },
+  { code: 'DF', name: 'Distrito Federal' },
+  { code: 'ES', name: 'Espírito Santo' },
+  { code: 'GO', name: 'Goiás' },
+  { code: 'MA', name: 'Maranhão' },
+  { code: 'MT', name: 'Mato Grosso' },
+  { code: 'MS', name: 'Mato Grosso do Sul' },
+  { code: 'MG', name: 'Minas Gerais' },
+  { code: 'PA', name: 'Pará' },
+  { code: 'PB', name: 'Paraíba' },
+  { code: 'PR', name: 'Paraná' },
+  { code: 'PE', name: 'Pernambuco' },
+  { code: 'PI', name: 'Piauí' },
+  { code: 'RJ', name: 'Rio de Janeiro' },
+  { code: 'RN', name: 'Rio Grande do Norte' },
+  { code: 'RS', name: 'Rio Grande do Sul' },
+  { code: 'RO', name: 'Rondônia' },
+  { code: 'RR', name: 'Roraima' },
+  { code: 'SC', name: 'Santa Catarina' },
+  { code: 'SP', name: 'São Paulo' },
+  { code: 'SE', name: 'Sergipe' },
   { code: 'TO', name: 'Tocantins' },
 ];
 
@@ -37,22 +62,21 @@ export default function ChainPriceTable() {
     setLoading(true);
     Promise.all([
       fetchChainPricesForProduct(productId, region),
-      createClient()
-        .from('supermarket_chains')
-        .select('id, state')
-        .eq('enabled', true),
-    ]).then(([data, chainsRes]) => {
-      setRows(data ?? []);
-      const stateMap: Record<string, string> = {};
-      for (const c of chainsRes.data ?? []) {
-        if (c.state) stateMap[c.id] = c.state;
-      }
-      setChainStateMap(stateMap);
-      setLoading(false);
-    }).catch((e) => {
-      console.error('[ChainPriceTable] load failed:', e);
-      setLoading(false);
-    });
+      createClient().from('supermarket_chains').select('id, state').eq('enabled', true),
+    ])
+      .then(([data, chainsRes]) => {
+        setRows(data ?? []);
+        const stateMap: Record<string, string> = {};
+        for (const c of chainsRes.data ?? []) {
+          if (c.state) stateMap[c.id] = c.state;
+        }
+        setChainStateMap(stateMap);
+        setLoading(false);
+      })
+      .catch((e) => {
+        console.error('[ChainPriceTable] load failed:', e);
+        setLoading(false);
+      });
   }, [productId, region]);
 
   if (loading) {
@@ -85,9 +109,8 @@ export default function ChainPriceTable() {
   ).sort() as string[];
 
   // Filter rows by selected state
-  const filteredRows = selectedState === 'all'
-    ? rows
-    : rows.filter((r) => chainStateMap[r.chainId] === selectedState);
+  const filteredRows =
+    selectedState === 'all' ? rows : rows.filter((r) => chainStateMap[r.chainId] === selectedState);
 
   const prices = filteredRows.map((r) => r.price);
   const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
@@ -128,7 +151,8 @@ export default function ChainPriceTable() {
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Varredura de {latestScan} · Spread: R$ {(maxPrice - minPrice).toFixed(2)} ({maxPrice > 0 ? (((maxPrice - minPrice) / minPrice) * 100).toFixed(1) : '0'}%)
+            Varredura de {latestScan} · Spread: R$ {(maxPrice - minPrice).toFixed(2)} (
+            {maxPrice > 0 ? (((maxPrice - minPrice) / minPrice) * 100).toFixed(1) : '0'}%)
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -159,7 +183,9 @@ export default function ChainPriceTable() {
             <button
               onClick={() => setSortByPrice(true)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-150 ${
-                sortByPrice ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                sortByPrice
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Por preço
@@ -167,7 +193,9 @@ export default function ChainPriceTable() {
             <button
               onClick={() => setSortByPrice(false)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-150 ${
-                !sortByPrice ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                !sortByPrice
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Por nome
@@ -263,7 +291,8 @@ export default function ChainPriceTable() {
                             isCheapest
                               ? 'text-success'
                               : isMostExpensive
-                              ? 'text-danger' : 'text-foreground'
+                                ? 'text-danger'
+                                : 'text-foreground'
                           }`}
                         >
                           R$ {cp.price.toFixed(2)}
@@ -291,10 +320,18 @@ export default function ChainPriceTable() {
                       {cp.priceChange != null ? (
                         <div
                           className={`flex items-center justify-end gap-1 text-sm font-semibold tabular-nums ${
-                            cp.priceChange > 0 ? 'text-danger' : cp.priceChange < 0 ? 'text-success' : 'text-muted-foreground'
+                            cp.priceChange > 0
+                              ? 'text-danger'
+                              : cp.priceChange < 0
+                                ? 'text-success'
+                                : 'text-muted-foreground'
                           }`}
                         >
-                          {cp.priceChange > 0 ? <ArrowUp size={12} /> : cp.priceChange < 0 ? <ArrowDown size={12} /> : null}
+                          {cp.priceChange > 0 ? (
+                            <ArrowUp size={12} />
+                          ) : cp.priceChange < 0 ? (
+                            <ArrowDown size={12} />
+                          ) : null}
                           {cp.priceChange > 0 ? '+' : ''}
                           {cp.priceChange.toFixed(1)}%
                         </div>

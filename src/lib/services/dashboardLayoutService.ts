@@ -73,16 +73,29 @@ export async function saveLayout(
       .eq('user_id', userId)
       .select()
       .single();
-    if (error) { console.log('saveLayout update error:', error.message); return null; }
+    if (error) {
+      console.log('saveLayout update error:', error.message);
+      return null;
+    }
     return rowToLayout(data);
   }
 
   const { data, error } = await supabase
     .from('dashboard_layouts')
-    .insert({ user_id: userId, name, config, is_default: false, role: role || null, region: region || null })
+    .insert({
+      user_id: userId,
+      name,
+      config,
+      is_default: false,
+      role: role || null,
+      region: region || null,
+    })
     .select()
     .single();
-  if (error) { console.log('saveLayout insert error:', error.message); return null; }
+  if (error) {
+    console.log('saveLayout insert error:', error.message);
+    return null;
+  }
   return rowToLayout(data);
 }
 
@@ -93,7 +106,10 @@ export async function deleteLayout(userId: string, layoutId: string): Promise<bo
     .delete()
     .eq('id', layoutId)
     .eq('user_id', userId);
-  if (error) { console.log('deleteLayout error:', error.message); return false; }
+  if (error) {
+    console.log('deleteLayout error:', error.message);
+    return false;
+  }
   return true;
 }
 
@@ -112,6 +128,9 @@ export async function setDefaultLayout(userId: string, layoutId: string): Promis
     .eq('id', layoutId)
     .eq('user_id', userId);
 
-  if (error) { console.log('setDefaultLayout error:', error.message); return false; }
+  if (error) {
+    console.log('setDefaultLayout error:', error.message);
+    return false;
+  }
   return true;
 }

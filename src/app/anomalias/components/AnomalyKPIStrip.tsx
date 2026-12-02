@@ -36,7 +36,11 @@ export default function AnomalyKPIStrip({ timeRange, refreshKey }: AnomalyKPIStr
       // Paginated: a single PostgREST response is capped at ~1000 rows, which made these totals wrong.
       let rows: { anomaly_status: string; severity: string; pct_deviation: number }[] | null = null;
       try {
-        rows = await fetchAllRows<{ anomaly_status: string; severity: string; pct_deviation: number }>((from, to) =>
+        rows = await fetchAllRows<{
+          anomaly_status: string;
+          severity: string;
+          pct_deviation: number;
+        }>((from, to) =>
           supabase
             .from('anomaly_detections')
             .select('anomaly_status, severity, pct_deviation')
@@ -54,7 +58,9 @@ export default function AnomalyKPIStrip({ timeRange, refreshKey }: AnomalyKPIStr
           open: rows.filter((r) => r.anomaly_status === 'open').length,
           critical: rows.filter((r) => r.severity === 'critical').length,
           high: rows.filter((r) => r.severity === 'high').length,
-          reviewed: rows.filter((r) => r.anomaly_status === 'reviewed' || r.anomaly_status === 'confirmed').length,
+          reviewed: rows.filter(
+            (r) => r.anomaly_status === 'reviewed' || r.anomaly_status === 'confirmed'
+          ).length,
           avgDeviation:
             rows.length > 0
               ? rows.reduce((s, r) => s + Number(r.pct_deviation), 0) / rows.length

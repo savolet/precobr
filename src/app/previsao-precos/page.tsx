@@ -3,9 +3,28 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
-import { TrendingUp, TrendingDown, Minus, RefreshCw, AlertCircle, Info, BarChart3, Loader2, Search,  } from 'lucide-react';
+import {
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  RefreshCw,
+  AlertCircle,
+  Info,
+  BarChart3,
+  Loader2,
+  Search,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart,  } from 'recharts';
+import {
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+  Area,
+  AreaChart,
+} from 'recharts';
 
 // ── Types ─────────────────────────────────────────────────────
 interface Product {
@@ -100,14 +119,20 @@ function computeForecast(points: PricePoint[], chain: Chain): ForecastResult | n
 }
 
 // ── Formatters ────────────────────────────────────────────────
-const fmt = (v: number) =>
-  v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-const fmtPct = (v: number) =>
-  `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+const fmtPct = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
 
 // ── Custom tooltip ────────────────────────────────────────────
-function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: { value: number; name: string; color: string }[]; label?: string }) {
+function CustomTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: { value: number; name: string; color: string }[];
+  label?: string;
+}) {
   if (!active || !payload?.length) return null;
   return (
     <div className="card p-3 text-xs shadow-lg min-w-[140px]">
@@ -148,11 +173,7 @@ export default function PrevisaoPrecosPage() {
       let prodsData: Product[] | null = null;
       let chsData: Chain[] | null = null;
       const [prodsResult, chsResult] = await Promise.all([
-        supabase
-          .from('products')
-          .select('id, name, category, unit')
-          .order('name')
-          .limit(200),
+        supabase.from('products').select('id, name, category, unit').order('name').limit(200),
         supabase
           .from('supermarket_chains')
           .select('id, name, short_name, color')
@@ -172,85 +193,97 @@ export default function PrevisaoPrecosPage() {
     p.name.toLowerCase().includes(productSearch.toLowerCase())
   );
 
-  const runForecast = useCallback(async (product: Product) => {
-    setLoading(true);
-    setError(null);
-    setForecasts([]);
-    setChartData([]);
+  const runForecast = useCallback(
+    async (product: Product) => {
+      setLoading(true);
+      setError(null);
+      setForecasts([]);
+      setChartData([]);
 
-    try {
-      // Fetch last 12 weeks of price data for this product
-      const twelveWeeksAgo = new Date();
-      twelveWeeksAgo.setDate(twelveWeeksAgo.getDate() - 84);
-      const dateStr = twelveWeeksAgo.toISOString().split('T')[0];
+      try {
+        // Fetch last 12 weeks of price data for this product
+        const twelveWeeksAgo = new Date();
+        twelveWeeksAgo.setDate(twelveWeeksAgo.getDate() - 84);
+        const dateStr = twelveWeeksAgo.toISOString().split('T')[0];
 
-      const { data, error: fetchErr } = await supabase
-        .from('chain_prices')
-        .select('price, scanned_at, chain_id, supermarket_chains(id, name, short_name, color)')
-        .eq('product_id', product.id)
-        .gte('scanned_at', dateStr)
-        .order('scanned_at', { ascending: true });
+        const { data, error: fetchErr } = await supabase
+          .from('chain_prices')
+          .select('price, scanned_at, chain_id, supermarket_chains(id, name, short_name, color)')
+          .eq('product_id', product.id)
+          .gte('scanned_at', dateStr)
+          .order('scanned_at', { ascending: true });
 
-      if (fetchErr) throw fetchErr;
+        if (fetchErr) throw fetchErr;
 
-      if (!data || data.length === 0) {
-        setError('Sem dados históricos suficientes para este produto. São necessários pelo menos 3 registros de preço.');
-        setLoading(false);
-        return;
+        if (!data || data.length === 0) {
+          setError(
+            'Sem dados históricos suficientes para este produto. São necessários pelo menos 3 registros de preço.'
+          );
+          setLoading(false);
+          return;
+        }
+
+        // Group by chain
+        const byChain: Record<string, PricePoint[]> = {};
+        for (const row of data) {
+          const chain = Array.isArray(row.supermarket_chains)
+            ? row.supermarket_chains[0]
+            : row.supermarket_chains;
+          if (!chain) continue;
+          if (!byChain[row.chain_id]) byChain[row.chain_id] = [];
+          byChain[row.chain_id].push({
+            date: row.scanned_at ? row.scanned_at.split('T')[0] : '',
+            price: Number(row.price),
+            chain_id: row.chain_id,
+            chain_name: chain.name,
+          });
+        }
+
+        const results: ForecastResult[] = [];
+        for (const [chainId, points] of Object.entries(byChain)) {
+          const chain = chains.find((c) => c.id === chainId);
+          if (!chain) continue;
+          const fc = computeForecast(points, chain);
+          if (fc) results.push(fc);
+        }
+
+        results.sort((a, b) => a.predicted_price - b.predicted_price);
+        setForecasts(results);
+        setPriceHistory(
+          data.map((r) => {
+            const chain = Array.isArray(r.supermarket_chains)
+              ? r.supermarket_chains[0]
+              : r.supermarket_chains;
+            return {
+              date: r.scanned_at ? r.scanned_at.split('T')[0] : '',
+              price: Number(r.price),
+              chain_id: r.chain_id,
+              chain_name: chain?.name ?? '',
+            };
+          })
+        );
+
+        // Build chart data for selected chain (or first chain)
+        const targetChainId =
+          selectedChainId === 'all' ? (results[0]?.chain_id ?? '') : selectedChainId;
+        // buildChartData reads `scan_date`; the query returns `scanned_at` (passing raw rows made scan_date undefined).
+        buildChartData(
+          data.map((r) => ({
+            price: Number(r.price),
+            scan_date: r.scanned_at ? String(r.scanned_at).split('T')[0] : '',
+            chain_id: r.chain_id,
+          })),
+          results,
+          targetChainId
+        );
+      } catch (e) {
+        setError('Erro ao buscar dados. Tente novamente.');
+        console.error(e);
       }
-
-      // Group by chain
-      const byChain: Record<string, PricePoint[]> = {};
-      for (const row of data) {
-        const chain = Array.isArray(row.supermarket_chains) ? row.supermarket_chains[0] : row.supermarket_chains;
-        if (!chain) continue;
-        if (!byChain[row.chain_id]) byChain[row.chain_id] = [];
-        byChain[row.chain_id].push({
-          date: row.scanned_at ? row.scanned_at.split('T')[0] : '',
-          price: Number(row.price),
-          chain_id: row.chain_id,
-          chain_name: chain.name,
-        });
-      }
-
-      const results: ForecastResult[] = [];
-      for (const [chainId, points] of Object.entries(byChain)) {
-        const chain = chains.find((c) => c.id === chainId);
-        if (!chain) continue;
-        const fc = computeForecast(points, chain);
-        if (fc) results.push(fc);
-      }
-
-      results.sort((a, b) => a.predicted_price - b.predicted_price);
-      setForecasts(results);
-      setPriceHistory(data.map((r) => {
-        const chain = Array.isArray(r.supermarket_chains) ? r.supermarket_chains[0] : r.supermarket_chains;
-        return {
-          date: r.scanned_at ? r.scanned_at.split('T')[0] : '',
-          price: Number(r.price),
-          chain_id: r.chain_id,
-          chain_name: chain?.name ?? '',
-        };
-      }));
-
-      // Build chart data for selected chain (or first chain)
-      const targetChainId = selectedChainId === 'all' ? (results[0]?.chain_id ?? '') : selectedChainId;
-      // buildChartData reads `scan_date`; the query returns `scanned_at` (passing raw rows made scan_date undefined).
-      buildChartData(
-        data.map((r) => ({
-          price: Number(r.price),
-          scan_date: r.scanned_at ? String(r.scanned_at).split('T')[0] : '',
-          chain_id: r.chain_id,
-        })),
-        results,
-        targetChainId
-      );
-    } catch (e) {
-      setError('Erro ao buscar dados. Tente novamente.');
-      console.error(e);
-    }
-    setLoading(false);
-  }, [chains, selectedChainId, supabase]);
+      setLoading(false);
+    },
+    [chains, selectedChainId, supabase]
+  );
 
   function buildChartData(
     rawData: { price: number; scan_date: string; chain_id: string }[],
@@ -264,7 +297,10 @@ export default function PrevisaoPrecosPage() {
     const forecast = results.find((r) => r.chain_id === chainId);
 
     const historical: ChartPoint[] = chainPoints.slice(-8).map((p) => ({
-      label: new Date(p.scan_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+      label: new Date(p.scan_date + 'T00:00:00').toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+      }),
       price: p.price,
     }));
 
@@ -330,7 +366,10 @@ export default function PrevisaoPrecosPage() {
             <div className="relative">
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Search
+                    size={15}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  />
                   <input
                     type="text"
                     className="input-base pl-9"
@@ -349,7 +388,11 @@ export default function PrevisaoPrecosPage() {
                     disabled={loading}
                     className="btn-primary flex-shrink-0"
                   >
-                    {loading ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
+                    {loading ? (
+                      <Loader2 size={15} className="animate-spin" />
+                    ) : (
+                      <RefreshCw size={15} />
+                    )}
                     {loading ? 'Calculando...' : 'Calcular Previsão'}
                   </button>
                 )}
@@ -358,7 +401,9 @@ export default function PrevisaoPrecosPage() {
               {showProductDropdown && filteredProducts.length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg z-20 max-h-56 overflow-y-auto scrollbar-thin">
                   {loadingProducts ? (
-                    <div className="p-4 text-center text-sm text-muted-foreground">Carregando...</div>
+                    <div className="p-4 text-center text-sm text-muted-foreground">
+                      Carregando...
+                    </div>
                   ) : (
                     filteredProducts.slice(0, 30).map((p) => (
                       <button
@@ -419,7 +464,9 @@ export default function PrevisaoPrecosPage() {
                 <button
                   onClick={() => setSelectedChainId('all')}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 ${
-                    selectedChainId === 'all' ?'bg-primary text-primary-foreground' :'bg-muted text-muted-foreground hover:text-foreground'
+                    selectedChainId === 'all'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   Mais barata
@@ -450,11 +497,22 @@ export default function PrevisaoPrecosPage() {
                       </p>
                     </div>
                     {displayedForecast && (
-                      <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold ${
-                        displayedForecast.trend === 'up' ?'bg-danger/10 text-danger'
-                          : displayedForecast.trend === 'down' ?'bg-success/10 text-success' :'bg-muted text-muted-foreground'
-                      }`}>
-                        {displayedForecast.trend === 'up' ? <TrendingUp size={15} /> : displayedForecast.trend === 'down' ? <TrendingDown size={15} /> : <Minus size={15} />}
+                      <div
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold ${
+                          displayedForecast.trend === 'up'
+                            ? 'bg-danger/10 text-danger'
+                            : displayedForecast.trend === 'down'
+                              ? 'bg-success/10 text-success'
+                              : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {displayedForecast.trend === 'up' ? (
+                          <TrendingUp size={15} />
+                        ) : displayedForecast.trend === 'down' ? (
+                          <TrendingDown size={15} />
+                        ) : (
+                          <Minus size={15} />
+                        )}
                         {fmtPct(displayedForecast.pct_change)}
                       </div>
                     )}
@@ -472,7 +530,10 @@ export default function PrevisaoPrecosPage() {
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
+                      <XAxis
+                        dataKey="label"
+                        tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+                      />
                       <YAxis
                         tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                         tickFormatter={(v) => `R$${v.toFixed(2)}`}
@@ -483,7 +544,12 @@ export default function PrevisaoPrecosPage() {
                         x={chartData[chartData.length - 1]?.label}
                         stroke="var(--accent)"
                         strokeDasharray="4 4"
-                        label={{ value: 'Previsão', position: 'top', fontSize: 10, fill: 'var(--accent)' }}
+                        label={{
+                          value: 'Previsão',
+                          position: 'top',
+                          fontSize: 10,
+                          fill: 'var(--accent)',
+                        }}
                       />
                       <Area
                         type="monotone"
@@ -523,7 +589,8 @@ export default function PrevisaoPrecosPage() {
                       key={f.chain_id}
                       className={`card p-4 cursor-pointer transition-all duration-150 hover:shadow-md ${
                         (selectedChainId === 'all' && idx === 0) || selectedChainId === f.chain_id
-                          ? 'ring-2 ring-primary/40' :''
+                          ? 'ring-2 ring-primary/40'
+                          : ''
                       }`}
                       onClick={() => setSelectedChainId(f.chain_id)}
                     >
@@ -533,7 +600,9 @@ export default function PrevisaoPrecosPage() {
                             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                             style={{ backgroundColor: f.chain_color || 'var(--primary)' }}
                           />
-                          <span className="text-sm font-semibold text-foreground truncate">{f.chain_name}</span>
+                          <span className="text-sm font-semibold text-foreground truncate">
+                            {f.chain_name}
+                          </span>
                         </div>
                         {idx === 0 && (
                           <span className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success font-semibold">
@@ -545,22 +614,44 @@ export default function PrevisaoPrecosPage() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-muted-foreground">Último preço</span>
-                          <span className="text-sm font-semibold tabular-nums text-foreground">{fmt(f.last_price)}</span>
+                          <span className="text-sm font-semibold tabular-nums text-foreground">
+                            {fmt(f.last_price)}
+                          </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-muted-foreground">Previsão próx. semana</span>
-                          <span className={`text-sm font-bold tabular-nums ${
-                            f.trend === 'up' ? 'text-danger' : f.trend === 'down' ? 'text-success' : 'text-foreground'
-                          }`}>
+                          <span className="text-xs text-muted-foreground">
+                            Previsão próx. semana
+                          </span>
+                          <span
+                            className={`text-sm font-bold tabular-nums ${
+                              f.trend === 'up'
+                                ? 'text-danger'
+                                : f.trend === 'down'
+                                  ? 'text-success'
+                                  : 'text-foreground'
+                            }`}
+                          >
                             {fmt(f.predicted_price)}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-muted-foreground">Variação esperada</span>
-                          <span className={`text-xs font-semibold flex items-center gap-1 ${
-                            f.trend === 'up' ? 'text-danger' : f.trend === 'down' ? 'text-success' : 'text-muted-foreground'
-                          }`}>
-                            {f.trend === 'up' ? <TrendingUp size={12} /> : f.trend === 'down' ? <TrendingDown size={12} /> : <Minus size={12} />}
+                          <span
+                            className={`text-xs font-semibold flex items-center gap-1 ${
+                              f.trend === 'up'
+                                ? 'text-danger'
+                                : f.trend === 'down'
+                                  ? 'text-success'
+                                  : 'text-muted-foreground'
+                            }`}
+                          >
+                            {f.trend === 'up' ? (
+                              <TrendingUp size={12} />
+                            ) : f.trend === 'down' ? (
+                              <TrendingDown size={12} />
+                            ) : (
+                              <Minus size={12} />
+                            )}
                             {fmtPct(f.pct_change)}
                           </span>
                         </div>
@@ -573,7 +664,9 @@ export default function PrevisaoPrecosPage() {
                       </div>
 
                       <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground">{f.data_points} registros</span>
+                        <span className="text-xs text-muted-foreground">
+                          {f.data_points} registros
+                        </span>
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs text-muted-foreground">Confiança</span>
                           <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
@@ -596,9 +689,10 @@ export default function PrevisaoPrecosPage() {
               <div className="flex items-start gap-3 p-4 bg-info/5 border border-info/20 rounded-xl text-xs text-muted-foreground">
                 <Info size={14} className="flex-shrink-0 mt-0.5 text-info" />
                 <div>
-                  <strong className="text-foreground">Metodologia:</strong> Regressão linear simples sobre os últimos 12 semanas de preços coletados.
-                  O intervalo de confiança é calculado com base no desvio padrão dos resíduos (±1,5σ).
-                  Previsões com menos de 5 pontos de dados têm menor confiabilidade.
+                  <strong className="text-foreground">Metodologia:</strong> Regressão linear simples
+                  sobre os últimos 12 semanas de preços coletados. O intervalo de confiança é
+                  calculado com base no desvio padrão dos resíduos (±1,5σ). Previsões com menos de 5
+                  pontos de dados têm menor confiabilidade.
                 </div>
               </div>
             </>
@@ -612,7 +706,8 @@ export default function PrevisaoPrecosPage() {
               </div>
               <h3 className="text-base font-semibold text-foreground">Selecione um produto</h3>
               <p className="text-sm text-muted-foreground max-w-xs">
-                Busque um produto acima para ver a previsão de preços da próxima semana por rede varejista.
+                Busque um produto acima para ver a previsão de preços da próxima semana por rede
+                varejista.
               </p>
             </div>
           )}

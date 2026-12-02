@@ -29,18 +29,18 @@ interface Props {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  'Proteínas': 'bg-red-500/10 text-red-600',
-  'Laticínios': 'bg-blue-500/10 text-blue-600',
+  Proteínas: 'bg-red-500/10 text-red-600',
+  Laticínios: 'bg-blue-500/10 text-blue-600',
   'Grãos e Cereais': 'bg-yellow-500/10 text-yellow-700',
   'Farinhas e Misturas': 'bg-amber-500/10 text-amber-700',
-  'Hortifruti': 'bg-green-500/10 text-green-700',
-  'Panificação': 'bg-orange-500/10 text-orange-700',
-  'Bebidas': 'bg-purple-500/10 text-purple-700',
+  Hortifruti: 'bg-green-500/10 text-green-700',
+  Panificação: 'bg-orange-500/10 text-orange-700',
+  Bebidas: 'bg-purple-500/10 text-purple-700',
   'Açúcar e Adoçantes': 'bg-pink-500/10 text-pink-700',
   'Óleos e Gorduras': 'bg-teal-500/10 text-teal-700',
-  'Cereais': 'bg-yellow-500/10 text-yellow-700',
-  'Leguminosas': 'bg-lime-500/10 text-lime-700',
-  'Condimentos': 'bg-rose-500/10 text-rose-700',
+  Cereais: 'bg-yellow-500/10 text-yellow-700',
+  Leguminosas: 'bg-lime-500/10 text-lime-700',
+  Condimentos: 'bg-rose-500/10 text-rose-700',
 };
 
 export default function BasketProductList({ basketId, salaryTier, basketType }: Props) {
@@ -58,12 +58,12 @@ export default function BasketProductList({ basketId, salaryTier, basketType }: 
         const [itemsRes, pricesRes] = await Promise.all([
           supabase
             .from('salary_basket_items')
-            .select('item_id, quantity_multiplier, sort_order, cesta_basica_items(name, category, unit, quantity, description)')
+            .select(
+              'item_id, quantity_multiplier, sort_order, cesta_basica_items(name, category, unit, quantity, description)'
+            )
             .eq('basket_id', basketId)
             .order('sort_order'),
-          supabase
-            .from('cesta_basica_chain_prices')
-            .select('item_id, price'),
+          supabase.from('cesta_basica_chain_prices').select('item_id, price'),
         ]);
 
         if (itemsRes.error) throw new Error(itemsRes.error.message);
@@ -145,7 +145,10 @@ export default function BasketProductList({ basketId, salaryTier, basketType }: 
           const catColor = CATEGORY_COLORS[info.category] ?? 'bg-muted text-muted-foreground';
 
           return (
-            <div key={item.item_id} className="px-5 py-3 flex items-center gap-3 hover:bg-muted/20 transition-colors">
+            <div
+              key={item.item_id}
+              className="px-5 py-3 flex items-center gap-3 hover:bg-muted/20 transition-colors"
+            >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-medium text-foreground truncate">{info.name}</span>
@@ -154,7 +157,9 @@ export default function BasketProductList({ basketId, salaryTier, basketType }: 
                   </span>
                 </div>
                 {info.description && (
-                  <p className="text-xs text-muted-foreground mt-0.5 truncate">{info.description}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                    {info.description}
+                  </p>
                 )}
               </div>
 
@@ -162,7 +167,8 @@ export default function BasketProductList({ basketId, salaryTier, basketType }: 
                 <div className="text-right">
                   <div className="text-xs text-muted-foreground">Qtd.</div>
                   <div className="text-sm font-semibold tabular-nums text-foreground">
-                    {adjustedQty % 1 === 0 ? adjustedQty.toFixed(0) : adjustedQty.toFixed(1)} {info.unit}
+                    {adjustedQty % 1 === 0 ? adjustedQty.toFixed(0) : adjustedQty.toFixed(1)}{' '}
+                    {info.unit}
                   </div>
                 </div>
                 <div className="text-right min-w-[72px]">

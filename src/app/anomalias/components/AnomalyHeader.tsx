@@ -16,7 +16,11 @@ const RANGES: { value: TimeRange; label: string }[] = [
   { value: '90d', label: '90 dias' },
 ];
 
-export default function AnomalyHeader({ timeRange, onTimeRangeChange, onRefresh }: AnomalyHeaderProps) {
+export default function AnomalyHeader({
+  timeRange,
+  onTimeRangeChange,
+  onRefresh,
+}: AnomalyHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>

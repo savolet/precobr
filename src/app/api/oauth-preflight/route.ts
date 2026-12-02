@@ -9,7 +9,10 @@ export async function POST(request: NextRequest) {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
     if (!url || !supabaseUrl || !url.startsWith(`${supabaseUrl}/auth/v1/authorize`)) {
-      return NextResponse.json({ ok: false, message: 'URL de autorização inválida.' }, { status: 400 });
+      return NextResponse.json(
+        { ok: false, message: 'URL de autorização inválida.' },
+        { status: 400 }
+      );
     }
 
     const res = await fetch(url, { method: 'GET', redirect: 'manual' });
@@ -24,7 +27,8 @@ export async function POST(request: NextRequest) {
       const text = await res.text();
       try {
         const json = JSON.parse(text);
-        const raw: string = json?.msg || json?.message || json?.error_description || json?.error || '';
+        const raw: string =
+          json?.msg || json?.message || json?.error_description || json?.error || '';
         if (/provider is not enabled|Unsupported provider/i.test(raw)) {
           message =
             'O login com LinkedIn não está habilitado no Supabase. Ative o provedor LinkedIn (OIDC) em Authentication > Providers e informe o Client ID e o Secret.';

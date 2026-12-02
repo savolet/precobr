@@ -23,14 +23,15 @@ interface CategoryOption {
   label: string;
 }
 
-const DEFAULT_CATEGORIES: CategoryOption[] = [
-  { value: 'all', label: 'Todas as categorias' },
-];
+const DEFAULT_CATEGORIES: CategoryOption[] = [{ value: 'all', label: 'Todas as categorias' }];
 
 export default function GeoFilters({
-  selectedState, onStateChange,
-  selectedChain, onChainChange,
-  selectedCategory, onCategoryChange,
+  selectedState,
+  onStateChange,
+  selectedChain,
+  onChainChange,
+  selectedCategory,
+  onCategoryChange,
 }: GeoFiltersProps) {
   const [chains, setChains] = useState<ChainOption[]>([{ value: 'all', label: 'Todas as redes' }]);
   const [categories, setCategories] = useState<CategoryOption[]>(DEFAULT_CATEGORIES);
@@ -55,7 +56,9 @@ export default function GeoFilters({
       ]);
 
       if (chainsRes.error || categoriesRes.error) {
-        setLoadError(chainsRes.error?.message ?? categoriesRes.error?.message ?? 'Erro ao carregar filtros');
+        setLoadError(
+          chainsRes.error?.message ?? categoriesRes.error?.message ?? 'Erro ao carregar filtros'
+        );
       }
 
       if (chainsRes.data) {
@@ -102,7 +105,9 @@ export default function GeoFilters({
             className="input-base"
           >
             {chains.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
             ))}
           </select>
         </div>
@@ -114,7 +119,9 @@ export default function GeoFilters({
             className="input-base"
           >
             {categories.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
             ))}
           </select>
         </div>
@@ -130,7 +137,9 @@ export default function GeoFilters({
         </div>
       </div>
       {loadError && (
-        <p className="text-xs text-danger mt-2">Não foi possível carregar todos os filtros: {loadError}</p>
+        <p className="text-xs text-danger mt-2">
+          Não foi possível carregar todos os filtros: {loadError}
+        </p>
       )}
     </div>
   );

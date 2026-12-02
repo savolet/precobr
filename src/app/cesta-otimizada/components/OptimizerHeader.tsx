@@ -14,7 +14,8 @@ export default function OptimizerHeader() {
           <h1 className="text-xl font-bold text-foreground">Montador de Cesta Mais Barata</h1>
         </div>
         <p className="text-sm text-muted-foreground max-w-2xl">
-          Selecione os itens da sua lista de compras e descubra qual rede — ou combinação de redes — minimiza seu gasto total, com detalhamento passo a passo das economias.
+          Selecione os itens da sua lista de compras e descubra qual rede — ou combinação de redes —
+          minimiza seu gasto total, com detalhamento passo a passo das economias.
         </p>
       </div>
 

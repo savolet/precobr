@@ -17,7 +17,11 @@ export function useEngagementTracking() {
     }
   }, [pathname]);
 
-  const track = (feature: string, action: 'feature_click' | 'export' | 'filter' | 'search' = 'feature_click', metadata?: Record<string, string | number | boolean>) => {
+  const track = (
+    feature: string,
+    action: 'feature_click' | 'export' | 'filter' | 'search' = 'feature_click',
+    metadata?: Record<string, string | number | boolean>
+  ) => {
     trackEngagement(pathname ?? '/', action, feature, metadata);
   };
 

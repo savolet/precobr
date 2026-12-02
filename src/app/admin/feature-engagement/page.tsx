@@ -40,7 +40,11 @@ function timeAgo(ts: number): string {
 
 const ACTION_META: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
   page_view: { label: 'Visualizações', icon: <Eye size={14} />, color: 'text-primary' },
-  feature_click: { label: 'Cliques em Funcionalidades', icon: <MousePointerClick size={14} />, color: 'text-accent' },
+  feature_click: {
+    label: 'Cliques em Funcionalidades',
+    icon: <MousePointerClick size={14} />,
+    color: 'text-accent',
+  },
   export: { label: 'Exportações', icon: <Download size={14} />, color: 'text-success' },
   filter: { label: 'Filtros Aplicados', icon: <Filter size={14} />, color: 'text-warning' },
   search: { label: 'Buscas', icon: <Search size={14} />, color: 'text-info' },
@@ -89,7 +93,9 @@ export default function FeatureEngagementPage() {
                 <Activity size={20} className="text-primary" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Engajamento de Funcionalidades</h1>
+                <h1 className="text-xl font-bold text-foreground">
+                  Engajamento de Funcionalidades
+                </h1>
                 <p className="text-sm text-muted-foreground">
                   Monitore quais telas e recursos os analistas mais utilizam
                 </p>
@@ -122,7 +128,9 @@ export default function FeatureEngagementPage() {
           {events.length === 0 ? (
             <div className="bg-card border border-border rounded-xl p-12 text-center">
               <Activity size={40} className="text-muted-foreground mx-auto mb-3" />
-              <p className="text-base font-semibold text-foreground mb-1">Nenhum dado de engajamento ainda</p>
+              <p className="text-base font-semibold text-foreground mb-1">
+                Nenhum dado de engajamento ainda
+              </p>
               <p className="text-sm text-muted-foreground">
                 Navegue pelas telas do sistema para começar a registrar dados de uso.
               </p>
@@ -132,15 +140,41 @@ export default function FeatureEngagementPage() {
               {/* KPI Strip */}
               <div className="grid grid-cols-4 gap-4 mb-6">
                 {[
-                  { label: 'Total de Eventos', value: totalEvents.toString(), icon: <BarChart3 size={18} />, color: 'text-primary', bg: 'bg-primary/10' },
-                  { label: 'Visualizações de Tela', value: totalViews.toString(), icon: <Eye size={18} />, color: 'text-success', bg: 'bg-success/10' },
-                  { label: 'Telas Visitadas', value: uniqueScreens.toString(), icon: <TrendingUp size={18} />, color: 'text-accent', bg: 'bg-accent/10' },
-                  { label: 'Sessões Únicas', value: uniqueSessions.toString(), icon: <Users size={18} />, color: 'text-info', bg: 'bg-info/10' },
+                  {
+                    label: 'Total de Eventos',
+                    value: totalEvents.toString(),
+                    icon: <BarChart3 size={18} />,
+                    color: 'text-primary',
+                    bg: 'bg-primary/10',
+                  },
+                  {
+                    label: 'Visualizações de Tela',
+                    value: totalViews.toString(),
+                    icon: <Eye size={18} />,
+                    color: 'text-success',
+                    bg: 'bg-success/10',
+                  },
+                  {
+                    label: 'Telas Visitadas',
+                    value: uniqueScreens.toString(),
+                    icon: <TrendingUp size={18} />,
+                    color: 'text-accent',
+                    bg: 'bg-accent/10',
+                  },
+                  {
+                    label: 'Sessões Únicas',
+                    value: uniqueSessions.toString(),
+                    icon: <Users size={18} />,
+                    color: 'text-info',
+                    bg: 'bg-info/10',
+                  },
                 ].map((kpi) => (
                   <div key={kpi.label} className="bg-card border border-border rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-xs text-muted-foreground font-medium">{kpi.label}</p>
-                      <div className={`w-8 h-8 rounded-lg ${kpi.bg} flex items-center justify-center ${kpi.color}`}>
+                      <div
+                        className={`w-8 h-8 rounded-lg ${kpi.bg} flex items-center justify-center ${kpi.color}`}
+                      >
                         {kpi.icon}
                       </div>
                     </div>
@@ -164,7 +198,9 @@ export default function FeatureEngagementPage() {
                           <div key={s.screen}>
                             <div className="flex items-center justify-between mb-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-muted-foreground w-5">{i + 1}</span>
+                                <span className="text-xs font-bold text-muted-foreground w-5">
+                                  {i + 1}
+                                </span>
                                 <span className="text-sm font-medium text-foreground">{label}</span>
                               </div>
                               <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -187,7 +223,10 @@ export default function FeatureEngagementPage() {
                             {s.topFeatures.length > 0 && (
                               <div className="flex flex-wrap gap-1 mt-1.5">
                                 {s.topFeatures.slice(0, 3).map((f) => (
-                                  <span key={f.feature} className="text-xs px-2 py-0.5 bg-muted rounded-full text-muted-foreground">
+                                  <span
+                                    key={f.feature}
+                                    className="text-xs px-2 py-0.5 bg-muted rounded-full text-muted-foreground"
+                                  >
                                     {f.feature} ({f.count})
                                   </span>
                                 ))}
@@ -209,12 +248,18 @@ export default function FeatureEngagementPage() {
                     </div>
                     <div className="p-4 space-y-3">
                       {actionStats.map((a) => {
-                        const meta = ACTION_META[a.action] ?? { label: a.action, icon: <Activity size={14} />, color: 'text-muted-foreground' };
+                        const meta = ACTION_META[a.action] ?? {
+                          label: a.action,
+                          icon: <Activity size={14} />,
+                          color: 'text-muted-foreground',
+                        };
                         return (
                           <div key={a.action} className="flex items-center justify-between">
                             <div className={`flex items-center gap-2 ${meta.color}`}>
                               {meta.icon}
-                              <span className="text-sm font-medium text-foreground">{meta.label}</span>
+                              <span className="text-sm font-medium text-foreground">
+                                {meta.label}
+                              </span>
                             </div>
                             <span className="text-sm font-bold text-foreground">{a.count}</span>
                           </div>
@@ -229,22 +274,35 @@ export default function FeatureEngagementPage() {
                       <p className="text-sm font-semibold text-foreground">Eventos Recentes</p>
                     </div>
                     <div className="divide-y divide-border max-h-64 overflow-y-auto scrollbar-thin">
-                      {[...events].reverse().slice(0, 20).map((e, i) => {
-                        const label = SCREEN_LABELS[e.screen] ?? e.screen;
-                        const meta = ACTION_META[e.action] ?? { label: e.action, icon: <Activity size={12} />, color: 'text-muted-foreground' };
-                        return (
-                          <div key={i} className="px-4 py-2.5 flex items-center gap-3">
-                            <span className={meta.color}>{meta.icon}</span>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium text-foreground truncate">{label}</p>
-                              {e.feature && (
-                                <p className="text-xs text-muted-foreground truncate">{e.feature}</p>
-                              )}
+                      {[...events]
+                        .reverse()
+                        .slice(0, 20)
+                        .map((e, i) => {
+                          const label = SCREEN_LABELS[e.screen] ?? e.screen;
+                          const meta = ACTION_META[e.action] ?? {
+                            label: e.action,
+                            icon: <Activity size={12} />,
+                            color: 'text-muted-foreground',
+                          };
+                          return (
+                            <div key={i} className="px-4 py-2.5 flex items-center gap-3">
+                              <span className={meta.color}>{meta.icon}</span>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-foreground truncate">
+                                  {label}
+                                </p>
+                                {e.feature && (
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    {e.feature}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="text-xs text-muted-foreground whitespace-nowrap">
+                                {timeAgo(e.timestamp)}
+                              </span>
                             </div>
-                            <span className="text-xs text-muted-foreground whitespace-nowrap">{timeAgo(e.timestamp)}</span>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
                     </div>
                   </div>
                 </div>

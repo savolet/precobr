@@ -4,7 +4,23 @@ import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Code2, Check, X, Zap, Building2, Key, Copy, BarChart2, Globe, Lock, RefreshCw, AlertCircle, CheckCircle2, Clock, Loader2 } from 'lucide-react';
+import {
+  Code2,
+  Check,
+  X,
+  Zap,
+  Building2,
+  Key,
+  Copy,
+  BarChart2,
+  Globe,
+  Lock,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Loader2,
+} from 'lucide-react';
 
 interface PlanFeature {
   label: string;
@@ -50,21 +66,79 @@ const PLAN_FEATURES: PlanFeature[] = [
 ];
 
 const PLAN_CONFIG = {
-  free: { label: 'Free', color: 'text-muted-foreground', bg: 'bg-muted', border: 'border-border', badge: 'bg-muted text-muted-foreground' },
-  pro: { label: 'Pro', color: 'text-primary', bg: 'bg-primary/5', border: 'border-primary', badge: 'bg-primary/10 text-primary' },
-  enterprise: { label: 'Enterprise', color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-300', badge: 'bg-purple-100 text-purple-700' },
+  free: {
+    label: 'Free',
+    color: 'text-muted-foreground',
+    bg: 'bg-muted',
+    border: 'border-border',
+    badge: 'bg-muted text-muted-foreground',
+  },
+  pro: {
+    label: 'Pro',
+    color: 'text-primary',
+    bg: 'bg-primary/5',
+    border: 'border-primary',
+    badge: 'bg-primary/10 text-primary',
+  },
+  enterprise: {
+    label: 'Enterprise',
+    color: 'text-purple-600',
+    bg: 'bg-purple-50',
+    border: 'border-purple-300',
+    badge: 'bg-purple-100 text-purple-700',
+  },
 };
 
 const ENDPOINTS = [
-  { method: 'GET', path: '/api/v1/products', description: 'Lista produtos com preços médios', plan: 'free' },
-  { method: 'GET', path: '/api/v1/products/{id}', description: 'Detalhes de um produto específico', plan: 'free' },
-  { method: 'GET', path: '/api/v1/chains', description: 'Lista redes e supermercados', plan: 'free' },
+  {
+    method: 'GET',
+    path: '/api/v1/products',
+    description: 'Lista produtos com preços médios',
+    plan: 'free',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/products/{id}',
+    description: 'Detalhes de um produto específico',
+    plan: 'free',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/chains',
+    description: 'Lista redes e supermercados',
+    plan: 'free',
+  },
   { method: 'GET', path: '/api/v1/basket', description: 'Preços da cesta básica', plan: 'pro' },
-  { method: 'GET', path: '/api/v1/price-trends', description: 'Tendências históricas de preços', plan: 'pro' },
-  { method: 'GET', path: '/api/v1/wholesale', description: 'Preços de atacado por rede', plan: 'pro' },
-  { method: 'GET', path: '/api/v1/regional', description: 'Variação de preços por região', plan: 'pro' },
-  { method: 'POST', path: '/api/v1/webhooks', description: 'Configurar alertas via webhook', plan: 'enterprise' },
-  { method: 'GET', path: '/api/v1/bulk-export', description: 'Exportação em massa de dados', plan: 'enterprise' },
+  {
+    method: 'GET',
+    path: '/api/v1/price-trends',
+    description: 'Tendências históricas de preços',
+    plan: 'pro',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/wholesale',
+    description: 'Preços de atacado por rede',
+    plan: 'pro',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/regional',
+    description: 'Variação de preços por região',
+    plan: 'pro',
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/webhooks',
+    description: 'Configurar alertas via webhook',
+    plan: 'enterprise',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/bulk-export',
+    description: 'Exportação em massa de dados',
+    plan: 'enterprise',
+  },
 ];
 
 const METHOD_COLORS: Record<string, string> = {
@@ -114,7 +188,9 @@ export default function ApiPlanosPage() {
     const supabase = createClient();
     const { data, error: qErr } = await supabase
       .from('api_keys')
-      .select('id, name, key_prefix, requests_this_month, last_used_at, status, created_at, api_plans(slug, requests_per_month)')
+      .select(
+        'id, name, key_prefix, requests_this_month, last_used_at, status, created_at, api_plans(slug, requests_per_month)'
+      )
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
 
@@ -159,7 +235,11 @@ export default function ApiPlanosPage() {
         });
         setUsage(
           Array.from(map.entries())
-            .map(([endpoint, v]) => ({ endpoint, count: v.count, avgMs: v.count ? Math.round(v.ms / v.count) : 0 }))
+            .map(([endpoint, v]) => ({
+              endpoint,
+              count: v.count,
+              avgMs: v.count ? Math.round(v.ms / v.count) : 0,
+            }))
             .sort((a, b) => b.count - a.count)
         );
       }
@@ -239,7 +319,9 @@ export default function ApiPlanosPage() {
             <div className="flex items-center gap-2 mb-1">
               <Code2 size={22} className="text-primary" />
               <h1 className="page-title">API com Planos de Acesso</h1>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">v2.0</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
+                v2.0
+              </span>
             </div>
             <p className="text-sm text-muted-foreground">
               Monetize o acesso à API com planos Free, Pro e Enterprise
@@ -269,7 +351,8 @@ export default function ApiPlanosPage() {
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-all duration-150 -mb-px ${
                 activeTab === tab.id
-                  ? 'border-primary text-primary' :'border-transparent text-muted-foreground hover:text-foreground'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
               {tab.icon}
@@ -294,11 +377,21 @@ export default function ApiPlanosPage() {
                   <span className="text-sm text-muted-foreground">/mês</span>
                 </div>
                 <ul className="space-y-2 mb-5">
-                  <li className="flex items-center gap-2 text-xs text-muted-foreground"><Check size={13} className="text-success" /> 1.000 requisições/mês</li>
-                  <li className="flex items-center gap-2 text-xs text-muted-foreground"><Check size={13} className="text-success" /> Endpoints básicos</li>
-                  <li className="flex items-center gap-2 text-xs text-muted-foreground"><Check size={13} className="text-success" /> Suporte da comunidade</li>
-                  <li className="flex items-center gap-2 text-xs text-muted-foreground"><X size={13} className="text-danger" /> Dados históricos</li>
-                  <li className="flex items-center gap-2 text-xs text-muted-foreground"><X size={13} className="text-danger" /> Webhooks</li>
+                  <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Check size={13} className="text-success" /> 1.000 requisições/mês
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Check size={13} className="text-success" /> Endpoints básicos
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Check size={13} className="text-success" /> Suporte da comunidade
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <X size={13} className="text-danger" /> Dados históricos
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <X size={13} className="text-danger" /> Webhooks
+                  </li>
                 </ul>
                 <button
                   onClick={() => setActiveTab('chaves')}
@@ -311,7 +404,9 @@ export default function ApiPlanosPage() {
               {/* Pro */}
               <div className="card p-5 border-2 border-primary relative">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">POPULAR</span>
+                  <span className="bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
+                    POPULAR
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 mb-3">
                   <Zap size={18} className="text-primary" />
@@ -322,11 +417,21 @@ export default function ApiPlanosPage() {
                   <span className="text-sm text-muted-foreground">/mês</span>
                 </div>
                 <ul className="space-y-2 mb-5">
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> 50.000 requisições/mês</li>
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> Todos os endpoints</li>
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> Dados históricos</li>
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> Dados de atacado</li>
-                  <li className="flex items-center gap-2 text-xs text-muted-foreground"><X size={13} className="text-danger" /> Webhooks</li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> 50.000 requisições/mês
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> Todos os endpoints
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> Dados históricos
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> Dados de atacado
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <X size={13} className="text-danger" /> Webhooks
+                  </li>
                 </ul>
                 <a
                   href="mailto:contato@precobr.com.br?subject=Assinar%20API%20Pro"
@@ -346,11 +451,21 @@ export default function ApiPlanosPage() {
                   <span className="text-3xl font-bold text-foreground">Sob consulta</span>
                 </div>
                 <ul className="space-y-2 mb-5">
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> Requisições ilimitadas</li>
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> Webhooks de alertas</li>
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> Exportação em massa</li>
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> SLA 99,9%</li>
-                  <li className="flex items-center gap-2 text-xs text-foreground"><Check size={13} className="text-success" /> Suporte dedicado</li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> Requisições ilimitadas
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> Webhooks de alertas
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> Exportação em massa
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> SLA 99,9%
+                  </li>
+                  <li className="flex items-center gap-2 text-xs text-foreground">
+                    <Check size={13} className="text-success" /> Suporte dedicado
+                  </li>
                 </ul>
                 <a
                   href="mailto:contato@precobr.com.br?subject=API%20Enterprise"
@@ -370,15 +485,26 @@ export default function ApiPlanosPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground">Funcionalidade</th>
-                      <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground">Free</th>
-                      <th className="text-center px-4 py-3 text-xs font-semibold text-primary">Pro</th>
-                      <th className="text-center px-4 py-3 text-xs font-semibold text-purple-600">Enterprise</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground">
+                        Funcionalidade
+                      </th>
+                      <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground">
+                        Free
+                      </th>
+                      <th className="text-center px-4 py-3 text-xs font-semibold text-primary">
+                        Pro
+                      </th>
+                      <th className="text-center px-4 py-3 text-xs font-semibold text-purple-600">
+                        Enterprise
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {PLAN_FEATURES.map((feature, idx) => (
-                      <tr key={idx} className={`border-b border-border/50 ${idx % 2 === 0 ? '' : 'bg-muted/10'}`}>
+                      <tr
+                        key={idx}
+                        className={`border-b border-border/50 ${idx % 2 === 0 ? '' : 'bg-muted/10'}`}
+                      >
                         <td className="px-5 py-2.5 text-xs text-foreground">{feature.label}</td>
                         {(['free', 'pro', 'enterprise'] as const).map((plan) => (
                           <td key={plan} className="px-4 py-2.5 text-center">
@@ -389,7 +515,9 @@ export default function ApiPlanosPage() {
                                 <X size={14} className="text-danger mx-auto" />
                               )
                             ) : (
-                              <span className="text-xs font-medium text-foreground">{feature[plan]}</span>
+                              <span className="text-xs font-medium text-foreground">
+                                {feature[plan]}
+                              </span>
                             )}
                           </td>
                         ))}
@@ -492,21 +620,25 @@ export default function ApiPlanosPage() {
 
             {!loading && user && keys.length === 0 && !error && (
               <div className="card p-8 text-center text-sm text-muted-foreground">
-                Você ainda não tem chaves de API. Clique em &quot;Nova Chave&quot; para criar a primeira.
+                Você ainda não tem chaves de API. Clique em &quot;Nova Chave&quot; para criar a
+                primeira.
               </div>
             )}
 
             {keys.map((apiKey) => {
               const planCfg = PLAN_CONFIG[apiKey.plan];
               const unlimited = apiKey.limit < 0;
-              const usagePct = unlimited || apiKey.limit === 0 ? 0 : (apiKey.requests / apiKey.limit) * 100;
+              const usagePct =
+                unlimited || apiKey.limit === 0 ? 0 : (apiKey.requests / apiKey.limit) * 100;
               return (
                 <div key={apiKey.id} className="card p-5 space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-semibold text-foreground text-sm">{apiKey.name}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${planCfg.badge}`}>
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full font-semibold ${planCfg.badge}`}
+                        >
                           {planCfg.label}
                         </span>
                         {apiKey.status === 'active' ? (
@@ -582,22 +714,36 @@ export default function ApiPlanosPage() {
             {!loading && usage.length > 0 && (
               <div className="card overflow-hidden">
                 <div className="px-5 py-3 border-b border-border">
-                  <h3 className="text-sm font-semibold text-foreground">Uso por endpoint (últimos 30 dias)</h3>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Uso por endpoint (últimos 30 dias)
+                  </h3>
                 </div>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="text-left px-5 py-2.5 text-xs font-semibold text-muted-foreground">Endpoint</th>
-                      <th className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground">Requisições</th>
-                      <th className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground">Tempo médio</th>
+                      <th className="text-left px-5 py-2.5 text-xs font-semibold text-muted-foreground">
+                        Endpoint
+                      </th>
+                      <th className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground">
+                        Requisições
+                      </th>
+                      <th className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground">
+                        Tempo médio
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {usage.map((u) => (
                       <tr key={u.endpoint} className="border-b border-border/50">
-                        <td className="px-5 py-2.5"><code className="text-xs font-mono">{u.endpoint}</code></td>
-                        <td className="px-5 py-2.5 text-right text-xs">{u.count.toLocaleString('pt-BR')}</td>
-                        <td className="px-5 py-2.5 text-right text-xs text-muted-foreground">{u.avgMs} ms</td>
+                        <td className="px-5 py-2.5">
+                          <code className="text-xs font-mono">{u.endpoint}</code>
+                        </td>
+                        <td className="px-5 py-2.5 text-right text-xs">
+                          {u.count.toLocaleString('pt-BR')}
+                        </td>
+                        <td className="px-5 py-2.5 text-right text-xs text-muted-foreground">
+                          {u.avgMs} ms
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -613,7 +759,11 @@ export default function ApiPlanosPage() {
             <div className="flex items-center gap-3 p-4 rounded-xl bg-muted/50 border border-border">
               <Lock size={15} className="text-muted-foreground flex-shrink-0" />
               <p className="text-xs text-muted-foreground">
-                Autentique com o header <code className="bg-muted px-1.5 py-0.5 rounded font-mono">Authorization: Bearer YOUR_API_KEY</code>. Endpoints marcados como Pro ou Enterprise requerem plano ativo.
+                Autentique com o header{' '}
+                <code className="bg-muted px-1.5 py-0.5 rounded font-mono">
+                  Authorization: Bearer YOUR_API_KEY
+                </code>
+                . Endpoints marcados como Pro ou Enterprise requerem plano ativo.
               </p>
             </div>
 
@@ -622,17 +772,30 @@ export default function ApiPlanosPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Método</th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Endpoint</th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Descrição</th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Plano</th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                        Método
+                      </th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                        Endpoint
+                      </th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                        Descrição
+                      </th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                        Plano
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {ENDPOINTS.map((ep, idx) => (
-                      <tr key={idx} className={`border-b border-border/50 hover:bg-muted/30 transition-colors ${idx % 2 === 0 ? '' : 'bg-muted/10'}`}>
+                      <tr
+                        key={idx}
+                        className={`border-b border-border/50 hover:bg-muted/30 transition-colors ${idx % 2 === 0 ? '' : 'bg-muted/10'}`}
+                      >
                         <td className="px-4 py-3">
-                          <span className={`text-xs font-bold px-2 py-0.5 rounded ${METHOD_COLORS[ep.method] || 'bg-muted text-foreground'}`}>
+                          <span
+                            className={`text-xs font-bold px-2 py-0.5 rounded ${METHOD_COLORS[ep.method] || 'bg-muted text-foreground'}`}
+                          >
                             {ep.method}
                           </span>
                         </td>
@@ -643,7 +806,9 @@ export default function ApiPlanosPage() {
                           <span className="text-xs text-muted-foreground">{ep.description}</span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full capitalize ${PLAN_ENDPOINT_COLORS[ep.plan]}`}>
+                          <span
+                            className={`text-xs font-semibold px-2 py-0.5 rounded-full capitalize ${PLAN_ENDPOINT_COLORS[ep.plan]}`}
+                          >
                             {ep.plan}
                           </span>
                         </td>
@@ -663,12 +828,16 @@ export default function ApiPlanosPage() {
               <h3 className="text-sm font-semibold text-foreground">Início Rápido</h3>
               <div className="space-y-3">
                 <div className="p-4 rounded-xl bg-muted/50 border border-border">
-                  <p className="text-xs font-semibold text-muted-foreground mb-2">1. Autenticação</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">
+                    1. Autenticação
+                  </p>
                   <pre className="text-xs font-mono text-foreground overflow-x-auto">{`curl -H "Authorization: Bearer YOUR_API_KEY" \\
   https://precobr.com.br/api/v1/products`}</pre>
                 </div>
                 <div className="p-4 rounded-xl bg-muted/50 border border-border">
-                  <p className="text-xs font-semibold text-muted-foreground mb-2">2. Buscar produtos</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">
+                    2. Buscar produtos
+                  </p>
                   <pre className="text-xs font-mono text-foreground overflow-x-auto">{`GET /api/v1/products?search=arroz&limit=10
 
 Response:
@@ -678,7 +847,9 @@ Response:
 }`}</pre>
                 </div>
                 <div className="p-4 rounded-xl bg-muted/50 border border-border">
-                  <p className="text-xs font-semibold text-muted-foreground mb-2">3. Preços de atacado (Pro)</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">
+                    3. Preços de atacado (Pro)
+                  </p>
                   <pre className="text-xs font-mono text-foreground overflow-x-auto">{`GET /api/v1/wholesale?chain=atacadao
 
 Response:
@@ -704,7 +875,9 @@ Response:
                     { code: '500', msg: 'Erro interno do servidor' },
                   ].map((err) => (
                     <div key={err.code} className="flex items-center gap-3">
-                      <code className="text-xs font-mono font-bold text-danger w-8">{err.code}</code>
+                      <code className="text-xs font-mono font-bold text-danger w-8">
+                        {err.code}
+                      </code>
                       <span className="text-xs text-muted-foreground">{err.msg}</span>
                     </div>
                   ))}

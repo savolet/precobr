@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Store, RefreshCw, Plus, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp, MapPin, Search, Loader2, Database } from 'lucide-react';
+import {
+  Store,
+  RefreshCw,
+  Plus,
+  CheckCircle2,
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  Search,
+  Loader2,
+  Database,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 
@@ -30,19 +42,49 @@ interface NewChainForm {
 }
 
 const REGION_BY_STATE: Record<string, string> = {
-  RS: 'Sul', SC: 'Sul', PR: 'Sul',
-  SP: 'Sudeste', RJ: 'Sudeste', MG: 'Sudeste', ES: 'Sudeste',
-  GO: 'Centro-Oeste', MT: 'Centro-Oeste', MS: 'Centro-Oeste', DF: 'Centro-Oeste',
-  AM: 'Norte', PA: 'Norte', RO: 'Norte', AC: 'Norte', RR: 'Norte', AP: 'Norte', TO: 'Norte',
-  BA: 'Nordeste', PE: 'Nordeste', CE: 'Nordeste', MA: 'Nordeste',
-  PB: 'Nordeste', RN: 'Nordeste', AL: 'Nordeste', SE: 'Nordeste', PI: 'Nordeste',
+  RS: 'Sul',
+  SC: 'Sul',
+  PR: 'Sul',
+  SP: 'Sudeste',
+  RJ: 'Sudeste',
+  MG: 'Sudeste',
+  ES: 'Sudeste',
+  GO: 'Centro-Oeste',
+  MT: 'Centro-Oeste',
+  MS: 'Centro-Oeste',
+  DF: 'Centro-Oeste',
+  AM: 'Norte',
+  PA: 'Norte',
+  RO: 'Norte',
+  AC: 'Norte',
+  RR: 'Norte',
+  AP: 'Norte',
+  TO: 'Norte',
+  BA: 'Nordeste',
+  PE: 'Nordeste',
+  CE: 'Nordeste',
+  MA: 'Nordeste',
+  PB: 'Nordeste',
+  RN: 'Nordeste',
+  AL: 'Nordeste',
+  SE: 'Nordeste',
+  PI: 'Nordeste',
 };
 
 function emptyForm(state: string): NewChainForm {
-  return { name: '', state, coverage_region: REGION_BY_STATE[state] ?? '', headquarters_city: '', store_count: '1' };
+  return {
+    name: '',
+    state,
+    coverage_region: REGION_BY_STATE[state] ?? '',
+    headquarters_city: '',
+    store_count: '1',
+  };
 }
 
-export default function RegionalChainInventory({ selectedStates, refreshKey }: RegionalChainInventoryProps) {
+export default function RegionalChainInventory({
+  selectedStates,
+  refreshKey,
+}: RegionalChainInventoryProps) {
   const [chains, setChains] = useState<ChainEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -95,7 +137,9 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
     }
   }, [selectedStates]);
 
-  useEffect(() => { load(); }, [load, refreshKey]);
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
 
   async function handleAddChain() {
     if (!form.name.trim() || !form.state || !form.headquarters_city.trim()) {
@@ -122,7 +166,11 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
         stores: parseInt(form.store_count) || 1,
         enabled: true,
       };
-      const { data, error } = await supabase.from('supermarket_chains').insert(payload).select().single();
+      const { data, error } = await supabase
+        .from('supermarket_chains')
+        .insert(payload)
+        .select()
+        .single();
       if (error) throw new Error(error.message);
 
       const created: ChainEntry = {
@@ -163,7 +211,10 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
         entity_id: null,
         details: { states: selectedStates.join(',') },
       });
-      showToast('success', `Inventário regional atualizado para ${selectedStates.length} estado(s).`);
+      showToast(
+        'success',
+        `Inventário regional atualizado para ${selectedStates.length} estado(s).`
+      );
     } catch {
       showToast('error', 'Erro ao popular inventário.');
     } finally {
@@ -179,16 +230,17 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
         .update({ enabled: !chain.active })
         .eq('id', chain.id);
       if (error) throw new Error(error.message);
-      setChains((prev) => prev.map((c) => c.id === chain.id ? { ...c, active: !c.active } : c));
+      setChains((prev) => prev.map((c) => (c.id === chain.id ? { ...c, active: !c.active } : c)));
     } catch {
       showToast('error', 'Erro ao atualizar rede.');
     }
   }
 
-  const filtered = chains.filter((c) =>
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
-    c.state.toLowerCase().includes(search.toLowerCase()) ||
-    c.headquarters_city?.toLowerCase().includes(search.toLowerCase())
+  const filtered = chains.filter(
+    (c) =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.state.toLowerCase().includes(search.toLowerCase()) ||
+      c.headquarters_city?.toLowerCase().includes(search.toLowerCase())
   );
 
   const activeCount = chains.filter((c) => c.active).length;
@@ -204,7 +256,9 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
           </div>
           <div>
             <h3 className="text-sm font-semibold text-foreground">Inventário de Redes Regionais</h3>
-            <p className="text-xs text-muted-foreground">Gerencie as redes cadastradas por estado</p>
+            <p className="text-xs text-muted-foreground">
+              Gerencie as redes cadastradas por estado
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -214,12 +268,19 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
             disabled={populatingAll || loading}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 text-accent border border-accent/20 text-xs font-medium hover:bg-accent/20 transition-colors disabled:opacity-50"
           >
-            {populatingAll ? <Loader2 size={12} className="animate-spin" /> : <Database size={12} />}
+            {populatingAll ? (
+              <Loader2 size={12} className="animate-spin" />
+            ) : (
+              <Database size={12} />
+            )}
             Popular
           </button>
           <button
             type="button"
-            onClick={() => { setForm(emptyForm(selectedStates[0] ?? 'RS')); setShowForm((v) => !v); }}
+            onClick={() => {
+              setForm(emptyForm(selectedStates[0] ?? 'RS'));
+              setShowForm((v) => !v);
+            }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
           >
             <Plus size={12} />
@@ -245,7 +306,9 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
 
       {/* Toast */}
       {toast && (
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${toast.type === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-destructive/10 text-destructive border border-destructive/20'}`}>
+        <div
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${toast.type === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-destructive/10 text-destructive border border-destructive/20'}`}
+        >
           {toast.type === 'success' ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
           {toast.msg}
         </div>
@@ -255,10 +318,21 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
       <div className="grid grid-cols-3 gap-3">
         {[
           { label: 'Redes', value: chains.length, icon: <Store size={13} /> },
-          { label: 'Ativas', value: activeCount, icon: <CheckCircle2 size={13} className="text-success" /> },
-          { label: 'Lojas', value: totalStores.toLocaleString('pt-BR'), icon: <MapPin size={13} /> },
+          {
+            label: 'Ativas',
+            value: activeCount,
+            icon: <CheckCircle2 size={13} className="text-success" />,
+          },
+          {
+            label: 'Lojas',
+            value: totalStores.toLocaleString('pt-BR'),
+            icon: <MapPin size={13} />,
+          },
         ].map((stat) => (
-          <div key={stat.label} className="flex items-center gap-2 p-2.5 rounded-lg bg-muted/50 border border-border">
+          <div
+            key={stat.label}
+            className="flex items-center gap-2 p-2.5 rounded-lg bg-muted/50 border border-border"
+          >
             <span className="text-muted-foreground">{stat.icon}</span>
             <div>
               <p className="text-sm font-bold text-foreground">{stat.value}</p>
@@ -287,10 +361,20 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
               <label className="text-xs text-muted-foreground mb-1 block">Estado *</label>
               <select
                 value={form.state}
-                onChange={(e) => setForm((f) => ({ ...f, state: e.target.value, coverage_region: REGION_BY_STATE[e.target.value] ?? '' }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    state: e.target.value,
+                    coverage_region: REGION_BY_STATE[e.target.value] ?? '',
+                  }))
+                }
                 className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
-                {selectedStates.map((s) => <option key={s} value={s}>{s}</option>)}
+                {selectedStates.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -339,7 +423,10 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
         <>
           {/* Search */}
           <div className="relative">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={13}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               type="text"
               value={search}
@@ -352,7 +439,9 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
           {/* Table */}
           {loading ? (
             <div className="space-y-2">
-              {[1, 2, 3, 4].map((i) => <div key={i} className="h-10 rounded-lg bg-muted animate-pulse" />)}
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-10 rounded-lg bg-muted animate-pulse" />
+              ))}
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
@@ -373,22 +462,39 @@ export default function RegionalChainInventory({ selectedStates, refreshKey }: R
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/50 border-b border-border">
-                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground">Rede</th>
-                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground">Estado</th>
-                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground hidden sm:table-cell">Cidade Sede</th>
-                    <th className="text-right px-3 py-2 font-semibold text-muted-foreground hidden md:table-cell">Lojas</th>
-                    <th className="text-center px-3 py-2 font-semibold text-muted-foreground">Status</th>
+                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground">
+                      Rede
+                    </th>
+                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground">
+                      Estado
+                    </th>
+                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground hidden sm:table-cell">
+                      Cidade Sede
+                    </th>
+                    <th className="text-right px-3 py-2 font-semibold text-muted-foreground hidden md:table-cell">
+                      Lojas
+                    </th>
+                    <th className="text-center px-3 py-2 font-semibold text-muted-foreground">
+                      Status
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.slice(0, 20).map((chain, idx) => (
-                    <tr key={chain.id} className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${idx % 2 === 0 ? '' : 'bg-muted/20'}`}>
+                    <tr
+                      key={chain.id}
+                      className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${idx % 2 === 0 ? '' : 'bg-muted/20'}`}
+                    >
                       <td className="px-3 py-2 font-medium text-foreground">{chain.name}</td>
                       <td className="px-3 py-2">
                         <span className="font-mono text-muted-foreground">{chain.state}</span>
                       </td>
-                      <td className="px-3 py-2 text-muted-foreground hidden sm:table-cell">{chain.headquarters_city ?? '—'}</td>
-                      <td className="px-3 py-2 text-right text-muted-foreground hidden md:table-cell">{chain.store_count ?? '—'}</td>
+                      <td className="px-3 py-2 text-muted-foreground hidden sm:table-cell">
+                        {chain.headquarters_city ?? '—'}
+                      </td>
+                      <td className="px-3 py-2 text-right text-muted-foreground hidden md:table-cell">
+                        {chain.store_count ?? '—'}
+                      </td>
                       <td className="px-3 py-2 text-center">
                         <button
                           type="button"

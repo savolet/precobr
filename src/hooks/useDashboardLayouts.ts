@@ -30,9 +30,7 @@ function pickBestLayout(
 
   // 1. Exact role + region match
   if (userRole && userRegion) {
-    const exact = layouts.find(
-      (l) => l.role === userRole && l.region === userRegion
-    );
+    const exact = layouts.find((l) => l.role === userRole && l.region === userRegion);
     if (exact) return exact;
   }
 

@@ -2,7 +2,16 @@
 
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
-import { TrendingDown, BarChart2, Store, ArrowDownRight, Info, Filter, Download, RefreshCw,  } from 'lucide-react';
+import {
+  TrendingDown,
+  BarChart2,
+  Store,
+  ArrowDownRight,
+  Info,
+  Filter,
+  Download,
+  RefreshCw,
+} from 'lucide-react';
 
 interface WholesaleProduct {
   id: string;
@@ -29,29 +38,225 @@ interface WholesaleChain {
 }
 
 const WHOLESALE_CHAINS: WholesaleChain[] = [
-  { id: 'atacadao', name: 'Atacadão', type: 'atacado', region: 'Nacional', avgSavings: 18.4, productCount: 312, color: 'bg-red-500' },
-  { id: 'assai', name: 'Assaí Atacadista', type: 'atacado', region: 'Nacional', avgSavings: 16.9, productCount: 287, color: 'bg-green-600' },
-  { id: 'makro', name: 'Makro', type: 'atacado', region: 'Nacional', avgSavings: 15.2, productCount: 245, color: 'bg-blue-600' },
-  { id: 'sam', name: "Sam's Club", type: 'hipermarket', region: 'Nacional', avgSavings: 14.1, productCount: 198, color: 'bg-blue-800' },
-  { id: 'tenda', name: 'Tenda Atacado', type: 'atacado', region: 'Sul/Sudeste', avgSavings: 17.3, productCount: 221, color: 'bg-orange-500' },
+  {
+    id: 'atacadao',
+    name: 'Atacadão',
+    type: 'atacado',
+    region: 'Nacional',
+    avgSavings: 18.4,
+    productCount: 312,
+    color: 'bg-red-500',
+  },
+  {
+    id: 'assai',
+    name: 'Assaí Atacadista',
+    type: 'atacado',
+    region: 'Nacional',
+    avgSavings: 16.9,
+    productCount: 287,
+    color: 'bg-green-600',
+  },
+  {
+    id: 'makro',
+    name: 'Makro',
+    type: 'atacado',
+    region: 'Nacional',
+    avgSavings: 15.2,
+    productCount: 245,
+    color: 'bg-blue-600',
+  },
+  {
+    id: 'sam',
+    name: "Sam's Club",
+    type: 'hipermarket',
+    region: 'Nacional',
+    avgSavings: 14.1,
+    productCount: 198,
+    color: 'bg-blue-800',
+  },
+  {
+    id: 'tenda',
+    name: 'Tenda Atacado',
+    type: 'atacado',
+    region: 'Sul/Sudeste',
+    avgSavings: 17.3,
+    productCount: 221,
+    color: 'bg-orange-500',
+  },
 ];
 
 const PRODUCTS: WholesaleProduct[] = [
-  { id: '1', name: 'Arroz Tipo 1 5kg', category: 'Grãos', unit: 'fardo 10kg', retailAvg: 49.80, wholesalePrice: 38.90, wholesaleChain: 'atacadao', savings: 10.90, savingsPct: 21.9, minQty: 1, available: true },
-  { id: '2', name: 'Feijão Carioca 1kg', category: 'Grãos', unit: 'fardo 10kg', retailAvg: 89.00, wholesalePrice: 68.50, wholesaleChain: 'assai', savings: 20.50, savingsPct: 23.0, minQty: 1, available: true },
-  { id: '3', name: 'Óleo de Soja 900ml', category: 'Óleos', unit: 'caixa 20un', retailAvg: 159.80, wholesalePrice: 124.00, wholesaleChain: 'makro', savings: 35.80, savingsPct: 22.4, minQty: 1, available: true },
-  { id: '4', name: 'Açúcar Cristal 5kg', category: 'Açúcar', unit: 'fardo 10kg', retailAvg: 59.90, wholesalePrice: 44.50, wholesaleChain: 'atacadao', savings: 15.40, savingsPct: 25.7, minQty: 1, available: true },
-  { id: '5', name: 'Farinha de Trigo 5kg', category: 'Farinhas', unit: 'fardo 10kg', retailAvg: 44.90, wholesalePrice: 35.20, wholesaleChain: 'assai', savings: 9.70, savingsPct: 21.6, minQty: 1, available: true },
-  { id: '6', name: 'Leite Integral 1L', category: 'Laticínios', unit: 'caixa 12un', retailAvg: 95.88, wholesalePrice: 79.90, wholesaleChain: 'tenda', savings: 15.98, savingsPct: 16.7, minQty: 1, available: true },
-  { id: '7', name: 'Macarrão Espaguete 500g', category: 'Massas', unit: 'caixa 20un', retailAvg: 79.80, wholesalePrice: 58.00, wholesaleChain: 'makro', savings: 21.80, savingsPct: 27.3, minQty: 1, available: true },
-  { id: '8', name: 'Café Torrado 500g', category: 'Bebidas', unit: 'caixa 10un', retailAvg: 149.90, wholesalePrice: 118.00, wholesaleChain: 'sam', savings: 31.90, savingsPct: 21.3, minQty: 1, available: true },
-  { id: '9', name: 'Sal Refinado 1kg', category: 'Temperos', unit: 'fardo 30un', retailAvg: 59.70, wholesalePrice: 42.00, wholesaleChain: 'atacadao', savings: 17.70, savingsPct: 29.6, minQty: 1, available: true },
-  { id: '10', name: 'Sabão em Pó 1kg', category: 'Limpeza', unit: 'caixa 12un', retailAvg: 107.88, wholesalePrice: 84.00, wholesaleChain: 'assai', savings: 23.88, savingsPct: 22.1, minQty: 1, available: true },
-  { id: '11', name: 'Detergente 500ml', category: 'Limpeza', unit: 'caixa 24un', retailAvg: 71.76, wholesalePrice: 52.80, wholesaleChain: 'tenda', savings: 18.96, savingsPct: 26.4, minQty: 1, available: true },
-  { id: '12', name: 'Papel Higiênico 30m 12un', category: 'Higiene', unit: 'fardo 4pcts', retailAvg: 159.60, wholesalePrice: 124.00, wholesaleChain: 'makro', savings: 35.60, savingsPct: 22.3, minQty: 1, available: true },
+  {
+    id: '1',
+    name: 'Arroz Tipo 1 5kg',
+    category: 'Grãos',
+    unit: 'fardo 10kg',
+    retailAvg: 49.8,
+    wholesalePrice: 38.9,
+    wholesaleChain: 'atacadao',
+    savings: 10.9,
+    savingsPct: 21.9,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '2',
+    name: 'Feijão Carioca 1kg',
+    category: 'Grãos',
+    unit: 'fardo 10kg',
+    retailAvg: 89.0,
+    wholesalePrice: 68.5,
+    wholesaleChain: 'assai',
+    savings: 20.5,
+    savingsPct: 23.0,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '3',
+    name: 'Óleo de Soja 900ml',
+    category: 'Óleos',
+    unit: 'caixa 20un',
+    retailAvg: 159.8,
+    wholesalePrice: 124.0,
+    wholesaleChain: 'makro',
+    savings: 35.8,
+    savingsPct: 22.4,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '4',
+    name: 'Açúcar Cristal 5kg',
+    category: 'Açúcar',
+    unit: 'fardo 10kg',
+    retailAvg: 59.9,
+    wholesalePrice: 44.5,
+    wholesaleChain: 'atacadao',
+    savings: 15.4,
+    savingsPct: 25.7,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '5',
+    name: 'Farinha de Trigo 5kg',
+    category: 'Farinhas',
+    unit: 'fardo 10kg',
+    retailAvg: 44.9,
+    wholesalePrice: 35.2,
+    wholesaleChain: 'assai',
+    savings: 9.7,
+    savingsPct: 21.6,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '6',
+    name: 'Leite Integral 1L',
+    category: 'Laticínios',
+    unit: 'caixa 12un',
+    retailAvg: 95.88,
+    wholesalePrice: 79.9,
+    wholesaleChain: 'tenda',
+    savings: 15.98,
+    savingsPct: 16.7,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '7',
+    name: 'Macarrão Espaguete 500g',
+    category: 'Massas',
+    unit: 'caixa 20un',
+    retailAvg: 79.8,
+    wholesalePrice: 58.0,
+    wholesaleChain: 'makro',
+    savings: 21.8,
+    savingsPct: 27.3,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '8',
+    name: 'Café Torrado 500g',
+    category: 'Bebidas',
+    unit: 'caixa 10un',
+    retailAvg: 149.9,
+    wholesalePrice: 118.0,
+    wholesaleChain: 'sam',
+    savings: 31.9,
+    savingsPct: 21.3,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '9',
+    name: 'Sal Refinado 1kg',
+    category: 'Temperos',
+    unit: 'fardo 30un',
+    retailAvg: 59.7,
+    wholesalePrice: 42.0,
+    wholesaleChain: 'atacadao',
+    savings: 17.7,
+    savingsPct: 29.6,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '10',
+    name: 'Sabão em Pó 1kg',
+    category: 'Limpeza',
+    unit: 'caixa 12un',
+    retailAvg: 107.88,
+    wholesalePrice: 84.0,
+    wholesaleChain: 'assai',
+    savings: 23.88,
+    savingsPct: 22.1,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '11',
+    name: 'Detergente 500ml',
+    category: 'Limpeza',
+    unit: 'caixa 24un',
+    retailAvg: 71.76,
+    wholesalePrice: 52.8,
+    wholesaleChain: 'tenda',
+    savings: 18.96,
+    savingsPct: 26.4,
+    minQty: 1,
+    available: true,
+  },
+  {
+    id: '12',
+    name: 'Papel Higiênico 30m 12un',
+    category: 'Higiene',
+    unit: 'fardo 4pcts',
+    retailAvg: 159.6,
+    wholesalePrice: 124.0,
+    wholesaleChain: 'makro',
+    savings: 35.6,
+    savingsPct: 22.3,
+    minQty: 1,
+    available: true,
+  },
 ];
 
-const CATEGORIES = ['Todos', 'Grãos', 'Óleos', 'Açúcar', 'Farinhas', 'Laticínios', 'Massas', 'Bebidas', 'Temperos', 'Limpeza', 'Higiene'];
+const CATEGORIES = [
+  'Todos',
+  'Grãos',
+  'Óleos',
+  'Açúcar',
+  'Farinhas',
+  'Laticínios',
+  'Massas',
+  'Bebidas',
+  'Temperos',
+  'Limpeza',
+  'Higiene',
+];
 
 const CHAIN_COLORS: Record<string, string> = {
   atacadao: 'text-red-600 bg-red-50',
@@ -74,8 +279,9 @@ export default function CoberturaAtacadoPage() {
   const [selectedChain, setSelectedChain] = useState('todos');
   const [sortBy, setSortBy] = useState<'savings' | 'savingsPct' | 'name'>('savingsPct');
 
-  const filtered = PRODUCTS
-    .filter((p) => selectedCategory === 'Todos' || p.category === selectedCategory)
+  const filtered = PRODUCTS.filter(
+    (p) => selectedCategory === 'Todos' || p.category === selectedCategory
+  )
     .filter((p) => selectedChain === 'todos' || p.wholesaleChain === selectedChain)
     .sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name);
@@ -85,7 +291,10 @@ export default function CoberturaAtacadoPage() {
 
   const avgSavings = PRODUCTS.reduce((sum, p) => sum + p.savingsPct, 0) / PRODUCTS.length;
   const totalSavings = PRODUCTS.reduce((sum, p) => sum + p.savings, 0);
-  const bestChain = WHOLESALE_CHAINS.reduce((best, c) => c.avgSavings > best.avgSavings ? c : best, WHOLESALE_CHAINS[0]);
+  const bestChain = WHOLESALE_CHAINS.reduce(
+    (best, c) => (c.avgSavings > best.avgSavings ? c : best),
+    WHOLESALE_CHAINS[0]
+  );
 
   return (
     <AppLayout>
@@ -150,7 +359,8 @@ export default function CoberturaAtacadoPage() {
                 onClick={() => setSelectedChain(selectedChain === chain.id ? 'todos' : chain.id)}
                 className={`p-3 rounded-xl border-2 text-left transition-all duration-150 ${
                   selectedChain === chain.id
-                    ? 'border-primary bg-primary/5' :'border-border bg-card hover:border-primary/40'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border bg-card hover:border-primary/40'
                 }`}
               >
                 <div className="flex items-center gap-2 mb-2">
@@ -158,7 +368,9 @@ export default function CoberturaAtacadoPage() {
                   <span className="text-xs font-semibold text-foreground">{chain.name}</span>
                 </div>
                 <p className="text-xl font-bold text-success">-{chain.avgSavings}%</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{chain.productCount} produtos</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {chain.productCount} produtos
+                </p>
                 <p className="text-xs text-muted-foreground">{chain.region}</p>
               </button>
             ))}
@@ -169,7 +381,10 @@ export default function CoberturaAtacadoPage() {
         <div className="flex items-start gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200">
           <Info size={16} className="text-blue-600 mt-0.5 flex-shrink-0" />
           <p className="text-xs text-blue-700">
-            <strong>Como funciona:</strong> Os preços de atacado são coletados nas unidades físicas e sites das redes. A comparação é feita com o preço médio do varejo tradicional (supermercados). Preços por embalagem de atacado — verifique a quantidade mínima antes de comprar.
+            <strong>Como funciona:</strong> Os preços de atacado são coletados nas unidades físicas
+            e sites das redes. A comparação é feita com o preço médio do varejo tradicional
+            (supermercados). Preços por embalagem de atacado — verifique a quantidade mínima antes
+            de comprar.
           </p>
         </div>
 
@@ -214,14 +429,30 @@ export default function CoberturaAtacadoPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Produto</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Categoria</th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Preço Varejo</th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Preço Atacado</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Rede</th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Economia R$</th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Economia %</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Embalagem</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Produto
+                  </th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Categoria
+                  </th>
+                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Preço Varejo
+                  </th>
+                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Preço Atacado
+                  </th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Rede
+                  </th>
+                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Economia R$
+                  </th>
+                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Economia %
+                  </th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                    Embalagem
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -247,7 +478,9 @@ export default function CoberturaAtacadoPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${CHAIN_COLORS[product.wholesaleChain] || 'text-foreground bg-muted'}`}>
+                      <span
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${CHAIN_COLORS[product.wholesaleChain] || 'text-foreground bg-muted'}`}
+                      >
                         {CHAIN_NAMES[product.wholesaleChain] || product.wholesaleChain}
                       </span>
                     </td>
@@ -258,10 +491,15 @@ export default function CoberturaAtacadoPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                        product.savingsPct >= 25 ? 'bg-success/15 text-success' :
-                        product.savingsPct >= 15 ? 'bg-yellow-100 text-yellow-700': 'bg-muted text-muted-foreground'
-                      }`}>
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                          product.savingsPct >= 25
+                            ? 'bg-success/15 text-success'
+                            : product.savingsPct >= 15
+                              ? 'bg-yellow-100 text-yellow-700'
+                              : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
                         -{product.savingsPct.toFixed(1)}%
                       </span>
                     </td>
@@ -274,9 +512,14 @@ export default function CoberturaAtacadoPage() {
             </table>
           </div>
           <div className="px-4 py-3 border-t border-border bg-muted/30 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">{filtered.length} produtos exibidos</span>
             <span className="text-xs text-muted-foreground">
-              Economia total na seleção: <strong className="text-success">R$ {filtered.reduce((s, p) => s + p.savings, 0).toFixed(2)}</strong>
+              {filtered.length} produtos exibidos
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Economia total na seleção:{' '}
+              <strong className="text-success">
+                R$ {filtered.reduce((s, p) => s + p.savings, 0).toFixed(2)}
+              </strong>
             </span>
           </div>
         </div>
@@ -290,7 +533,9 @@ export default function CoberturaAtacadoPage() {
           <div className="space-y-3">
             {WHOLESALE_CHAINS.sort((a, b) => b.avgSavings - a.avgSavings).map((chain) => (
               <div key={chain.id} className="flex items-center gap-3">
-                <div className="w-28 text-xs font-medium text-foreground truncate">{chain.name}</div>
+                <div className="w-28 text-xs font-medium text-foreground truncate">
+                  {chain.name}
+                </div>
                 <div className="flex-1 h-6 bg-muted rounded-full overflow-hidden">
                   <div
                     className={`h-full ${chain.color} opacity-80 rounded-full flex items-center justify-end pr-2 transition-all duration-500`}
@@ -299,7 +544,9 @@ export default function CoberturaAtacadoPage() {
                     <span className="text-xs font-bold text-white">{chain.avgSavings}%</span>
                   </div>
                 </div>
-                <div className="w-20 text-xs text-muted-foreground text-right">{chain.productCount} itens</div>
+                <div className="w-20 text-xs text-muted-foreground text-right">
+                  {chain.productCount} itens
+                </div>
               </div>
             ))}
           </div>

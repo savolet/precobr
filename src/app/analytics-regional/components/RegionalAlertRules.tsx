@@ -1,7 +1,22 @@
 'use client';
 
 import React, { useState, useCallback, useEffect } from 'react';
-import { Bell, Plus, Trash2, ToggleLeft, ToggleRight, Save, X, AlertTriangle, CheckCircle2, TrendingUp, Package, Tag, MapPin, Radio } from 'lucide-react';
+import {
+  Bell,
+  Plus,
+  Trash2,
+  ToggleLeft,
+  ToggleRight,
+  Save,
+  X,
+  AlertTriangle,
+  CheckCircle2,
+  TrendingUp,
+  Package,
+  Tag,
+  MapPin,
+  Radio,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 import type { RegionalAlertFiredEvent } from '@/hooks/useRealtimeRegionalPrices';
@@ -26,15 +41,39 @@ interface RegionalAlert {
 }
 
 const CATEGORIES = [
-  'Grãos e Cereais', 'Óleos e Gorduras', 'Laticínios', 'Bebidas',
-  'Farinhas e Misturas', 'Açúcar e Adoçantes', 'Massas', 'Limpeza',
-  'Proteínas', 'Hortifruti', 'Padaria', 'Congelados',
+  'Grãos e Cereais',
+  'Óleos e Gorduras',
+  'Laticínios',
+  'Bebidas',
+  'Farinhas e Misturas',
+  'Açúcar e Adoçantes',
+  'Massas',
+  'Limpeza',
+  'Proteínas',
+  'Hortifruti',
+  'Padaria',
+  'Congelados',
 ];
 
 const TARGET_TYPES = [
-  { key: 'product' as const, label: 'Produto', icon: <Package size={14} />, color: 'text-primary bg-primary/10' },
-  { key: 'category' as const, label: 'Categoria', icon: <Tag size={14} />, color: 'text-accent bg-accent/10' },
-  { key: 'spread' as const, label: 'Spread Regional', icon: <TrendingUp size={14} />, color: 'text-warning bg-warning/10' },
+  {
+    key: 'product' as const,
+    label: 'Produto',
+    icon: <Package size={14} />,
+    color: 'text-primary bg-primary/10',
+  },
+  {
+    key: 'category' as const,
+    label: 'Categoria',
+    icon: <Tag size={14} />,
+    color: 'text-accent bg-accent/10',
+  },
+  {
+    key: 'spread' as const,
+    label: 'Spread Regional',
+    icon: <TrendingUp size={14} />,
+    color: 'text-warning bg-warning/10',
+  },
 ];
 
 function emptyForm(states: string[]) {
@@ -49,7 +88,11 @@ function emptyForm(states: string[]) {
   };
 }
 
-export default function RegionalAlertRules({ selectedStates, refreshKey, lastAlertFired }: RegionalAlertRulesProps) {
+export default function RegionalAlertRules({
+  selectedStates,
+  refreshKey,
+  lastAlertFired,
+}: RegionalAlertRulesProps) {
   const [alerts, setAlerts] = useState<RegionalAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -73,8 +116,8 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
         .order('created_at', { ascending: false });
 
       // Filter to those that have regional scope (label contains state codes or are category/spread type)
-      const regional = (data ?? []).filter((t: RegionalAlert) =>
-        t.label?.includes('[Regional]') || t.label?.startsWith('REG:')
+      const regional = (data ?? []).filter(
+        (t: RegionalAlert) => t.label?.includes('[Regional]') || t.label?.startsWith('REG:')
       );
       setAlerts(regional as RegionalAlert[]);
     } catch {
@@ -84,7 +127,9 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   // Re-load whenever a live price event bumps refreshKey (scan pushed new data)
   useEffect(() => {
@@ -96,7 +141,10 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
   // Show a toast whenever a threshold alert fires in realtime
   useEffect(() => {
     if (lastAlertFired) {
-      showToast('error', `⚡ Alerta disparado em tempo real às ${lastAlertFired.at.toLocaleTimeString('pt-BR')}`);
+      showToast(
+        'error',
+        `⚡ Alerta disparado em tempo real às ${lastAlertFired.at.toLocaleTimeString('pt-BR')}`
+      );
       load();
     }
   }, [lastAlertFired]);
@@ -105,7 +153,8 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
     const val = parseFloat(form.threshold_value);
     if (!form.label.trim()) return 'Informe um nome para o alerta.';
     if (isNaN(val) || val <= 0) return 'Informe um valor de limite válido (> 0).';
-    if (form.target_type === 'product' && !form.product_name?.trim()) return 'Informe o nome do produto.';
+    if (form.target_type === 'product' && !form.product_name?.trim())
+      return 'Informe o nome do produto.';
     if (form.target_type === 'category' && !form.category) return 'Selecione uma categoria.';
     if (form.states.length === 0) return 'Selecione ao menos um estado.';
     return '';
@@ -113,8 +162,12 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
 
   async function handleSave() {
     const err = validateForm();
-    if (err) { setFormError(err); return; }
-    setSaving(true); setFormError('');
+    if (err) {
+      setFormError(err);
+      return;
+    }
+    setSaving(true);
+    setFormError('');
 
     const statesCodes = form.states.join(',');
     const payload = {
@@ -171,7 +224,7 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
     try {
       const supabase = createClient();
       await supabase.from('price_thresholds').update({ active: !alert.active }).eq('id', alert.id);
-      setAlerts((prev) => prev.map((a) => a.id === alert.id ? { ...a, active: !a.active } : a));
+      setAlerts((prev) => prev.map((a) => (a.id === alert.id ? { ...a, active: !a.active } : a)));
     } catch {
       showToast('error', 'Erro ao atualizar alerta.');
     }
@@ -208,7 +261,11 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
           )}
           <button
             type="button"
-            onClick={() => { setForm(emptyForm(selectedStates)); setFormError(''); setShowForm(true); }}
+            onClick={() => {
+              setForm(emptyForm(selectedStates));
+              setFormError('');
+              setShowForm(true);
+            }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
           >
             <Plus size={13} />
@@ -219,7 +276,9 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
 
       {/* Toast */}
       {toast && (
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${toast.type === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-destructive/10 text-destructive border border-destructive/20'}`}>
+        <div
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${toast.type === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-destructive/10 text-destructive border border-destructive/20'}`}
+        >
           {toast.type === 'success' ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
           {toast.msg}
         </div>
@@ -230,7 +289,11 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
         <div className="border border-border rounded-xl p-4 bg-muted/30 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground">Nova Regra Regional</span>
-            <button type="button" onClick={() => setShowForm(false)} className="text-muted-foreground hover:text-foreground">
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="text-muted-foreground hover:text-foreground"
+            >
               <X size={14} />
             </button>
           </div>
@@ -257,10 +320,14 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
                 <button
                   key={s}
                   type="button"
-                  onClick={() => setForm((f) => ({
-                    ...f,
-                    states: f.states.includes(s) ? f.states.filter((x) => x !== s) : [...f.states, s],
-                  }))}
+                  onClick={() =>
+                    setForm((f) => ({
+                      ...f,
+                      states: f.states.includes(s)
+                        ? f.states.filter((x) => x !== s)
+                        : [...f.states, s],
+                    }))
+                  }
                   className={`px-2 py-0.5 rounded-md text-xs font-mono font-medium border transition-colors ${form.states.includes(s) ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-muted-foreground border-border hover:border-primary/50'}`}
                 >
                   {s}
@@ -309,7 +376,11 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
                 className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
                 <option value="">Selecionar categoria…</option>
-                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
               </select>
             </div>
           )}
@@ -320,7 +391,9 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
               <label className="text-xs text-muted-foreground mb-1 block">Tipo de Limite</label>
               <select
                 value={form.threshold_type}
-                onChange={(e) => setForm((f) => ({ ...f, threshold_type: e.target.value as 'pct' | 'brl' }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, threshold_type: e.target.value as 'pct' | 'brl' }))
+                }
                 className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
                 <option value="pct">Percentual (%)</option>
@@ -372,7 +445,9 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
       {/* Alert List */}
       {loading ? (
         <div className="space-y-2">
-          {[1, 2].map((i) => <div key={i} className="h-14 rounded-xl bg-muted animate-pulse" />)}
+          {[1, 2].map((i) => (
+            <div key={i} className="h-14 rounded-xl bg-muted animate-pulse" />
+          ))}
         </div>
       ) : alerts.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-center">
@@ -380,16 +455,22 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
             <Bell size={20} className="text-muted-foreground" />
           </div>
           <p className="text-sm font-medium text-foreground">Nenhuma regra regional</p>
-          <p className="text-xs text-muted-foreground mt-1">Crie regras de alerta com escopo por estado</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Crie regras de alerta com escopo por estado
+          </p>
         </div>
       ) : (
         <div className="space-y-2">
           {alerts.map((alert) => {
             const statesStr = extractStates(alert.label);
             const cleanName = cleanLabel(alert.label);
-            const targetInfo = TARGET_TYPES.find((t) => t.key === alert.target_type) ?? TARGET_TYPES[1];
+            const targetInfo =
+              TARGET_TYPES.find((t) => t.key === alert.target_type) ?? TARGET_TYPES[1];
             return (
-              <div key={alert.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-colors ${alert.active ? 'border-border bg-card' : 'border-border/50 bg-muted/30 opacity-60'}`}>
+              <div
+                key={alert.id}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-colors ${alert.active ? 'border-border bg-card' : 'border-border/50 bg-muted/30 opacity-60'}`}
+              >
                 <div className={`p-1.5 rounded-lg ${targetInfo.color} shrink-0`}>
                   {targetInfo.icon}
                 </div>
@@ -399,7 +480,9 @@ export default function RegionalAlertRules({ selectedStates, refreshKey, lastAle
                     <span className="text-xs text-muted-foreground font-mono">{statesStr}</span>
                     <span className="text-muted-foreground/40">·</span>
                     <span className="text-xs text-muted-foreground">
-                      {alert.threshold_type === 'pct' ? `${alert.threshold_value}%` : `R$ ${alert.threshold_value.toFixed(2)}`}
+                      {alert.threshold_type === 'pct'
+                        ? `${alert.threshold_value}%`
+                        : `R$ ${alert.threshold_value.toFixed(2)}`}
                     </span>
                     {alert.category && (
                       <>

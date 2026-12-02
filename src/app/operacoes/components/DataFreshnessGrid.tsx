@@ -37,13 +37,40 @@ function freshnessLabel(hoursAgo: number | null): string {
 }
 
 const STATUS_CONFIG = {
-  fresh: { icon: <CheckCircle2 size={12} />, label: 'Atualizado', color: 'text-success', bg: 'bg-success/10', border: 'border-success/20' },
-  stale: { icon: <AlertTriangle size={12} />, label: 'Desatualizado', color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/20' },
-  critical: { icon: <XCircle size={12} />, label: 'Crítico', color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/20' },
-  unknown: { icon: <Clock size={12} />, label: 'Desconhecido', color: 'text-muted-foreground', bg: 'bg-muted', border: 'border-border' },
+  fresh: {
+    icon: <CheckCircle2 size={12} />,
+    label: 'Atualizado',
+    color: 'text-success',
+    bg: 'bg-success/10',
+    border: 'border-success/20',
+  },
+  stale: {
+    icon: <AlertTriangle size={12} />,
+    label: 'Desatualizado',
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+    border: 'border-warning/20',
+  },
+  critical: {
+    icon: <XCircle size={12} />,
+    label: 'Crítico',
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    border: 'border-danger/20',
+  },
+  unknown: {
+    icon: <Clock size={12} />,
+    label: 'Desconhecido',
+    color: 'text-muted-foreground',
+    bg: 'bg-muted',
+    border: 'border-border',
+  },
 };
 
-export default function DataFreshnessGrid({ selectedChain, onChainSelect }: DataFreshnessGridProps) {
+export default function DataFreshnessGrid({
+  selectedChain,
+  onChainSelect,
+}: DataFreshnessGridProps) {
   const [chains, setChains] = useState<ChainFreshness[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -91,7 +118,10 @@ export default function DataFreshnessGrid({ selectedChain, onChainSelect }: Data
           for (const cp of page ?? []) {
             if (!productsByChain[cp.chain_id]) productsByChain[cp.chain_id] = new Set();
             productsByChain[cp.chain_id].add(cp.product_id);
-            if (cp.scanned_at && (!lastPriceByChain[cp.chain_id] || cp.scanned_at > lastPriceByChain[cp.chain_id])) {
+            if (
+              cp.scanned_at &&
+              (!lastPriceByChain[cp.chain_id] || cp.scanned_at > lastPriceByChain[cp.chain_id])
+            ) {
               lastPriceByChain[cp.chain_id] = cp.scanned_at as string;
             }
           }
@@ -99,7 +129,9 @@ export default function DataFreshnessGrid({ selectedChain, onChainSelect }: Data
         }
 
         const result: ChainFreshness[] = (chainsData ?? []).map((c) => {
-          const candidates = [lastResultByChain[c.id], lastPriceByChain[c.id], c.last_scan].filter(Boolean) as string[];
+          const candidates = [lastResultByChain[c.id], lastPriceByChain[c.id], c.last_scan].filter(
+            Boolean
+          ) as string[];
           const latestIso = candidates.length > 0 ? candidates.sort().reverse()[0] : null;
           const lastScan = latestIso ? new Date(latestIso) : null;
           const hoursAgo = lastScan ? (Date.now() - lastScan.getTime()) / 3600000 : null;
@@ -138,12 +170,23 @@ export default function DataFreshnessGrid({ selectedChain, onChainSelect }: Data
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-sm font-bold text-foreground">Frescor dos Dados por Rede</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Tempo desde a última varredura bem-sucedida</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Tempo desde a última varredura bem-sucedida
+          </p>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <span className="flex items-center gap-1 text-success"><CheckCircle2 size={10} />{summary.fresh}</span>
-          <span className="flex items-center gap-1 text-warning"><AlertTriangle size={10} />{summary.stale}</span>
-          <span className="flex items-center gap-1 text-danger"><XCircle size={10} />{summary.critical}</span>
+          <span className="flex items-center gap-1 text-success">
+            <CheckCircle2 size={10} />
+            {summary.fresh}
+          </span>
+          <span className="flex items-center gap-1 text-warning">
+            <AlertTriangle size={10} />
+            {summary.stale}
+          </span>
+          <span className="flex items-center gap-1 text-danger">
+            <XCircle size={10} />
+            {summary.critical}
+          </span>
         </div>
       </div>
 
@@ -185,9 +228,13 @@ export default function DataFreshnessGrid({ selectedChain, onChainSelect }: Data
                 <p className={`text-base font-bold tabular-nums ${cfg.color}`}>
                   {freshnessLabel(c.hoursAgo)}
                 </p>
-                <p className="text-xs text-muted-foreground mt-0.5">{c.productsScanned.toLocaleString('pt-BR')} produtos</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {c.productsScanned.toLocaleString('pt-BR')} produtos
+                </p>
                 <div className="mt-2">
-                  <span className={`inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full ${cfg.bg} ${cfg.color}`}>
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full ${cfg.bg} ${cfg.color}`}
+                  >
                     {cfg.label}
                   </span>
                 </div>

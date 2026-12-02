@@ -98,7 +98,10 @@ async function isStillRunning(): Promise<boolean> {
  * After the last chunk: recompute the weekly inflation series in the database from the real
  * price history, then collect per-chain results of this scan for transparency.
  */
-async function buildReport(results: GlobalScanChunkResult[], pricesSaved: number): Promise<GlobalScanReport> {
+async function buildReport(
+  results: GlobalScanChunkResult[],
+  pricesSaved: number
+): Promise<GlobalScanReport> {
   const supabase = createClient();
   const report: GlobalScanReport = {
     pricesSaved,
@@ -130,12 +133,18 @@ async function buildReport(results: GlobalScanChunkResult[], pricesSaved: number
       let avg: number | null = null;
       if (report.metricsRefreshed) {
         const { data: kpiRows } = await supabase.rpc('get_inflation_kpis', { p_region: null });
-        const kpi = (Array.isArray(kpiRows) ? kpiRows[0] : kpiRows) as { weekly?: number | null } | null;
-        avg = kpi?.weekly !== null && kpi?.weekly !== undefined ? Math.round(Number(kpi.weekly) * 100) / 100 : null;
+        const kpi = (Array.isArray(kpiRows) ? kpiRows[0] : kpiRows) as {
+          weekly?: number | null;
+        } | null;
+        avg =
+          kpi?.weekly !== null && kpi?.weekly !== undefined
+            ? Math.round(Number(kpi.weekly) * 100) / 100
+            : null;
       }
       const update: Record<string, unknown> = { avg_inflation: avg };
       if (report.metricsError) {
-        update.error_summary = `falha ao atualizar métricas de inflação: ${report.metricsError}`.slice(0, 500);
+        update.error_summary =
+          `falha ao atualizar métricas de inflação: ${report.metricsError}`.slice(0, 500);
       }
       await supabase.from('scan_runs').update(update).eq('id', lastRunId);
     } catch {
@@ -154,7 +163,14 @@ async function buildReport(results: GlobalScanChunkResult[], pricesSaved: number
       .in('run_id', runIds);
     const perChain = new Map<
       string,
-      { name: string; saved: number; attempted: number; durationMs: number; kind: string | null; message: string | null }
+      {
+        name: string;
+        saved: number;
+        attempted: number;
+        durationMs: number;
+        kind: string | null;
+        message: string | null;
+      }
     >();
     for (const row of (rows ?? []) as Array<{
       chain_id: string;
@@ -211,9 +227,10 @@ async function buildReport(results: GlobalScanChunkResult[], pricesSaved: number
   // 3. Products usable for inflation (>= 2 observations)
   try {
     const { data } = await supabase.rpc('get_inflation_coverage');
-    const row = (Array.isArray(data) ? data[0] : data) as
-      | { products_with_history?: number; pairs_with_history?: number }
-      | null;
+    const row = (Array.isArray(data) ? data[0] : data) as {
+      products_with_history?: number;
+      pairs_with_history?: number;
+    } | null;
     if (row) {
       report.productsWithHistory = Number(row.products_with_history ?? 0);
       report.pairsWithHistory = Number(row.pairs_with_history ?? 0);
@@ -234,7 +251,9 @@ function notifyScanFinished(): void {
  * Initialises scan_progress as the logged-in admin (RLS) and runs the full scan.
  * Used by screens where admins (not only master_admin) trigger a "Varredura Global".
  */
-export async function startAndRunGlobalScan(options: RunGlobalScanOptions = {}): Promise<GlobalScanSummary> {
+export async function startAndRunGlobalScan(
+  options: RunGlobalScanOptions = {}
+): Promise<GlobalScanSummary> {
   const supabase = createClient();
   const { data: userData } = await supabase.auth.getUser();
   const { error } = await supabase.from('scan_progress').upsert(
@@ -270,7 +289,9 @@ export async function startAndRunGlobalScan(options: RunGlobalScanOptions = {}):
  * as the real work takes and scan_progress reflects what really finished.
  * Must be called after /api/trigger-full-scan has initialised scan_progress.
  */
-export async function runGlobalScan(options: RunGlobalScanOptions = {}): Promise<GlobalScanSummary> {
+export async function runGlobalScan(
+  options: RunGlobalScanOptions = {}
+): Promise<GlobalScanSummary> {
   const supabase = createClient();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
@@ -278,10 +299,7 @@ export async function runGlobalScan(options: RunGlobalScanOptions = {}): Promise
   let pricesUpdated = 0;
   let completed = 0;
 
-  const finish = async (
-    status: 'completed' | 'error',
-    errorMessage?: string
-  ): Promise<void> => {
+  const finish = async (status: 'completed' | 'error', errorMessage?: string): Promise<void> => {
     await supabase
       .from('scan_progress')
       .update({
@@ -411,7 +429,8 @@ export async function runGlobalScan(options: RunGlobalScanOptions = {}): Promise
 
   // All chunks done: a scan that saved zero prices is a failure, never a success
   if (pricesUpdated === 0) {
-    const msg = 'A varredura terminou sem gravar nenhum preço. Verifique bloqueios e catálogos das redes.';
+    const msg =
+      'A varredura terminou sem gravar nenhum preço. Verifique bloqueios e catálogos das redes.';
     await finish('error', msg);
     const report = await buildReport(results, 0);
     notifyScanFinished();

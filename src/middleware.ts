@@ -5,9 +5,7 @@ import type { NextRequest } from 'next/server';
 const ADMIN_ROUTES = ['/admin', '/painel-fornecedores'];
 
 function isAdminRoute(pathname: string): boolean {
-  return ADMIN_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(route + '/')
-  );
+  return ADMIN_ROUTES.some((route) => pathname === route || pathname.startsWith(route + '/'));
 }
 
 export async function middleware(request: NextRequest) {
@@ -82,7 +80,7 @@ export async function middleware(request: NextRequest) {
   // (supabase.auth.updateUser) and must never grant a role.
   const metaRole = session.user.app_metadata?.role || null;
 
-  const effectiveRole = role && role !== 'viewer' ? role : metaRole ?? role ?? 'viewer';
+  const effectiveRole = role && role !== 'viewer' ? role : (metaRole ?? role ?? 'viewer');
 
   const isAllowed = effectiveRole === 'admin' || effectiveRole === 'master_admin';
 

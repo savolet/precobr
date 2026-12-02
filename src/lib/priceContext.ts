@@ -47,8 +47,8 @@ export function buildFullProductName(product: ProductInfo): string {
 }
 
 export type PriceContextType =
-  | 'single'           // single brand, single chain
-  | 'brand_avg'        // same brand, multiple chains
+  | 'single' // single brand, single chain
+  | 'brand_avg' // same brand, multiple chains
   | 'multi_brand_avg'; // multiple brands averaged
 
 export interface PriceContext {

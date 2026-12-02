@@ -4,14 +4,36 @@ import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { CalendarClock, Mail, FileText, FileDown, Plus, Trash2, Edit2, CheckCircle2, Clock, AlertCircle, ToggleLeft, ToggleRight, Send, X, Save, Loader2 } from 'lucide-react';
+import {
+  CalendarClock,
+  Mail,
+  FileText,
+  FileDown,
+  Plus,
+  Trash2,
+  Edit2,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  ToggleLeft,
+  ToggleRight,
+  Send,
+  X,
+  Save,
+  Loader2,
+} from 'lucide-react';
 
 // ── Types ─────────────────────────────────────────────────────
 type ExportFormat = 'csv' | 'pdf';
 type ExportFrequency = 'daily' | 'weekly' | 'monthly';
 type ExportStatus = 'active' | 'paused' | 'error';
 type ReportType =
-  | 'price_comparison' |'inflation_weekly' |'basket_summary' |'top_movers' |'chain_competitiveness' |'watchlist_alerts';
+  | 'price_comparison'
+  | 'inflation_weekly'
+  | 'basket_summary'
+  | 'top_movers'
+  | 'chain_competitiveness'
+  | 'watchlist_alerts';
 
 interface ScheduledExport {
   id: string;
@@ -97,12 +119,36 @@ interface ExportLog {
 
 // ── Report types ──────────────────────────────────────────────
 const REPORT_TYPES: { value: ReportType; label: string; description: string }[] = [
-  { value: 'price_comparison', label: 'Comparação de Preços', description: 'Tabela completa de preços por rede e produto' },
-  { value: 'inflation_weekly', label: 'Inflação Semanal', description: 'Variação de preços da cesta básica na semana' },
-  { value: 'basket_summary', label: 'Resumo da Cesta Básica', description: 'Custo total e variação mensal da cesta' },
-  { value: 'top_movers', label: 'Maiores Variações', description: 'Produtos com maior alta e queda no período' },
-  { value: 'chain_competitiveness', label: 'Competitividade por Rede', description: 'Score e ranking de competitividade das redes' },
-  { value: 'watchlist_alerts', label: 'Alertas da Watchlist', description: 'Produtos monitorados que ultrapassaram limites' },
+  {
+    value: 'price_comparison',
+    label: 'Comparação de Preços',
+    description: 'Tabela completa de preços por rede e produto',
+  },
+  {
+    value: 'inflation_weekly',
+    label: 'Inflação Semanal',
+    description: 'Variação de preços da cesta básica na semana',
+  },
+  {
+    value: 'basket_summary',
+    label: 'Resumo da Cesta Básica',
+    description: 'Custo total e variação mensal da cesta',
+  },
+  {
+    value: 'top_movers',
+    label: 'Maiores Variações',
+    description: 'Produtos com maior alta e queda no período',
+  },
+  {
+    value: 'chain_competitiveness',
+    label: 'Competitividade por Rede',
+    description: 'Score e ranking de competitividade das redes',
+  },
+  {
+    value: 'watchlist_alerts',
+    label: 'Alertas da Watchlist',
+    description: 'Produtos monitorados que ultrapassaram limites',
+  },
 ];
 
 const DAYS_OF_WEEK = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -161,8 +207,7 @@ function ScheduleModal({
   const [form, setForm] = useState<FormState>({ ...DEFAULT_FORM, ...initial });
   const [emailError, setEmailError] = useState('');
 
-  const set = (k: keyof FormState, v: unknown) =>
-    setForm((prev) => ({ ...prev, [k]: v }));
+  const set = (k: keyof FormState, v: unknown) => setForm((prev) => ({ ...prev, [k]: v }));
 
   const addRecipient = () => {
     const email = form.recipientInput.trim();
@@ -180,7 +225,10 @@ function ScheduleModal({
   };
 
   const removeRecipient = (email: string) =>
-    set('recipients', form.recipients.filter((r) => r !== email));
+    set(
+      'recipients',
+      form.recipients.filter((r) => r !== email)
+    );
 
   const canSave = form.name.trim() && form.recipients.length > 0;
 
@@ -244,7 +292,8 @@ function ScheduleModal({
                   onClick={() => set('format', fmt)}
                   className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border text-sm font-medium transition-colors ${
                     form.format === fmt
-                      ? 'border-primary bg-primary/10 text-primary' :'border-border text-muted-foreground hover:border-primary/50'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:border-primary/50'
                   }`}
                 >
                   {FORMAT_ICON[fmt]}
@@ -266,7 +315,8 @@ function ScheduleModal({
                   onClick={() => set('frequency', f)}
                   className={`flex-1 py-2 rounded-lg border text-xs font-medium transition-colors ${
                     form.frequency === f
-                      ? 'border-primary bg-primary/10 text-primary' :'border-border text-muted-foreground hover:border-primary/50'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:border-primary/50'
                   }`}
                 >
                   {FREQ_LABELS[f]}
@@ -288,7 +338,8 @@ function ScheduleModal({
                     onClick={() => set('dayOfWeek', i)}
                     className={`flex-1 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                       form.dayOfWeek === i
-                        ? 'border-primary bg-primary/10 text-primary' :'border-border text-muted-foreground hover:border-primary/50'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground hover:border-primary/50'
                     }`}
                   >
                     {d}
@@ -346,16 +397,11 @@ function ScheduleModal({
                 placeholder="email@empresa.com"
                 className="flex-1 px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
-              <button
-                onClick={addRecipient}
-                className="btn-primary px-3 py-2 rounded-lg text-sm"
-              >
+              <button onClick={addRecipient} className="btn-primary px-3 py-2 rounded-lg text-sm">
                 <Plus size={15} />
               </button>
             </div>
-            {emailError && (
-              <p className="text-xs text-danger mt-1">{emailError}</p>
-            )}
+            {emailError && <p className="text-xs text-danger mt-1">{emailError}</p>}
             {form.recipients.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {form.recipients.map((r) => (
@@ -375,10 +421,7 @@ function ScheduleModal({
         </div>
 
         <div className="flex items-center justify-end gap-3 p-5 border-t border-border">
-          <button
-            onClick={onClose}
-            className="btn-ghost px-4 py-2 rounded-lg text-sm"
-          >
+          <button onClick={onClose} className="btn-ghost px-4 py-2 rounded-lg text-sm">
             Cancelar
           </button>
           <button
@@ -424,7 +467,9 @@ export default function ExportacaoAgendadaPage() {
 
     const { data: sData, error: sErr } = await supabase
       .from('scheduled_exports')
-      .select('id, name, report_type, format, frequency, day_of_week, day_of_month, hour_of_day, recipients, export_status, last_sent_at, next_send_at, created_at')
+      .select(
+        'id, name, report_type, format, frequency, day_of_week, day_of_month, hour_of_day, recipients, export_status, last_sent_at, next_send_at, created_at'
+      )
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
 
@@ -439,7 +484,9 @@ export default function ExportacaoAgendadaPage() {
 
     const { data: lData, error: lErr } = await supabase
       .from('export_logs')
-      .select('id, schedule_id, sent_at, format, recipients_count, log_status, error_message, scheduled_exports(name)')
+      .select(
+        'id, schedule_id, sent_at, format, recipients_count, log_status, error_message, scheduled_exports(name)'
+      )
       .eq('user_id', user.id)
       .order('sent_at', { ascending: false })
       .limit(100);
@@ -509,7 +556,8 @@ export default function ExportacaoAgendadaPage() {
       format: s.format,
       recipients_count: s.recipients.length,
       log_status: 'failed',
-      error_message: 'Envio manual solicitado, mas o serviço de e-mail de relatórios ainda não está configurado.',
+      error_message:
+        'Envio manual solicitado, mas o serviço de e-mail de relatórios ainda não está configurado.',
     });
     setSendingId(null);
     if (error) {
@@ -648,7 +696,8 @@ export default function ExportacaoAgendadaPage() {
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab
-                  ? 'border-primary text-primary' :'border-transparent text-muted-foreground hover:text-foreground'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
               {tab === 'schedules' ? 'Agendamentos' : 'Histórico de Envios'}
@@ -681,16 +730,11 @@ export default function ExportacaoAgendadaPage() {
                 REPORT_TYPES.find((r) => r.value === s.reportType)?.label ?? s.reportType;
               const statusCfg = STATUS_CONFIG[s.status];
               return (
-                <div
-                  key={s.id}
-                  className="card p-4 flex items-start gap-4 flex-wrap"
-                >
+                <div key={s.id} className="card p-4 flex items-start gap-4 flex-wrap">
                   {/* Left: info */}
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold text-foreground">
-                        {s.name}
-                      </span>
+                      <span className="text-sm font-semibold text-foreground">{s.name}</span>
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusCfg.bg} ${statusCfg.color}`}
                       >
@@ -713,9 +757,7 @@ export default function ExportacaoAgendadaPage() {
                         {s.frequency === 'weekly' && s.dayOfWeek !== undefined
                           ? ` (${DAYS_OF_WEEK[s.dayOfWeek]})`
                           : ''}
-                        {s.frequency === 'monthly' && s.dayOfMonth
-                          ? ` (dia ${s.dayOfMonth})`
-                          : ''}
+                        {s.frequency === 'monthly' && s.dayOfMonth ? ` (dia ${s.dayOfMonth})` : ''}
                       </span>
                       <span className="flex items-center gap-1">
                         <Mail size={12} />
@@ -726,13 +768,13 @@ export default function ExportacaoAgendadaPage() {
 
                     <div className="flex items-center gap-4 text-xs flex-wrap">
                       {s.lastSent && (
-                        <span className="text-muted-foreground">
-                          Último envio: {s.lastSent}
-                        </span>
+                        <span className="text-muted-foreground">Último envio: {s.lastSent}</span>
                       )}
                       <span
                         className={
-                          s.status === 'active' ?'text-primary font-medium' :'text-muted-foreground'
+                          s.status === 'active'
+                            ? 'text-primary font-medium'
+                            : 'text-muted-foreground'
                         }
                       >
                         Próximo: {s.nextSend}
@@ -823,7 +865,10 @@ export default function ExportacaoAgendadaPage() {
                 <tbody>
                   {logs.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                      <td
+                        colSpan={5}
+                        className="px-4 py-10 text-center text-sm text-muted-foreground"
+                      >
                         Nenhum envio registrado ainda.
                       </td>
                     </tr>
@@ -836,18 +881,14 @@ export default function ExportacaoAgendadaPage() {
                       <td className="px-4 py-3 text-sm text-foreground font-medium">
                         {log.scheduleName}
                       </td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">
-                        {log.sentAt}
-                      </td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground">{log.sentAt}</td>
                       <td className="px-4 py-3">
                         <span className="flex items-center gap-1 text-xs">
                           {FORMAT_ICON[log.format]}
                           {log.format.toUpperCase()}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">
-                        {log.recipients}
-                      </td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground">{log.recipients}</td>
                       <td className="px-4 py-3">
                         {log.status === 'success' ? (
                           <span className="flex items-center gap-1 text-xs text-success">
@@ -855,7 +896,10 @@ export default function ExportacaoAgendadaPage() {
                             Enviado
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 text-xs text-danger" title={log.errorMsg}>
+                          <span
+                            className="flex items-center gap-1 text-xs text-danger"
+                            title={log.errorMsg}
+                          >
                             <AlertCircle size={13} />
                             Falhou
                           </span>
@@ -867,9 +911,7 @@ export default function ExportacaoAgendadaPage() {
               </table>
             </div>
             <div className="px-4 py-3 border-t border-border bg-muted/20">
-              <p className="text-xs text-muted-foreground">
-                {logs.length} registros no histórico
-              </p>
+              <p className="text-xs text-muted-foreground">{logs.length} registros no histórico</p>
             </div>
           </div>
         )}

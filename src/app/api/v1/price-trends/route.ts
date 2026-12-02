@@ -28,18 +28,21 @@ export async function GET(request: NextRequest) {
         }
       : null;
 
-    return NextResponse.json({
-      data,
-      summary,
-      meta: { total: data?.length ?? 0, limit },
-    }, {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
+    return NextResponse.json(
+      {
+        data,
+        summary,
+        meta: { total: data?.length ?? 0, limit },
       },
-    });
+      {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
+        },
+      }
+    );
   } catch (e: unknown) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

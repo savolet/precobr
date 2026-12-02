@@ -1,7 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Zap, RefreshCw, CheckCircle2, AlertTriangle, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  Zap,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  TrendingUp,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 interface PriceSpikeAlertsProps {
@@ -29,7 +37,10 @@ interface AnomalyRow {
   pct_deviation: number | string;
   severity: 'low' | 'medium' | 'high' | 'critical';
   products: { name: string } | { name: string }[] | null;
-  supermarket_chains: { name: string; state: string | null } | { name: string; state: string | null }[] | null;
+  supermarket_chains:
+    | { name: string; state: string | null }
+    | { name: string; state: string | null }[]
+    | null;
 }
 
 function firstOf<T>(value: T | T[] | null): T | null {
@@ -38,7 +49,11 @@ function firstOf<T>(value: T | T[] | null): T | null {
 }
 
 const SEVERITY_CONFIG = {
-  high: { label: 'Alta', bg: 'bg-destructive/10 text-destructive border-destructive/20', dot: 'bg-destructive' },
+  high: {
+    label: 'Alta',
+    bg: 'bg-destructive/10 text-destructive border-destructive/20',
+    dot: 'bg-destructive',
+  },
   medium: { label: 'Média', bg: 'bg-warning/10 text-warning border-warning/20', dot: 'bg-warning' },
   low: { label: 'Baixa', bg: 'bg-primary/10 text-primary border-primary/20', dot: 'bg-primary' },
 };
@@ -73,7 +88,11 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
           const chain = firstOf(d.supermarket_chains);
           const pct = Number(d.pct_deviation ?? 0);
           const sev: SpikeAlert['severity'] =
-            d.severity === 'high' || d.severity === 'critical' ? 'high' : d.severity === 'medium' ? 'medium' : 'low';
+            d.severity === 'high' || d.severity === 'critical'
+              ? 'high'
+              : d.severity === 'medium'
+                ? 'medium'
+                : 'low';
           return {
             id: String(d.id),
             product_name: product?.name ?? 'Produto removido',
@@ -99,7 +118,9 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
     }
   }, [selectedStates]);
 
-  useEffect(() => { load(); }, [load, refreshKey]);
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
 
   const filtered = filter === 'all' ? spikes : spikes.filter((s) => s.severity === filter);
   const highCount = spikes.filter((s) => s.severity === 'high').length;
@@ -153,7 +174,11 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
       {/* Summary badges */}
       <div className="flex flex-wrap gap-2">
         {[
-          { key: 'all', label: `Todos (${spikes.length})`, cls: 'bg-muted text-foreground border-border' },
+          {
+            key: 'all',
+            label: `Todos (${spikes.length})`,
+            cls: 'bg-muted text-foreground border-border',
+          },
           { key: 'high', label: `Alta (${highCount})`, cls: SEVERITY_CONFIG.high.bg },
           { key: 'medium', label: `Média (${medCount})`, cls: SEVERITY_CONFIG.medium.bg },
           { key: 'low', label: `Baixa (${lowCount})`, cls: SEVERITY_CONFIG.low.bg },
@@ -168,7 +193,8 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
           </button>
         ))}
         <span className="ml-auto text-xs text-muted-foreground self-center">
-          Atualizado: {lastRefresh.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+          Atualizado:{' '}
+          {lastRefresh.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
         </span>
       </div>
 
@@ -206,23 +232,34 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
                     <div className={`w-2 h-2 rounded-full shrink-0 ${sev.dot}`} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-semibold text-foreground truncate">{spike.product_name}</span>
-                        <span className="text-xs text-muted-foreground font-mono">{spike.state}</span>
-                        <span className="text-xs text-muted-foreground truncate">{spike.chain_name}</span>
+                        <span className="text-xs font-semibold text-foreground truncate">
+                          {spike.product_name}
+                        </span>
+                        <span className="text-xs text-muted-foreground font-mono">
+                          {spike.state}
+                        </span>
+                        <span className="text-xs text-muted-foreground truncate">
+                          {spike.chain_name}
+                        </span>
                       </div>
                       <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                         <span className="text-xs text-muted-foreground">
                           R$ {spike.previous_price.toFixed(2)} → R$ {spike.current_price.toFixed(2)}
                         </span>
-                        <span className="text-xs text-muted-foreground">{formatTime(spike.detected_at)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatTime(spike.detected_at)}
+                        </span>
                       </div>
                     </div>
                     <div className="shrink-0 flex flex-col items-end gap-1">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${sev.bg}`}>
-                        <TrendingUp size={10} />
-                        +{spike.pct_change}%
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${sev.bg}`}
+                      >
+                        <TrendingUp size={10} />+{spike.pct_change}%
                       </span>
-                      <span className={`text-xs px-1.5 py-0.5 rounded border ${sev.bg}`}>{sev.label}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded border ${sev.bg}`}>
+                        {sev.label}
+                      </span>
                     </div>
                   </div>
                 );
@@ -234,8 +271,9 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
           <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50 border border-border">
             <AlertTriangle size={13} className="text-warning shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Picos reais registrados na tabela de anomalias (desvio de preço em relação ao preço-base).
-              Alertas de severidade <strong>Alta</strong> (≥20%) são enviados por email automaticamente.
+              Picos reais registrados na tabela de anomalias (desvio de preço em relação ao
+              preço-base). Alertas de severidade <strong>Alta</strong> (≥20%) são enviados por email
+              automaticamente.
             </p>
           </div>
         </>

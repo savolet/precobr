@@ -5,7 +5,6 @@ import { TrendingUp, TrendingDown, Minus, X } from 'lucide-react';
 import Icon from '@/components/ui/AppIcon';
 import { buildFullProductName, buildPriceContext } from '@/lib/priceContext';
 
-
 interface BrandDetail {
   brand: string;
   product_count: number;
@@ -27,13 +26,18 @@ interface BrandPriceTrendProps {
 
 function TrendBadge({ value, label }: { value: number; label: string }) {
   const color =
-    value > 2 ? 'text-danger bg-danger/10' : value < -0.5 ? 'text-success bg-success/10' : 'text-muted-foreground bg-muted';
+    value > 2
+      ? 'text-danger bg-danger/10'
+      : value < -0.5
+        ? 'text-success bg-success/10'
+        : 'text-muted-foreground bg-muted';
   const Icon = value > 1 ? TrendingUp : value < -0.5 ? TrendingDown : Minus;
   return (
     <div className={`flex flex-col items-center px-3 py-2 rounded-lg ${color}`}>
       <div className="flex items-center gap-1 text-xs font-bold">
         <Icon size={12} />
-        {value >= 0 ? '+' : ''}{value.toFixed(1)}%
+        {value >= 0 ? '+' : ''}
+        {value.toFixed(1)}%
       </div>
       <span className="text-xs opacity-70 mt-0.5">{label}</span>
     </div>
@@ -53,14 +57,21 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
           <TrendingUp size={20} className="text-primary" />
         </div>
         <p className="text-sm font-medium text-foreground mb-1">Selecione uma marca</p>
-        <p className="text-xs text-muted-foreground mb-4">Clique em uma linha da tabela para ver detalhes de preço</p>
+        <p className="text-xs text-muted-foreground mb-4">
+          Clique em uma linha da tabela para ver detalhes de preço
+        </p>
         {top3.length > 0 && (
           <div className="w-full space-y-2">
             <p className="text-xs font-medium text-muted-foreground mb-2">Top inflação anual:</p>
             {top3.map((b) => (
-              <div key={b.brand} className="flex items-center justify-between bg-muted/40 rounded-lg px-3 py-2">
+              <div
+                key={b.brand}
+                className="flex items-center justify-between bg-muted/40 rounded-lg px-3 py-2"
+              >
                 <span className="text-xs font-medium text-foreground">{b.brand}</span>
-                <span className="text-xs font-bold text-danger">+{(b.avg_yearly_change ?? 0).toFixed(1)}%</span>
+                <span className="text-xs font-bold text-danger">
+                  +{(b.avg_yearly_change ?? 0).toFixed(1)}%
+                </span>
               </div>
             ))}
           </div>
@@ -100,7 +111,9 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
         <TrendBadge value={brand.avg_monthly_change ?? 0} label="30 dias" />
         <TrendBadge value={brand.avg_yearly_change ?? 0} label="12 meses" />
         <div className="flex flex-col items-center px-3 py-2 rounded-lg bg-muted">
-          <span className="text-xs font-bold text-foreground">R$ {(brand.avg_price ?? 0).toFixed(2)}</span>
+          <span className="text-xs font-bold text-foreground">
+            R$ {(brand.avg_price ?? 0).toFixed(2)}
+          </span>
           <span className="text-xs text-muted-foreground mt-0.5">preço médio</span>
         </div>
       </div>
@@ -121,13 +134,20 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
                   {fullName}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono text-foreground" title={ctx.tooltip}>R$ {price.toFixed(2)}</span>
+                  <span className="text-xs font-mono text-foreground" title={ctx.tooltip}>
+                    R$ {price.toFixed(2)}
+                  </span>
                   <span
                     className={`text-xs font-semibold ${
-                      change > 1 ? 'text-danger' : change < -0.5 ? 'text-success' : 'text-muted-foreground'
+                      change > 1
+                        ? 'text-danger'
+                        : change < -0.5
+                          ? 'text-success'
+                          : 'text-muted-foreground'
                     }`}
                   >
-                    {change >= 0 ? '+' : ''}{change.toFixed(1)}%
+                    {change >= 0 ? '+' : ''}
+                    {change.toFixed(1)}%
                   </span>
                 </div>
               </div>

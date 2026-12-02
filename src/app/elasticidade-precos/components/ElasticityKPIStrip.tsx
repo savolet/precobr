@@ -32,12 +32,28 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
       const [pricesRes, chainsRes, productsRes] = await Promise.all([
-        fetchAllRows<any>((from, to) =>
-            supabase.from('chain_prices').select('price, product_id, chain_id').gte('scanned_at', since).order('id', { ascending: true }).range(from, to), 20_000)
-            .then((data) => ({ data, error: null }))
-            .catch(() => ({ data: [] as any[], error: null })),
+        fetchAllRows<any>(
+          (from, to) =>
+            supabase
+              .from('chain_prices')
+              .select('price, product_id, chain_id')
+              .gte('scanned_at', since)
+              .order('id', { ascending: true })
+              .range(from, to),
+          20_000
+        )
+          .then((data) => ({ data, error: null }))
+          .catch(() => ({ data: [] as any[], error: null })),
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true),
-        fetchAllRows<any>((from, to) => supabase.from('products').select('id, name').order('id', { ascending: true }).range(from, to)).then((data) => ({ data, error: null })).catch(() => ({ data: [] as any[], error: null })),
+        fetchAllRows<any>((from, to) =>
+          supabase
+            .from('products')
+            .select('id, name')
+            .order('id', { ascending: true })
+            .range(from, to)
+        )
+          .then((data) => ({ data, error: null }))
+          .catch(() => ({ data: [] as any[], error: null })),
       ]);
 
       const prices = pricesRes.data ?? [];

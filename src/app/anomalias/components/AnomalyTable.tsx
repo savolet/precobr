@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { AlertTriangle, Zap, TrendingUp, Minus, CheckCircle2, Eye, XCircle, ChevronDown, ChevronUp, Loader2, AlertCircle } from 'lucide-react';
+import {
+  AlertTriangle,
+  Zap,
+  TrendingUp,
+  Minus,
+  CheckCircle2,
+  Eye,
+  XCircle,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { AnomalySeverity, AnomalyStatus, TimeRange } from '../page';
 
@@ -32,18 +44,36 @@ interface AnomalyTableProps {
 
 const DAYS: Record<TimeRange, number> = { '7d': 7, '30d': 30, '90d': 90 };
 
-const SEVERITY_CONFIG: Record<AnomalySeverity, { label: string; icon: React.ReactNode; badge: string }> = {
+const SEVERITY_CONFIG: Record<
+  AnomalySeverity,
+  { label: string; icon: React.ReactNode; badge: string }
+> = {
   critical: { label: 'Crítica', icon: <Zap size={13} />, badge: 'bg-danger/10 text-danger' },
-  high: { label: 'Alta', icon: <AlertTriangle size={13} />, badge: 'bg-orange-500/10 text-orange-500' },
+  high: {
+    label: 'Alta',
+    icon: <AlertTriangle size={13} />,
+    badge: 'bg-orange-500/10 text-orange-500',
+  },
   medium: { label: 'Média', icon: <TrendingUp size={13} />, badge: 'bg-warning/10 text-warning' },
   low: { label: 'Baixa', icon: <Minus size={13} />, badge: 'bg-muted text-muted-foreground' },
 };
 
-const STATUS_CONFIG: Record<AnomalyStatus, { label: string; icon: React.ReactNode; badge: string }> = {
+const STATUS_CONFIG: Record<
+  AnomalyStatus,
+  { label: string; icon: React.ReactNode; badge: string }
+> = {
   open: { label: 'Aberto', icon: <AlertCircle size={13} />, badge: 'bg-danger/10 text-danger' },
   reviewed: { label: 'Revisado', icon: <Eye size={13} />, badge: 'bg-primary/10 text-primary' },
-  confirmed: { label: 'Confirmado', icon: <CheckCircle2 size={13} />, badge: 'bg-success/10 text-success' },
-  dismissed: { label: 'Descartado', icon: <XCircle size={13} />, badge: 'bg-muted text-muted-foreground' },
+  confirmed: {
+    label: 'Confirmado',
+    icon: <CheckCircle2 size={13} />,
+    badge: 'bg-success/10 text-success',
+  },
+  dismissed: {
+    label: 'Descartado',
+    icon: <XCircle size={13} />,
+    badge: 'bg-muted text-muted-foreground',
+  },
 };
 
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -127,7 +157,9 @@ export default function AnomalyTable({
       <div className="card p-10 text-center">
         <CheckCircle2 size={32} className="text-success mx-auto mb-3" />
         <p className="font-semibold text-foreground">Nenhuma anomalia encontrada</p>
-        <p className="text-sm text-muted-foreground mt-1">Todos os preços estão dentro dos padrões esperados para os filtros selecionados.</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Todos os preços estão dentro dos padrões esperados para os filtros selecionados.
+        </p>
       </div>
     );
   }
@@ -137,7 +169,9 @@ export default function AnomalyTable({
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <h3 className="font-semibold text-foreground text-sm">
           Anomalias Detectadas
-          <span className="ml-2 text-xs font-normal text-muted-foreground">({rows.length} resultado{rows.length !== 1 ? 's' : ''})</span>
+          <span className="ml-2 text-xs font-normal text-muted-foreground">
+            ({rows.length} resultado{rows.length !== 1 ? 's' : ''})
+          </span>
         </h3>
       </div>
 
@@ -162,7 +196,9 @@ export default function AnomalyTable({
               const sta = STATUS_CONFIG[row.anomaly_status];
               const isExpanded = expandedId === row.id;
               const isUpdating = updatingId === row.id;
-              const chain = Array.isArray(row.supermarket_chains) ? row.supermarket_chains[0] : row.supermarket_chains;
+              const chain = Array.isArray(row.supermarket_chains)
+                ? row.supermarket_chains[0]
+                : row.supermarket_chains;
               const product = Array.isArray(row.products) ? row.products[0] : row.products;
 
               return (
@@ -184,7 +220,9 @@ export default function AnomalyTable({
                         )}
                         <span className="text-xs text-muted-foreground">{chain?.name ?? '—'}</span>
                         {product?.category && (
-                          <span className="text-xs text-muted-foreground">· {product.category}</span>
+                          <span className="text-xs text-muted-foreground">
+                            · {product.category}
+                          </span>
                         )}
                       </div>
                     </td>
@@ -195,7 +233,9 @@ export default function AnomalyTable({
                       {fmt(row.baseline_price)}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <span className={`font-bold tabular-nums ${row.pct_deviation > 30 ? 'text-danger' : row.pct_deviation > 15 ? 'text-warning' : 'text-foreground'}`}>
+                      <span
+                        className={`font-bold tabular-nums ${row.pct_deviation > 30 ? 'text-danger' : row.pct_deviation > 15 ? 'text-warning' : 'text-foreground'}`}
+                      >
                         +{Number(row.pct_deviation).toFixed(1)}%
                       </span>
                     </td>
@@ -203,13 +243,17 @@ export default function AnomalyTable({
                       {row.z_score != null ? Number(row.z_score).toFixed(2) : '—'}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${sev.badge}`}>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${sev.badge}`}
+                      >
                         {sev.icon}
                         {sev.label}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${sta.badge}`}>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${sta.badge}`}
+                      >
                         {sta.icon}
                         {sta.label}
                       </span>
@@ -274,12 +318,16 @@ export default function AnomalyTable({
                           <div>
                             <p className="metric-label mb-1">Preço Sazonal Esperado</p>
                             <p className="text-foreground font-medium">
-                              {row.seasonal_expected_price != null ? fmt(row.seasonal_expected_price) : '—'}
+                              {row.seasonal_expected_price != null
+                                ? fmt(row.seasonal_expected_price)
+                                : '—'}
                             </p>
                           </div>
                           <div>
                             <p className="metric-label mb-1">Método de Detecção</p>
-                            <p className="text-foreground font-medium capitalize">{row.detection_method}</p>
+                            <p className="text-foreground font-medium capitalize">
+                              {row.detection_method}
+                            </p>
                           </div>
                           <div>
                             <p className="metric-label mb-1">Unidade</p>

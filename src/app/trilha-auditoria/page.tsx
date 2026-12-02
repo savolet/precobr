@@ -3,7 +3,24 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
-import { ClipboardList, Search, Filter, RefreshCw, Database, SlidersHorizontal, Bell, FileDown, User, Clock, ChevronDown, X, CheckCircle2, Trash2, ToggleRight, Plus,  } from 'lucide-react';
+import {
+  ClipboardList,
+  Search,
+  Filter,
+  RefreshCw,
+  Database,
+  SlidersHorizontal,
+  Bell,
+  FileDown,
+  User,
+  Clock,
+  ChevronDown,
+  X,
+  CheckCircle2,
+  Trash2,
+  ToggleRight,
+  Plus,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 // ── Types ─────────────────────────────────────────────────────
@@ -45,7 +62,10 @@ function timeAgo(ts: string): string {
   return `há ${days}d`;
 }
 
-const ACTION_META: Record<string, { label: string; icon: React.ReactNode; color: string; bg: string }> = {
+const ACTION_META: Record<
+  string,
+  { label: string; icon: React.ReactNode; color: string; bg: string }
+> = {
   threshold_created: {
     label: 'Alerta Criado',
     icon: <Plus size={13} />,
@@ -141,7 +161,8 @@ function buildDetailSummary(log: AuditLog): string {
     const parts: string[] = [];
     if (d.product_name) parts.push(String(d.product_name));
     if (d.chain_name) parts.push(String(d.chain_name));
-    if (d.change_pct != null) parts.push(`${Number(d.change_pct) >= 0 ? '+' : ''}${Number(d.change_pct).toFixed(1)}%`);
+    if (d.change_pct != null)
+      parts.push(`${Number(d.change_pct) >= 0 ? '+' : ''}${Number(d.change_pct).toFixed(1)}%`);
     return parts.join(' · ');
   }
 
@@ -208,11 +229,7 @@ function TrilhaAuditoriaContent() {
 
       // Collect unique users
       const users = [
-        ...new Set(
-          rows
-            .map((r) => r.user_email ?? r.user_name ?? '')
-            .filter(Boolean)
-        ),
+        ...new Set(rows.map((r) => r.user_email ?? r.user_name ?? '').filter(Boolean)),
       ].sort();
       setUniqueUsers(users);
     } catch (e) {
@@ -260,8 +277,7 @@ function TrilhaAuditoriaContent() {
   const alertCount = logs.filter((l) => l.action.startsWith('alert')).length;
   const reportCount = logs.filter((l) => l.action === 'report_exported').length;
 
-  const hasActiveFilters =
-    actionFilter !== 'all' || userFilter || search || dateFrom || dateTo;
+  const hasActiveFilters = actionFilter !== 'all' || userFilter || search || dateFrom || dateTo;
 
   function clearFilters() {
     setActionFilter('all');
@@ -298,7 +314,8 @@ function TrilhaAuditoriaContent() {
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            Registro completo de alterações em limites de preço, dispensas de alertas e exportações de relatórios — com usuário e timestamp.
+            Registro completo de alterações em limites de preço, dispensas de alertas e exportações
+            de relatórios — com usuário e timestamp.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -308,9 +325,7 @@ function TrilhaAuditoriaContent() {
           >
             <Filter size={15} />
             Filtros
-            {hasActiveFilters && (
-              <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />
-            )}
+            {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />}
           </button>
           <button onClick={loadLogs} className="btn-secondary" title="Atualizar">
             <RefreshCw size={15} />
@@ -363,7 +378,9 @@ function TrilhaAuditoriaContent() {
       {showFilters && (
         <div className="card p-4 space-y-4 border-primary/20 bg-primary/5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Filtros</span>
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              Filtros
+            </span>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
@@ -378,7 +395,10 @@ function TrilhaAuditoriaContent() {
           <div className="flex flex-wrap gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
               <input
                 type="text"
                 value={search}
@@ -415,7 +435,10 @@ function TrilhaAuditoriaContent() {
             {/* User filter */}
             {uniqueUsers.length > 0 && (
               <div className="relative">
-                <User size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <User
+                  size={13}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
                 <select
                   value={userFilter}
                   onChange={(e) => setUserFilter(e.target.value)}
@@ -428,7 +451,10 @@ function TrilhaAuditoriaContent() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <ChevronDown
+                  size={12}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+                />
               </div>
             )}
 
@@ -477,7 +503,9 @@ function TrilhaAuditoriaContent() {
         <div className="card p-12 text-center">
           <ClipboardList size={36} className="text-muted-foreground mx-auto mb-3 opacity-30" />
           <p className="text-sm font-semibold text-foreground mb-1">
-            {logs.length === 0 ? 'Nenhum evento registrado ainda' : 'Nenhum evento corresponde aos filtros'}
+            {logs.length === 0
+              ? 'Nenhum evento registrado ainda'
+              : 'Nenhum evento corresponde aos filtros'}
           </p>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             {logs.length === 0

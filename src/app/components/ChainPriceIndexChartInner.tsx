@@ -35,7 +35,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
       <p className="font-semibold text-foreground mb-2">{d.payload.chainName}</p>
       <div className="flex items-center justify-between gap-4">
         <span className="text-muted-foreground">Índice</span>
-        <span className={`font-bold tabular-nums ${d.value > 100 ? 'text-danger' : 'text-success'}`}>
+        <span
+          className={`font-bold tabular-nums ${d.value > 100 ? 'text-danger' : 'text-success'}`}
+        >
           {d.value.toFixed(1)}
         </span>
       </div>
@@ -55,7 +57,13 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   );
 }
 
-export default function ChainPriceIndexChartInner({ refreshKey, region }: { refreshKey?: number; region?: string | null }) {
+export default function ChainPriceIndexChartInner({
+  refreshKey,
+  region,
+}: {
+  refreshKey?: number;
+  region?: string | null;
+}) {
   const [data, setData] = useState<ChainPriceIndexRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorKind, setErrorKind] = useState<SupabaseErrorKind | null>(null);
@@ -132,7 +140,11 @@ export default function ChainPriceIndexChartInner({ refreshKey, region }: { refr
             <XAxis
               type="number"
               domain={[85, 115]}
-              tick={{ fontSize: 10, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 10,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${v}`}
@@ -140,7 +152,11 @@ export default function ChainPriceIndexChartInner({ refreshKey, region }: { refr
             <YAxis
               type="category"
               dataKey="shortName"
-              tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+              tick={{
+                fontSize: 11,
+                fill: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-sans)',
+              }}
               tickLine={false}
               axisLine={false}
               width={72}
@@ -159,7 +175,11 @@ export default function ChainPriceIndexChartInner({ refreshKey, region }: { refr
                 dataKey="totalSum"
                 position="right"
                 formatter={(value: number) => `R$ ${value.toFixed(2)}`}
-                style={{ fontSize: 10, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+                style={{
+                  fontSize: 10,
+                  fill: 'var(--muted-foreground)',
+                  fontFamily: 'var(--font-sans)',
+                }}
               />
             </Bar>
           </BarChart>

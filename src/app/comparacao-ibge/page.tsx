@@ -87,7 +87,11 @@ export default function ComparacaoIbgePage() {
             ) : (
               <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
                 <div className="mt-5">
-                  <StrataSelector strata={strata} selected={selectedStrata} onChange={setSelectedStrata} />
+                  <StrataSelector
+                    strata={strata}
+                    selected={selectedStrata}
+                    onChange={setSelectedStrata}
+                  />
                 </div>
 
                 <div className="mt-5">
@@ -100,7 +104,11 @@ export default function ComparacaoIbgePage() {
                 </div>
 
                 <div className="mt-5">
-                  <QuarterlyEvolutionChart strata={strata} quarters={quarters} selectedStrata={selectedStrata} />
+                  <QuarterlyEvolutionChart
+                    strata={strata}
+                    quarters={quarters}
+                    selectedStrata={selectedStrata}
+                  />
                 </div>
 
                 <div className="mt-5">

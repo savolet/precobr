@@ -3,7 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ShoppingCart, CheckCircle, AlertTriangle, Package, Star } from 'lucide-react';
-import { CestaItem, ChainPrice, Chain, computeBasketTotal } from '@/app/cesta-basica/components/cestaBasicaUtils';
+import {
+  CestaItem,
+  ChainPrice,
+  Chain,
+  computeBasketTotal,
+} from '@/app/cesta-basica/components/cestaBasicaUtils';
 
 interface OptimizedChain {
   chain: Chain;
@@ -124,7 +129,9 @@ export default function BasketOptimizationResults({ budget }: Props) {
         <div className="card overflow-hidden">
           <div className="px-5 py-4 border-b border-border flex items-center gap-2">
             <Star size={15} className="text-accent" />
-            <h2 className="text-sm font-semibold text-foreground">Melhor Opção para seu Orçamento</h2>
+            <h2 className="text-sm font-semibold text-foreground">
+              Melhor Opção para seu Orçamento
+            </h2>
           </div>
           <div className="p-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -151,7 +158,9 @@ export default function BasketOptimizationResults({ budget }: Props) {
                   <div className="text-xs text-muted-foreground">custo total</div>
                 </div>
                 <div className="text-center">
-                  <div className={`text-2xl font-bold tabular-nums ${bestChain.isAffordable ? 'text-success' : 'text-danger'}`}>
+                  <div
+                    className={`text-2xl font-bold tabular-nums ${bestChain.isAffordable ? 'text-success' : 'text-danger'}`}
+                  >
                     R$ {bestChain.remaining.toFixed(2)}
                   </div>
                   <div className="text-xs text-muted-foreground">sobra do orçamento</div>
@@ -171,7 +180,9 @@ export default function BasketOptimizationResults({ budget }: Props) {
             <div className="mt-4">
               <div className="flex justify-between text-xs text-muted-foreground mb-1">
                 <span>Comprometido do orçamento</span>
-                <span className="font-semibold tabular-nums">{bestChain.pctOfBudget.toFixed(1)}%</span>
+                <span className="font-semibold tabular-nums">
+                  {bestChain.pctOfBudget.toFixed(1)}%
+                </span>
               </div>
               <div className="w-full bg-muted rounded-full h-2.5 overflow-hidden">
                 <div
@@ -182,7 +193,8 @@ export default function BasketOptimizationResults({ budget }: Props) {
                       bestChain.pctOfBudget >= 90
                         ? '#DC2626'
                         : bestChain.pctOfBudget >= 70
-                        ? '#D97706' :'#059669',
+                          ? '#D97706'
+                          : '#059669',
                   }}
                 />
               </div>
@@ -196,19 +208,21 @@ export default function BasketOptimizationResults({ budget }: Props) {
         <div className="px-5 py-4 border-b border-border flex items-center gap-2">
           <ShoppingCart size={15} className="text-muted-foreground" />
           <h2 className="text-sm font-semibold text-foreground">Comparativo entre Redes</h2>
-          <span className="ml-auto text-xs text-muted-foreground">{ranked.length} redes analisadas</span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {ranked.length} redes analisadas
+          </span>
         </div>
         <div className="p-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {ranked.map((item, idx) => {
               const pctOfBudget = item.pctOfBudget;
-              const barColor =
-                item.isBest
-                  ? '#059669'
-                  : pctOfBudget > 100
+              const barColor = item.isBest
+                ? '#059669'
+                : pctOfBudget > 100
                   ? '#DC2626'
                   : pctOfBudget > 85
-                  ? '#D97706' :'#6366f1';
+                    ? '#D97706'
+                    : '#6366f1';
 
               return (
                 <div
@@ -217,7 +231,8 @@ export default function BasketOptimizationResults({ budget }: Props) {
                     item.isBest
                       ? 'border-success/40 bg-success/5'
                       : !item.isAffordable
-                      ? 'border-danger/30 bg-danger/5' :'border-border bg-muted/20'
+                        ? 'border-danger/30 bg-danger/5'
+                        : 'border-border bg-muted/20'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
@@ -237,7 +252,9 @@ export default function BasketOptimizationResults({ budget }: Props) {
                         </span>
                       )}
                       {!item.isBest && (
-                        <span className="text-xs text-muted-foreground font-medium">#{idx + 1}</span>
+                        <span className="text-xs text-muted-foreground font-medium">
+                          #{idx + 1}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -261,7 +278,9 @@ export default function BasketOptimizationResults({ budget }: Props) {
                   </div>
 
                   <div className="flex justify-between text-xs">
-                    <span className="text-muted-foreground">{pctOfBudget.toFixed(1)}% do orçamento</span>
+                    <span className="text-muted-foreground">
+                      {pctOfBudget.toFixed(1)}% do orçamento
+                    </span>
                     <span
                       className={`font-semibold tabular-nums ${
                         item.isAffordable ? 'text-success' : 'text-danger'
@@ -288,7 +307,9 @@ export default function BasketOptimizationResults({ budget }: Props) {
           {ranked.length === 0 && (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <Package size={32} className="text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground">Nenhuma rede com dados disponíveis no momento.</p>
+              <p className="text-sm text-muted-foreground">
+                Nenhuma rede com dados disponíveis no momento.
+              </p>
             </div>
           )}
         </div>

@@ -11,11 +11,7 @@ export default async function DashboardPage() {
       <DashboardClient
         headerSubtitle={
           <Suspense
-            fallback={
-              <p className="text-sm text-muted-foreground mt-1">
-                Carregando redes...
-              </p>
-            }
+            fallback={<p className="text-sm text-muted-foreground mt-1">Carregando redes...</p>}
           >
             <DashboardHeaderServer />
           </Suspense>

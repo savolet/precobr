@@ -59,9 +59,15 @@ export async function POST(req: NextRequest) {
       : 'Desconhecido';
 
     const statusLabel =
-      scanStatus === 'error' || scanStatus === 'failed' ? 'Erro' :
-      scanStatus === 'partial'|| scanStatus === 'warning' ? 'Parcial' : escapeHtml(scanStatus ?? 'Falha');
-    const coverageLabel = coverageRate != null && Number.isFinite(Number(coverageRate)) ? `${Number(coverageRate)}%` : '—';
+      scanStatus === 'error' || scanStatus === 'failed'
+        ? 'Erro'
+        : scanStatus === 'partial' || scanStatus === 'warning'
+          ? 'Parcial'
+          : escapeHtml(scanStatus ?? 'Falha');
+    const coverageLabel =
+      coverageRate != null && Number.isFinite(Number(coverageRate))
+        ? `${Number(coverageRate)}%`
+        : '—';
 
     const emailHtml = `
 <!DOCTYPE html>

@@ -38,7 +38,10 @@ const iconMap: Record<string, React.ReactNode> = {
   chains: <Store size={18} />,
 };
 
-const severityStyles: Record<Severity, { bg: string; icon: string; value: string; change: string }> = {
+const severityStyles: Record<
+  Severity,
+  { bg: string; icon: string; value: string; change: string }
+> = {
   danger: {
     bg: 'bg-danger/5 border-danger/20',
     icon: 'bg-danger/10 text-danger',
@@ -92,7 +95,9 @@ export default function KPICard({
           <p className="metric-label">{label}</p>
           <p className="text-xs text-muted-foreground mt-0.5">{sublabel}</p>
         </div>
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${styles.icon}`}>
+        <div
+          className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${styles.icon}`}
+        >
           {iconMap[icon]}
         </div>
       </div>
@@ -105,7 +110,11 @@ export default function KPICard({
         )}
         <p
           className={`tabular-nums font-bold leading-none ${
-            value.startsWith('Sem dados') || value.startsWith('Histórico') ? 'text-base leading-snug' : hero ? 'text-4xl' : 'text-2xl'
+            value.startsWith('Sem dados') || value.startsWith('Histórico')
+              ? 'text-base leading-snug'
+              : hero
+                ? 'text-4xl'
+                : 'text-2xl'
           } ${styles.value}`}
         >
           {value}
@@ -119,7 +128,9 @@ export default function KPICard({
           <TrendingDown size={13} className={styles.change} />
         )}
         <span className={`text-xs font-semibold tabular-nums ${styles.change}`}>
-          {trend === 'up' ? '+' : ''}{absChange > 0 ? (change > 0 ? '+' : '') : ''}{change}
+          {trend === 'up' ? '+' : ''}
+          {absChange > 0 ? (change > 0 ? '+' : '') : ''}
+          {change}
         </span>
         <span className="text-xs text-muted-foreground truncate">{changePeriod}</span>
       </div>

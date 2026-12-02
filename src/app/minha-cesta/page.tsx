@@ -3,10 +3,26 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import {
-  ShoppingBasket, Plus, Trash2, Bell, BellOff, Save, RefreshCw,
-  TrendingUp, TrendingDown, Minus, AlertTriangle, CheckCircle2,
-  Package, ChevronDown, ChevronUp, X, Search, SlidersHorizontal,
-  ShoppingCart, Info,
+  ShoppingBasket,
+  Plus,
+  Trash2,
+  Bell,
+  BellOff,
+  Save,
+  RefreshCw,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  AlertTriangle,
+  CheckCircle2,
+  Package,
+  ChevronDown,
+  ChevronUp,
+  X,
+  Search,
+  SlidersHorizontal,
+  ShoppingCart,
+  Info,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -81,14 +97,16 @@ export default function MinhaCestaPage() {
     return sum + (item.product.avg_price ?? 0) * item.quantity;
   }, 0);
 
-  const filteredProducts = products.filter((p) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      p.name.toLowerCase().includes(q) ||
-      (p.brand ?? '').toLowerCase().includes(q) ||
-      (p.category ?? '').toLowerCase().includes(q)
-    );
-  }).filter((p) => !items.some((i) => i.product_id === p.id));
+  const filteredProducts = products
+    .filter((p) => {
+      const q = searchQuery.toLowerCase();
+      return (
+        p.name.toLowerCase().includes(q) ||
+        (p.brand ?? '').toLowerCase().includes(q) ||
+        (p.category ?? '').toLowerCase().includes(q)
+      );
+    })
+    .filter((p) => !items.some((i) => i.product_id === p.id));
 
   const loadData = useCallback(async () => {
     if (!user) return;
@@ -107,7 +125,12 @@ export default function MinhaCestaPage() {
       if (!currentBasket) {
         const { data: newBasket } = await supabase
           .from('custom_baskets')
-          .insert({ user_id: user.id, name: 'Minha Cesta', alert_threshold_pct: 5, alert_enabled: true })
+          .insert({
+            user_id: user.id,
+            name: 'Minha Cesta',
+            alert_threshold_pct: 5,
+            alert_enabled: true,
+          })
           .select()
           .single();
         currentBasket = newBasket;
@@ -122,7 +145,9 @@ export default function MinhaCestaPage() {
         // Load items with product details
         const { data: itemsData } = await supabase
           .from('custom_basket_items')
-          .select('id, product_id, quantity, unit, products(id, name, brand, category, unit, avg_price, weekly_change)')
+          .select(
+            'id, product_id, quantity, unit, products(id, name, brand, category, unit, avg_price, weekly_change)'
+          )
           .eq('basket_id', currentBasket.id)
           .order('created_at', { ascending: true });
 
@@ -177,7 +202,16 @@ export default function MinhaCestaPage() {
       .from('custom_baskets')
       .update({ name: basketName, alert_threshold_pct: thresholdPct, alert_enabled: alertEnabled })
       .eq('id', basket.id);
-    setBasket((prev) => prev ? { ...prev, name: basketName, alert_threshold_pct: thresholdPct, alert_enabled: alertEnabled } : prev);
+    setBasket((prev) =>
+      prev
+        ? {
+            ...prev,
+            name: basketName,
+            alert_threshold_pct: thresholdPct,
+            alert_enabled: alertEnabled,
+          }
+        : prev
+    );
     setEditingName(false);
     setSaving(false);
   };
@@ -187,7 +221,12 @@ export default function MinhaCestaPage() {
     setAddingProduct(product.id);
     const { data } = await supabase
       .from('custom_basket_items')
-      .insert({ basket_id: basket.id, product_id: product.id, quantity: 1, unit: product.unit ?? 'un' })
+      .insert({
+        basket_id: basket.id,
+        product_id: product.id,
+        quantity: 1,
+        unit: product.unit ?? 'un',
+      })
       .select('id, product_id, quantity, unit')
       .single();
     if (data) {
@@ -208,7 +247,7 @@ export default function MinhaCestaPage() {
   const updateQuantity = async (itemId: string, newQty: number) => {
     if (newQty <= 0) return;
     await supabase.from('custom_basket_items').update({ quantity: newQty }).eq('id', itemId);
-    setItems((prev) => prev.map((i) => i.id === itemId ? { ...i, quantity: newQty } : i));
+    setItems((prev) => prev.map((i) => (i.id === itemId ? { ...i, quantity: newQty } : i)));
   };
 
   const saveSnapshot = async () => {
@@ -235,9 +274,15 @@ export default function MinhaCestaPage() {
       }
     }
 
-    await supabase
-      .from('custom_basket_snapshots')
-      .upsert({ basket_id: basket.id, snapshot_month: month, total_cost: totalCost, item_count: items.length }, { onConflict: 'basket_id,snapshot_month' });
+    await supabase.from('custom_basket_snapshots').upsert(
+      {
+        basket_id: basket.id,
+        snapshot_month: month,
+        total_cost: totalCost,
+        item_count: items.length,
+      },
+      { onConflict: 'basket_id,snapshot_month' }
+    );
 
     setSnapshotSuccess(true);
     setTimeout(() => setSnapshotSuccess(false), 3000);
@@ -246,7 +291,10 @@ export default function MinhaCestaPage() {
   };
 
   const dismissAlert = async (alertId: string) => {
-    await supabase.from('custom_basket_alerts').update({ dismissed: true, dismissed_at: new Date().toISOString() }).eq('id', alertId);
+    await supabase
+      .from('custom_basket_alerts')
+      .update({ dismissed: true, dismissed_at: new Date().toISOString() })
+      .eq('id', alertId);
     setAlerts((prev) => prev.filter((a) => a.id !== alertId));
   };
 
@@ -283,22 +331,29 @@ export default function MinhaCestaPage() {
   return (
     <AppLayout>
       <div className="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-6 space-y-6">
-
         {/* Active Alerts */}
         {alerts.length > 0 && (
           <div className="space-y-2">
             {alerts.map((alert) => (
-              <div key={alert.id} className="flex items-start gap-3 bg-red-950/40 border border-red-500/30 rounded-xl p-4">
+              <div
+                key={alert.id}
+                className="flex items-start gap-3 bg-red-950/40 border border-red-500/30 rounded-xl p-4"
+              >
                 <AlertTriangle size={18} className="text-red-400 mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-red-300">
-                    Alerta de custo disparado — cesta subiu <span className="font-bold">+{alert.change_pct.toFixed(1)}%</span>
+                    Alerta de custo disparado — cesta subiu{' '}
+                    <span className="font-bold">+{alert.change_pct.toFixed(1)}%</span>
                   </p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {formatCurrency(alert.previous_cost)} → {formatCurrency(alert.current_cost)} · limite configurado: {alert.threshold_pct}%
+                    {formatCurrency(alert.previous_cost)} → {formatCurrency(alert.current_cost)} ·
+                    limite configurado: {alert.threshold_pct}%
                   </p>
                 </div>
-                <button onClick={() => dismissAlert(alert.id)} className="text-gray-500 hover:text-gray-300 transition-colors shrink-0">
+                <button
+                  onClick={() => dismissAlert(alert.id)}
+                  className="text-gray-500 hover:text-gray-300 transition-colors shrink-0"
+                >
                   <X size={16} />
                 </button>
               </div>
@@ -321,19 +376,33 @@ export default function MinhaCestaPage() {
                     className="bg-gray-800 border border-gray-600 rounded-lg px-3 py-1 text-lg font-semibold text-white focus:outline-none focus:border-primary"
                     autoFocus
                   />
-                  <button onClick={saveBasketSettings} disabled={saving} className="text-primary hover:text-primary/80 transition-colors">
+                  <button
+                    onClick={saveBasketSettings}
+                    disabled={saving}
+                    className="text-primary hover:text-primary/80 transition-colors"
+                  >
                     <Save size={16} />
                   </button>
-                  <button onClick={() => { setEditingName(false); setBasketName(basket?.name ?? 'Minha Cesta'); }} className="text-gray-500 hover:text-gray-300 transition-colors">
+                  <button
+                    onClick={() => {
+                      setEditingName(false);
+                      setBasketName(basket?.name ?? 'Minha Cesta');
+                    }}
+                    className="text-gray-500 hover:text-gray-300 transition-colors"
+                  >
                     <X size={16} />
                   </button>
                 </div>
               ) : (
                 <button onClick={() => setEditingName(true)} className="text-left group">
-                  <h1 className="text-xl font-semibold text-white group-hover:text-primary transition-colors">{basket?.name ?? 'Minha Cesta'}</h1>
+                  <h1 className="text-xl font-semibold text-white group-hover:text-primary transition-colors">
+                    {basket?.name ?? 'Minha Cesta'}
+                  </h1>
                 </button>
               )}
-              <p className="text-sm text-gray-400">{items.length} produto{items.length !== 1 ? 's' : ''} · v1.1 Cesta Personalizada</p>
+              <p className="text-sm text-gray-400">
+                {items.length} produto{items.length !== 1 ? 's' : ''} · v1.1 Cesta Personalizada
+              </p>
             </div>
           </div>
 
@@ -351,7 +420,13 @@ export default function MinhaCestaPage() {
               disabled={savingSnapshot || items.length === 0}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 text-sm font-medium text-white transition-colors"
             >
-              {savingSnapshot ? <RefreshCw size={15} className="animate-spin" /> : snapshotSuccess ? <CheckCircle2 size={15} /> : <Save size={15} />}
+              {savingSnapshot ? (
+                <RefreshCw size={15} className="animate-spin" />
+              ) : snapshotSuccess ? (
+                <CheckCircle2 size={15} />
+              ) : (
+                <Save size={15} />
+              )}
               {snapshotSuccess ? 'Salvo!' : 'Registrar mês'}
             </button>
           </div>
@@ -362,20 +437,38 @@ export default function MinhaCestaPage() {
           <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
             <h3 className="text-sm font-semibold text-gray-300 mb-3">Histórico de Custo Mensal</h3>
             {snapshots.length === 0 ? (
-              <p className="text-sm text-gray-500">Nenhum registro ainda. Clique em "Registrar mês" para salvar o custo atual.</p>
+              <p className="text-sm text-gray-500">
+                Nenhum registro ainda. Clique em "Registrar mês" para salvar o custo atual.
+              </p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                 {snapshots.map((snap, idx) => {
                   const prev = snapshots[idx + 1];
-                  const changePct = prev ? ((snap.total_cost - prev.total_cost) / prev.total_cost) * 100 : null;
+                  const changePct = prev
+                    ? ((snap.total_cost - prev.total_cost) / prev.total_cost) * 100
+                    : null;
                   return (
-                    <div key={snap.snapshot_month} className="bg-gray-800 rounded-lg p-3 text-center">
+                    <div
+                      key={snap.snapshot_month}
+                      className="bg-gray-800 rounded-lg p-3 text-center"
+                    >
                       <p className="text-xs text-gray-400 mb-1">{snap.snapshot_month}</p>
-                      <p className="text-sm font-semibold text-white">{formatCurrency(snap.total_cost)}</p>
+                      <p className="text-sm font-semibold text-white">
+                        {formatCurrency(snap.total_cost)}
+                      </p>
                       {changePct !== null && (
-                        <p className={`text-xs mt-1 flex items-center justify-center gap-1 ${changePct > 0 ? 'text-red-400' : changePct < 0 ? 'text-green-400' : 'text-gray-400'}`}>
-                          {changePct > 0 ? <TrendingUp size={10} /> : changePct < 0 ? <TrendingDown size={10} /> : <Minus size={10} />}
-                          {changePct > 0 ? '+' : ''}{changePct.toFixed(1)}%
+                        <p
+                          className={`text-xs mt-1 flex items-center justify-center gap-1 ${changePct > 0 ? 'text-red-400' : changePct < 0 ? 'text-green-400' : 'text-gray-400'}`}
+                        >
+                          {changePct > 0 ? (
+                            <TrendingUp size={10} />
+                          ) : changePct < 0 ? (
+                            <TrendingDown size={10} />
+                          ) : (
+                            <Minus size={10} />
+                          )}
+                          {changePct > 0 ? '+' : ''}
+                          {changePct.toFixed(1)}%
                         </p>
                       )}
                     </div>
@@ -405,7 +498,10 @@ export default function MinhaCestaPage() {
               {showProductSearch && (
                 <div className="mb-4 space-y-2">
                   <div className="relative">
-                    <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <Search
+                      size={15}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
+                    />
                     <input
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -428,14 +524,19 @@ export default function MinhaCestaPage() {
                           >
                             <div className="min-w-0">
                               <p className="text-sm text-white truncate">{p.name}</p>
-                              <p className="text-xs text-gray-400">{p.brand ?? '—'} · {p.category ?? '—'}</p>
+                              <p className="text-xs text-gray-400">
+                                {p.brand ?? '—'} · {p.category ?? '—'}
+                              </p>
                             </div>
                             <div className="text-right shrink-0 ml-3">
                               <p className="text-sm font-medium text-primary">
                                 {p.avg_price != null ? formatCurrency(p.avg_price) : '—'}
                               </p>
                               {addingProduct === p.id ? (
-                                <RefreshCw size={12} className="animate-spin text-gray-400 ml-auto" />
+                                <RefreshCw
+                                  size={12}
+                                  className="animate-spin text-gray-400 ml-auto"
+                                />
                               ) : (
                                 <Plus size={12} className="text-gray-400 ml-auto" />
                               )}
@@ -458,18 +559,27 @@ export default function MinhaCestaPage() {
                 <div className="text-center py-10">
                   <ShoppingCart size={32} className="mx-auto mb-2 text-gray-600" />
                   <p className="text-sm text-gray-500">Sua cesta está vazia.</p>
-                  <p className="text-xs text-gray-600 mt-1">Clique em "Adicionar" para incluir produtos.</p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    Clique em "Adicionar" para incluir produtos.
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-2">
                   {items.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3 bg-gray-800 rounded-lg px-3 py-2.5 group">
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-3 bg-gray-800 rounded-lg px-3 py-2.5 group"
+                    >
                       <div className="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center shrink-0">
                         <Package size={14} className="text-gray-400" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate">{item.product.name}</p>
-                        <p className="text-xs text-gray-400">{item.product.brand ?? '—'} · {item.product.category ?? '—'}</p>
+                        <p className="text-sm font-medium text-white truncate">
+                          {item.product.name}
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          {item.product.brand ?? '—'} · {item.product.category ?? '—'}
+                        </p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
@@ -489,11 +599,17 @@ export default function MinhaCestaPage() {
                       </div>
                       <div className="text-right shrink-0 w-24">
                         <p className="text-sm font-semibold text-white">
-                          {item.product.avg_price != null ? formatCurrency(item.product.avg_price * item.quantity) : '—'}
+                          {item.product.avg_price != null
+                            ? formatCurrency(item.product.avg_price * item.quantity)
+                            : '—'}
                         </p>
-                        <p className={`text-xs flex items-center justify-end gap-0.5 ${getChangeColor(item.product.weekly_change)}`}>
+                        <p
+                          className={`text-xs flex items-center justify-end gap-0.5 ${getChangeColor(item.product.weekly_change)}`}
+                        >
                           {getChangeIcon(item.product.weekly_change)}
-                          {item.product.weekly_change != null ? `${item.product.weekly_change > 0 ? '+' : ''}${item.product.weekly_change.toFixed(1)}%` : '—'}
+                          {item.product.weekly_change != null
+                            ? `${item.product.weekly_change > 0 ? '+' : ''}${item.product.weekly_change.toFixed(1)}%`
+                            : '—'}
                         </p>
                       </div>
                       <button
@@ -501,7 +617,11 @@ export default function MinhaCestaPage() {
                         disabled={removingItem === item.id}
                         className="opacity-0 group-hover:opacity-100 text-gray-600 hover:text-red-400 transition-all shrink-0"
                       >
-                        {removingItem === item.id ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                        {removingItem === item.id ? (
+                          <RefreshCw size={14} className="animate-spin" />
+                        ) : (
+                          <Trash2 size={14} />
+                        )}
                       </button>
                     </div>
                   ))}
@@ -531,19 +651,36 @@ export default function MinhaCestaPage() {
                   <p className="text-xs text-gray-400">média/item</p>
                 </div>
               </div>
-              {snapshots.length > 0 && (() => {
-                const last = snapshots[0];
-                const changePct = last ? ((totalCost - last.total_cost) / last.total_cost) * 100 : null;
-                return changePct !== null ? (
-                  <div className={`flex items-center gap-2 rounded-lg p-2.5 ${changePct > thresholdPct ? 'bg-red-950/40 border border-red-500/20' : 'bg-gray-800'}`}>
-                    {changePct > thresholdPct ? <AlertTriangle size={14} className="text-red-400 shrink-0" /> : <Info size={14} className="text-gray-400 shrink-0" />}
-                    <p className="text-xs text-gray-300">
-                      vs. {last.snapshot_month}: <span className={`font-semibold ${changePct > 0 ? 'text-red-400' : 'text-green-400'}`}>{changePct > 0 ? '+' : ''}{changePct.toFixed(1)}%</span>
-                      {changePct > thresholdPct && <span className="text-red-400"> · acima do limite!</span>}
-                    </p>
-                  </div>
-                ) : null;
-              })()}
+              {snapshots.length > 0 &&
+                (() => {
+                  const last = snapshots[0];
+                  const changePct = last
+                    ? ((totalCost - last.total_cost) / last.total_cost) * 100
+                    : null;
+                  return changePct !== null ? (
+                    <div
+                      className={`flex items-center gap-2 rounded-lg p-2.5 ${changePct > thresholdPct ? 'bg-red-950/40 border border-red-500/20' : 'bg-gray-800'}`}
+                    >
+                      {changePct > thresholdPct ? (
+                        <AlertTriangle size={14} className="text-red-400 shrink-0" />
+                      ) : (
+                        <Info size={14} className="text-gray-400 shrink-0" />
+                      )}
+                      <p className="text-xs text-gray-300">
+                        vs. {last.snapshot_month}:{' '}
+                        <span
+                          className={`font-semibold ${changePct > 0 ? 'text-red-400' : 'text-green-400'}`}
+                        >
+                          {changePct > 0 ? '+' : ''}
+                          {changePct.toFixed(1)}%
+                        </span>
+                        {changePct > thresholdPct && (
+                          <span className="text-red-400"> · acima do limite!</span>
+                        )}
+                      </p>
+                    </div>
+                  ) : null;
+                })()}
             </div>
 
             {/* Alert Configuration */}
@@ -554,7 +691,9 @@ export default function MinhaCestaPage() {
                   <h2 className="text-sm font-semibold text-gray-300">Alerta de Custo</h2>
                 </div>
                 <button
-                  onClick={() => { setAlertEnabled(!alertEnabled); }}
+                  onClick={() => {
+                    setAlertEnabled(!alertEnabled);
+                  }}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${alertEnabled ? 'bg-primary/10 text-primary' : 'bg-gray-800 text-gray-500'}`}
                 >
                   {alertEnabled ? <Bell size={12} /> : <BellOff size={12} />}
@@ -563,7 +702,9 @@ export default function MinhaCestaPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-gray-400">Disparar alerta quando o custo subir acima de:</label>
+                <label className="text-xs text-gray-400">
+                  Disparar alerta quando o custo subir acima de:
+                </label>
                 <div className="flex items-center gap-3">
                   <input
                     type="range"
@@ -575,7 +716,9 @@ export default function MinhaCestaPage() {
                     disabled={!alertEnabled}
                     className="flex-1 accent-primary disabled:opacity-40"
                   />
-                  <span className="text-lg font-bold text-primary w-14 text-right">{thresholdPct}%</span>
+                  <span className="text-lg font-bold text-primary w-14 text-right">
+                    {thresholdPct}%
+                  </span>
                 </div>
                 <div className="flex justify-between text-xs text-gray-600">
                   <span>1%</span>
@@ -605,18 +748,28 @@ export default function MinhaCestaPage() {
             {/* Top movers in basket */}
             {items.length > 0 && (
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-gray-300 mb-3">Maiores variações na cesta</h2>
+                <h2 className="text-sm font-semibold text-gray-300 mb-3">
+                  Maiores variações na cesta
+                </h2>
                 <div className="space-y-2">
                   {[...items]
                     .filter((i) => i.product.weekly_change != null)
-                    .sort((a, b) => Math.abs(b.product.weekly_change!) - Math.abs(a.product.weekly_change!))
+                    .sort(
+                      (a, b) =>
+                        Math.abs(b.product.weekly_change!) - Math.abs(a.product.weekly_change!)
+                    )
                     .slice(0, 4)
                     .map((item) => (
                       <div key={item.id} className="flex items-center justify-between">
-                        <p className="text-xs text-gray-300 truncate flex-1 mr-2">{item.product.name}</p>
-                        <span className={`text-xs font-semibold flex items-center gap-0.5 shrink-0 ${getChangeColor(item.product.weekly_change)}`}>
+                        <p className="text-xs text-gray-300 truncate flex-1 mr-2">
+                          {item.product.name}
+                        </p>
+                        <span
+                          className={`text-xs font-semibold flex items-center gap-0.5 shrink-0 ${getChangeColor(item.product.weekly_change)}`}
+                        >
                           {getChangeIcon(item.product.weekly_change)}
-                          {item.product.weekly_change! > 0 ? '+' : ''}{item.product.weekly_change!.toFixed(1)}%
+                          {item.product.weekly_change! > 0 ? '+' : ''}
+                          {item.product.weekly_change!.toFixed(1)}%
                         </span>
                       </div>
                     ))}

@@ -241,9 +241,16 @@ function CoverageBar({ rate }: { rate: number }) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-        <div className={`h-full rounded-full transition-all duration-500 ${coverageColor(rate)}`} style={{ width: `${Math.min(100, rate)}%` }} />
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${coverageColor(rate)}`}
+          style={{ width: `${Math.min(100, rate)}%` }}
+        />
       </div>
-      <span className={`text-xs tabular-nums font-semibold w-9 text-right ${coverageTextColor(rate)}`}>{rate}%</span>
+      <span
+        className={`text-xs tabular-nums font-semibold w-9 text-right ${coverageTextColor(rate)}`}
+      >
+        {rate}%
+      </span>
     </div>
   );
 }
@@ -267,8 +274,13 @@ export default function AdminScanMonitorPage() {
   const [runChainDetailsLabel, setRunChainDetailsLabel] = useState<string>('');
   const { isMasterAdmin, canTriggerScan } = useAuth();
   const [backfilling, setBackfilling] = useState(false);
-  const [backfillResult, setBackfillResult] = useState<{ ok: boolean; message: string } | null>(null);
-  const [backfillProgress, setBackfillProgress] = useState<{ percent: number; label: string } | null>(null);
+  const [backfillResult, setBackfillResult] = useState<{ ok: boolean; message: string } | null>(
+    null
+  );
+  const [backfillProgress, setBackfillProgress] = useState<{
+    percent: number;
+    label: string;
+  } | null>(null);
   const autoRefreshRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [tick, setTick] = useState(0);
@@ -281,7 +293,9 @@ export default function AdminScanMonitorPage() {
     const [{ data: chainsData }, runsData, healthData] = await Promise.all([
       supabase
         .from('supermarket_chains')
-        .select('id, name, short_name, scan_status, last_scan_at:last_scan, coverage_rate, enabled, stores')
+        .select(
+          'id, name, short_name, scan_status, last_scan_at:last_scan, coverage_rate, enabled, stores'
+        )
         .order('stores', { ascending: false }),
       fetchScanHistory(20),
       fetchScanHealth(48),
@@ -293,13 +307,17 @@ export default function AdminScanMonitorPage() {
     // Per-chain transparency of the most recent run(s) of the latest scan day:
     // prices saved, products attempted, failure reason and time spent
     try {
-      const latest = ((runsData as ScanRun[]) ?? []).filter((r) => r.run_status !== 'running').slice(0, 20);
+      const latest = ((runsData as ScanRun[]) ?? [])
+        .filter((r) => r.run_status !== 'running')
+        .slice(0, 20);
       const latestDate = latest[0]?.run_date;
       const ids = latest.filter((r) => r.run_date === latestDate).map((r) => r.id);
       if (ids.length > 0) {
         const { data: crRows } = await supabase
           .from('scan_chain_results')
-          .select('run_id, chain_id, chain_name, prices_saved, products_attempted, duration_ms, failure_kind, error_message')
+          .select(
+            'run_id, chain_id, chain_name, prices_saved, products_attempted, duration_ms, failure_kind, error_message'
+          )
           .in('run_id', ids);
         const agg = new Map<string, ChainDetailRow>();
         for (const row of (crRows ?? []) as Array<{
@@ -349,7 +367,9 @@ export default function AdminScanMonitorPage() {
   // Tick for elapsed timers
   useEffect(() => {
     tickRef.current = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => { if (tickRef.current) clearInterval(tickRef.current); };
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+    };
   }, []);
 
   // Auto-refresh
@@ -359,7 +379,9 @@ export default function AdminScanMonitorPage() {
     } else {
       if (autoRefreshRef.current) clearInterval(autoRefreshRef.current);
     }
-    return () => { if (autoRefreshRef.current) clearInterval(autoRefreshRef.current); };
+    return () => {
+      if (autoRefreshRef.current) clearInterval(autoRefreshRef.current);
+    };
   }, [autoRefresh, loadData]);
 
   // Realtime subscription on scan_runs
@@ -373,11 +395,17 @@ export default function AdminScanMonitorPage() {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'scan_runs' }, () => {
         loadData();
       })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'scan_chain_results' }, () => {
-        loadData();
-      })
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'scan_chain_results' },
+        () => {
+          loadData();
+        }
+      )
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [loadData]);
 
   async function triggerChainScan(chain: Chain) {
@@ -395,7 +423,12 @@ export default function AdminScanMonitorPage() {
       }
       return [
         ...prev,
-        { chainId: chain.id, chainName: chain.short_name ?? chain.name, status: 'running', startedAt },
+        {
+          chainId: chain.id,
+          chainName: chain.short_name ?? chain.name,
+          status: 'running',
+          startedAt,
+        },
       ];
     });
 
@@ -513,7 +546,11 @@ export default function AdminScanMonitorPage() {
         setEmailNotifyStates((prev) =>
           prev.map((r) =>
             r.chainId === chain.id
-              ? { ...r, status: 'sent', message: `${json.sent} destinatário${json.sent !== 1 ? 's' : ''} notificado${json.sent !== 1 ? 's' : ''}` }
+              ? {
+                  ...r,
+                  status: 'sent',
+                  message: `${json.sent} destinatário${json.sent !== 1 ? 's' : ''} notificado${json.sent !== 1 ? 's' : ''}`,
+                }
               : r
           )
         );
@@ -543,16 +580,24 @@ export default function AdminScanMonitorPage() {
 
   // ── Derived metrics ────────────────────────────────────────
   const enabledChains = chains.filter((c) => c.enabled !== false);
-  const successChains = enabledChains.filter((c) => c.scan_status === 'success' || c.scan_status === 'completed');
-  const warningChains = enabledChains.filter((c) => c.scan_status === 'warning' || c.scan_status === 'partial');
-  const errorChains = enabledChains.filter((c) => c.scan_status === 'error' || c.scan_status === 'failed');
-  const avgCoverage = enabledChains.length > 0
-    ? Math.round(enabledChains.reduce((sum, c) => sum + (c.coverage_rate ?? 0), 0) / enabledChains.length)
-    : 0;
+  const successChains = enabledChains.filter(
+    (c) => c.scan_status === 'success' || c.scan_status === 'completed'
+  );
+  const warningChains = enabledChains.filter(
+    (c) => c.scan_status === 'warning' || c.scan_status === 'partial'
+  );
+  const errorChains = enabledChains.filter(
+    (c) => c.scan_status === 'error' || c.scan_status === 'failed'
+  );
+  const avgCoverage =
+    enabledChains.length > 0
+      ? Math.round(
+          enabledChains.reduce((sum, c) => sum + (c.coverage_rate ?? 0), 0) / enabledChains.length
+        )
+      : 0;
 
-  const completionRate = enabledChains.length > 0
-    ? Math.round((successChains.length / enabledChains.length) * 100)
-    : 0;
+  const completionRate =
+    enabledChains.length > 0 ? Math.round((successChains.length / enabledChains.length) * 100) : 0;
 
   const latestScan = scanRuns[0] ?? null;
 
@@ -564,7 +609,10 @@ export default function AdminScanMonitorPage() {
   const coverageChartData = enabledChains
     .filter((c) => c.coverage_rate != null)
     .map((c) => ({
-      name: (c.short_name ?? c.name).length > 10 ? (c.short_name ?? c.name).slice(0, 10) + '…' : (c.short_name ?? c.name),
+      name:
+        (c.short_name ?? c.name).length > 10
+          ? (c.short_name ?? c.name).slice(0, 10) + '…'
+          : (c.short_name ?? c.name),
       fullName: c.short_name ?? c.name,
       cobertura: c.coverage_rate ?? 0,
     }))
@@ -572,12 +620,15 @@ export default function AdminScanMonitorPage() {
     .slice(0, 12);
 
   // Completion rate history from scan_runs (real outcome, no invented percentages)
-  const completionHistory = scanRuns.slice(0, 10).reverse().map((r, i) => ({
-    label: `#${i + 1}`,
-    date: r.run_date,
-    taxa: runOutcomePct(r) ?? 0,
-    status: r.run_status,
-  }));
+  const completionHistory = scanRuns
+    .slice(0, 10)
+    .reverse()
+    .map((r, i) => ({
+      label: `#${i + 1}`,
+      date: r.run_date,
+      taxa: runOutcomePct(r) ?? 0,
+      status: r.run_status,
+    }));
 
   const statusCounts = scanRuns.reduce<Record<string, number>>((acc, r) => {
     const key = isStuckRun(r) ? 'stuck' : (r.run_status ?? 'unknown');
@@ -594,7 +645,12 @@ export default function AdminScanMonitorPage() {
   }
 
   async function handleFullBackfill() {
-    if (!window.confirm('Recalcular as 104 semanas de histórico de inflação em lotes de 13 semanas? Pode levar alguns minutos.')) return;
+    if (
+      !window.confirm(
+        'Recalcular as 104 semanas de histórico de inflação em lotes de 13 semanas? Pode levar alguns minutos.'
+      )
+    )
+      return;
     setBackfilling(true);
     setBackfillResult(null);
     setBackfillProgress({ percent: 0, label: 'Iniciando...' });
@@ -625,7 +681,6 @@ export default function AdminScanMonitorPage() {
     <AppLayout>
       <RoleGuard minRole="admin">
         <div className="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-xl mx-auto">
-
           {/* ── Header ── */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
             <div>
@@ -634,7 +689,9 @@ export default function AdminScanMonitorPage() {
                   <Shield size={18} className="text-primary" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-foreground">Monitor de Varreduras — Admin</h1>
+                  <h1 className="text-xl font-bold text-foreground">
+                    Monitor de Varreduras — Admin
+                  </h1>
                   <p className="text-xs text-muted-foreground">
                     Disparo manual por rede · status em tempo real · taxas de cobertura
                   </p>
@@ -646,7 +703,8 @@ export default function AdminScanMonitorPage() {
                 onClick={() => setAutoRefresh((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   autoRefresh
-                    ? 'bg-success/10 text-success border-success/20 hover:bg-success/20' :'bg-muted text-muted-foreground border-border hover:bg-muted/80'
+                    ? 'bg-success/10 text-success border-success/20 hover:bg-success/20'
+                    : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
                 }`}
               >
                 {autoRefresh ? <Wifi size={13} /> : <WifiOff size={13} />}
@@ -683,10 +741,18 @@ export default function AdminScanMonitorPage() {
           </div>
 
           {backfillProgress && (
-            <div className="mb-4 px-4 py-3 rounded-lg border border-border bg-card" role="progressbar" aria-valuenow={backfillProgress.percent} aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className="mb-4 px-4 py-3 rounded-lg border border-border bg-card"
+              role="progressbar"
+              aria-valuenow={backfillProgress.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
                 <span>Recálculo do histórico · {backfillProgress.label}</span>
-                <span className="tabular-nums font-semibold text-foreground">{backfillProgress.percent}%</span>
+                <span className="tabular-nums font-semibold text-foreground">
+                  {backfillProgress.percent}%
+                </span>
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">
                 <div
@@ -701,7 +767,8 @@ export default function AdminScanMonitorPage() {
             <div
               className={`mb-4 px-4 py-2.5 rounded-lg border text-xs ${
                 backfillResult.ok
-                  ? 'bg-success/10 text-success border-success/20' :'bg-danger/10 text-danger border-danger/20'
+                  ? 'bg-success/10 text-success border-success/20'
+                  : 'bg-danger/10 text-danger border-danger/20'
               }`}
               role="status"
             >
@@ -713,19 +780,27 @@ export default function AdminScanMonitorPage() {
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
             <div className="card p-4">
               <p className="text-xs text-muted-foreground mb-1">Redes ativas</p>
-              <p className="text-2xl font-bold text-foreground tabular-nums">{enabledChains.length}</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums">
+                {enabledChains.length}
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">{chains.length} total</p>
             </div>
             <div className="card p-4">
               <p className="text-xs text-muted-foreground mb-1">Taxa de conclusão</p>
-              <p className={`text-2xl font-bold tabular-nums ${completionRate >= 90 ? 'text-success' : completionRate >= 70 ? 'text-warning' : 'text-danger'}`}>
+              <p
+                className={`text-2xl font-bold tabular-nums ${completionRate >= 90 ? 'text-success' : completionRate >= 70 ? 'text-warning' : 'text-danger'}`}
+              >
                 {completionRate}%
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">{successChains.length} de {enabledChains.length} redes</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {successChains.length} de {enabledChains.length} redes
+              </p>
             </div>
             <div className="card p-4">
               <p className="text-xs text-muted-foreground mb-1">Cobertura média</p>
-              <p className={`text-2xl font-bold tabular-nums ${avgCoverage >= 90 ? 'text-success' : avgCoverage >= 70 ? 'text-warning' : 'text-danger'}`}>
+              <p
+                className={`text-2xl font-bold tabular-nums ${avgCoverage >= 90 ? 'text-success' : avgCoverage >= 70 ? 'text-warning' : 'text-danger'}`}
+              >
                 {avgCoverage}%
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">média das redes</p>
@@ -733,19 +808,23 @@ export default function AdminScanMonitorPage() {
             <div className="card p-4">
               <p className="text-xs text-muted-foreground mb-1">Última varredura</p>
               <p className="text-sm font-bold text-foreground">{latestScan?.run_date ?? '—'}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{fmtNum(latestScan?.products_found)} produtos</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {fmtNum(latestScan?.products_found)} produtos
+              </p>
             </div>
             <div className="card p-4">
               <p className="text-xs text-muted-foreground mb-1">Alertas</p>
               <div className="flex items-center gap-2 mt-1">
                 {errorChains.length > 0 && (
                   <span className="flex items-center gap-1 text-xs font-semibold text-danger">
-                    <XCircle size={12} /> {errorChains.length} erro{errorChains.length > 1 ? 's' : ''}
+                    <XCircle size={12} /> {errorChains.length} erro
+                    {errorChains.length > 1 ? 's' : ''}
                   </span>
                 )}
                 {warningChains.length > 0 && (
                   <span className="flex items-center gap-1 text-xs font-semibold text-warning">
-                    <AlertTriangle size={12} /> {warningChains.length} aviso{warningChains.length > 1 ? 's' : ''}
+                    <AlertTriangle size={12} /> {warningChains.length} aviso
+                    {warningChains.length > 1 ? 's' : ''}
                   </span>
                 )}
                 {errorChains.length === 0 && warningChains.length === 0 && (
@@ -765,7 +844,8 @@ export default function AdminScanMonitorPage() {
                 : health.healthy
                   ? 'border-success/30 bg-success/5'
                   : health.alerts.some((a) => a.severity === 'critical')
-                    ? 'border-danger/30 bg-danger/5' :'border-warning/30 bg-warning/5'
+                    ? 'border-danger/30 bg-danger/5'
+                    : 'border-warning/30 bg-warning/5'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -793,12 +873,13 @@ export default function AdminScanMonitorPage() {
             </div>
             {health == null ? (
               <p className="text-xs text-muted-foreground">
-                Verificação de saúde indisponível (aplique a migração 20261022090000_scan_run_monitoring.sql).
+                Verificação de saúde indisponível (aplique a migração
+                20261022090000_scan_run_monitoring.sql).
               </p>
             ) : health.healthy ? (
               <p className="flex items-center gap-1.5 text-xs font-semibold text-success">
-                <CheckCircle2 size={13} /> Nenhuma falha silenciosa detectada: dados atualizados, última execução sem
-                pendências.
+                <CheckCircle2 size={13} /> Nenhuma falha silenciosa detectada: dados atualizados,
+                última execução sem pendências.
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -806,7 +887,9 @@ export default function AdminScanMonitorPage() {
                   <li
                     key={`${a.code}-${idx}`}
                     className={`flex items-start gap-2 text-xs rounded-lg border px-3 py-2 ${
-                      a.severity === 'critical' ?'bg-danger/10 border-danger/20 text-danger' :'bg-warning/10 border-warning/20 text-warning'
+                      a.severity === 'critical'
+                        ? 'bg-danger/10 border-danger/20 text-danger'
+                        : 'bg-warning/10 border-warning/20 text-warning'
                     }`}
                   >
                     {a.severity === 'critical' ? (
@@ -834,10 +917,8 @@ export default function AdminScanMonitorPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
             {/* ── Left: Chain Trigger Grid ── */}
             <div className="lg:col-span-2 flex flex-col gap-4">
-
               {/* Trigger Results Panel */}
               <GlobalScanReportPanel summary={lastSummary} />
               {showResultsPanel && triggerStates.length > 0 && (
@@ -848,7 +929,9 @@ export default function AdminScanMonitorPage() {
                   >
                     <div className="flex items-center gap-2">
                       <Activity size={14} className="text-primary" />
-                      <span className="text-sm font-semibold text-foreground">Resultados em Tempo Real</span>
+                      <span className="text-sm font-semibold text-foreground">
+                        Resultados em Tempo Real
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       {runningCount > 0 && (
@@ -866,7 +949,11 @@ export default function AdminScanMonitorPage() {
                           {errorCount} ✗
                         </span>
                       )}
-                      {showResultsPanel ? <ChevronUp size={14} className="text-muted-foreground" /> : <ChevronDown size={14} className="text-muted-foreground" />}
+                      {showResultsPanel ? (
+                        <ChevronUp size={14} className="text-muted-foreground" />
+                      ) : (
+                        <ChevronDown size={14} className="text-muted-foreground" />
+                      )}
                     </div>
                   </button>
                   <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
@@ -874,30 +961,55 @@ export default function AdminScanMonitorPage() {
                       <div
                         key={r.chainId}
                         className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs transition-all ${
-                          r.status === 'running' ? 'bg-primary/5 border-primary/20'
-                            : r.status === 'success' ? 'bg-success/5 border-success/20'
-                            : r.status === 'error'? 'bg-danger/5 border-danger/20' :'bg-muted/30 border-border'
+                          r.status === 'running'
+                            ? 'bg-primary/5 border-primary/20'
+                            : r.status === 'success'
+                              ? 'bg-success/5 border-success/20'
+                              : r.status === 'error'
+                                ? 'bg-danger/5 border-danger/20'
+                                : 'bg-muted/30 border-border'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          {r.status === 'running' && <RefreshCw size={11} className="text-primary animate-spin flex-shrink-0" />}
-                          {r.status === 'success' && <CheckCircle2 size={11} className="text-success flex-shrink-0" />}
-                          {r.status === 'error' && <XCircle size={11} className="text-danger flex-shrink-0" />}
-                          {r.status === 'idle' && <Clock size={11} className="text-muted-foreground flex-shrink-0" />}
-                          <span className="font-medium text-foreground truncate">{r.chainName}</span>
+                          {r.status === 'running' && (
+                            <RefreshCw
+                              size={11}
+                              className="text-primary animate-spin flex-shrink-0"
+                            />
+                          )}
+                          {r.status === 'success' && (
+                            <CheckCircle2 size={11} className="text-success flex-shrink-0" />
+                          )}
+                          {r.status === 'error' && (
+                            <XCircle size={11} className="text-danger flex-shrink-0" />
+                          )}
+                          {r.status === 'idle' && (
+                            <Clock size={11} className="text-muted-foreground flex-shrink-0" />
+                          )}
+                          <span className="font-medium text-foreground truncate">
+                            {r.chainName}
+                          </span>
                         </div>
                         <div className="flex items-center gap-3 flex-shrink-0 ml-2">
                           {r.status === 'running' && (
-                            <span className="text-primary tabular-nums">{elapsed(r.startedAt)}</span>
+                            <span className="text-primary tabular-nums">
+                              {elapsed(r.startedAt)}
+                            </span>
                           )}
                           {r.status === 'success' && (
                             <>
-                              <span className="text-muted-foreground tabular-nums">{fmtNum(r.productsFound)} produtos</span>
-                              <span className="text-success tabular-nums">{elapsed(r.startedAt, r.finishedAt)}</span>
+                              <span className="text-muted-foreground tabular-nums">
+                                {fmtNum(r.productsFound)} produtos
+                              </span>
+                              <span className="text-success tabular-nums">
+                                {elapsed(r.startedAt, r.finishedAt)}
+                              </span>
                             </>
                           )}
                           {r.status === 'error' && (
-                            <span className="text-danger truncate max-w-[140px]">{r.message ?? 'Erro'}</span>
+                            <span className="text-danger truncate max-w-[140px]">
+                              {r.message ?? 'Erro'}
+                            </span>
                           )}
                         </div>
                       </div>
@@ -905,7 +1017,10 @@ export default function AdminScanMonitorPage() {
                   </div>
                   {runningCount === 0 && (
                     <button
-                      onClick={() => { setTriggerStates([]); setShowResultsPanel(false); }}
+                      onClick={() => {
+                        setTriggerStates([]);
+                        setShowResultsPanel(false);
+                      }}
                       className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
                     >
                       Limpar resultados
@@ -919,7 +1034,9 @@ export default function AdminScanMonitorPage() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h2 className="text-sm font-bold text-foreground">Disparo por Rede</h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">Clique em &quot;Disparar&quot; para iniciar varredura manual</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Clique em &quot;Disparar&quot; para iniciar varredura manual
+                    </p>
                   </div>
                   {lastRefreshed && (
                     <span className="text-xs text-muted-foreground">
@@ -960,13 +1077,17 @@ export default function AdminScanMonitorPage() {
                             isRunning
                               ? 'bg-primary/5 border-primary/25'
                               : isSelected
-                              ? 'bg-accent/5 border-accent/25' :'bg-muted/20 border-border hover:bg-muted/40 hover:border-border/80'
+                                ? 'bg-accent/5 border-accent/25'
+                                : 'bg-muted/20 border-border hover:bg-muted/40 hover:border-border/80'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
                               {isRunning ? (
-                                <RefreshCw size={13} className="text-primary animate-spin flex-shrink-0" />
+                                <RefreshCw
+                                  size={13}
+                                  className="text-primary animate-spin flex-shrink-0"
+                                />
                               ) : triggerState?.status === 'success' ? (
                                 <CheckCircle2 size={13} className="text-success flex-shrink-0" />
                               ) : triggerState?.status === 'error' ? (
@@ -991,16 +1112,35 @@ export default function AdminScanMonitorPage() {
                               </div>
                             </div>
                             <div className="flex items-center gap-2 flex-shrink-0">
-                              <ScanStatusBadge status={isRunning ? 'running' : triggerState?.status === 'success' ? 'completed' : triggerState?.status === 'error' ? 'error' : chain.scan_status} />
+                              <ScanStatusBadge
+                                status={
+                                  isRunning
+                                    ? 'running'
+                                    : triggerState?.status === 'success'
+                                      ? 'completed'
+                                      : triggerState?.status === 'error'
+                                        ? 'error'
+                                        : chain.scan_status
+                                }
+                              />
                               {isFailed && (
                                 <button
-                                  onClick={(e) => { e.stopPropagation(); sendFailureNotification(chain); }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    sendFailureNotification(chain);
+                                  }}
                                   disabled={isSending || isSent}
-                                  title={isSent ? emailState?.message : 'Notificar stakeholders por e-mail'}
+                                  title={
+                                    isSent
+                                      ? emailState?.message
+                                      : 'Notificar stakeholders por e-mail'
+                                  }
                                   className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${
                                     isSent
                                       ? 'bg-success/10 text-success border border-success/20'
-                                      : emailState?.status === 'error' ?'bg-danger/10 text-danger border border-danger/20 hover:bg-danger/20' :'bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20'
+                                      : emailState?.status === 'error'
+                                        ? 'bg-danger/10 text-danger border border-danger/20 hover:bg-danger/20'
+                                        : 'bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20'
                                   }`}
                                 >
                                   {isSending ? (
@@ -1014,7 +1154,10 @@ export default function AdminScanMonitorPage() {
                                 </button>
                               )}
                               <button
-                                onClick={(e) => { e.stopPropagation(); triggerChainScan(chain); }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  triggerChainScan(chain);
+                                }}
                                 disabled={isRunning || globalRunning || !canTriggerScan}
                                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors disabled:opacity-40"
                               >
@@ -1035,9 +1178,12 @@ export default function AdminScanMonitorPage() {
                                 <Package size={10} /> {fmtNum(triggerState.productsFound)} produtos
                               </span>
                               <span className="flex items-center gap-1">
-                                <TrendingUp size={10} /> {fmtNum(triggerState.priceChanges)} mudanças
+                                <TrendingUp size={10} /> {fmtNum(triggerState.priceChanges)}{' '}
+                                mudanças
                               </span>
-                              <span className="text-success">{elapsed(triggerState.startedAt, triggerState.finishedAt)}</span>
+                              <span className="text-success">
+                                {elapsed(triggerState.startedAt, triggerState.finishedAt)}
+                              </span>
                             </div>
                           )}
                           {emailState?.status === 'sent' && (
@@ -1060,7 +1206,6 @@ export default function AdminScanMonitorPage() {
 
             {/* ── Right Column ── */}
             <div className="flex flex-col gap-4">
-
               {/* Coverage Chart */}
               <div className="card p-5">
                 <div className="flex items-center gap-2 mb-4">
@@ -1076,8 +1221,15 @@ export default function AdminScanMonitorPage() {
                 ) : (
                   <div className="h-52">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={coverageChartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border, #e5e7eb)" vertical={false} />
+                      <BarChart
+                        data={coverageChartData}
+                        margin={{ top: 4, right: 4, left: -24, bottom: 0 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="var(--color-border, #e5e7eb)"
+                          vertical={false}
+                        />
                         <XAxis
                           dataKey="name"
                           tick={{ fontSize: 9, fill: 'var(--color-muted-foreground, #6b7280)' }}
@@ -1093,7 +1245,9 @@ export default function AdminScanMonitorPage() {
                         />
                         <Tooltip
                           formatter={(v: number) => [`${v}%`, 'Cobertura']}
-                          labelFormatter={(l) => coverageChartData.find((d) => d.name === l)?.fullName ?? l}
+                          labelFormatter={(l) =>
+                            coverageChartData.find((d) => d.name === l)?.fullName ?? l
+                          }
                           contentStyle={{
                             background: 'var(--color-card, #fff)',
                             border: '1px solid var(--color-border, #e5e7eb)',
@@ -1134,9 +1288,18 @@ export default function AdminScanMonitorPage() {
                       const stuck = isStuckRun(scan);
                       const pct = runOutcomePct(scan);
                       const barColor =
-                        pct == null ? 'bg-muted-foreground/30' : pct >= 90 ? 'bg-success' : pct >= 50 ? 'bg-warning' : 'bg-danger';
+                        pct == null
+                          ? 'bg-muted-foreground/30'
+                          : pct >= 90
+                            ? 'bg-success'
+                            : pct >= 50
+                              ? 'bg-warning'
+                              : 'bg-danger';
                       return (
-                        <div key={scan.id} className="flex flex-col gap-1.5 px-3 py-2 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                        <div
+                          key={scan.id}
+                          className="flex flex-col gap-1.5 px-3 py-2 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
+                        >
                           <div className="flex items-center justify-between gap-2">
                             {stuck ? (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger/10 text-danger border border-danger/20">
@@ -1150,7 +1313,10 @@ export default function AdminScanMonitorPage() {
                             </span>
                           </div>
                           <div className="h-1 bg-muted rounded-full overflow-hidden">
-                            <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct ?? 0}%` }} />
+                            <div
+                              className={`h-full rounded-full ${barColor}`}
+                              style={{ width: `${pct ?? 0}%` }}
+                            />
                           </div>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground tabular-nums">
                             <span>{pct == null ? 'cobertura —' : `cobertura ${pct}%`}</span>
@@ -1159,7 +1325,9 @@ export default function AdminScanMonitorPage() {
                               redes {scan.chains_with_data ?? '—'}/{scan.chains_scanned ?? '—'}
                             </span>
                             <span>preços {fmtNum(scan.prices_saved ?? scan.products_found)}</span>
-                            {(scan.retry_count ?? 0) > 0 && <span>{scan.retry_count} retentativa(s)</span>}
+                            {(scan.retry_count ?? 0) > 0 && (
+                              <span>{scan.retry_count} retentativa(s)</span>
+                            )}
                           </div>
                           {(scan.error_summary || stuck) && (
                             <p className="text-[11px] text-foreground/70">
@@ -1183,7 +1351,9 @@ export default function AdminScanMonitorPage() {
                       <Target size={14} className="text-primary" />
                       <h2 className="text-sm font-bold text-foreground">Resultado por rede</h2>
                     </div>
-                    <span className="text-[11px] text-muted-foreground">{runChainDetailsLabel}</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {runChainDetailsLabel}
+                    </span>
                   </div>
                   <ChainDetailTable rows={runChainDetails} />
                 </div>
@@ -1193,7 +1363,9 @@ export default function AdminScanMonitorPage() {
               {selectedChain && (
                 <div className="card p-4 border-accent/20 bg-accent/3">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-bold text-foreground">{selectedChain.short_name ?? selectedChain.name}</h3>
+                    <h3 className="text-sm font-bold text-foreground">
+                      {selectedChain.short_name ?? selectedChain.name}
+                    </h3>
                     <button
                       onClick={() => setSelectedChainId(null)}
                       className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -1204,13 +1376,17 @@ export default function AdminScanMonitorPage() {
                   <div className="grid grid-cols-2 gap-3 mb-3">
                     <div>
                       <p className="text-xs text-muted-foreground mb-0.5">Cobertura</p>
-                      <p className={`text-lg font-bold tabular-nums ${coverageTextColor(selectedChain.coverage_rate ?? 0)}`}>
+                      <p
+                        className={`text-lg font-bold tabular-nums ${coverageTextColor(selectedChain.coverage_rate ?? 0)}`}
+                      >
                         {selectedChain.coverage_rate ?? 0}%
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground mb-0.5">Lojas</p>
-                      <p className="text-lg font-bold text-foreground tabular-nums">{fmtNum(selectedChain.stores)}</p>
+                      <p className="text-lg font-bold text-foreground tabular-nums">
+                        {fmtNum(selectedChain.stores)}
+                      </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground mb-0.5">Status</p>
@@ -1218,49 +1394,73 @@ export default function AdminScanMonitorPage() {
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground mb-0.5">Último scan</p>
-                      <p className="text-xs font-semibold text-foreground">{timeAgo(selectedChain.last_scan_at)}</p>
+                      <p className="text-xs font-semibold text-foreground">
+                        {timeAgo(selectedChain.last_scan_at)}
+                      </p>
                     </div>
                   </div>
-                  {(selectedChain.scan_status === 'error' || selectedChain.scan_status === 'failed') && (() => {
-                    const emailState = emailNotifyStates.find((r) => r.chainId === selectedChain.id);
-                    const isSending = emailState?.status === 'sending';
-                    const isSent = emailState?.status === 'sent';
-                    return (
-                      <div className="mb-3 p-3 rounded-lg bg-danger/5 border border-danger/20">
-                        <div className="flex items-start gap-2 mb-2">
-                          <AlertTriangle size={13} className="text-danger flex-shrink-0 mt-0.5" />
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-danger">Varredura com falha</p>
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              Notifique os stakeholders sobre esta falha por e-mail.
-                            </p>
+                  {(selectedChain.scan_status === 'error' ||
+                    selectedChain.scan_status === 'failed') &&
+                    (() => {
+                      const emailState = emailNotifyStates.find(
+                        (r) => r.chainId === selectedChain.id
+                      );
+                      const isSending = emailState?.status === 'sending';
+                      const isSent = emailState?.status === 'sent';
+                      return (
+                        <div className="mb-3 p-3 rounded-lg bg-danger/5 border border-danger/20">
+                          <div className="flex items-start gap-2 mb-2">
+                            <AlertTriangle size={13} className="text-danger flex-shrink-0 mt-0.5" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-danger">
+                                Varredura com falha
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                Notifique os stakeholders sobre esta falha por e-mail.
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                        <button
-                          onClick={() => sendFailureNotification(selectedChain)}
-                          disabled={isSending || isSent}
-                          className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${
-                            isSent
-                              ? 'bg-success/10 text-success border border-success/20' :'bg-danger text-white hover:bg-danger/90'
-                          }`}
-                        >
-                          {isSending ? (
-                            <><RefreshCw size={11} className="animate-spin" /> Enviando notificação…</>
-                          ) : isSent ? (
-                            <><CheckCircle2 size={11} /> {emailState?.message ?? 'Notificação enviada'}</>
-                          ) : (
-                            <><Send size={11} /> Notificar Stakeholders por E-mail</>
+                          <button
+                            onClick={() => sendFailureNotification(selectedChain)}
+                            disabled={isSending || isSent}
+                            className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${
+                              isSent
+                                ? 'bg-success/10 text-success border border-success/20'
+                                : 'bg-danger text-white hover:bg-danger/90'
+                            }`}
+                          >
+                            {isSending ? (
+                              <>
+                                <RefreshCw size={11} className="animate-spin" /> Enviando
+                                notificação…
+                              </>
+                            ) : isSent ? (
+                              <>
+                                <CheckCircle2 size={11} />{' '}
+                                {emailState?.message ?? 'Notificação enviada'}
+                              </>
+                            ) : (
+                              <>
+                                <Send size={11} /> Notificar Stakeholders por E-mail
+                              </>
+                            )}
+                          </button>
+                          {emailState?.status === 'error' && (
+                            <p className="mt-2 text-xs text-danger text-center">
+                              {emailState.message}
+                            </p>
                           )}
-                        </button>
-                        {emailState?.status === 'error' && (
-                          <p className="mt-2 text-xs text-danger text-center">{emailState.message}</p>
-                        )}
-                      </div>
-                    );
-                  })()}
+                        </div>
+                      );
+                    })()}
                   <button
                     onClick={() => triggerChainScan(selectedChain)}
-                    disabled={triggerStates.find((r) => r.chainId === selectedChain.id)?.status === 'running' || globalRunning || !canTriggerScan}
+                    disabled={
+                      triggerStates.find((r) => r.chainId === selectedChain.id)?.status ===
+                        'running' ||
+                      globalRunning ||
+                      !canTriggerScan
+                    }
                     className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                   >
                     <Play size={11} />
@@ -1271,7 +1471,9 @@ export default function AdminScanMonitorPage() {
 
               {/* Summary Stats */}
               <div className="card p-4">
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-3">Resumo de Status</h3>
+                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-3">
+                  Resumo de Status
+                </h3>
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -1279,8 +1481,15 @@ export default function AdminScanMonitorPage() {
                       <span className="text-xs text-foreground">Sucesso</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 rounded-full bg-success" style={{ width: `${enabledChains.length > 0 ? (successChains.length / enabledChains.length) * 80 : 0}px` }} />
-                      <span className="text-xs font-bold text-success tabular-nums">{successChains.length}</span>
+                      <div
+                        className="h-1.5 rounded-full bg-success"
+                        style={{
+                          width: `${enabledChains.length > 0 ? (successChains.length / enabledChains.length) * 80 : 0}px`,
+                        }}
+                      />
+                      <span className="text-xs font-bold text-success tabular-nums">
+                        {successChains.length}
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
@@ -1289,8 +1498,15 @@ export default function AdminScanMonitorPage() {
                       <span className="text-xs text-foreground">Aviso</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 rounded-full bg-warning" style={{ width: `${enabledChains.length > 0 ? (warningChains.length / enabledChains.length) * 80 : 0}px` }} />
-                      <span className="text-xs font-bold text-warning tabular-nums">{warningChains.length}</span>
+                      <div
+                        className="h-1.5 rounded-full bg-warning"
+                        style={{
+                          width: `${enabledChains.length > 0 ? (warningChains.length / enabledChains.length) * 80 : 0}px`,
+                        }}
+                      />
+                      <span className="text-xs font-bold text-warning tabular-nums">
+                        {warningChains.length}
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
@@ -1299,21 +1515,34 @@ export default function AdminScanMonitorPage() {
                       <span className="text-xs text-foreground">Erro</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 rounded-full bg-danger" style={{ width: `${enabledChains.length > 0 ? (errorChains.length / enabledChains.length) * 80 : 0}px` }} />
-                      <span className="text-xs font-bold text-danger tabular-nums">{errorChains.length}</span>
+                      <div
+                        className="h-1.5 rounded-full bg-danger"
+                        style={{
+                          width: `${enabledChains.length > 0 ? (errorChains.length / enabledChains.length) * 80 : 0}px`,
+                        }}
+                      />
+                      <span className="text-xs font-bold text-danger tabular-nums">
+                        {errorChains.length}
+                      </span>
                     </div>
                   </div>
                 </div>
                 <div className="mt-3 pt-3 border-t border-border">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Inflação média (última varredura)</span>
-                    <span className={`text-xs font-bold tabular-nums ${(latestScan?.avg_inflation ?? 0) > 0 ? 'text-danger' : 'text-success'}`}>
+                    <span className="text-xs text-muted-foreground">
+                      Inflação média (última varredura)
+                    </span>
+                    <span
+                      className={`text-xs font-bold tabular-nums ${(latestScan?.avg_inflation ?? 0) > 0 ? 'text-danger' : 'text-success'}`}
+                    >
                       {fmtPct(latestScan?.avg_inflation)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between mt-1">
                     <span className="text-xs text-muted-foreground">Mudanças de preço</span>
-                    <span className="text-xs font-bold text-foreground tabular-nums">{fmtNum(latestScan?.price_changes)}</span>
+                    <span className="text-xs font-bold text-foreground tabular-nums">
+                      {fmtNum(latestScan?.price_changes)}
+                    </span>
                   </div>
                 </div>
               </div>

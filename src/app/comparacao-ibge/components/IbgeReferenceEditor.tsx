@@ -19,7 +19,11 @@ interface RefItem {
   unit: string;
 }
 
-export default function IbgeReferenceEditor({ quarter, baskets, onSaved }: IbgeReferenceEditorProps) {
+export default function IbgeReferenceEditor({
+  quarter,
+  baskets,
+  onSaved,
+}: IbgeReferenceEditorProps) {
   const { user } = useAuth();
   const { hasRole } = useRole();
   const isAdmin = hasRole('admin');
@@ -48,8 +52,15 @@ export default function IbgeReferenceEditor({ quarter, baskets, onSaved }: IbgeR
     async function load() {
       const supabase = createClient();
       const [refs, q] = await Promise.all([
-        supabase.from('ibge_reference_prices').select('item_id, ibge_price, source_note').eq('quarter', quarter),
-        supabase.from('ibge_quarterly_ipca').select('ipca_pct, source_note').eq('quarter', quarter).maybeSingle(),
+        supabase
+          .from('ibge_reference_prices')
+          .select('item_id, ibge_price, source_note')
+          .eq('quarter', quarter),
+        supabase
+          .from('ibge_quarterly_ipca')
+          .select('ipca_pct, source_note')
+          .eq('quarter', quarter)
+          .maybeSingle(),
       ]);
       if (!active) return;
       const next: Record<string, string> = {};
@@ -88,13 +99,21 @@ export default function IbgeReferenceEditor({ quarter, baskets, onSaved }: IbgeR
         }));
 
       if (rows.length > 0) {
-        const { error } = await supabase.from('ibge_reference_prices').upsert(rows, { onConflict: 'quarter,item_id' });
+        const { error } = await supabase
+          .from('ibge_reference_prices')
+          .upsert(rows, { onConflict: 'quarter,item_id' });
         if (error) throw new Error(error.message);
       }
 
-      const emptyIds = Object.entries(values).filter(([, v]) => v.trim() === '').map(([id]) => id);
+      const emptyIds = Object.entries(values)
+        .filter(([, v]) => v.trim() === '')
+        .map(([id]) => id);
       if (emptyIds.length > 0) {
-        const { error } = await supabase.from('ibge_reference_prices').delete().eq('quarter', quarter).in('item_id', emptyIds);
+        const { error } = await supabase
+          .from('ibge_reference_prices')
+          .delete()
+          .eq('quarter', quarter)
+          .in('item_id', emptyIds);
         if (error) throw new Error(error.message);
       }
 
@@ -134,11 +153,16 @@ export default function IbgeReferenceEditor({ quarter, baskets, onSaved }: IbgeR
           <div>
             <h2 className="section-header">Referências IBGE/IPCA — {quarter}</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Preço de referência por item (mesma unidade da cesta) · {filled}/{items.length} preenchidos · apenas administradores
+              Preço de referência por item (mesma unidade da cesta) · {filled}/{items.length}{' '}
+              preenchidos · apenas administradores
             </p>
           </div>
         </div>
-        {open ? <ChevronUp size={16} className="text-muted-foreground" /> : <ChevronDown size={16} className="text-muted-foreground" />}
+        {open ? (
+          <ChevronUp size={16} className="text-muted-foreground" />
+        ) : (
+          <ChevronDown size={16} className="text-muted-foreground" />
+        )}
       </button>
 
       {open && (
@@ -163,7 +187,9 @@ export default function IbgeReferenceEditor({ quarter, baskets, onSaved }: IbgeR
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-foreground">IPCA do trimestre (%) — opcional</span>
+              <span className="text-xs font-medium text-foreground">
+                IPCA do trimestre (%) — opcional
+              </span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -195,7 +221,9 @@ export default function IbgeReferenceEditor({ quarter, baskets, onSaved }: IbgeR
               {saving ? 'Salvando…' : 'Salvar referências'}
             </button>
             {message && (
-              <span className={`text-xs ${message.type === 'ok' ? 'text-success' : 'text-danger'}`}>{message.text}</span>
+              <span className={`text-xs ${message.type === 'ok' ? 'text-success' : 'text-danger'}`}>
+                {message.text}
+              </span>
             )}
           </div>
         </div>

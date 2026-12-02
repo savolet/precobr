@@ -70,7 +70,11 @@ export default function DashboardClient({ headerSubtitle }: DashboardClientProps
         {/* Header row with layout switcher */}
         <div className="flex items-start justify-between gap-4 mb-1">
           <div className="flex-1 min-w-0">
-            <DashboardHeader subtitle={headerSubtitle} onScanComplete={manualRefresh} onManualRefresh={manualRefresh} />
+            <DashboardHeader
+              subtitle={headerSubtitle}
+              onScanComplete={manualRefresh}
+              onManualRefresh={manualRefresh}
+            />
           </div>
           {user && (
             <div className="flex items-center gap-2 pt-1 shrink-0">
@@ -99,7 +103,14 @@ export default function DashboardClient({ headerSubtitle }: DashboardClientProps
           <div className="mb-3 flex items-center gap-2 flex-wrap">
             {role && (
               <span className="inline-flex items-center gap-1.5 text-xs bg-primary/10 border border-primary/20 rounded-lg px-3 py-1.5 font-semibold text-primary">
-                👤 {role === 'master_admin' ? 'Master Admin' : role === 'admin' ? 'Admin' : role === 'analyst' ? 'Analista' : 'Visualizador'}
+                👤{' '}
+                {role === 'master_admin'
+                  ? 'Master Admin'
+                  : role === 'admin'
+                    ? 'Admin'
+                    : role === 'analyst'
+                      ? 'Analista'
+                      : 'Visualizador'}
               </span>
             )}
             {activeRegion && activeRegion !== 'Nacional' && (
@@ -116,35 +127,47 @@ export default function DashboardClient({ headerSubtitle }: DashboardClientProps
               <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse inline-block" />
               <span className="font-semibold">
                 Dados atualizados às{' '}
-                {lastScanAt?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                {lastScanAt?.toLocaleTimeString('pt-BR', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })}
               </span>
             </div>
-            {lastScanEvent && (lastScanEvent.priceChanges != null || lastScanEvent.newProducts != null) && (
-              <div className="flex items-center gap-3 border-l border-success/30 pl-3">
-                {lastScanEvent.priceChanges != null && lastScanEvent.priceChanges > 0 && (
-                  <span className="text-success font-medium">
-                    {lastScanEvent.priceChanges.toLocaleString('pt-BR')} variações de preço
-                  </span>
-                )}
-                {lastScanEvent.newProducts != null && lastScanEvent.newProducts > 0 && (
-                  <span className="text-success font-medium">
-                    +{lastScanEvent.newProducts} novos produtos
-                  </span>
-                )}
-                {lastScanEvent.avgInflation != null && (
-                  <span className={`font-medium ${lastScanEvent.avgInflation > 0 ? 'text-warning' : 'text-success'}`}>
-                    inflação média {lastScanEvent.avgInflation > 0 ? '+' : ''}{lastScanEvent.avgInflation.toFixed(2)}%
-                  </span>
-                )}
-              </div>
-            )}
+            {lastScanEvent &&
+              (lastScanEvent.priceChanges != null || lastScanEvent.newProducts != null) && (
+                <div className="flex items-center gap-3 border-l border-success/30 pl-3">
+                  {lastScanEvent.priceChanges != null && lastScanEvent.priceChanges > 0 && (
+                    <span className="text-success font-medium">
+                      {lastScanEvent.priceChanges.toLocaleString('pt-BR')} variações de preço
+                    </span>
+                  )}
+                  {lastScanEvent.newProducts != null && lastScanEvent.newProducts > 0 && (
+                    <span className="text-success font-medium">
+                      +{lastScanEvent.newProducts} novos produtos
+                    </span>
+                  )}
+                  {lastScanEvent.avgInflation != null && (
+                    <span
+                      className={`font-medium ${lastScanEvent.avgInflation > 0 ? 'text-warning' : 'text-success'}`}
+                    >
+                      inflação média {lastScanEvent.avgInflation > 0 ? '+' : ''}
+                      {lastScanEvent.avgInflation.toFixed(2)}%
+                    </span>
+                  )}
+                </div>
+              )}
           </div>
         )}
         <AlertBanner />
         <StaleScanBanner refreshKey={refreshKey} />
 
         {/* KPI Grid — filtered by activeConfig and region */}
-        <KPIBentoGrid refreshKey={refreshKey} visibleKpis={activeConfig.visibleKpis} region={activeRegion} />
+        <KPIBentoGrid
+          refreshKey={refreshKey}
+          visibleKpis={activeConfig.visibleKpis}
+          region={activeRegion}
+        />
 
         {/* Charts Row */}
         {(showInflationTrend || showChainPriceIndex) && (

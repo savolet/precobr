@@ -206,7 +206,10 @@ function ConfigurarAlertasContent() {
 
   async function handleSave() {
     const err = validateForm();
-    if (err) { setFormError(err); return; }
+    if (err) {
+      setFormError(err);
+      return;
+    }
     setSaving(true);
     setFormError('');
 
@@ -288,9 +291,7 @@ function ConfigurarAlertasContent() {
 
   async function handleToggle(id: string, current: boolean) {
     await togglePriceThreshold(id, !current);
-    setThresholds((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, active: !current } : t))
-    );
+    setThresholds((prev) => prev.map((t) => (t.id === id ? { ...t, active: !current } : t)));
     const target = thresholds.find((t) => t.id === id);
     await logAuditEvent({
       action: 'threshold_toggled',
@@ -338,7 +339,8 @@ function ConfigurarAlertasContent() {
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            Defina limites de pico de preço, alertas de inflação e notificações por produto. Os alertas são disparados automaticamente durante as varreduras semanais.
+            Defina limites de pico de preço, alertas de inflação e notificações por produto. Os
+            alertas são disparados automaticamente durante as varreduras semanais.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -409,7 +411,9 @@ function ConfigurarAlertasContent() {
           <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-border">
             {SECTION_TYPES.map((s) => (
               <div key={s.key} className="flex gap-3">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${s.color}`}>
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${s.color}`}
+                >
                   {s.icon}
                 </div>
                 <div>
@@ -427,10 +431,17 @@ function ConfigurarAlertasContent() {
         <div className="card p-5 border-primary/30 bg-primary/5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              {editingId ? <Pencil size={15} className="text-primary" /> : <Plus size={15} className="text-primary" />}
+              {editingId ? (
+                <Pencil size={15} className="text-primary" />
+              ) : (
+                <Plus size={15} className="text-primary" />
+              )}
               {editingId ? 'Editar Alerta' : 'Novo Alerta de Preço'}
             </h2>
-            <button onClick={closeForm} className="text-muted-foreground hover:text-foreground transition-colors">
+            <button
+              onClick={closeForm}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
               <X size={16} />
             </button>
           </div>
@@ -459,7 +470,14 @@ function ConfigurarAlertasContent() {
                 {SECTION_TYPES.map((s) => (
                   <button
                     key={s.key}
-                    onClick={() => setForm((f) => ({ ...f, target_type: s.key as PriceThreshold['target_type'], product_id: '', category: '' }))}
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        target_type: s.key as PriceThreshold['target_type'],
+                        product_id: '',
+                        category: '',
+                      }))
+                    }
                     className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
                       form.target_type === s.key
                         ? 'bg-primary text-primary-foreground border-primary'
@@ -486,7 +504,9 @@ function ConfigurarAlertasContent() {
                 >
                   <option value="">Selecione um produto...</option>
                   {products.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -505,7 +525,9 @@ function ConfigurarAlertasContent() {
                 >
                   <option value="">Selecione uma categoria...</option>
                   {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -516,7 +538,8 @@ function ConfigurarAlertasContent() {
               <div className="flex items-start gap-2 p-3 bg-warning/5 border border-warning/20 rounded-lg">
                 <TrendingUp size={14} className="text-warning mt-0.5 flex-shrink-0" />
                 <p className="text-xs text-muted-foreground">
-                  O alerta de inflação geral monitora a variação média de preços de todos os produtos rastreados. Configure o limite percentual abaixo.
+                  O alerta de inflação geral monitora a variação média de preços de todos os
+                  produtos rastreados. Configure o limite percentual abaixo.
                 </p>
               </div>
             )}
@@ -530,7 +553,9 @@ function ConfigurarAlertasContent() {
                 <button
                   onClick={() => setForm((f) => ({ ...f, threshold_type: 'pct' }))}
                   className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
-                    form.threshold_type === 'pct' ?'bg-primary text-primary-foreground border-primary' :'bg-background border-border text-muted-foreground hover:border-primary/50'
+                    form.threshold_type === 'pct'
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background border-border text-muted-foreground hover:border-primary/50'
                   }`}
                 >
                   % Percentual
@@ -539,7 +564,9 @@ function ConfigurarAlertasContent() {
                   <button
                     onClick={() => setForm((f) => ({ ...f, threshold_type: 'brl' }))}
                     className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
-                      form.threshold_type === 'brl' ?'bg-primary text-primary-foreground border-primary' :'bg-background border-border text-muted-foreground hover:border-primary/50'
+                      form.threshold_type === 'brl'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background border-border text-muted-foreground hover:border-primary/50'
                     }`}
                   >
                     R$ Valor
@@ -567,7 +594,9 @@ function ConfigurarAlertasContent() {
                 />
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                {form.threshold_type === 'pct' ?'Alerta quando o preço subir mais que este % em relação ao scan anterior' :'Alerta quando o preço subir mais que este valor em R$'}
+                {form.threshold_type === 'pct'
+                  ? 'Alerta quando o preço subir mais que este % em relação ao scan anterior'
+                  : 'Alerta quando o preço subir mais que este valor em R$'}
               </p>
             </div>
           </div>
@@ -603,7 +632,8 @@ function ConfigurarAlertasContent() {
           <BellRing size={36} className="text-muted-foreground mx-auto mb-3 opacity-30" />
           <p className="text-sm font-semibold text-foreground mb-1">Nenhum alerta configurado</p>
           <p className="text-xs text-muted-foreground mb-5 max-w-sm mx-auto">
-            Configure limites de pico de preço, alertas de inflação e notificações por produto para receber alertas automáticos durante as varreduras semanais.
+            Configure limites de pico de preço, alertas de inflação e notificações por produto para
+            receber alertas automáticos durante as varreduras semanais.
           </p>
           <div className="flex items-center justify-center gap-2 flex-wrap">
             {SECTION_TYPES.map((s) => (
@@ -627,7 +657,9 @@ function ConfigurarAlertasContent() {
                 {/* Section header */}
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${section.color}`}>
+                    <div
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center ${section.color}`}
+                    >
                       {section.icon}
                     </div>
                     <div>
@@ -698,7 +730,9 @@ function ThresholdRow({ threshold: t, isEditing, onEdit, onDelete, onToggle }: T
         !t.active ? 'opacity-50' : ''
       } ${isEditing ? 'ring-2 ring-primary/40' : ''}`}
     >
-      <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${typeConfig?.color ?? 'bg-muted text-muted-foreground'}`}>
+      <div
+        className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${typeConfig?.color ?? 'bg-muted text-muted-foreground'}`}
+      >
         {typeConfig?.icon}
       </div>
 
@@ -741,11 +775,7 @@ function ThresholdRow({ threshold: t, isEditing, onEdit, onDelete, onToggle }: T
           className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
           title={t.active ? 'Desativar' : 'Ativar'}
         >
-          {t.active ? (
-            <ToggleRight size={20} className="text-primary" />
-          ) : (
-            <ToggleLeft size={20} />
-          )}
+          {t.active ? <ToggleRight size={20} className="text-primary" /> : <ToggleLeft size={20} />}
         </button>
 
         {/* Edit */}
@@ -761,7 +791,10 @@ function ThresholdRow({ threshold: t, isEditing, onEdit, onDelete, onToggle }: T
         {confirmDelete ? (
           <div className="flex items-center gap-1">
             <button
-              onClick={() => { onDelete(); setConfirmDelete(false); }}
+              onClick={() => {
+                onDelete();
+                setConfirmDelete(false);
+              }}
               className="px-2 py-1 text-xs font-medium bg-danger text-white rounded-lg hover:bg-danger/90 transition-colors"
             >
               Confirmar

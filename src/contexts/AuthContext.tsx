@@ -75,87 +75,89 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // No profile row — fall back to session JWT metadata
     // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
     const metaRole =
-      sessionData?.user?.app_metadata?.role ||
-      sessionData?.user?.raw_app_meta_data?.role;
+      sessionData?.user?.app_metadata?.role || sessionData?.user?.raw_app_meta_data?.role;
     if (metaRole === 'admin' || metaRole === 'analyst' || metaRole === 'master_admin') {
       return metaRole as AppRole;
     }
     return 'viewer';
   };
 
-  const fetchProfile = useCallback(async (userId: string, currentSession?: any) => {
-    const validRoles: AppRole[] = ['viewer', 'analyst', 'admin', 'master_admin'];
-    const rank = (r: unknown): number => {
-      const idx = validRoles.indexOf(r as AppRole);
-      return idx;
-    };
-    const pickHighest = (...candidates: unknown[]): AppRole => {
-      let best: AppRole = 'viewer';
-      for (const c of candidates) {
-        if (rank(c) > rank(best)) best = c as AppRole;
-      }
-      return best;
-    };
-
-    try {
-      const sessionUser = currentSession?.user;
-
-      // Source 1: SECURITY DEFINER RPC
-      let rpcRow: any = null;
-      try {
-        const { data, error } = await supabase.rpc('get_my_profile');
-        if (!error && data && data.length > 0) rpcRow = data[0];
-        else if (error) console.warn('[AuthContext] get_my_profile RPC error:', (error as any).message);
-      } catch (e) {
-        console.warn('[AuthContext] get_my_profile RPC threw:', e);
-      }
-
-      // Source 2: direct table read (works when RLS allows own-row select)
-      let tableRow: any = null;
-      try {
-        const { data } = await supabase
-          .from('user_profiles')
-          .select('id, email, full_name, role, is_active, region')
-          .eq('id', userId)
-          .maybeSingle();
-        if (data) tableRow = data;
-      } catch (e) {
-        console.warn('[AuthContext] user_profiles direct read failed:', e);
-      }
-
-      // Source 3: JWT / auth metadata
-      // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
-      const metaRole =
-        sessionUser?.app_metadata?.role ||
-        sessionUser?.raw_app_meta_data?.role;
-
-      const base = rpcRow ?? tableRow;
-      const finalRole = pickHighest(rpcRow?.role, tableRow?.role, metaRole);
-
-      if (!base && !sessionUser) return;
-
-      setProfile({
-        id: base?.id ?? userId,
-        email: base?.email ?? sessionUser?.email ?? '',
-        full_name: base?.full_name ?? sessionUser?.user_metadata?.full_name ?? sessionUser?.email ?? '',
-        role: finalRole,
-        is_active: base?.is_active ?? true,
-        region: base?.region ?? null,
-      });
-
-      // Self-heal: the auth metadata says a higher role than the DB row -> sync the DB
-      const dbRole = rpcRow?.role ?? tableRow?.role;
-      if (base && rank(finalRole) > rank(dbRole) && rank(metaRole) === rank(finalRole)) {
-        try {
-          await supabase.rpc('sync_my_role_from_metadata');
-        } catch {
-          // best effort only
+  const fetchProfile = useCallback(
+    async (userId: string, currentSession?: any) => {
+      const validRoles: AppRole[] = ['viewer', 'analyst', 'admin', 'master_admin'];
+      const rank = (r: unknown): number => {
+        const idx = validRoles.indexOf(r as AppRole);
+        return idx;
+      };
+      const pickHighest = (...candidates: unknown[]): AppRole => {
+        let best: AppRole = 'viewer';
+        for (const c of candidates) {
+          if (rank(c) > rank(best)) best = c as AppRole;
         }
+        return best;
+      };
+
+      try {
+        const sessionUser = currentSession?.user;
+
+        // Source 1: SECURITY DEFINER RPC
+        let rpcRow: any = null;
+        try {
+          const { data, error } = await supabase.rpc('get_my_profile');
+          if (!error && data && data.length > 0) rpcRow = data[0];
+          else if (error)
+            console.warn('[AuthContext] get_my_profile RPC error:', (error as any).message);
+        } catch (e) {
+          console.warn('[AuthContext] get_my_profile RPC threw:', e);
+        }
+
+        // Source 2: direct table read (works when RLS allows own-row select)
+        let tableRow: any = null;
+        try {
+          const { data } = await supabase
+            .from('user_profiles')
+            .select('id, email, full_name, role, is_active, region')
+            .eq('id', userId)
+            .maybeSingle();
+          if (data) tableRow = data;
+        } catch (e) {
+          console.warn('[AuthContext] user_profiles direct read failed:', e);
+        }
+
+        // Source 3: JWT / auth metadata
+        // Only app_metadata (server-written); user_metadata is user-editable and must not grant a role.
+        const metaRole = sessionUser?.app_metadata?.role || sessionUser?.raw_app_meta_data?.role;
+
+        const base = rpcRow ?? tableRow;
+        const finalRole = pickHighest(rpcRow?.role, tableRow?.role, metaRole);
+
+        if (!base && !sessionUser) return;
+
+        setProfile({
+          id: base?.id ?? userId,
+          email: base?.email ?? sessionUser?.email ?? '',
+          full_name:
+            base?.full_name ?? sessionUser?.user_metadata?.full_name ?? sessionUser?.email ?? '',
+          role: finalRole,
+          is_active: base?.is_active ?? true,
+          region: base?.region ?? null,
+        });
+
+        // Self-heal: the auth metadata says a higher role than the DB row -> sync the DB
+        const dbRole = rpcRow?.role ?? tableRow?.role;
+        if (base && rank(finalRole) > rank(dbRole) && rank(metaRole) === rank(finalRole)) {
+          try {
+            await supabase.rpc('sync_my_role_from_metadata');
+          } catch {
+            // best effort only
+          }
+        }
+      } catch (err) {
+        console.warn('[AuthContext] fetchProfile unexpected error:', err);
       }
-    } catch (err) {
-      console.warn('[AuthContext] fetchProfile unexpected error:', err);
-    }
-  }, [supabase]);
+    },
+    [supabase]
+  );
 
   useEffect(() => {
     // getSession sets the initial session state.
@@ -171,7 +173,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     });
 
     const {
-      data: { subscription }
+      data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
@@ -188,7 +190,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const role: AppRole | null = profile?.role ?? null;
   const region: string | null = profile?.region ?? null;
-  const isViewer = role === 'viewer' || role === 'analyst' || role === 'admin' || role === 'master_admin';
+  const isViewer =
+    role === 'viewer' || role === 'analyst' || role === 'admin' || role === 'master_admin';
   const isAnalyst = role === 'analyst' || role === 'admin' || role === 'master_admin';
   const isAdmin = role === 'admin' || role === 'master_admin';
   const isMasterAdmin = role === 'master_admin';
@@ -207,8 +210,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           avatar_url: metadata?.avatarUrl || '',
           // Never send a client-chosen role: new accounts are always viewers (roles are server-managed).
         },
-        emailRedirectTo: oauthCallbackUrl()
-      }
+        emailRedirectTo: oauthCallbackUrl(),
+      },
     });
     if (error) throw error;
     return data;
@@ -333,7 +336,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const getCurrentUser = async () => {
-    const { data: { user }, error } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
     if (error) throw error;
     return user;
   };

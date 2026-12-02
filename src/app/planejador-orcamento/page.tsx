@@ -28,7 +28,12 @@ export default function PlanejadorOrcamentoPage() {
           <BudgetPlannerHeader />
 
           <div className="mt-5">
-            <BudgetInput onSubmit={handleSubmit} onReset={handleReset} submitted={submitted} budget={budget} />
+            <BudgetInput
+              onSubmit={handleSubmit}
+              onReset={handleReset}
+              submitted={submitted}
+              budget={budget}
+            />
           </div>
 
           {submitted && budget > 0 && (

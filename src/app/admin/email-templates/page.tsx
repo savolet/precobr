@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 import Icon from '@/components/ui/AppIcon';
 
-
 // ── Types ─────────────────────────────────────────────────────
 interface EmailTemplate {
   id: string;
@@ -91,7 +90,15 @@ const DEFAULT_TEMPLATES: EmailTemplate[] = [
     name: 'Violação de Limiar',
     subject: '🚨 Limiar Violado: {{productName}} — Ação Necessária',
     description: 'Enviado para administradores quando um limiar crítico é violado.',
-    variables: ['productName', 'chainName', 'oldPrice', 'newPrice', 'changePct', 'thresholdValue', 'thresholdType'],
+    variables: [
+      'productName',
+      'chainName',
+      'oldPrice',
+      'newPrice',
+      'changePct',
+      'thresholdValue',
+      'thresholdType',
+    ],
     body: `<div style="font-family: 'Plus Jakarta Sans', sans-serif; max-width: 600px; margin: 0 auto; background: #F8FAFC; border-radius: 12px; overflow: hidden; border: 1px solid #E2E8F0;">
   <div style="background: #DC2626; padding: 28px 32px;">
     <h1 style="color: #FFFFFF; margin: 0; font-size: 20px; font-weight: 700;">🚨 Limiar Crítico Violado</h1>
@@ -208,7 +215,9 @@ function WeeklySummaryPanel() {
           </div>
           <div>
             <p className="text-sm font-bold text-foreground">Resumo Semanal Automatizado</p>
-            <p className="text-xs text-muted-foreground">Enviado toda segunda-feira às 08:00 UTC via Resend</p>
+            <p className="text-xs text-muted-foreground">
+              Enviado toda segunda-feira às 08:00 UTC via Resend
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-success/10 border border-success/20 rounded-full">
@@ -221,13 +230,36 @@ function WeeklySummaryPanel() {
         {/* Coverage chips */}
         <div className="flex flex-wrap gap-2 mb-5">
           {[
-            { icon: TrendingUp, label: 'Top Movers', color: 'text-blue-600 bg-blue-50 border-blue-200' },
-            { icon: RefreshCw, label: 'Métricas de Inflação', color: 'text-amber-600 bg-amber-50 border-amber-200' },
-            { icon: Eye, label: 'Watchlist Changes', color: 'text-green-600 bg-green-50 border-green-200' },
-            { icon: Zap, label: 'Anomalias Detectadas', color: 'text-red-600 bg-red-50 border-red-200' },
-            { icon: Users, label: 'Todos os Usuários Ativos', color: 'text-purple-600 bg-purple-50 border-purple-200' },
+            {
+              icon: TrendingUp,
+              label: 'Top Movers',
+              color: 'text-blue-600 bg-blue-50 border-blue-200',
+            },
+            {
+              icon: RefreshCw,
+              label: 'Métricas de Inflação',
+              color: 'text-amber-600 bg-amber-50 border-amber-200',
+            },
+            {
+              icon: Eye,
+              label: 'Watchlist Changes',
+              color: 'text-green-600 bg-green-50 border-green-200',
+            },
+            {
+              icon: Zap,
+              label: 'Anomalias Detectadas',
+              color: 'text-red-600 bg-red-50 border-red-200',
+            },
+            {
+              icon: Users,
+              label: 'Todos os Usuários Ativos',
+              color: 'text-purple-600 bg-purple-50 border-purple-200',
+            },
           ].map(({ icon: Icon, label, color }) => (
-            <span key={label} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${color}`}>
+            <span
+              key={label}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${color}`}
+            >
               <Icon size={11} />
               {label}
             </span>
@@ -238,7 +270,9 @@ function WeeklySummaryPanel() {
           {/* Preview / Test send */}
           <div className="bg-muted/40 border border-border rounded-xl p-4">
             <p className="text-xs font-semibold text-foreground mb-1">Enviar Preview</p>
-            <p className="text-xs text-muted-foreground mb-3">Teste o email em um endereço específico antes do envio em massa.</p>
+            <p className="text-xs text-muted-foreground mb-3">
+              Teste o email em um endereço específico antes do envio em massa.
+            </p>
             <input
               type="email"
               value={previewEmail}
@@ -259,10 +293,14 @@ function WeeklySummaryPanel() {
           {/* Send to all */}
           <div className="bg-muted/40 border border-border rounded-xl p-4">
             <p className="text-xs font-semibold text-foreground mb-1">Disparar Agora</p>
-            <p className="text-xs text-muted-foreground mb-3">Envia o resumo semanal imediatamente para todos os usuários ativos.</p>
+            <p className="text-xs text-muted-foreground mb-3">
+              Envia o resumo semanal imediatamente para todos os usuários ativos.
+            </p>
             <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg mb-2">
               <AlertCircle size={13} className="text-amber-600 shrink-0" />
-              <p className="text-xs text-amber-700">Isso enviará emails para todos os usuários ativos.</p>
+              <p className="text-xs text-amber-700">
+                Isso enviará emails para todos os usuários ativos.
+              </p>
             </div>
             <button
               onClick={handleSendAll}
@@ -277,13 +315,18 @@ function WeeklySummaryPanel() {
 
         {/* Result feedback */}
         {result && (
-          <div className={`mt-4 flex items-start gap-3 px-4 py-3 rounded-lg border text-sm ${
-            result.success
-              ? 'bg-success/10 border-success/20 text-success' :'bg-danger/10 border-danger/20 text-danger'
-          }`}>
-            {result.success
-              ? <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
-              : <AlertCircle size={16} className="shrink-0 mt-0.5" />}
+          <div
+            className={`mt-4 flex items-start gap-3 px-4 py-3 rounded-lg border text-sm ${
+              result.success
+                ? 'bg-success/10 border-success/20 text-success'
+                : 'bg-danger/10 border-danger/20 text-danger'
+            }`}
+          >
+            {result.success ? (
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle size={16} className="shrink-0 mt-0.5" />
+            )}
             <div>
               {result.success ? (
                 <p className="font-semibold">
@@ -296,7 +339,9 @@ function WeeklySummaryPanel() {
                   )}
                 </p>
               ) : (
-                <p className="font-semibold">Erro ao enviar: <span className="font-normal">{result.error}</span></p>
+                <p className="font-semibold">
+                  Erro ao enviar: <span className="font-normal">{result.error}</span>
+                </p>
               )}
             </div>
           </div>
@@ -321,9 +366,7 @@ export default function EmailTemplatesPage() {
   const selected = templates.find((t) => t.id === selectedId)!;
 
   const updateField = (field: keyof EmailTemplate, value: string) => {
-    setTemplates((prev) =>
-      prev.map((t) => (t.id === selectedId ? { ...t, [field]: value } : t))
-    );
+    setTemplates((prev) => prev.map((t) => (t.id === selectedId ? { ...t, [field]: value } : t)));
     setSaveStatus('idle');
   };
 
@@ -374,7 +417,9 @@ export default function EmailTemplatesPage() {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground">Templates de Email</h1>
-                <p className="text-sm text-muted-foreground">Personalize os emails enviados pelo sistema via Resend</p>
+                <p className="text-sm text-muted-foreground">
+                  Personalize os emails enviados pelo sistema via Resend
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -418,22 +463,33 @@ export default function EmailTemplatesPage() {
             <div className="col-span-3">
               <div className="bg-card border border-border rounded-xl overflow-hidden">
                 <div className="px-4 py-3 border-b border-border">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Templates</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Templates
+                  </p>
                 </div>
                 <div className="p-2">
                   {templates.map((t) => (
                     <button
                       key={t.id}
-                      onClick={() => { setSelectedId(t.id); setSaveStatus('idle'); setTab('edit'); }}
+                      onClick={() => {
+                        setSelectedId(t.id);
+                        setSaveStatus('idle');
+                        setTab('edit');
+                      }}
                       className={`w-full text-left px-3 py-3 rounded-lg transition-colors mb-1 ${
                         selectedId === t.id
-                          ? 'bg-primary/10 border border-primary/20' : 'hover:bg-muted border border-transparent'
+                          ? 'bg-primary/10 border border-primary/20'
+                          : 'hover:bg-muted border border-transparent'
                       }`}
                     >
-                      <p className={`text-sm font-semibold ${selectedId === t.id ? 'text-primary' : 'text-foreground'}`}>
+                      <p
+                        className={`text-sm font-semibold ${selectedId === t.id ? 'text-primary' : 'text-foreground'}`}
+                      >
                         {t.name}
                       </p>
-                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{t.description}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                        {t.description}
+                      </p>
                     </button>
                   ))}
                 </div>
@@ -441,7 +497,9 @@ export default function EmailTemplatesPage() {
 
               {/* Test Email */}
               <div className="bg-card border border-border rounded-xl p-4 mt-4">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Enviar Teste</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                  Enviar Teste
+                </p>
                 <input
                   type="email"
                   value={testEmail}
@@ -454,7 +512,11 @@ export default function EmailTemplatesPage() {
                   disabled={!testEmail || sendingTest}
                   className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-accent text-accent-foreground text-sm font-semibold hover:bg-accent/90 transition-colors disabled:opacity-50"
                 >
-                  {sendingTest ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+                  {sendingTest ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : (
+                    <Send size={13} />
+                  )}
                   {sendingTest ? 'Enviando...' : 'Enviar Teste'}
                 </button>
                 {testStatus === 'sent' && (
@@ -477,7 +539,8 @@ export default function EmailTemplatesPage() {
                         onClick={() => setTab(t)}
                         className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                           tab === t
-                            ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
+                            ? 'border-primary text-primary'
+                            : 'border-transparent text-muted-foreground hover:text-foreground'
                         }`}
                       >
                         {t === 'edit' ? <Edit3 size={14} /> : <Eye size={14} />}
@@ -490,7 +553,10 @@ export default function EmailTemplatesPage() {
                     className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors py-3"
                   >
                     Variáveis disponíveis
-                    <ChevronDown size={13} className={`transition-transform ${showVariables ? 'rotate-180' : ''}`} />
+                    <ChevronDown
+                      size={13}
+                      className={`transition-transform ${showVariables ? 'rotate-180' : ''}`}
+                    />
                   </button>
                 </div>
 
@@ -507,7 +573,9 @@ export default function EmailTemplatesPage() {
                         {`{{${v}}}`}
                       </button>
                     ))}
-                    <span className="text-xs text-muted-foreground self-center ml-1">Clique para inserir no cursor</span>
+                    <span className="text-xs text-muted-foreground self-center ml-1">
+                      Clique para inserir no cursor
+                    </span>
                   </div>
                 )}
 
@@ -552,7 +620,9 @@ export default function EmailTemplatesPage() {
                         dangerouslySetInnerHTML={{ __html: selected.body }}
                       />
                       <p className="text-xs text-muted-foreground mt-2">
-                        * As variáveis <code className="bg-muted px-1 rounded">{'{{variavel}}'}</code> serão substituídas pelos valores reais no envio.
+                        * As variáveis{' '}
+                        <code className="bg-muted px-1 rounded">{'{{variavel}}'}</code> serão
+                        substituídas pelos valores reais no envio.
                       </p>
                     </div>
                   )}

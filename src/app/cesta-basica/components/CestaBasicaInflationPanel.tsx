@@ -1,14 +1,22 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { useCestaBasicaData, computeBasketTotal, inflationPct, InflationBadge, LoadingSkeleton, ErrorState } from './cestaBasicaUtils';
+import {
+  useCestaBasicaData,
+  computeBasketTotal,
+  inflationPct,
+  InflationBadge,
+  LoadingSkeleton,
+  ErrorState,
+} from './cestaBasicaUtils';
 import { ShoppingCart } from 'lucide-react';
 
 export default function CestaBasicaInflationPanel() {
   const { items, chainPrices, chains, loading, error } = useCestaBasicaData();
 
   const chainTotals = useMemo(() => {
-    return chains?.map((chain) => {
+    return chains
+      ?.map((chain) => {
         const totals = computeBasketTotal(items, chainPrices, chain?.id);
         return {
           ...chain,
@@ -16,7 +24,9 @@ export default function CestaBasicaInflationPanel() {
           monthlyInflation: inflationPct(totals?.total, totals?.totalPrevMonth),
           annualInflation: inflationPct(totals?.total, totals?.totalPrevYear),
         };
-      })?.filter((c) => c?.total > 0)?.sort((a, b) => a?.total - b?.total);
+      })
+      ?.filter((c) => c?.total > 0)
+      ?.sort((a, b) => a?.total - b?.total);
   }, [items, chainPrices, chains]);
 
   if (loading) return <LoadingSkeleton />;
@@ -26,7 +36,8 @@ export default function CestaBasicaInflationPanel() {
   const cheapest = chainTotals?.[0];
   const mostExpensive = chainTotals?.[chainTotals?.length - 1];
   const avgTotal = chainTotals?.reduce((s, c) => s + c?.total, 0) / chainTotals?.length;
-  const avgMonthly = chainTotals?.reduce((s, c) => s + c?.monthlyInflation, 0) / chainTotals?.length;
+  const avgMonthly =
+    chainTotals?.reduce((s, c) => s + c?.monthlyInflation, 0) / chainTotals?.length;
   const avgAnnual = chainTotals?.reduce((s, c) => s + c?.annualInflation, 0) / chainTotals?.length;
   const spread = mostExpensive?.total - cheapest?.total;
 
@@ -48,10 +59,10 @@ export default function CestaBasicaInflationPanel() {
       {/* Average */}
       <div className="card p-4">
         <p className="metric-label mb-1">Média das Redes</p>
-        <p className="text-xl font-bold text-foreground tabular-nums">
-          R$ {avgTotal?.toFixed(2)}
+        <p className="text-xl font-bold text-foreground tabular-nums">R$ {avgTotal?.toFixed(2)}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          {chainTotals?.length} redes comparadas
         </p>
-        <p className="text-xs text-muted-foreground mt-0.5">{chainTotals?.length} redes comparadas</p>
         <div className="flex gap-1.5 mt-2 flex-wrap">
           <InflationBadge pct={avgMonthly} label="mês" />
           <InflationBadge pct={avgAnnual} label="ano" />
@@ -74,9 +85,7 @@ export default function CestaBasicaInflationPanel() {
       {/* Price spread */}
       <div className="card p-4">
         <p className="metric-label mb-1">Diferença Máxima</p>
-        <p className="text-xl font-bold text-accent tabular-nums">
-          R$ {spread?.toFixed(2)}
-        </p>
+        <p className="text-xl font-bold text-accent tabular-nums">R$ {spread?.toFixed(2)}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
           {((spread / cheapest?.total) * 100)?.toFixed(1)}% mais caro na {mostExpensive?.short_name}
         </p>

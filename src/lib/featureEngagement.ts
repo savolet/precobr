@@ -79,7 +79,10 @@ export interface ScreenStat {
 }
 
 export function aggregateScreenStats(events: EngagementEvent[]): ScreenStat[] {
-  const map = new Map<string, { views: number; sessions: Set<string>; lastVisited: number; features: Map<string, number> }>();
+  const map = new Map<
+    string,
+    { views: number; sessions: Set<string>; lastVisited: number; features: Map<string, number> }
+  >();
 
   for (const e of events) {
     if (!map.has(e.screen)) {

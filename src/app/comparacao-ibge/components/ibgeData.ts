@@ -165,7 +165,12 @@ export async function fetchAvailableQuarters(): Promise<string[]> {
   const supabase = createClient();
   // Paginated: one row per item x strata x quarter grows past the ~1000-row PostgREST cap over time.
   const data = await fetchAllRows<{ quarter: string }>((from, to) =>
-    supabase.from('ibge_reference_prices').select('quarter').order('quarter').order('item_id').range(from, to)
+    supabase
+      .from('ibge_reference_prices')
+      .select('quarter')
+      .order('quarter')
+      .order('item_id')
+      .range(from, to)
   );
   const set = new Set<string>(data.map((r) => r.quarter));
   set.add(getCurrentQuarterLabel());
@@ -189,7 +194,9 @@ export async function fetchIbgeDataset(quarter: string): Promise<IbgeDataset> {
 }
 
 // Evolution across quarters that have IBGE reference data (no invented history).
-export async function fetchQuarterlyEvolution(quarters: string[]): Promise<Record<string, QuarterlyPoint[]>> {
+export async function fetchQuarterlyEvolution(
+  quarters: string[]
+): Promise<Record<string, QuarterlyPoint[]>> {
   const result: Record<string, QuarterlyPoint[]> = {};
   const all = await Promise.all(quarters.map((q) => fetchBaskets(q)));
   all.forEach((baskets, idx) => {

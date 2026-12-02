@@ -37,7 +37,11 @@ const RANGE_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90 };
 const PAGE_SIZE = 15;
 
 function fmtDate(d: string) {
-  return new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  return new Date(d).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 function fmtNum(n: number | null | undefined) {
@@ -52,27 +56,68 @@ function fmtPct(n: number | null | undefined) {
 
 function StatusBadge({ status }: { status: string | null }) {
   if (status === 'completed' || status === 'success')
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20"><CheckCircle2 size={10} />Sucesso</span>;
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20">
+        <CheckCircle2 size={10} />
+        Sucesso
+      </span>
+    );
   if (status === 'partial' || status === 'warning')
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning/10 text-warning border border-warning/20"><AlertTriangle size={10} />Parcial</span>;
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning/10 text-warning border border-warning/20">
+        <AlertTriangle size={10} />
+        Parcial
+      </span>
+    );
   if (status === 'error' || status === 'failed')
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger/10 text-danger border border-danger/20"><XCircle size={10} />Erro</span>;
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger/10 text-danger border border-danger/20">
+        <XCircle size={10} />
+        Erro
+      </span>
+    );
   if (status === 'running')
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"><RefreshCw size={10} className="animate-spin" />Executando</span>;
-  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border"><Clock size={10} />Pendente</span>;
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+        <RefreshCw size={10} className="animate-spin" />
+        Executando
+      </span>
+    );
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border">
+      <Clock size={10} />
+      Pendente
+    </span>
+  );
 }
 
 function StatusDot({ status }: { status: string | null }) {
-  if (status === 'completed' || status === 'success') return <div className="w-3 h-3 rounded-full bg-success ring-2 ring-success/30 flex-shrink-0 mt-1" />;
-  if (status === 'partial' || status === 'warning') return <div className="w-3 h-3 rounded-full bg-warning ring-2 ring-warning/30 flex-shrink-0 mt-1" />;
-  if (status === 'error' || status === 'failed') return <div className="w-3 h-3 rounded-full bg-danger ring-2 ring-danger/30 flex-shrink-0 mt-1" />;
-  if (status === 'running') return <div className="w-3 h-3 rounded-full bg-primary ring-2 ring-primary/30 animate-pulse flex-shrink-0 mt-1" />;
+  if (status === 'completed' || status === 'success')
+    return (
+      <div className="w-3 h-3 rounded-full bg-success ring-2 ring-success/30 flex-shrink-0 mt-1" />
+    );
+  if (status === 'partial' || status === 'warning')
+    return (
+      <div className="w-3 h-3 rounded-full bg-warning ring-2 ring-warning/30 flex-shrink-0 mt-1" />
+    );
+  if (status === 'error' || status === 'failed')
+    return (
+      <div className="w-3 h-3 rounded-full bg-danger ring-2 ring-danger/30 flex-shrink-0 mt-1" />
+    );
+  if (status === 'running')
+    return (
+      <div className="w-3 h-3 rounded-full bg-primary ring-2 ring-primary/30 animate-pulse flex-shrink-0 mt-1" />
+    );
   return <div className="w-3 h-3 rounded-full bg-muted-foreground/30 flex-shrink-0 mt-1" />;
 }
 
 type FilterStatus = 'all' | 'success' | 'partial' | 'error';
 
-export default function DrillDownTimeline({ timeRange, selectedChain, onChainSelect }: DrillDownTimelineProps) {
+export default function DrillDownTimeline({
+  timeRange,
+  selectedChain,
+  onChainSelect,
+}: DrillDownTimelineProps) {
   const [scans, setScans] = useState<ScanEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -80,31 +125,34 @@ export default function DrillDownTimeline({ timeRange, selectedChain, onChainSel
   const [hasMore, setHasMore] = useState(true);
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
 
-  const loadScans = useCallback(async (pageNum: number, replace = false) => {
-    setLoading(true);
-    const supabase = createClient();
-    const days = RANGE_DAYS[timeRange];
-    const since = new Date(Date.now() - days * 86400000).toISOString().split('T')[0];
+  const loadScans = useCallback(
+    async (pageNum: number, replace = false) => {
+      setLoading(true);
+      const supabase = createClient();
+      const days = RANGE_DAYS[timeRange];
+      const since = new Date(Date.now() - days * 86400000).toISOString().split('T')[0];
 
-    let query = supabase
-      .from('scan_runs')
-      .select('*')
-      .gte('run_date', since)
-      .order('run_date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .range(pageNum * PAGE_SIZE, (pageNum + 1) * PAGE_SIZE - 1);
+      let query = supabase
+        .from('scan_runs')
+        .select('*')
+        .gte('run_date', since)
+        .order('run_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .range(pageNum * PAGE_SIZE, (pageNum + 1) * PAGE_SIZE - 1);
 
-    if (filterStatus === 'success') query = query.in('run_status', ['completed', 'success']);
-    else if (filterStatus === 'partial') query = query.in('run_status', ['partial', 'warning']);
-    else if (filterStatus === 'error') query = query.in('run_status', ['error', 'failed']);
+      if (filterStatus === 'success') query = query.in('run_status', ['completed', 'success']);
+      else if (filterStatus === 'partial') query = query.in('run_status', ['partial', 'warning']);
+      else if (filterStatus === 'error') query = query.in('run_status', ['error', 'failed']);
 
-    const { data, error } = await query;
-    if (!error && data) {
-      setScans((prev) => (replace ? data : [...prev, ...data]));
-      setHasMore(data.length === PAGE_SIZE);
-    }
-    setLoading(false);
-  }, [timeRange, filterStatus]);
+      const { data, error } = await query;
+      if (!error && data) {
+        setScans((prev) => (replace ? data : [...prev, ...data]));
+        setHasMore(data.length === PAGE_SIZE);
+      }
+      setLoading(false);
+    },
+    [timeRange, filterStatus]
+  );
 
   useEffect(() => {
     setPage(0);
@@ -139,7 +187,10 @@ export default function DrillDownTimeline({ timeRange, selectedChain, onChainSel
             {FILTER_OPTIONS.map((f) => (
               <button
                 key={f.value}
-                onClick={() => { setFilterStatus(f.value); setPage(0); }}
+                onClick={() => {
+                  setFilterStatus(f.value);
+                  setPage(0);
+                }}
                 className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
                   filterStatus === f.value
                     ? `bg-background shadow-sm border border-border ${f.color}`
@@ -197,7 +248,9 @@ export default function DrillDownTimeline({ timeRange, selectedChain, onChainSel
                     <div className="flex items-center gap-3 px-4 py-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-foreground">{fmtDate(scan.run_date)}</span>
+                          <span className="text-xs font-bold text-foreground">
+                            {fmtDate(scan.run_date)}
+                          </span>
                           {scan.run_time && (
                             <span className="text-xs text-muted-foreground">{scan.run_time}</span>
                           )}
@@ -208,11 +261,11 @@ export default function DrillDownTimeline({ timeRange, selectedChain, onChainSel
                             <Package size={10} />
                             {fmtNum(scan.products_found)} produtos
                           </span>
-                          {scan.chains_scanned != null && (
-                            <span>{scan.chains_scanned} redes</span>
-                          )}
+                          {scan.chains_scanned != null && <span>{scan.chains_scanned} redes</span>}
                           {scan.avg_inflation != null && (
-                            <span className={scan.avg_inflation > 0 ? 'text-danger' : 'text-success'}>
+                            <span
+                              className={scan.avg_inflation > 0 ? 'text-danger' : 'text-success'}
+                            >
                               {fmtPct(scan.avg_inflation)} inflação
                             </span>
                           )}
@@ -233,9 +286,14 @@ export default function DrillDownTimeline({ timeRange, selectedChain, onChainSel
                             { label: 'Mudanças de preço', value: fmtNum(scan.price_changes) },
                             { label: 'Inflação média', value: fmtPct(scan.avg_inflation) },
                           ].map((item) => (
-                            <div key={item.label} className="bg-background rounded-lg p-2.5 border border-border">
+                            <div
+                              key={item.label}
+                              className="bg-background rounded-lg p-2.5 border border-border"
+                            >
                               <p className="text-xs text-muted-foreground mb-0.5">{item.label}</p>
-                              <p className="text-sm font-bold text-foreground tabular-nums">{item.value}</p>
+                              <p className="text-sm font-bold text-foreground tabular-nums">
+                                {item.value}
+                              </p>
                             </div>
                           ))}
                         </div>
@@ -245,9 +303,13 @@ export default function DrillDownTimeline({ timeRange, selectedChain, onChainSel
                           <div className="mt-3 flex items-start gap-2 p-2.5 rounded-lg bg-danger/5 border border-danger/20">
                             <XCircle size={13} className="text-danger flex-shrink-0 mt-0.5" />
                             <div>
-                              <p className="text-xs font-semibold text-danger">Varredura com erro</p>
+                              <p className="text-xs font-semibold text-danger">
+                                Varredura com erro
+                              </p>
                               <p className="text-xs text-muted-foreground mt-0.5">
-                                Verifique os logs do sistema para detalhes do erro. Possíveis causas: timeout de rede, mudança na estrutura do site, ou bloqueio por rate limiting.
+                                Verifique os logs do sistema para detalhes do erro. Possíveis
+                                causas: timeout de rede, mudança na estrutura do site, ou bloqueio
+                                por rate limiting.
                               </p>
                             </div>
                           </div>
@@ -255,11 +317,17 @@ export default function DrillDownTimeline({ timeRange, selectedChain, onChainSel
 
                         {(scan.run_status === 'partial' || scan.run_status === 'warning') && (
                           <div className="mt-3 flex items-start gap-2 p-2.5 rounded-lg bg-warning/5 border border-warning/20">
-                            <AlertTriangle size={13} className="text-warning flex-shrink-0 mt-0.5" />
+                            <AlertTriangle
+                              size={13}
+                              className="text-warning flex-shrink-0 mt-0.5"
+                            />
                             <div>
-                              <p className="text-xs font-semibold text-warning">Varredura parcial</p>
+                              <p className="text-xs font-semibold text-warning">
+                                Varredura parcial
+                              </p>
                               <p className="text-xs text-muted-foreground mt-0.5">
-                                Algumas redes ou categorias não foram completamente varridas. Dados podem estar incompletos para este período.
+                                Algumas redes ou categorias não foram completamente varridas. Dados
+                                podem estar incompletos para este período.
                               </p>
                             </div>
                           </div>

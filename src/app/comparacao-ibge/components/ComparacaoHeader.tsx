@@ -15,15 +15,60 @@ interface ComparacaoHeaderProps {
 }
 
 const METHODOLOGY = [
-  { dimension: 'Fonte de preços', precobr: 'Varredura automatizada dos sites das redes varejistas (cesta básica DIEESE)', ibge: 'Pesquisa de campo mensal em estabelecimentos selecionados (IPCA)', impact: 'alto' },
-  { dimension: 'Frequência de coleta', precobr: 'Semanal (varredura automatizada)', ibge: 'Mensal (coleta manual em pontos fixos)', impact: 'alto' },
-  { dimension: 'Cobertura geográfica', precobr: 'Redes com presença nacional + regionais', ibge: '13 regiões metropolitanas + municípios selecionados', impact: 'médio' },
-  { dimension: 'Composição da cesta', precobr: 'Baseada nos 13 itens DIEESE + extensões por estrato de renda', ibge: 'POF 2017-2018 — ponderação por gasto familiar observado', impact: 'alto' },
-  { dimension: 'Estratificação', precobr: 'Classes A–E por faixa de renda (múltiplos do salário mínimo)', ibge: 'Decis de renda domiciliar per capita (POF)', impact: 'médio' },
-  { dimension: 'Tratamento de qualidade', precobr: 'Preço nominal sem ajuste hedônico', ibge: 'Ajuste hedônico para variações de qualidade (ex.: eletrônicos)', impact: 'médio' },
-  { dimension: 'Sazonalidade', precobr: 'Captura variação semanal real (ex.: tomate, frutas)', ibge: 'Suavização mensal — pode subestimar picos sazonais', impact: 'alto' },
-  { dimension: 'Produtos fora de estoque', precobr: 'Marcado como indisponível — exclui do total', ibge: 'Substitui por produto equivalente na mesma categoria', impact: 'baixo' },
-  { dimension: 'Atualização da cesta', precobr: 'Dinâmica — novos produtos adicionados a cada varredura', ibge: 'Revisão a cada 5–10 anos (última POF: 2017-2018)', impact: 'alto' },
+  {
+    dimension: 'Fonte de preços',
+    precobr: 'Varredura automatizada dos sites das redes varejistas (cesta básica DIEESE)',
+    ibge: 'Pesquisa de campo mensal em estabelecimentos selecionados (IPCA)',
+    impact: 'alto',
+  },
+  {
+    dimension: 'Frequência de coleta',
+    precobr: 'Semanal (varredura automatizada)',
+    ibge: 'Mensal (coleta manual em pontos fixos)',
+    impact: 'alto',
+  },
+  {
+    dimension: 'Cobertura geográfica',
+    precobr: 'Redes com presença nacional + regionais',
+    ibge: '13 regiões metropolitanas + municípios selecionados',
+    impact: 'médio',
+  },
+  {
+    dimension: 'Composição da cesta',
+    precobr: 'Baseada nos 13 itens DIEESE + extensões por estrato de renda',
+    ibge: 'POF 2017-2018 — ponderação por gasto familiar observado',
+    impact: 'alto',
+  },
+  {
+    dimension: 'Estratificação',
+    precobr: 'Classes A–E por faixa de renda (múltiplos do salário mínimo)',
+    ibge: 'Decis de renda domiciliar per capita (POF)',
+    impact: 'médio',
+  },
+  {
+    dimension: 'Tratamento de qualidade',
+    precobr: 'Preço nominal sem ajuste hedônico',
+    ibge: 'Ajuste hedônico para variações de qualidade (ex.: eletrônicos)',
+    impact: 'médio',
+  },
+  {
+    dimension: 'Sazonalidade',
+    precobr: 'Captura variação semanal real (ex.: tomate, frutas)',
+    ibge: 'Suavização mensal — pode subestimar picos sazonais',
+    impact: 'alto',
+  },
+  {
+    dimension: 'Produtos fora de estoque',
+    precobr: 'Marcado como indisponível — exclui do total',
+    ibge: 'Substitui por produto equivalente na mesma categoria',
+    impact: 'baixo',
+  },
+  {
+    dimension: 'Atualização da cesta',
+    precobr: 'Dinâmica — novos produtos adicionados a cada varredura',
+    ibge: 'Revisão a cada 5–10 anos (última POF: 2017-2018)',
+    impact: 'alto',
+  },
 ];
 
 export default function ComparacaoHeader({
@@ -37,7 +82,8 @@ export default function ComparacaoHeader({
   const [exporting, setExporting] = useState<'csv' | 'pdf' | null>(null);
 
   const buildExportData = useCallback(() => {
-    const toExport = selectedStrata === 'all' ? baskets : baskets.filter((b) => b.strataId === selectedStrata);
+    const toExport =
+      selectedStrata === 'all' ? baskets : baskets.filter((b) => b.strataId === selectedStrata);
 
     const strataBaskets = toExport.map((basket) => {
       const info = strata.find((s) => s.id === basket.strataId);
@@ -49,7 +95,7 @@ export default function ComparacaoHeader({
         totalIbge: basket.totalIbge,
         // null (no IBGE reference for this quarter/strata) stays null: the export prints a label, not 0%.
         divergencePct: basket.divergencePct,
-        'divergenceR$': basket.divergenceR$,
+        divergenceR$: basket.divergenceR$,
         items: basket.items
           .filter((i) => i.ibgePrice !== null && i.divergencePct !== null)
           .map((i) => ({
@@ -105,13 +151,15 @@ export default function ComparacaoHeader({
           <h1 className="text-xl font-bold text-foreground">Comparação PrecoBR × IBGE</h1>
         </div>
         <p className="text-sm text-muted-foreground ml-10.5">
-          Divergência trimestral entre a cesta PrecoBR e a cesta IPCA/POF do IBGE por estrato econômico
+          Divergência trimestral entre a cesta PrecoBR e a cesta IPCA/POF do IBGE por estrato
+          econômico
         </p>
         <div className="flex items-start gap-2 mt-2 ml-10.5 p-2.5 bg-accent/5 border border-accent/20 rounded-lg max-w-xl">
           <Info size={13} className="text-accent mt-0.5 flex-shrink-0" />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            O IBGE estratifica a população em classes A–E com base na Pesquisa de Orçamentos Familiares (POF).
-            A cesta PrecoBR usa a média dos preços coletados nas varreduras das redes; a cesta IBGE usa os preços de referência IPCA cadastrados por um administrador.
+            O IBGE estratifica a população em classes A–E com base na Pesquisa de Orçamentos
+            Familiares (POF). A cesta PrecoBR usa a média dos preços coletados nas varreduras das
+            redes; a cesta IBGE usa os preços de referência IPCA cadastrados por um administrador.
           </p>
         </div>
       </div>

@@ -97,8 +97,8 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
     selectedStates.length === 0
       ? 'Selecionar estados…'
       : selectedStates.length === 1
-      ? selectedStates[0]
-      : `${selectedStates.length} estados selecionados`;
+        ? selectedStates[0]
+        : `${selectedStates.length} estados selecionados`;
 
   return (
     <div className="relative">
@@ -111,7 +111,11 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
           <MapPin size={14} className="text-muted-foreground shrink-0" />
           <span className="truncate">{label}</span>
         </span>
-        {open ? <ChevronUp size={14} className="text-muted-foreground shrink-0" /> : <ChevronDown size={14} className="text-muted-foreground shrink-0" />}
+        {open ? (
+          <ChevronUp size={14} className="text-muted-foreground shrink-0" />
+        ) : (
+          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
+        )}
       </button>
 
       {open && (
@@ -127,10 +131,16 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
                   onClick={() => toggleRegion(regionCodes)}
                   className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-muted text-left"
                 >
-                  <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${allSelected ? 'bg-primary border-primary' : someSelected ? 'bg-primary/40 border-primary' : 'border-border'}`}>
-                    {(allSelected || someSelected) && <span className="block w-1.5 h-1.5 rounded-sm bg-white" />}
+                  <span
+                    className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${allSelected ? 'bg-primary border-primary' : someSelected ? 'bg-primary/40 border-primary' : 'border-border'}`}
+                  >
+                    {(allSelected || someSelected) && (
+                      <span className="block w-1.5 h-1.5 rounded-sm bg-white" />
+                    )}
                   </span>
-                  <span className="text-xs font-semibold text-foreground uppercase tracking-wide">Região {region.label}</span>
+                  <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                    Região {region.label}
+                  </span>
                 </button>
                 <div className="pl-4">
                   {region.states.map((st) => (
@@ -140,8 +150,12 @@ function StateSelector({ selectedStates, onChange }: StateSelectorProps) {
                       onClick={() => toggleState(st.code)}
                       className="w-full flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-muted text-left"
                     >
-                      <span className={`w-3 h-3 rounded border flex items-center justify-center shrink-0 ${selectedStates.includes(st.code) ? 'bg-primary border-primary' : 'border-border'}`}>
-                        {selectedStates.includes(st.code) && <span className="block w-1.5 h-1.5 rounded-sm bg-white" />}
+                      <span
+                        className={`w-3 h-3 rounded border flex items-center justify-center shrink-0 ${selectedStates.includes(st.code) ? 'bg-primary border-primary' : 'border-border'}`}
+                      >
+                        {selectedStates.includes(st.code) && (
+                          <span className="block w-1.5 h-1.5 rounded-sm bg-white" />
+                        )}
                       </span>
                       <span className="text-xs text-foreground">
                         <span className="font-mono text-muted-foreground mr-1">{st.code}</span>
@@ -171,7 +185,8 @@ function LiveBadge({ isConnected, liveEventCount, lastEventAt }: LiveBadgeProps)
     <div
       className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
         isConnected
-          ? 'bg-success/10 text-success border-success/20' :'bg-muted text-muted-foreground border-border'
+          ? 'bg-success/10 text-success border-success/20'
+          : 'bg-muted text-muted-foreground border-border'
       }`}
       title={
         isConnected
@@ -194,21 +209,14 @@ function LiveBadge({ isConnected, liveEventCount, lastEventAt }: LiveBadgeProps)
 export default function AnalyticsRegionalPage() {
   const [selectedStates, setSelectedStates] = useState<string[]>(['RS', 'SC', 'PR']);
 
-  const {
-    refreshKey,
-    lastPriceEvent,
-    lastAlertFired,
-    liveEventCount,
-    isConnected,
-    manualRefresh,
-  } = useRealtimeRegionalPrices(selectedStates);
+  const { refreshKey, lastPriceEvent, lastAlertFired, liveEventCount, isConnected, manualRefresh } =
+    useRealtimeRegionalPrices(selectedStates);
 
   return (
     <AppLayout>
       <RoleGuard minRole="viewer">
         <div className="min-h-screen bg-background">
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto space-y-5">
-
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div>
@@ -251,7 +259,10 @@ export default function AnalyticsRegionalPage() {
                 <span>
                   Alerta disparado em tempo real
                   {lastAlertFired.actualValue !== undefined && (
-                    <> — valor atual: <strong>{lastAlertFired.actualValue.toFixed(2)}</strong></>
+                    <>
+                      {' '}
+                      — valor atual: <strong>{lastAlertFired.actualValue.toFixed(2)}</strong>
+                    </>
                   )}
                   {lastAlertFired.thresholdValue !== undefined && (
                     <> (limite: {lastAlertFired.thresholdValue.toFixed(2)})</>
@@ -267,7 +278,8 @@ export default function AnalyticsRegionalPage() {
             {selectedStates.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {selectedStates.map((s) => {
-                  const stateName = REGIONS.flatMap((r) => r.states).find((st) => st.code === s)?.name ?? s;
+                  const stateName =
+                    REGIONS.flatMap((r) => r.states).find((st) => st.code === s)?.name ?? s;
                   return (
                     <button
                       key={s}
@@ -324,7 +336,6 @@ export default function AnalyticsRegionalPage() {
               <ScheduleRegionalScans selectedStates={selectedStates} />
               <RegionalChainInventory selectedStates={selectedStates} refreshKey={refreshKey} />
             </div>
-
           </div>
         </div>
       </RoleGuard>

@@ -96,7 +96,10 @@ function fmtPct(n: number | null | undefined): string {
   return `${n >= 0 ? '+' : ''}${n.toFixed(2)}%`;
 }
 
-function inferTriggerType(scan: ScanRun, auditLogs: AuditLog[]): { type: string; initiator: string } {
+function inferTriggerType(
+  scan: ScanRun,
+  auditLogs: AuditLog[]
+): { type: string; initiator: string } {
   // Check audit logs for a scan trigger action near this scan's created_at
   if (scan.created_at) {
     const scanTime = new Date(scan.created_at).getTime();
@@ -219,18 +222,24 @@ function ExpandedRow({ scan, initiator, triggerType }: ExpandedRowProps) {
         </div>
         <div>
           <p className="text-xs text-muted-foreground mb-1">Data / Hora</p>
-          <p className="text-sm font-semibold text-foreground">{formatTimestamp(scan.created_at)}</p>
+          <p className="text-sm font-semibold text-foreground">
+            {formatTimestamp(scan.created_at)}
+          </p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground mb-1">Produtos encontrados</p>
-          <p className="text-sm font-bold text-foreground tabular-nums">{fmtNum(scan.products_found)}</p>
+          <p className="text-sm font-bold text-foreground tabular-nums">
+            {fmtNum(scan.products_found)}
+          </p>
           {scan.new_products != null && (
             <p className="text-xs text-success">+{fmtNum(scan.new_products)} novos</p>
           )}
         </div>
         <div>
           <p className="text-xs text-muted-foreground mb-1">Variações de preço</p>
-          <p className="text-sm font-bold text-foreground tabular-nums">{fmtNum(scan.price_changes)}</p>
+          <p className="text-sm font-bold text-foreground tabular-nums">
+            {fmtNum(scan.price_changes)}
+          </p>
           {scan.avg_inflation != null && (
             <p className={`text-xs ${scan.avg_inflation > 0 ? 'text-danger' : 'text-success'}`}>
               inflação média: {fmtPct(scan.avg_inflation)}
@@ -303,11 +312,7 @@ function ScanTriggersContent() {
         .order('created_at', { ascending: false })
         .order('run_date', { ascending: false })
         .range(0, PAGE_SIZE - 1),
-      supabase
-        .from('audit_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(200),
+      supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
     ]);
 
     if (!scanResult.error && scanResult.data) {
@@ -383,8 +388,12 @@ function ScanTriggersContent() {
 
   // KPI stats
   const total = enriched.length;
-  const completed = enriched.filter((s) => s.run_status === 'completed' || s.run_status === 'success').length;
-  const failed = enriched.filter((s) => s.run_status === 'error' || s.run_status === 'failed').length;
+  const completed = enriched.filter(
+    (s) => s.run_status === 'completed' || s.run_status === 'success'
+  ).length;
+  const failed = enriched.filter(
+    (s) => s.run_status === 'error' || s.run_status === 'failed'
+  ).length;
   const manual = enriched.filter((s) => s._triggerType === 'manual').length;
   const scheduled = enriched.filter((s) => s._triggerType === 'scheduled').length;
   const avgChains =
@@ -421,11 +430,26 @@ function ScanTriggersContent() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
         {[
           { label: 'Total', value: total, icon: <BarChart3 size={14} />, color: 'text-foreground' },
-          { label: 'Completos', value: completed, icon: <CheckCircle2 size={14} />, color: 'text-success' },
+          {
+            label: 'Completos',
+            value: completed,
+            icon: <CheckCircle2 size={14} />,
+            color: 'text-success',
+          },
           { label: 'Falhas', value: failed, icon: <XCircle size={14} />, color: 'text-danger' },
           { label: 'Manuais', value: manual, icon: <UserCheck size={14} />, color: 'text-accent' },
-          { label: 'Agendados', value: scheduled, icon: <Calendar size={14} />, color: 'text-primary' },
-          { label: 'Redes (média)', value: avgChains, icon: <ShoppingCart size={14} />, color: 'text-muted-foreground' },
+          {
+            label: 'Agendados',
+            value: scheduled,
+            icon: <Calendar size={14} />,
+            color: 'text-primary',
+          },
+          {
+            label: 'Redes (média)',
+            value: avgChains,
+            icon: <ShoppingCart size={14} />,
+            color: 'text-muted-foreground',
+          },
         ].map((kpi) => (
           <div key={kpi.label} className="card p-3 flex flex-col gap-1">
             <div className={`flex items-center gap-1.5 ${kpi.color}`}>
@@ -442,7 +466,10 @@ function ScanTriggersContent() {
         <div className="flex items-center gap-3 flex-wrap">
           {/* Search */}
           <div className="relative flex-1 min-w-[200px]">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               type="text"
               placeholder="Buscar por iniciador, data, status..."
@@ -482,7 +509,8 @@ function ScanTriggersContent() {
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
               showFilters || dateFrom || dateTo
-                ? 'bg-primary/10 text-primary border-primary/30' :'bg-muted/50 text-muted-foreground border-border hover:text-foreground'
+                ? 'bg-primary/10 text-primary border-primary/30'
+                : 'bg-muted/50 text-muted-foreground border-border hover:text-foreground'
             }`}
           >
             <Filter size={13} />
@@ -513,7 +541,10 @@ function ScanTriggersContent() {
             </div>
             {(dateFrom || dateTo) && (
               <button
-                onClick={() => { setDateFrom(''); setDateTo(''); }}
+                onClick={() => {
+                  setDateFrom('');
+                  setDateTo('');
+                }}
                 className="text-xs text-muted-foreground hover:text-foreground underline"
               >
                 Limpar datas
@@ -526,11 +557,19 @@ function ScanTriggersContent() {
       {/* Results count */}
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs text-muted-foreground">
-          {loading ? 'Carregando...' : `${filtered.length} gatilho${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`}
+          {loading
+            ? 'Carregando...'
+            : `${filtered.length} gatilho${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`}
         </p>
         {(search || statusFilter !== 'all' || triggerFilter !== 'all' || dateFrom || dateTo) && (
           <button
-            onClick={() => { setSearch(''); setStatusFilter('all'); setTriggerFilter('all'); setDateFrom(''); setDateTo(''); }}
+            onClick={() => {
+              setSearch('');
+              setStatusFilter('all');
+              setTriggerFilter('all');
+              setDateFrom('');
+              setDateTo('');
+            }}
             className="text-xs text-primary hover:underline"
           >
             Limpar filtros
@@ -578,8 +617,11 @@ function ScanTriggersContent() {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                          scan._triggerType === 'manual' ?'bg-accent/10'
-                            : scan._triggerType === 'scheduled' ?'bg-primary/10' :'bg-muted'
+                          scan._triggerType === 'manual'
+                            ? 'bg-accent/10'
+                            : scan._triggerType === 'scheduled'
+                              ? 'bg-primary/10'
+                              : 'bg-muted'
                         }`}
                       >
                         {scan._triggerType === 'manual' ? (
@@ -591,7 +633,9 @@ function ScanTriggersContent() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-foreground truncate">{scan._initiator}</p>
+                        <p className="text-sm font-semibold text-foreground truncate">
+                          {scan._initiator}
+                        </p>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <TriggerTypeBadge type={scan._triggerType} />
                           <span className="text-xs text-muted-foreground">{ago}</span>
@@ -602,10 +646,16 @@ function ScanTriggersContent() {
                     {/* Date & time */}
                     <div className="hidden md:block">
                       <p className="text-sm text-foreground tabular-nums">
-                        {new Date(scan.run_date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                        {new Date(scan.run_date).toLocaleDateString('pt-BR', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                        })}
                       </p>
                       {scan.run_time && (
-                        <p className="text-xs text-muted-foreground tabular-nums">{scan.run_time}</p>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {scan.run_time}
+                        </p>
                       )}
                     </div>
 
@@ -687,15 +737,24 @@ function ScanTriggersContent() {
         <div className="flex flex-wrap gap-4">
           <div className="flex items-center gap-1.5">
             <UserCheck size={12} className="text-accent" />
-            <span className="text-xs text-muted-foreground"><strong className="text-foreground">Manual</strong> — disparado por um usuário via interface</span>
+            <span className="text-xs text-muted-foreground">
+              <strong className="text-foreground">Manual</strong> — disparado por um usuário via
+              interface
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <Calendar size={12} className="text-primary" />
-            <span className="text-xs text-muted-foreground"><strong className="text-foreground">Agendado</strong> — cron job automático (madrugada)</span>
+            <span className="text-xs text-muted-foreground">
+              <strong className="text-foreground">Agendado</strong> — cron job automático
+              (madrugada)
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <Bot size={12} className="text-muted-foreground" />
-            <span className="text-xs text-muted-foreground"><strong className="text-foreground">Sistema</strong> — disparado internamente pelo backend</span>
+            <span className="text-xs text-muted-foreground">
+              <strong className="text-foreground">Sistema</strong> — disparado internamente pelo
+              backend
+            </span>
           </div>
         </div>
       </div>

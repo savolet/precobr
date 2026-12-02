@@ -25,18 +25,22 @@ interface ChainData {
 function getIndexColor(index: number): string {
   if (index >= 1.15) return 'text-danger';
   if (index >= 1.05) return 'text-warning';
-  if (index <= 0.90) return 'text-success';
+  if (index <= 0.9) return 'text-success';
   return 'text-foreground';
 }
 
 function getIndexBar(index: number): string {
   if (index >= 1.15) return 'bg-danger';
   if (index >= 1.05) return 'bg-warning';
-  if (index <= 0.90) return 'bg-success';
+  if (index <= 0.9) return 'bg-success';
   return 'bg-primary';
 }
 
-export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey }: GeoRegionMapProps) {
+export default function GeoRegionMap({
+  selectedState,
+  onStateSelect,
+  refreshKey,
+}: GeoRegionMapProps) {
   const [chains, setChains] = useState<ChainData[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,7 +53,9 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
       const { data: chainPrices, error } = await fetchAllRowsResult<any>((from, to) =>
         supabase
           .from('chain_prices')
-          .select('chain_id, price, price_change, supermarket_chains(id, name, short_name, color, stores)')
+          .select(
+            'chain_id, price, price_change, supermarket_chains(id, name, short_name, color, stores)'
+          )
           .eq('in_stock', true)
           .order('id', { ascending: true })
           .range(from, to)
@@ -62,14 +68,17 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
       }
 
       // Aggregate by chain
-      const chainMap: Record<string, {
-        name: string;
-        shortName: string;
-        color: string;
-        stores: number;
-        prices: number[];
-        changes: number[];
-      }> = {};
+      const chainMap: Record<
+        string,
+        {
+          name: string;
+          shortName: string;
+          color: string;
+          stores: number;
+          prices: number[];
+          changes: number[];
+        }
+      > = {};
 
       for (const cp of chainPrices ?? []) {
         const sc = cp.supermarket_chains as any;
@@ -92,14 +101,15 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
       const allAvgs = Object.values(chainMap).map((c) =>
         c.prices.length > 0 ? c.prices.reduce((a, b) => a + b, 0) / c.prices.length : 0
       );
-      const globalAvg = allAvgs.length > 0 ? allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length : 1;
+      const globalAvg =
+        allAvgs.length > 0 ? allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length : 1;
 
       const result: ChainData[] = Object.entries(chainMap)
         .map(([id, c]) => {
-          const avg = c.prices.length > 0 ? c.prices.reduce((a, b) => a + b, 0) / c.prices.length : 0;
-          const weeklyChange = c.changes.length > 0
-            ? c.changes.reduce((a, b) => a + b, 0) / c.changes.length
-            : 0;
+          const avg =
+            c.prices.length > 0 ? c.prices.reduce((a, b) => a + b, 0) / c.prices.length : 0;
+          const weeklyChange =
+            c.changes.length > 0 ? c.changes.reduce((a, b) => a + b, 0) / c.changes.length : 0;
           return {
             id,
             name: c.name,
@@ -120,9 +130,13 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
     load();
   }, [refreshKey]);
 
-  const filtered = selectedState === 'all'
-    ? chains
-    : chains.filter((c) => c.id === selectedState || c.name.toLowerCase().includes(selectedState.toLowerCase()));
+  const filtered =
+    selectedState === 'all'
+      ? chains
+      : chains.filter(
+          (c) =>
+            c.id === selectedState || c.name.toLowerCase().includes(selectedState.toLowerCase())
+        );
 
   const displayed = filtered.length > 0 ? filtered : chains;
 
@@ -163,7 +177,8 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
               onClick={() => onStateSelect(isSelected ? 'all' : chain.id)}
               className={`w-full text-left p-3 rounded-lg border transition-all duration-150 ${
                 isSelected
-                  ? 'border-primary bg-primary/5' :'border-border hover:border-primary/30 hover:bg-muted/50'
+                  ? 'border-primary bg-primary/5'
+                  : 'border-border hover:border-primary/30 hover:bg-muted/50'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
@@ -172,10 +187,14 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
                     className="w-3 h-3 rounded-full flex-shrink-0"
                     style={{ backgroundColor: chain.color }}
                   />
-                  <span className="text-sm font-bold text-foreground truncate max-w-[120px]">{chain.shortName}</span>
+                  <span className="text-sm font-bold text-foreground truncate max-w-[120px]">
+                    {chain.shortName}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className={`text-sm font-bold tabular-nums ${getIndexColor(chain.priceIndex)}`}>
+                  <span
+                    className={`text-sm font-bold tabular-nums ${getIndexColor(chain.priceIndex)}`}
+                  >
                     {chain.priceIndex.toFixed(2)}
                   </span>
                   <ChevronRight size={13} className="text-muted-foreground" />
@@ -191,8 +210,11 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
                 <span className="text-xs text-muted-foreground">
                   {chain.productsCount} preços · R$ {chain.avgPrice.toFixed(2)} médio
                 </span>
-                <span className={`text-xs font-medium tabular-nums ${chain.weeklyChange >= 0 ? 'text-danger' : 'text-success'}`}>
-                  {chain.weeklyChange >= 0 ? '+' : ''}{chain.weeklyChange.toFixed(2)}% sem.
+                <span
+                  className={`text-xs font-medium tabular-nums ${chain.weeklyChange >= 0 ? 'text-danger' : 'text-success'}`}
+                >
+                  {chain.weeklyChange >= 0 ? '+' : ''}
+                  {chain.weeklyChange.toFixed(2)}% sem.
                 </span>
               </div>
             </button>
@@ -205,9 +227,15 @@ export default function GeoRegionMap({ selectedState, onStateSelect, refreshKey 
 
       <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-danger inline-block" /> Caro (&gt;1,15)</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-warning inline-block" /> Acima (&gt;1,05)</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-success inline-block" /> Barato (&lt;0,90)</span>
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-danger inline-block" /> Caro (&gt;1,15)
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-warning inline-block" /> Acima (&gt;1,05)
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-success inline-block" /> Barato (&lt;0,90)
+          </span>
         </div>
       </div>
     </div>

@@ -87,7 +87,9 @@ function rowsToCSV(rows: Record<string, string>[]): string {
   if (!rows.length) return '';
   const headers = Object.keys(rows[0]);
   const headerLine = headers.map((h) => `"${h}"`).join(';');
-  const dataLines = rows.map((row) => headers.map((h) => `"${(row[h] ?? '').replace(/"/g, '""')}"`).join(';'));
+  const dataLines = rows.map((row) =>
+    headers.map((h) => `"${(row[h] ?? '').replace(/"/g, '""')}"`).join(';')
+  );
   return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
 }
 
@@ -122,7 +124,8 @@ function SectionCard({
       onClick={onToggle}
       className={`w-full text-left p-4 rounded-xl border transition-all duration-150 ${
         selected
-          ? 'border-primary bg-primary/5 ring-1 ring-primary/30' :'border-border bg-card hover:border-primary/30'
+          ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+          : 'border-border bg-card hover:border-primary/30'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -140,7 +143,9 @@ function SectionCard({
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{section.description}</p>
           {section.rows != null && (
-            <p className="text-xs text-primary font-medium mt-1">{section.rows} registros disponíveis</p>
+            <p className="text-xs text-primary font-medium mt-1">
+              {section.rows} registros disponíveis
+            </p>
           )}
         </div>
       </div>
@@ -184,7 +189,8 @@ export default function ExportarDashboardPage() {
     {
       id: 'kpis',
       label: 'KPIs do Painel',
-      description: 'Indicadores principais: preço médio, inflação semanal/mensal/anual, produtos e redes',
+      description:
+        'Indicadores principais: preço médio, inflação semanal/mensal/anual, produtos e redes',
       icon: <BarChart3 size={16} />,
     },
     {
@@ -232,7 +238,11 @@ export default function ExportarDashboardPage() {
       if (selectedSections.has('kpis')) {
         const [pricesRes, inflRes, productsRes, chainsRes] = await Promise.all([
           supabase.from('chain_prices').select('price').eq('in_stock', true),
-          supabase.from('inflation_metrics').select('inflacao, ipca').order('week_date', { ascending: false }).limit(52),
+          supabase
+            .from('inflation_metrics')
+            .select('inflacao, ipca')
+            .order('week_date', { ascending: false })
+            .limit(52),
           supabase.from('products').select('id, weekly_change, new_products_flag').limit(5000),
           supabase.from('supermarket_chains').select('id, enabled, scan_status'),
         ]);
@@ -242,10 +252,14 @@ export default function ExportarDashboardPage() {
         const products = productsRes.data ?? [];
         const chains = chainsRes.data ?? [];
 
-        const avgPrice = prices.length > 0 ? prices.reduce((s, p) => s + Number(p.price), 0) / prices.length : 0;
+        const avgPrice =
+          prices.length > 0 ? prices.reduce((s, p) => s + Number(p.price), 0) / prices.length : 0;
         const weeklyInfl = inflRows[0]?.inflacao ?? 0;
-        const monthlyInfl = inflRows.slice(0, 4).reduce((s, r) => s + r.inflacao, 0) / Math.max(inflRows.slice(0, 4).length, 1);
-        const annualInfl = inflRows.reduce((s, r) => s + r.inflacao, 0) / Math.max(inflRows.length, 1);
+        const monthlyInfl =
+          inflRows.slice(0, 4).reduce((s, r) => s + r.inflacao, 0) /
+          Math.max(inflRows.slice(0, 4).length, 1);
+        const annualInfl =
+          inflRows.reduce((s, r) => s + r.inflacao, 0) / Math.max(inflRows.length, 1);
         const enabledChains = chains.filter((c) => c.enabled);
         const activeChains = enabledChains.filter((c) => c.scan_status !== 'error').length;
 
@@ -274,7 +288,9 @@ export default function ExportarDashboardPage() {
         lines.push('"Semana";"Rótulo";"PrecoBR (%)";"IPCA (%)";"Diferença (pp)"');
         rows.forEach((r) => {
           const diff = r.ipca === null || r.ipca === undefined ? null : r.inflacao - r.ipca;
-          lines.push(`"${r.week_date}";"${r.week_label ?? ''}";"${fmtPct(r.inflacao)}";"${r.ipca === null || r.ipca === undefined ? '' : fmtPct(r.ipca)}";"${diff === null ? '' : fmtPct(diff)}"`);
+          lines.push(
+            `"${r.week_date}";"${r.week_label ?? ''}";"${fmtPct(r.inflacao)}";"${r.ipca === null || r.ipca === undefined ? '' : fmtPct(r.ipca)}";"${diff === null ? '' : fmtPct(diff)}"`
+          );
         });
         lines.push('');
       }
@@ -283,15 +299,21 @@ export default function ExportarDashboardPage() {
       if (selectedSections.has('top-movers')) {
         const { data } = await supabase
           .from('products')
-          .select('name, brand, category, ean, avg_price, min_price, max_price, weekly_change, monthly_change, yearly_change, price_spread, product_status')
+          .select(
+            'name, brand, category, ean, avg_price, min_price, max_price, weekly_change, monthly_change, yearly_change, price_spread, product_status'
+          )
           .order('weekly_change', { ascending: false })
           .limit(200);
 
         const rows = (data ?? []) as TopMoverRow[];
         lines.push('"=== MAIORES VARIAÇÕES DE PREÇO ==="');
-        lines.push('"Produto";"Marca";"Categoria";"EAN";"Preço Médio (R$)";"Preço Mín (R$)";"Preço Máx (R$)";"Var. Semanal (%)";"Var. Mensal (%)";"Var. Anual (%)";"Spread (%)";"Status"');
+        lines.push(
+          '"Produto";"Marca";"Categoria";"EAN";"Preço Médio (R$)";"Preço Mín (R$)";"Preço Máx (R$)";"Var. Semanal (%)";"Var. Mensal (%)";"Var. Anual (%)";"Spread (%)";"Status"'
+        );
         rows.forEach((p) => {
-          lines.push(`"${p.name}";"${p.brand ?? ''}";"${p.category ?? ''}";"${p.ean ?? ''}";"${fmtBRL(p.avg_price)}";"${fmtBRL(p.min_price)}";"${fmtBRL(p.max_price)}";"${fmtPct(p.weekly_change)}";"${fmtPct(p.monthly_change)}";"${fmtPct(p.yearly_change)}";"${fmtPct(p.price_spread)}";"${p.product_status ?? ''}"`);
+          lines.push(
+            `"${p.name}";"${p.brand ?? ''}";"${p.category ?? ''}";"${p.ean ?? ''}";"${fmtBRL(p.avg_price)}";"${fmtBRL(p.min_price)}";"${fmtBRL(p.max_price)}";"${fmtPct(p.weekly_change)}";"${fmtPct(p.monthly_change)}";"${fmtPct(p.yearly_change)}";"${fmtPct(p.price_spread)}";"${p.product_status ?? ''}"`
+          );
         });
         lines.push('');
       }
@@ -300,16 +322,22 @@ export default function ExportarDashboardPage() {
       if (selectedSections.has('scan-history')) {
         const { data } = await supabase
           .from('scan_runs')
-          .select('run_date, run_time, chains_scanned, products_found, new_products, price_changes, avg_inflation, run_status')
+          .select(
+            'run_date, run_time, chains_scanned, products_found, new_products, price_changes, avg_inflation, run_status'
+          )
           .gte('run_date', dateFrom)
           .lte('run_date', dateTo)
           .order('run_date', { ascending: false });
 
         const rows = (data ?? []) as ScanRow[];
         lines.push('"=== HISTÓRICO DE VARREDURAS ==="');
-        lines.push('"Data";"Hora";"Redes";"Produtos";"Novos";"Mudanças de Preço";"Inflação Média (%)";"Status"');
+        lines.push(
+          '"Data";"Hora";"Redes";"Produtos";"Novos";"Mudanças de Preço";"Inflação Média (%)";"Status"'
+        );
         rows.forEach((r) => {
-          lines.push(`"${r.run_date}";"${r.run_time ?? ''}";"${r.chains_scanned ?? ''}";"${r.products_found ?? ''}";"${r.new_products ?? ''}";"${r.price_changes ?? ''}";"${fmtPct(r.avg_inflation)}";"${r.run_status ?? ''}"`);
+          lines.push(
+            `"${r.run_date}";"${r.run_time ?? ''}";"${r.chains_scanned ?? ''}";"${r.products_found ?? ''}";"${r.new_products ?? ''}";"${r.price_changes ?? ''}";"${fmtPct(r.avg_inflation)}";"${r.run_status ?? ''}"`
+          );
         });
         lines.push('');
       }
@@ -343,7 +371,8 @@ export default function ExportarDashboardPage() {
               <h1 className="text-xl font-bold text-foreground">Exportar Dashboard</h1>
             </div>
             <p className="text-sm text-muted-foreground">
-              Exporte dados do painel em CSV para análise externa. Selecione as seções e o período desejado.
+              Exporte dados do painel em CSV para análise externa. Selecione as seções e o período
+              desejado.
             </p>
           </div>
 
@@ -433,7 +462,9 @@ export default function ExportarDashboardPage() {
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Seções</span>
-                    <span className="font-semibold text-foreground">{selectedSections.size} de {sections.length}</span>
+                    <span className="font-semibold text-foreground">
+                      {selectedSections.size} de {sections.length}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Período</span>
@@ -445,14 +476,20 @@ export default function ExportarDashboardPage() {
                 </div>
 
                 <div className="border-t border-border pt-3 mb-4">
-                  <p className="text-xs text-muted-foreground">
-                    Seções selecionadas:
-                  </p>
+                  <p className="text-xs text-muted-foreground">Seções selecionadas:</p>
                   <div className="flex flex-col gap-1 mt-2">
                     {sections.map((s) => (
                       <div key={s.id} className="flex items-center gap-2 text-xs">
-                        <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${selectedSections.has(s.id) ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
-                        <span className={selectedSections.has(s.id) ? 'text-foreground' : 'text-muted-foreground/50 line-through'}>
+                        <div
+                          className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${selectedSections.has(s.id) ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                        />
+                        <span
+                          className={
+                            selectedSections.has(s.id)
+                              ? 'text-foreground'
+                              : 'text-muted-foreground/50 line-through'
+                          }
+                        >
                           {s.label}
                         </span>
                       </div>
@@ -497,7 +534,8 @@ export default function ExportarDashboardPage() {
                   <div>
                     <p className="text-xs font-semibold text-primary mb-1">Dados em tempo real</p>
                     <p className="text-xs text-muted-foreground">
-                      Os dados são consultados diretamente do banco de dados no momento da exportação, garantindo informações atualizadas.
+                      Os dados são consultados diretamente do banco de dados no momento da
+                      exportação, garantindo informações atualizadas.
                     </p>
                   </div>
                 </div>

@@ -123,7 +123,9 @@ function StatusDot({ status }: { status: string | null }) {
   if (status === 'error' || status === 'failed')
     return <div className="w-3 h-3 rounded-full bg-danger ring-2 ring-danger/30 flex-shrink-0" />;
   if (status === 'running')
-    return <div className="w-3 h-3 rounded-full bg-primary ring-2 ring-primary/30 animate-pulse flex-shrink-0" />;
+    return (
+      <div className="w-3 h-3 rounded-full bg-primary ring-2 ring-primary/30 animate-pulse flex-shrink-0" />
+    );
   return <div className="w-3 h-3 rounded-full bg-muted-foreground/40 flex-shrink-0" />;
 }
 
@@ -166,7 +168,8 @@ export default function ScanTimelinePage() {
   // Compute stats from loaded scans
   const stats: ScanStats = {
     total: scans.length,
-    completed: scans.filter((s) => s.run_status === 'completed' || s.run_status === 'success').length,
+    completed: scans.filter((s) => s.run_status === 'completed' || s.run_status === 'success')
+      .length,
     partial: scans.filter((s) => s.run_status === 'partial' || s.run_status === 'warning').length,
     failed: scans.filter((s) => s.run_status === 'error' || s.run_status === 'failed').length,
     avgProducts:
@@ -174,9 +177,7 @@ export default function ScanTimelinePage() {
         ? Math.round(scans.reduce((s, r) => s + (r.products_found ?? 0), 0) / scans.length)
         : 0,
     avgInflation:
-      scans.length > 0
-        ? scans.reduce((s, r) => s + (r.avg_inflation ?? 0), 0) / scans.length
-        : 0,
+      scans.length > 0 ? scans.reduce((s, r) => s + (r.avg_inflation ?? 0), 0) / scans.length : 0,
   };
 
   const latestScan = scans[0] ?? null;
@@ -199,7 +200,10 @@ export default function ScanTimelinePage() {
               </p>
             </div>
             <button
-              onClick={() => { setPage(0); loadScans(0, true); }}
+              onClick={() => {
+                setPage(0);
+                loadScans(0, true);
+              }}
               disabled={loading}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors disabled:opacity-50"
             >
@@ -211,12 +215,42 @@ export default function ScanTimelinePage() {
           {/* Stats strip */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
             {[
-              { label: 'Total', value: stats.total, icon: <BarChart3 size={14} />, color: 'text-foreground' },
-              { label: 'Completos', value: stats.completed, icon: <CheckCircle2 size={14} />, color: 'text-success' },
-              { label: 'Parciais', value: stats.partial, icon: <AlertTriangle size={14} />, color: 'text-warning' },
-              { label: 'Com erro', value: stats.failed, icon: <XCircle size={14} />, color: 'text-danger' },
-              { label: 'Média produtos', value: fmtNum(stats.avgProducts), icon: <Package size={14} />, color: 'text-primary' },
-              { label: 'Inflação média', value: fmtPct(stats.avgInflation), icon: <TrendingUp size={14} />, color: stats.avgInflation > 0 ? 'text-danger' : 'text-success' },
+              {
+                label: 'Total',
+                value: stats.total,
+                icon: <BarChart3 size={14} />,
+                color: 'text-foreground',
+              },
+              {
+                label: 'Completos',
+                value: stats.completed,
+                icon: <CheckCircle2 size={14} />,
+                color: 'text-success',
+              },
+              {
+                label: 'Parciais',
+                value: stats.partial,
+                icon: <AlertTriangle size={14} />,
+                color: 'text-warning',
+              },
+              {
+                label: 'Com erro',
+                value: stats.failed,
+                icon: <XCircle size={14} />,
+                color: 'text-danger',
+              },
+              {
+                label: 'Média produtos',
+                value: fmtNum(stats.avgProducts),
+                icon: <Package size={14} />,
+                color: 'text-primary',
+              },
+              {
+                label: 'Inflação média',
+                value: fmtPct(stats.avgInflation),
+                icon: <TrendingUp size={14} />,
+                color: stats.avgInflation > 0 ? 'text-danger' : 'text-success',
+              },
             ].map((stat) => (
               <div key={stat.label} className="card p-3 flex flex-col gap-1">
                 <div className={`flex items-center gap-1.5 ${stat.color}`}>
@@ -241,21 +275,29 @@ export default function ScanTimelinePage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <p className="text-xs text-muted-foreground">Data</p>
-                  <p className="text-sm font-bold text-foreground">{fmtDate(latestScan.run_date)}</p>
+                  <p className="text-sm font-bold text-foreground">
+                    {fmtDate(latestScan.run_date)}
+                  </p>
                   <p className="text-xs text-muted-foreground">{latestScan.run_time ?? ''}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Produtos encontrados</p>
-                  <p className="text-sm font-bold text-foreground tabular-nums">{fmtNum(latestScan.products_found)}</p>
+                  <p className="text-sm font-bold text-foreground tabular-nums">
+                    {fmtNum(latestScan.products_found)}
+                  </p>
                   <p className="text-xs text-success">+{fmtNum(latestScan.new_products)} novos</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Mudanças de preço</p>
-                  <p className="text-sm font-bold text-foreground tabular-nums">{fmtNum(latestScan.price_changes)}</p>
+                  <p className="text-sm font-bold text-foreground tabular-nums">
+                    {fmtNum(latestScan.price_changes)}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Inflação média</p>
-                  <p className={`text-sm font-bold tabular-nums ${(latestScan.avg_inflation ?? 0) > 0 ? 'text-danger' : 'text-success'}`}>
+                  <p
+                    className={`text-sm font-bold tabular-nums ${(latestScan.avg_inflation ?? 0) > 0 ? 'text-danger' : 'text-success'}`}
+                  >
                     {fmtPct(latestScan.avg_inflation)}
                   </p>
                 </div>
@@ -268,7 +310,9 @@ export default function ScanTimelinePage() {
             <div className="px-5 py-4 border-b border-border flex items-center gap-2">
               <Calendar size={15} className="text-muted-foreground" />
               <h2 className="text-sm font-semibold text-foreground">Histórico de Varreduras</h2>
-              <span className="ml-auto text-xs text-muted-foreground">{scans.length} registros carregados</span>
+              <span className="ml-auto text-xs text-muted-foreground">
+                {scans.length} registros carregados
+              </span>
             </div>
 
             {loading && scans.length === 0 ? (
@@ -294,7 +338,10 @@ export default function ScanTimelinePage() {
                   {scans.map((scan) => {
                     const isExpanded = expandedId === scan.id;
                     return (
-                      <div key={scan.id} className="relative pl-12 pr-5 py-4 hover:bg-muted/30 transition-colors">
+                      <div
+                        key={scan.id}
+                        className="relative pl-12 pr-5 py-4 hover:bg-muted/30 transition-colors"
+                      >
                         {/* Dot on timeline */}
                         <div className="absolute left-[22px] top-5">
                           <StatusDot status={scan.run_status} />
@@ -321,21 +368,29 @@ export default function ScanTimelinePage() {
                             <div className="flex items-center gap-5 mt-2 flex-wrap">
                               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                 <Package size={12} />
-                                <span className="tabular-nums font-medium text-foreground">{fmtNum(scan.products_found)}</span>
+                                <span className="tabular-nums font-medium text-foreground">
+                                  {fmtNum(scan.products_found)}
+                                </span>
                                 <span>produtos</span>
                                 {(scan.new_products ?? 0) > 0 && (
-                                  <span className="text-success font-medium">+{fmtNum(scan.new_products)} novos</span>
+                                  <span className="text-success font-medium">
+                                    +{fmtNum(scan.new_products)} novos
+                                  </span>
                                 )}
                               </div>
                               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                 <TrendingUp size={12} />
-                                <span className="tabular-nums font-medium text-foreground">{fmtNum(scan.price_changes)}</span>
+                                <span className="tabular-nums font-medium text-foreground">
+                                  {fmtNum(scan.price_changes)}
+                                </span>
                                 <span>mudanças</span>
                               </div>
                               {scan.avg_inflation != null && (
                                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                   <BarChart3 size={12} />
-                                  <span className={`tabular-nums font-medium ${scan.avg_inflation > 0 ? 'text-danger' : 'text-success'}`}>
+                                  <span
+                                    className={`tabular-nums font-medium ${scan.avg_inflation > 0 ? 'text-danger' : 'text-success'}`}
+                                  >
                                     {fmtPct(scan.avg_inflation)}
                                   </span>
                                   <span>inflação</span>
@@ -344,7 +399,9 @@ export default function ScanTimelinePage() {
                               {scan.chains_scanned != null && (
                                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                   <Zap size={12} />
-                                  <span className="tabular-nums font-medium text-foreground">{scan.chains_scanned}</span>
+                                  <span className="tabular-nums font-medium text-foreground">
+                                    {scan.chains_scanned}
+                                  </span>
                                   <span>redes</span>
                                 </div>
                               )}
@@ -363,20 +420,32 @@ export default function ScanTimelinePage() {
                         {isExpanded && (
                           <div className="mt-3 p-3 rounded-xl bg-muted/50 border border-border grid grid-cols-2 md:grid-cols-4 gap-3">
                             <div>
-                              <p className="text-xs text-muted-foreground mb-0.5">ID da varredura</p>
-                              <p className="text-xs font-mono text-foreground truncate">{scan.id}</p>
+                              <p className="text-xs text-muted-foreground mb-0.5">
+                                ID da varredura
+                              </p>
+                              <p className="text-xs font-mono text-foreground truncate">
+                                {scan.id}
+                              </p>
                             </div>
                             <div>
                               <p className="text-xs text-muted-foreground mb-0.5">Redes varridas</p>
-                              <p className="text-sm font-bold text-foreground">{fmtNum(scan.chains_scanned)}</p>
+                              <p className="text-sm font-bold text-foreground">
+                                {fmtNum(scan.chains_scanned)}
+                              </p>
                             </div>
                             <div>
                               <p className="text-xs text-muted-foreground mb-0.5">Novos produtos</p>
-                              <p className="text-sm font-bold text-success">{fmtNum(scan.new_products)}</p>
+                              <p className="text-sm font-bold text-success">
+                                {fmtNum(scan.new_products)}
+                              </p>
                             </div>
                             <div>
-                              <p className="text-xs text-muted-foreground mb-0.5">Mudanças de preço</p>
-                              <p className="text-sm font-bold text-foreground">{fmtNum(scan.price_changes)}</p>
+                              <p className="text-xs text-muted-foreground mb-0.5">
+                                Mudanças de preço
+                              </p>
+                              <p className="text-sm font-bold text-foreground">
+                                {fmtNum(scan.price_changes)}
+                              </p>
                             </div>
                           </div>
                         )}

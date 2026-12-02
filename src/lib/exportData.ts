@@ -7,12 +7,12 @@ import { escapeHtml } from '@/lib/escapeHtml';
 export type ExportFormat = 'csv' | 'excel';
 
 interface ExportRow {
-  'Produto': string;
-  'Marca': string;
-  'Categoria': string;
-  'EAN': string;
-  'Unidade': string;
-  'Status': string;
+  Produto: string;
+  Marca: string;
+  Categoria: string;
+  EAN: string;
+  Unidade: string;
+  Status: string;
   'Preço Médio (R$)': string;
   'Preço Mín (R$)': string;
   'Preço Máx (R$)': string;
@@ -79,7 +79,18 @@ export function buildExportRowsFromLive(
   products: LiveProductRow[],
   chainIndex: LiveChainIndexRow[]
 ): ExportRow[] {
-  const CHAIN_NAMES = ['Carrefour', 'Assaí', 'Mateus', 'Sup. BH', 'GPA', 'Muffato', 'Pereira', 'Mart Minas', 'Cencosud', 'Koch'];
+  const CHAIN_NAMES = [
+    'Carrefour',
+    'Assaí',
+    'Mateus',
+    'Sup. BH',
+    'GPA',
+    'Muffato',
+    'Pereira',
+    'Mart Minas',
+    'Cencosud',
+    'Koch',
+  ];
   return products.map((product) => {
     const avg = product.avg_price ?? 0;
     const min = product.min_price ?? 0;
@@ -96,12 +107,19 @@ export function buildExportRowsFromLive(
       ? new Date(product.discovered_at).toLocaleDateString('pt-BR')
       : '—';
     return {
-      'Produto': product.name,
-      'Marca': product.brand ?? '',
-      'Categoria': product.category ?? '',
-      'EAN': product.ean ?? '',
-      'Unidade': product.unit ?? '',
-      'Status': product.product_status === 'flagged' ? 'Alerta' : product.product_status === 'new' ? 'Novo' : product.product_status === 'archived' ? 'Arquivado' : 'Monitorado',
+      Produto: product.name,
+      Marca: product.brand ?? '',
+      Categoria: product.category ?? '',
+      EAN: product.ean ?? '',
+      Unidade: product.unit ?? '',
+      Status:
+        product.product_status === 'flagged'
+          ? 'Alerta'
+          : product.product_status === 'new'
+            ? 'Novo'
+            : product.product_status === 'archived'
+              ? 'Arquivado'
+              : 'Monitorado',
       'Preço Médio (R$)': avg.toFixed(2),
       'Preço Mín (R$)': min.toFixed(2),
       'Preço Máx (R$)': max.toFixed(2),
@@ -131,10 +149,8 @@ export function buildExportRowsFromLive(
 function rowsToCSV(rows: Record<string, string>[]): string {
   if (rows.length === 0) return '';
   const headers = Object.keys(rows[0]);
-  const headerLine = headers.map(h => `"${h}"`).join(';');
-  const dataLines = rows.map(row =>
-    headers.map(h => `"${row[h] ?? ''}"`).join(';')
-  );
+  const headerLine = headers.map((h) => `"${h}"`).join(';');
+  const dataLines = rows.map((row) => headers.map((h) => `"${row[h] ?? ''}"`).join(';'));
   // Add BOM for Excel UTF-8 compatibility
   return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
 }
@@ -168,12 +184,24 @@ export function exportPriceDataset(
 
   // Excel: generate a simple HTML table that Excel can open natively
   const headers = Object.keys(rows[0] ?? {}) as (keyof ExportRow)[];
-  const headerCells = headers.map(h => `<th style="background:#1e3a5f;color:#fff;font-weight:bold;border:1px solid #ccc;padding:6px 10px;">${escapeHtml(h)}</th>`).join('');
-  const dataRows = rows.map((row, i) => {
-    const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    const cells = headers.map(h => `<td style="border:1px solid #ddd;padding:5px 10px;background:${bg};">${escapeHtml(row[h])}</td>`).join('');
-    return `<tr>${cells}</tr>`;
-  }).join('');
+  const headerCells = headers
+    .map(
+      (h) =>
+        `<th style="background:#1e3a5f;color:#fff;font-weight:bold;border:1px solid #ccc;padding:6px 10px;">${escapeHtml(h)}</th>`
+    )
+    .join('');
+  const dataRows = rows
+    .map((row, i) => {
+      const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+      const cells = headers
+        .map(
+          (h) =>
+            `<td style="border:1px solid #ddd;padding:5px 10px;background:${bg};">${escapeHtml(row[h])}</td>`
+        )
+        .join('');
+      return `<tr>${cells}</tr>`;
+    })
+    .join('');
 
   const html = `
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -233,14 +261,26 @@ export function exportDashboardCSV(
   lines.push(`"Média Nacional (R$)";"${kpis.avgPrice.toFixed(2)}";"";"";""`);
   const csvPct = (v: number | null) => (v === null ? 'Sem dados suficientes' : v.toFixed(2));
   const csvStatus = (v: number | null, partial: boolean, insufficient = false) =>
-    insufficient ? 'Histórico insuficiente' : v === null ? 'Sem dados suficientes' : partial ? 'Parcial' : 'Normal';
+    insufficient
+      ? 'Histórico insuficiente'
+      : v === null
+        ? 'Sem dados suficientes'
+        : partial
+          ? 'Parcial'
+          : 'Normal';
   const csvSpan = (s: number | null) => (s === null ? '' : String(s));
   const annualCsvValue = kpis.annualInsufficient
     ? `Histórico insuficiente (${kpis.annualSpanDays ?? 0} dias)`
     : csvPct(kpis.annualInflation);
-  lines.push(`"Inflação Semanal (%)";"${csvPct(kpis.weeklyInflation)}";"${csvStatus(kpis.weeklyInflation, kpis.weeklyPartial)}";"${csvSpan(kpis.weeklySpanDays)}";"${kpis.weeklySamples}"`);
-  lines.push(`"Inflação Mensal (%)";"${csvPct(kpis.monthlyInflation)}";"${csvStatus(kpis.monthlyInflation, kpis.monthlyPartial)}";"${csvSpan(kpis.monthlySpanDays)}";"${kpis.monthlySamples}"`);
-  lines.push(`"Inflação Anual (%)";"${annualCsvValue}";"${csvStatus(kpis.annualInflation, kpis.annualPartial, kpis.annualInsufficient)}";"${csvSpan(kpis.annualSpanDays)}";"${kpis.annualSamples}"`);
+  lines.push(
+    `"Inflação Semanal (%)";"${csvPct(kpis.weeklyInflation)}";"${csvStatus(kpis.weeklyInflation, kpis.weeklyPartial)}";"${csvSpan(kpis.weeklySpanDays)}";"${kpis.weeklySamples}"`
+  );
+  lines.push(
+    `"Inflação Mensal (%)";"${csvPct(kpis.monthlyInflation)}";"${csvStatus(kpis.monthlyInflation, kpis.monthlyPartial)}";"${csvSpan(kpis.monthlySpanDays)}";"${kpis.monthlySamples}"`
+  );
+  lines.push(
+    `"Inflação Anual (%)";"${annualCsvValue}";"${csvStatus(kpis.annualInflation, kpis.annualPartial, kpis.annualInsufficient)}";"${csvSpan(kpis.annualSpanDays)}";"${kpis.annualSamples}"`
+  );
   lines.push(`"Novos Produtos (semana)";"${kpis.newProductsThisWeek}";"";"";""`);
   lines.push(`"Total de Produtos";"${kpis.totalProducts}";"";"";""`);
   lines.push(`"Cadeias Ativas";"${kpis.activeChains}";"";"";""`);
@@ -250,17 +290,23 @@ export function exportDashboardCSV(
   // Section 2: Inflation Trends
   lines.push('"=== TENDÊNCIA DE INFLAÇÃO SEMANAL ==="');
   lines.push('"Semana";"PrecoBR (%)";"IPCA (%)";"Diferença (pp)"');
-  inflationTrends.forEach(row => {
+  inflationTrends.forEach((row) => {
     const diff = row.IPCA === null ? '' : (row.PrecoBR - row.IPCA).toFixed(2);
-    lines.push(`"${row.week}";"${row.PrecoBR.toFixed(2)}";"${row.IPCA === null ? '' : row.IPCA.toFixed(2)}";"${diff}"`);
+    lines.push(
+      `"${row.week}";"${row.PrecoBR.toFixed(2)}";"${row.IPCA === null ? '' : row.IPCA.toFixed(2)}";"${diff}"`
+    );
   });
   lines.push('');
 
   // Section 3: Top Movers
   lines.push('"=== MAIORES VARIAÇÕES DE PREÇO ==="');
-  lines.push('"Produto";"Marca";"Categoria";"EAN";"Preço Médio (R$)";"Preço Mín (R$)";"Preço Máx (R$)";"Inflação Semanal (%)";"Inflação Mensal (%)";"Inflação Anual (%)";"Spread (%)";"Rede Mais Barata";"Rede Mais Cara";"Status"');
-  topMoversData.forEach(p => {
-    lines.push(`"${p.name}";"${p.brand}";"${p.category}";"${p.ean}";"${p.avgPrice.toFixed(2)}";"${p.minPrice.toFixed(2)}";"${p.maxPrice.toFixed(2)}";"${p.weeklyChange.toFixed(1)}";"${p.monthlyChange.toFixed(1)}";"${p.yearlyChange.toFixed(1)}";"${p.priceSpread.toFixed(1)}";"${p.cheapestChain}";"${p.mostExpensiveChain}";"${p.status}"`);
+  lines.push(
+    '"Produto";"Marca";"Categoria";"EAN";"Preço Médio (R$)";"Preço Mín (R$)";"Preço Máx (R$)";"Inflação Semanal (%)";"Inflação Mensal (%)";"Inflação Anual (%)";"Spread (%)";"Rede Mais Barata";"Rede Mais Cara";"Status"'
+  );
+  topMoversData.forEach((p) => {
+    lines.push(
+      `"${p.name}";"${p.brand}";"${p.category}";"${p.ean}";"${p.avgPrice.toFixed(2)}";"${p.minPrice.toFixed(2)}";"${p.maxPrice.toFixed(2)}";"${p.weeklyChange.toFixed(1)}";"${p.monthlyChange.toFixed(1)}";"${p.yearlyChange.toFixed(1)}";"${p.priceSpread.toFixed(1)}";"${p.cheapestChain}";"${p.mostExpensiveChain}";"${p.status}"`
+    );
   });
 
   const csv = lines.join('\r\n');
@@ -275,40 +321,71 @@ export function exportDashboardPDF(
   const timestamp = new Date().toLocaleDateString('pt-BR');
   const generatedAt = new Date().toLocaleString('pt-BR');
 
-  const fmtPct = (v: number | null) => (v === null ? 'Sem dados suficientes' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
+  const fmtPct = (v: number | null) =>
+    v === null ? 'Sem dados suficientes' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
   const fmtBRL = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
   const spanNote = (span: number | null, samples: number, partial: boolean) =>
-    `${partial ? `Parcial · ${span ?? 0} dias de histórico` : span === null ? '' : `${span} dias de histórico`}${samples > 0 ? ` · ${samples} pares` : ''}`.replace(/^ · /, '');
+    `${partial ? `Parcial · ${span ?? 0} dias de histórico` : span === null ? '' : `${span} dias de histórico`}${samples > 0 ? ` · ${samples} pares` : ''}`.replace(
+      /^ · /,
+      ''
+    );
   const annualPdfValue = kpis.annualInsufficient
     ? `Histórico insuficiente (${kpis.annualSpanDays ?? 0} dias)`
     : fmtPct(kpis.annualInflation);
 
   const kpiRows = [
     ['Média Nacional', fmtBRL(kpis.avgPrice), ''],
-    ['Inflação Semanal', fmtPct(kpis.weeklyInflation), kpis.weeklyInflation === null ? '—' : spanNote(kpis.weeklySpanDays, kpis.weeklySamples, kpis.weeklyPartial)],
-    ['Inflação Mensal', fmtPct(kpis.monthlyInflation), kpis.monthlyInflation === null ? '—' : spanNote(kpis.monthlySpanDays, kpis.monthlySamples, kpis.monthlyPartial)],
-    ['Inflação Anual', annualPdfValue, kpis.annualInflation === null ? spanNote(kpis.annualSpanDays, kpis.annualSamples, false) : spanNote(kpis.annualSpanDays, kpis.annualSamples, kpis.annualPartial)],
+    [
+      'Inflação Semanal',
+      fmtPct(kpis.weeklyInflation),
+      kpis.weeklyInflation === null
+        ? '—'
+        : spanNote(kpis.weeklySpanDays, kpis.weeklySamples, kpis.weeklyPartial),
+    ],
+    [
+      'Inflação Mensal',
+      fmtPct(kpis.monthlyInflation),
+      kpis.monthlyInflation === null
+        ? '—'
+        : spanNote(kpis.monthlySpanDays, kpis.monthlySamples, kpis.monthlyPartial),
+    ],
+    [
+      'Inflação Anual',
+      annualPdfValue,
+      kpis.annualInflation === null
+        ? spanNote(kpis.annualSpanDays, kpis.annualSamples, false)
+        : spanNote(kpis.annualSpanDays, kpis.annualSamples, kpis.annualPartial),
+    ],
     ['Novos Produtos', String(kpis.newProductsThisWeek), 'esta semana'],
     ['Total de Produtos', kpis.totalProducts.toLocaleString('pt-BR'), 'monitorados'],
-    ['Cadeias Ativas', `${kpis.activeChains} / ${kpis.totalChains}`, kpis.failedChain ? `${kpis.failedChain} com erro` : 'Todas OK'],
+    [
+      'Cadeias Ativas',
+      `${kpis.activeChains} / ${kpis.totalChains}`,
+      kpis.failedChain ? `${kpis.failedChain} com erro` : 'Todas OK',
+    ],
   ];
 
-  const inflationTableRows = inflationTrends.slice(-12).map(row => {
-    const diff = row.IPCA === null ? null : row.PrecoBR - row.IPCA;
-    const diffColor = diff !== null && diff > 0 ? '#dc2626' : '#16a34a';
-    return `
+  const inflationTableRows = inflationTrends
+    .slice(-12)
+    .map((row) => {
+      const diff = row.IPCA === null ? null : row.PrecoBR - row.IPCA;
+      const diffColor = diff !== null && diff > 0 ? '#dc2626' : '#16a34a';
+      return `
       <tr>
         <td>${escapeHtml(row.week)}</td>
         <td style="text-align:right;font-weight:600;color:#1e40af">${row.PrecoBR.toFixed(2)}%</td>
         <td style="text-align:right;color:#d97706">${escapeHtml(row.IPCA === null ? '—' : row.IPCA.toFixed(2) + '%')}</td>
         <td style="text-align:right;font-weight:600;color:${diffColor}">${escapeHtml(diff === null ? '—' : (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' pp')}</td>
       </tr>`;
-  }).join('');
+    })
+    .join('');
 
-  const topMoversTableRows = topMoversData.slice(0, 20).map((p, i) => {
-    const wColor = p.weeklyChange > 0 ? '#dc2626' : p.weeklyChange < 0 ? '#16a34a' : '#6b7280';
-    const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    return `
+  const topMoversTableRows = topMoversData
+    .slice(0, 20)
+    .map((p, i) => {
+      const wColor = p.weeklyChange > 0 ? '#dc2626' : p.weeklyChange < 0 ? '#16a34a' : '#6b7280';
+      const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+      return `
       <tr style="background:${bg}">
         <td><strong>${escapeHtml(p.name)}</strong><br><small style="color:#6b7280">${escapeHtml(p.brand)}</small></td>
         <td>${escapeHtml(p.category)}</td>
@@ -319,7 +396,8 @@ export function exportDashboardPDF(
         <td style="text-align:right">${p.yearlyChange >= 0 ? '+' : ''}${p.yearlyChange.toFixed(1)}%</td>
         <td style="text-align:right">${p.priceSpread.toFixed(1)}%</td>
       </tr>`;
-  }).join('');
+    })
+    .join('');
 
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -367,12 +445,16 @@ export function exportDashboardPDF(
 <div class="section">
   <div class="section-title">KPIs do Painel</div>
   <div class="kpi-grid">
-    ${kpiRows.map(([label, value, note]) => `
+    ${kpiRows
+      .map(
+        ([label, value, note]) => `
     <div class="kpi-card">
       <div class="label">${escapeHtml(label)}</div>
       <div class="value">${escapeHtml(value)}</div>
       ${note ? `<div class="note">${escapeHtml(note)}</div>` : ''}
-    </div>`).join('')}
+    </div>`
+      )
+      .join('')}
   </div>
 </div>
 
@@ -466,14 +548,20 @@ export function exportCestaBasicaCSV(data: CestaBasicaExportData) {
 
   // Section 1: Basket prices per chain
   lines.push('"=== PREÇOS DA CESTA BÁSICA POR REDE ==="');
-  const chainHeaders = data.chains.map(c => `"${c}"`).join(';');
-  lines.push(`"Produto";"Categoria";"Unidade";"Qtd";"Preço Médio (R$)";"Preço Mín (R$)";"Preço Máx (R$)";${chainHeaders}`);
-  data.items.forEach(item => {
-    const chainCols = data.chains.map(c => {
-      const p = item.chainPrices[c];
-      return p != null ? `"${p.toFixed(2)}"` : '"-"';
-    }).join(';');
-    lines.push(`"${item.name}";"${item.category}";"${item.unit}";"${item.quantity}";"${item.avgPrice.toFixed(2)}";"${item.minPrice.toFixed(2)}";"${item.maxPrice.toFixed(2)}";${chainCols}`);
+  const chainHeaders = data.chains.map((c) => `"${c}"`).join(';');
+  lines.push(
+    `"Produto";"Categoria";"Unidade";"Qtd";"Preço Médio (R$)";"Preço Mín (R$)";"Preço Máx (R$)";${chainHeaders}`
+  );
+  data.items.forEach((item) => {
+    const chainCols = data.chains
+      .map((c) => {
+        const p = item.chainPrices[c];
+        return p != null ? `"${p.toFixed(2)}"` : '"-"';
+      })
+      .join(';');
+    lines.push(
+      `"${item.name}";"${item.category}";"${item.unit}";"${item.quantity}";"${item.avgPrice.toFixed(2)}";"${item.minPrice.toFixed(2)}";"${item.maxPrice.toFixed(2)}";${chainCols}`
+    );
   });
   lines.push('');
 
@@ -482,28 +570,39 @@ export function exportCestaBasicaCSV(data: CestaBasicaExportData) {
   lines.push(`"Custo Médio da Cesta (R$)";"${data.avgBasketCost.toFixed(2)}"`);
   lines.push(`"Rede Mais Barata";"${data.cheapestChain} — R$ ${data.cheapestTotal.toFixed(2)}"`);
   lines.push('');
-  lines.push('"Faixa Salarial";"Salário (R$)";"Custo Cesta (R$)";"% do Salário";"Saldo Restante (R$)";"Status"');
-  data.salaryRows.forEach(row => {
-    lines.push(`"${row.label}";"${row.salary.toFixed(2)}";"${row.basketCost.toFixed(2)}";"${row.pct.toFixed(1)}%";"${row.remaining.toFixed(2)}";"${row.status}"`);
+  lines.push(
+    '"Faixa Salarial";"Salário (R$)";"Custo Cesta (R$)";"% do Salário";"Saldo Restante (R$)";"Status"'
+  );
+  data.salaryRows.forEach((row) => {
+    lines.push(
+      `"${row.label}";"${row.salary.toFixed(2)}";"${row.basketCost.toFixed(2)}";"${row.pct.toFixed(1)}%";"${row.remaining.toFixed(2)}";"${row.status}"`
+    );
   });
   lines.push('');
   lines.push(`"Gerado em";"${data.generatedAt}"`);
 
-  downloadFile(lines.join('\r\n'), `precobr_cesta_basica_${timestamp}.csv`, 'text/csv;charset=utf-8;');
+  downloadFile(
+    lines.join('\r\n'),
+    `precobr_cesta_basica_${timestamp}.csv`,
+    'text/csv;charset=utf-8;'
+  );
 }
 
 export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
   const generatedAt = data.generatedAt;
   const timestamp = new Date().toISOString().slice(0, 10);
 
-  const chainHeaders = data.chains.map(c => `<th>${escapeHtml(c)}</th>`).join('');
-  const itemRows = data.items.map((item, i) => {
-    const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    const chainCells = data.chains.map(c => {
-      const p = item.chainPrices[c];
-      return `<td style="text-align:right">${p != null ? `R$ ${p.toFixed(2)}` : '—'}</td>`;
-    }).join('');
-    return `<tr style="background:${bg}">
+  const chainHeaders = data.chains.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
+  const itemRows = data.items
+    .map((item, i) => {
+      const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+      const chainCells = data.chains
+        .map((c) => {
+          const p = item.chainPrices[c];
+          return `<td style="text-align:right">${p != null ? `R$ ${p.toFixed(2)}` : '—'}</td>`;
+        })
+        .join('');
+      return `<tr style="background:${bg}">
       <td><strong>${escapeHtml(item.name)}</strong></td>
       <td>${escapeHtml(item.category)}</td>
       <td>${escapeHtml(item.unit)}</td>
@@ -512,12 +611,21 @@ export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
       <td style="text-align:right">R$ ${escapeHtml(item.maxPrice.toFixed(2))}</td>
       ${chainCells}
     </tr>`;
-  }).join('');
+    })
+    .join('');
 
-  const salaryRows = data.salaryRows.map((row, i) => {
-    const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    const statusColor = row.status === 'Crítico' ? '#dc2626' : row.status === 'Elevado' ? '#d97706' : row.status === 'Moderado' ? '#0369a1' : '#059669';
-    return `<tr style="background:${bg}">
+  const salaryRows = data.salaryRows
+    .map((row, i) => {
+      const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+      const statusColor =
+        row.status === 'Crítico'
+          ? '#dc2626'
+          : row.status === 'Elevado'
+            ? '#d97706'
+            : row.status === 'Moderado'
+              ? '#0369a1'
+              : '#059669';
+      return `<tr style="background:${bg}">
       <td><strong>${escapeHtml(row.label)}</strong></td>
       <td style="text-align:right">R$ ${escapeHtml(row.salary.toFixed(2))}</td>
       <td style="text-align:right">R$ ${escapeHtml(row.basketCost.toFixed(2))}</td>
@@ -525,7 +633,8 @@ export function exportCestaBasicaPDF(data: CestaBasicaExportData) {
       <td style="text-align:right">R$ ${escapeHtml(row.remaining.toFixed(2))}</td>
       <td style="color:${statusColor};font-weight:600">${escapeHtml(row.status)}</td>
     </tr>`;
-  }).join('');
+    })
+    .join('');
 
   const html = `<!DOCTYPE html>
 <html>
@@ -625,18 +734,26 @@ export function exportIbgeCSV(data: IbgeExportData) {
 
   // Section 1: Summary by strata
   lines.push(`"=== COMPARAÇÃO PRECOBR × IBGE — ${data.selectedQuarter} ==="`);
-  lines.push('"Estrato";"Total PrecoBR (R$)";"Total IBGE (R$)";"Divergência (R$)";"Divergência (%)"');
-  data.strataBaskets.forEach(s => {
-    lines.push(`"${s.strataLabel}";"${s.totalPrecobr.toFixed(2)}";"${s.divergencePct === null ? 'sem referência' : s.totalIbge.toFixed(2)}";"${s['divergenceR$'] === null ? 'sem referência' : s['divergenceR$'].toFixed(2)}";"${s.divergencePct === null ? 'sem referência' : s.divergencePct.toFixed(2) + '%'}"`);
+  lines.push(
+    '"Estrato";"Total PrecoBR (R$)";"Total IBGE (R$)";"Divergência (R$)";"Divergência (%)"'
+  );
+  data.strataBaskets.forEach((s) => {
+    lines.push(
+      `"${s.strataLabel}";"${s.totalPrecobr.toFixed(2)}";"${s.divergencePct === null ? 'sem referência' : s.totalIbge.toFixed(2)}";"${s['divergenceR$'] === null ? 'sem referência' : s['divergenceR$'].toFixed(2)}";"${s.divergencePct === null ? 'sem referência' : s.divergencePct.toFixed(2) + '%'}"`
+    );
   });
   lines.push('');
 
   // Section 2: Item-level detail per strata
-  data.strataBaskets.forEach(s => {
+  data.strataBaskets.forEach((s) => {
     lines.push(`"=== ITENS DA CESTA — ${s.strataLabel} (${s.quarter}) ==="`);
-    lines.push('"Produto";"Categoria";"Unidade";"Peso IBGE (%)";"Preço PrecoBR (R$)";"Preço IBGE (R$)";"Divergência (%)"');
-    s.items.forEach(item => {
-      lines.push(`"${item.name}";"${item.category}";"${item.unit}";"${item.ibgeWeight.toFixed(1)}";"${item.precobrPrice.toFixed(2)}";"${item.ibgePrice.toFixed(2)}";"${item.divergencePct.toFixed(2)}%"`);
+    lines.push(
+      '"Produto";"Categoria";"Unidade";"Peso IBGE (%)";"Preço PrecoBR (R$)";"Preço IBGE (R$)";"Divergência (%)"'
+    );
+    s.items.forEach((item) => {
+      lines.push(
+        `"${item.name}";"${item.category}";"${item.unit}";"${item.ibgeWeight.toFixed(1)}";"${item.precobrPrice.toFixed(2)}";"${item.ibgePrice.toFixed(2)}";"${item.divergencePct.toFixed(2)}%"`
+      );
     });
     lines.push('');
   });
@@ -644,36 +761,52 @@ export function exportIbgeCSV(data: IbgeExportData) {
   // Section 3: Methodology
   lines.push('"=== DIVERGÊNCIAS METODOLÓGICAS ==="');
   lines.push('"Dimensão";"PrecoBR";"IBGE/IPCA";"Impacto"');
-  data.methodology.forEach(m => {
+  data.methodology.forEach((m) => {
     lines.push(`"${m.dimension}";"${m.precobr}";"${m.ibge}";"${m.impact}"`);
   });
   lines.push('');
   lines.push(`"Gerado em";"${data.generatedAt}"`);
 
-  downloadFile(lines.join('\r\n'), `precobr_comparacao_ibge_${timestamp}.csv`, 'text/csv;charset=utf-8;');
+  downloadFile(
+    lines.join('\r\n'),
+    `precobr_comparacao_ibge_${timestamp}.csv`,
+    'text/csv;charset=utf-8;'
+  );
 }
 
 export function exportIbgePDF(data: IbgeExportData) {
   const generatedAt = data.generatedAt;
   const timestamp = new Date().toISOString().slice(0, 10);
 
-  const summaryRows = data.strataBaskets.map((s, i) => {
-    const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    const divColor = s.divergencePct === null ? '#6b7280' : s.divergencePct > 10 ? '#dc2626' : s.divergencePct > 7 ? '#d97706' : '#059669';
-    return `<tr style="background:${bg}">
+  const summaryRows = data.strataBaskets
+    .map((s, i) => {
+      const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+      const divColor =
+        s.divergencePct === null
+          ? '#6b7280'
+          : s.divergencePct > 10
+            ? '#dc2626'
+            : s.divergencePct > 7
+              ? '#d97706'
+              : '#059669';
+      return `<tr style="background:${bg}">
       <td><strong>${escapeHtml(s.strataLabel)}</strong></td>
       <td style="text-align:right">R$ ${escapeHtml(s.totalPrecobr.toFixed(2))}</td>
       <td style="text-align:right">${s.divergencePct === null ? 'sem referência' : 'R$ ' + escapeHtml(s.totalIbge.toFixed(2))}</td>
       <td style="text-align:right;font-weight:600;color:${divColor}">${s['divergenceR$'] === null ? 'sem referência' : 'R$ ' + escapeHtml(s['divergenceR$'].toFixed(2))}</td>
       <td style="text-align:right;font-weight:600;color:${divColor}">${s.divergencePct === null ? 'sem referência' : s.divergencePct.toFixed(2) + '%'}</td>
     </tr>`;
-  }).join('');
+    })
+    .join('');
 
-  const detailSections = data.strataBaskets.map(s => {
-    const itemRows = s.items.map((item, i) => {
-      const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-      const divColor = item.divergencePct > 12 ? '#dc2626' : item.divergencePct > 8 ? '#d97706' : '#059669';
-      return `<tr style="background:${bg}">
+  const detailSections = data.strataBaskets
+    .map((s) => {
+      const itemRows = s.items
+        .map((item, i) => {
+          const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+          const divColor =
+            item.divergencePct > 12 ? '#dc2626' : item.divergencePct > 8 ? '#d97706' : '#059669';
+          return `<tr style="background:${bg}">
         <td>${escapeHtml(item.name)}</td>
         <td>${escapeHtml(item.category)}</td>
         <td>${escapeHtml(item.unit)}</td>
@@ -682,24 +815,29 @@ export function exportIbgePDF(data: IbgeExportData) {
         <td style="text-align:right">R$ ${escapeHtml(item.ibgePrice.toFixed(2))}</td>
         <td style="text-align:right;font-weight:600;color:${divColor}">${item.divergencePct.toFixed(2)}%</td>
       </tr>`;
-    }).join('');
-    return `<h2>${escapeHtml(s.strataLabel)} — ${escapeHtml(s.quarter)}</h2>
+        })
+        .join('');
+      return `<h2>${escapeHtml(s.strataLabel)} — ${escapeHtml(s.quarter)}</h2>
     <table>
       <thead><tr><th>Produto</th><th>Categoria</th><th>Unidade</th><th>Peso IBGE</th><th>PrecoBR</th><th>IBGE</th><th>Divergência</th></tr></thead>
       <tbody>${itemRows}</tbody>
     </table>`;
-  }).join('');
+    })
+    .join('');
 
-  const methodologyRows = data.methodology.map((m, i) => {
-    const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
-    const impactColor = m.impact === 'alto' ? '#dc2626' : m.impact === 'médio' ? '#d97706' : '#059669';
-    return `<tr style="background:${bg}">
+  const methodologyRows = data.methodology
+    .map((m, i) => {
+      const bg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+      const impactColor =
+        m.impact === 'alto' ? '#dc2626' : m.impact === 'médio' ? '#d97706' : '#059669';
+      return `<tr style="background:${bg}">
       <td><strong>${escapeHtml(m.dimension)}</strong></td>
       <td>${escapeHtml(m.precobr)}</td>
       <td>${escapeHtml(m.ibge)}</td>
       <td style="color:${impactColor};font-weight:600;text-transform:capitalize">${escapeHtml(m.impact)}</td>
     </tr>`;
-  }).join('');
+    })
+    .join('');
 
   const html = `<!DOCTYPE html>
 <html>

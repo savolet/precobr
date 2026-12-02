@@ -3,8 +3,15 @@
 import React, { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, ReferenceLine, Legend
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+  Legend,
 } from 'recharts';
 import { RefreshCw, CalendarDays } from 'lucide-react';
 
@@ -69,7 +76,9 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
       try {
         const { data, error: err } = await supabase
           .from('salary_basket_monthly_snapshots')
-          .select('snapshot_month, avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value')
+          .select(
+            'snapshot_month, avg_total_cost, min_total_cost, max_total_cost, pct_of_salary, salary_value'
+          )
           .eq('basket_id', basketId)
           // Newest 12 months (ascending + limit returned the OLDEST 12), shown oldest -> newest.
           .order('snapshot_month', { ascending: false })
@@ -105,7 +114,10 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
   }
 
   const chartData: ChartPoint[] = snapshots.map((s) => ({
-    month: new Date(s.snapshot_month + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }),
+    month: new Date(s.snapshot_month + 'T12:00:00').toLocaleDateString('pt-BR', {
+      month: 'short',
+      year: '2-digit',
+    }),
     avg: s.avg_total_cost,
     min: s.min_total_cost,
     max: s.max_total_cost,
@@ -113,12 +125,14 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
     salary: s.salary_value,
   }));
 
-  const basketLabel = basketType === 'cesta' ? 'Cesta Básica' : `Cesta +${basketType.replace('cesta-', '')}%`;
+  const basketLabel =
+    basketType === 'cesta' ? 'Cesta Básica' : `Cesta +${basketType.replace('cesta-', '')}%`;
 
   // Compute trend
-  const trend = chartData.length >= 2
-    ? ((chartData[chartData.length - 1].avg - chartData[0].avg) / chartData[0].avg) * 100
-    : 0;
+  const trend =
+    chartData.length >= 2
+      ? ((chartData[chartData.length - 1].avg - chartData[0].avg) / chartData[0].avg) * 100
+      : 0;
 
   return (
     <div className="card overflow-hidden">
@@ -134,8 +148,11 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
             <p className="text-xs text-muted-foreground mt-0.5">
               Evolução do custo nos últimos {snapshots.length} meses
               {chartData.length >= 2 && (
-                <span className={`ml-2 font-semibold ${trend > 0 ? 'text-danger' : 'text-success'}`}>
-                  {trend > 0 ? '+' : ''}{trend.toFixed(1)}% no período
+                <span
+                  className={`ml-2 font-semibold ${trend > 0 ? 'text-danger' : 'text-success'}`}
+                >
+                  {trend > 0 ? '+' : ''}
+                  {trend.toFixed(1)}% no período
                 </span>
               )}
             </p>
@@ -146,7 +163,9 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
           <button
             onClick={() => setView('cost')}
             className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-              view === 'cost' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              view === 'cost'
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             R$ Custo
@@ -154,7 +173,9 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
           <button
             onClick={() => setView('pct')}
             className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-              view === 'pct' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              view === 'pct'
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             % Salário
@@ -182,12 +203,10 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
                   tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(v) => view === 'pct' ? `${v}%` : `R$${v}`}
+                  tickFormatter={(v) => (view === 'pct' ? `${v}%` : `R$${v}`)}
                 />
                 <Tooltip content={<CustomTooltip />} />
-                <Legend
-                  wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
-                />
+                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                 {view === 'cost' ? (
                   <>
                     <Line

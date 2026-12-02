@@ -49,11 +49,17 @@ export default function ChainDetailTable({ rows }: { rows: ChainDetailRow[] }) {
             {rows.map((row) => {
               const reason = reasonFor(row);
               const tone =
-                reason.tone === 'ok' ? 'text-success' : reason.tone === 'warn' ? 'text-warning' : 'text-danger';
+                reason.tone === 'ok'
+                  ? 'text-success'
+                  : reason.tone === 'warn'
+                    ? 'text-warning'
+                    : 'text-danger';
               return (
                 <tr key={row.chainId} className="border-t border-border/60">
                   <td className="px-2 py-1.5 font-medium text-foreground">{row.chainName}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{row.pricesSaved.toLocaleString('pt-BR')}</td>
+                  <td className="px-2 py-1.5 text-right tabular-nums">
+                    {row.pricesSaved.toLocaleString('pt-BR')}
+                  </td>
                   <td className="px-2 py-1.5 text-right tabular-nums">
                     {row.productsAttempted.toLocaleString('pt-BR')}
                   </td>

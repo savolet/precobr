@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, Plus, Star, Trash2, Pencil, LayoutDashboard, Check, Tag, MapPin } from 'lucide-react';
+import {
+  ChevronDown,
+  Plus,
+  Star,
+  Trash2,
+  Pencil,
+  LayoutDashboard,
+  Check,
+  Tag,
+  MapPin,
+} from 'lucide-react';
 import type { DashboardLayout } from '@/lib/services/dashboardLayoutService';
 
 interface LayoutSwitcherProps {
@@ -35,7 +45,10 @@ export default function LayoutSwitcher({
         <span className="max-w-[120px] truncate">
           {activeLayout ? activeLayout.name : 'Layout Padrão'}
         </span>
-        <ChevronDown size={12} className={`text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          size={12}
+          className={`text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {open && (
@@ -52,7 +65,10 @@ export default function LayoutSwitcher({
                   >
                     <button
                       className="flex-1 flex flex-col items-start gap-0.5 text-left min-w-0"
-                      onClick={() => { onSwitch(layout); setOpen(false); }}
+                      onClick={() => {
+                        onSwitch(layout);
+                        setOpen(false);
+                      }}
                     >
                       <div className="flex items-center gap-2 w-full">
                         {activeLayout?.id === layout.id ? (
@@ -92,7 +108,10 @@ export default function LayoutSwitcher({
                       </button>
                       <button
                         title="Editar"
-                        onClick={() => { onEdit(layout); setOpen(false); }}
+                        onClick={() => {
+                          onEdit(layout);
+                          setOpen(false);
+                        }}
                         className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                       >
                         <Pencil size={11} />
@@ -112,7 +131,10 @@ export default function LayoutSwitcher({
 
             {/* New layout */}
             <button
-              onClick={() => { onNew(); setOpen(false); }}
+              onClick={() => {
+                onNew();
+                setOpen(false);
+              }}
               className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-primary hover:bg-primary/5 transition-colors"
             >
               <Plus size={13} />

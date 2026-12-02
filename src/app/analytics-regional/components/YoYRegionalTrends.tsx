@@ -43,12 +43,33 @@ interface CategoryYoY {
 }
 
 const STATE_NAMES: Record<string, string> = {
-  RS: 'Rio Grande do Sul', SC: 'Santa Catarina', PR: 'Paraná',
-  SP: 'São Paulo', RJ: 'Rio de Janeiro', MG: 'Minas Gerais', ES: 'Espírito Santo',
-  GO: 'Goiás', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', DF: 'Distrito Federal',
-  AM: 'Amazonas', PA: 'Pará', RO: 'Rondônia', AC: 'Acre', RR: 'Roraima', AP: 'Amapá', TO: 'Tocantins',
-  BA: 'Bahia', PE: 'Pernambuco', CE: 'Ceará', MA: 'Maranhão', PB: 'Paraíba',
-  RN: 'Rio Grande do Norte', AL: 'Alagoas', SE: 'Sergipe', PI: 'Piauí',
+  RS: 'Rio Grande do Sul',
+  SC: 'Santa Catarina',
+  PR: 'Paraná',
+  SP: 'São Paulo',
+  RJ: 'Rio de Janeiro',
+  MG: 'Minas Gerais',
+  ES: 'Espírito Santo',
+  GO: 'Goiás',
+  MT: 'Mato Grosso',
+  MS: 'Mato Grosso do Sul',
+  DF: 'Distrito Federal',
+  AM: 'Amazonas',
+  PA: 'Pará',
+  RO: 'Rondônia',
+  AC: 'Acre',
+  RR: 'Roraima',
+  AP: 'Amapá',
+  TO: 'Tocantins',
+  BA: 'Bahia',
+  PE: 'Pernambuco',
+  CE: 'Ceará',
+  MA: 'Maranhão',
+  PB: 'Paraíba',
+  RN: 'Rio Grande do Norte',
+  AL: 'Alagoas',
+  SE: 'Sergipe',
+  PI: 'Piauí',
 };
 
 interface TooltipPayload {
@@ -57,7 +78,15 @@ interface TooltipPayload {
   color: string;
 }
 
-function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: TooltipPayload[]; label?: string }) {
+function CustomTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: TooltipPayload[];
+  label?: string;
+}) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-card border border-border rounded-xl p-3 shadow-elevated text-sm min-w-[200px]">
@@ -69,8 +98,8 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
             {typeof p.value === 'number' && p.name.includes('%')
               ? `${p.value > 0 ? '+' : ''}${p.value.toFixed(2)}%`
               : typeof p.value === 'number'
-              ? `R$ ${p.value.toFixed(2)}`
-              : p.value}
+                ? `R$ ${p.value.toFixed(2)}`
+                : p.value}
           </span>
         </div>
       ))}
@@ -79,16 +108,20 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
 }
 
 function TrendBadge({ pct }: { pct: number }) {
-  if (Math.abs(pct) < 0.5) return (
-    <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-      <Minus size={11} /> Estável
-    </span>
-  );
+  if (Math.abs(pct) < 0.5)
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+        <Minus size={11} /> Estável
+      </span>
+    );
   const up = pct > 0;
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-bold ${up ? 'text-danger' : 'text-success'}`}>
+    <span
+      className={`inline-flex items-center gap-1 text-xs font-bold ${up ? 'text-danger' : 'text-success'}`}
+    >
       {up ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-      {up ? '+' : ''}{pct.toFixed(1)}%
+      {up ? '+' : ''}
+      {pct.toFixed(1)}%
     </span>
   );
 }
@@ -101,8 +134,14 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
   const [activeTab, setActiveTab] = useState<'states' | 'categories'>('states');
 
   const load = useCallback(async () => {
-    if (selectedStates.length === 0) { setStateData([]); setCategoryData([]); setLoading(false); return; }
-    setLoading(true); setError(null);
+    if (selectedStates.length === 0) {
+      setStateData([]);
+      setCategoryData([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
     try {
       const supabase = createClient();
 
@@ -118,7 +157,12 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
       for (const c of chains ?? []) chainStateMap[c.id] = c.state ?? '';
       const chainIds = Object.keys(chainStateMap);
 
-      if (chainIds.length === 0) { setStateData([]); setCategoryData([]); setLoading(false); return; }
+      if (chainIds.length === 0) {
+        setStateData([]);
+        setCategoryData([]);
+        setLoading(false);
+        return;
+      }
 
       // Use cesta_basica_chain_prices which has price_prev_year (paged: 1000-row response cap)
       type YoYRow = {
@@ -130,15 +174,19 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
       let prices: YoYRow[] = [];
       let pricesErr: Error | null = null;
       try {
-        prices = await fetchAllRows<YoYRow>((from, to) =>
-          supabase
-            .from('cesta_basica_chain_prices')
-            .select('chain_id, price, price_prev_year, cesta_basica_items(name, category)')
-            .eq('in_stock', true)
-            .in('chain_id', chainIds)
-            .not('price_prev_year', 'is', null)
-            .order('id')
-            .range(from, to) as unknown as PromiseLike<{ data: YoYRow[] | null; error: { message: string } | null }>
+        prices = await fetchAllRows<YoYRow>(
+          (from, to) =>
+            supabase
+              .from('cesta_basica_chain_prices')
+              .select('chain_id, price, price_prev_year, cesta_basica_items(name, category)')
+              .eq('in_stock', true)
+              .in('chain_id', chainIds)
+              .not('price_prev_year', 'is', null)
+              .order('id')
+              .range(from, to) as unknown as PromiseLike<{
+              data: YoYRow[] | null;
+              error: { message: string } | null;
+            }>
         );
       } catch (e) {
         pricesErr = e as Error;
@@ -146,7 +194,8 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
       if (pricesErr) throw new Error(pricesErr.message);
 
       // Aggregate by state
-      const byState: Record<string, { current: number[]; prev: number[]; chainIds: Set<string> }> = {};
+      const byState: Record<string, { current: number[]; prev: number[]; chainIds: Set<string> }> =
+        {};
       const byCat: Record<string, { current: number[]; prev: number[] }> = {};
 
       for (const p of prices ?? []) {
@@ -190,7 +239,13 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
           const cur = d.current.reduce((a, b) => a + b, 0) / d.current.length;
           const prev = d.prev.reduce((a, b) => a + b, 0) / d.prev.length;
           const yoy = prev > 0 ? ((cur - prev) / prev) * 100 : 0;
-          return { category: cat, yoyPct: yoy, currentAvg: cur, prevYearAvg: prev, count: d.current.length };
+          return {
+            category: cat,
+            yoyPct: yoy,
+            currentAvg: cur,
+            prevYearAvg: prev,
+            count: d.current.length,
+          };
         })
         .sort((a, b) => b.yoyPct - a.yoyPct);
 
@@ -203,27 +258,29 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
     }
   }, [selectedStates, refreshKey]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const chartData = activeTab === 'states'
-    ? stateData.map((d) => ({
-        label: d.state,
-        fullLabel: d.stateName,
-        yoyPct: parseFloat(d.yoyPct.toFixed(2)),
-        currentAvg: parseFloat(d.currentAvg.toFixed(2)),
-        prevAvg: parseFloat(d.prevYearAvg.toFixed(2)),
-      }))
-    : categoryData.map((d) => ({
-        label: d.category.length > 14 ? d.category.slice(0, 13) + '…' : d.category,
-        fullLabel: d.category,
-        yoyPct: parseFloat(d.yoyPct.toFixed(2)),
-        currentAvg: parseFloat(d.currentAvg.toFixed(2)),
-        prevAvg: parseFloat(d.prevYearAvg.toFixed(2)),
-      }));
+  const chartData =
+    activeTab === 'states'
+      ? stateData.map((d) => ({
+          label: d.state,
+          fullLabel: d.stateName,
+          yoyPct: parseFloat(d.yoyPct.toFixed(2)),
+          currentAvg: parseFloat(d.currentAvg.toFixed(2)),
+          prevAvg: parseFloat(d.prevYearAvg.toFixed(2)),
+        }))
+      : categoryData.map((d) => ({
+          label: d.category.length > 14 ? d.category.slice(0, 13) + '…' : d.category,
+          fullLabel: d.category,
+          yoyPct: parseFloat(d.yoyPct.toFixed(2)),
+          currentAvg: parseFloat(d.currentAvg.toFixed(2)),
+          prevAvg: parseFloat(d.prevYearAvg.toFixed(2)),
+        }));
 
-  const overallYoY = stateData.length > 0
-    ? stateData.reduce((s, d) => s + d.yoyPct, 0) / stateData.length
-    : null;
+  const overallYoY =
+    stateData.length > 0 ? stateData.reduce((s, d) => s + d.yoyPct, 0) / stateData.length : null;
 
   return (
     <div className="card">
@@ -266,9 +323,17 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
       {loading ? (
         <div className="p-5 animate-pulse bg-muted rounded-xl mx-5 my-4 h-[300px]" />
       ) : error ? (
-        <div className="p-5"><DataErrorState kind="unknown" message={error} onRetry={load} /></div>
+        <div className="p-5">
+          <DataErrorState kind="unknown" message={error} onRetry={load} />
+        </div>
       ) : chartData.length === 0 ? (
-        <div className="p-5"><DataErrorState kind="empty" message="Sem dados de variação anual para os estados selecionados." onRetry={load} /></div>
+        <div className="p-5">
+          <DataErrorState
+            kind="empty"
+            message="Sem dados de variação anual para os estados selecionados."
+            onRetry={load}
+          />
+        </div>
       ) : (
         <>
           {/* Chart */}
@@ -278,14 +343,22 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+                  tick={{
+                    fontSize: 11,
+                    fill: 'var(--muted-foreground)',
+                    fontFamily: 'var(--font-sans)',
+                  }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
                   yAxisId="pct"
                   tickFormatter={(v) => `${v > 0 ? '+' : ''}${v.toFixed(0)}%`}
-                  tick={{ fontSize: 10, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+                  tick={{
+                    fontSize: 10,
+                    fill: 'var(--muted-foreground)',
+                    fontFamily: 'var(--font-sans)',
+                  }}
                   tickLine={false}
                   axisLine={false}
                   width={48}
@@ -294,18 +367,33 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
                   yAxisId="price"
                   orientation="right"
                   tickFormatter={(v) => `R$${v.toFixed(0)}`}
-                  tick={{ fontSize: 10, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-sans)' }}
+                  tick={{
+                    fontSize: 10,
+                    fill: 'var(--muted-foreground)',
+                    fontFamily: 'var(--font-sans)',
+                  }}
                   tickLine={false}
                   axisLine={false}
                   width={52}
                 />
-                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.4 }} />
+                <Tooltip
+                  content={<CustomTooltip />}
+                  cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
+                />
                 <Legend
                   wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
-                  formatter={(value) => <span style={{ color: 'var(--muted-foreground)' }}>{value}</span>}
+                  formatter={(value) => (
+                    <span style={{ color: 'var(--muted-foreground)' }}>{value}</span>
+                  )}
                 />
                 <ReferenceLine yAxisId="pct" y={0} stroke="var(--border)" strokeWidth={1.5} />
-                <Bar yAxisId="pct" dataKey="yoyPct" name="Variação YoY %" radius={[4, 4, 0, 0]} maxBarSize={40}>
+                <Bar
+                  yAxisId="pct"
+                  dataKey="yoyPct"
+                  name="Variação YoY %"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={40}
+                >
                   {chartData.map((entry, i) => (
                     <Cell
                       key={i}
@@ -343,15 +431,23 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
           {activeTab === 'states' && stateData.length > 0 && (
             <div className="px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2">
               {stateData.map((d) => (
-                <div key={d.state} className="rounded-xl border border-border bg-muted/30 p-3.5 flex items-start justify-between gap-3">
+                <div
+                  key={d.state}
+                  className="rounded-xl border border-border bg-muted/30 p-3.5 flex items-start justify-between gap-3"
+                >
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-mono text-xs font-bold text-foreground bg-muted px-1.5 py-0.5 rounded">{d.state}</span>
+                      <span className="font-mono text-xs font-bold text-foreground bg-muted px-1.5 py-0.5 rounded">
+                        {d.state}
+                      </span>
                       <span className="text-xs text-muted-foreground truncate">{d.stateName}</span>
                     </div>
-                    <p className="text-lg font-bold tabular-nums text-foreground">R$ {d.currentAvg.toFixed(2)}</p>
+                    <p className="text-lg font-bold tabular-nums text-foreground">
+                      R$ {d.currentAvg.toFixed(2)}
+                    </p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Anterior: R$ {d.prevYearAvg.toFixed(2)} · {d.chainCount} rede{d.chainCount !== 1 ? 's' : ''}
+                      Anterior: R$ {d.prevYearAvg.toFixed(2)} · {d.chainCount} rede
+                      {d.chainCount !== 1 ? 's' : ''}
                     </p>
                   </div>
                   <div className="shrink-0 mt-0.5">
@@ -368,21 +464,42 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-2 text-xs font-medium text-muted-foreground">Categoria</th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">Preço Atual</th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">Ano Anterior</th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">Variação YoY</th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">Registros</th>
+                    <th className="text-left py-2 text-xs font-medium text-muted-foreground">
+                      Categoria
+                    </th>
+                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                      Preço Atual
+                    </th>
+                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                      Ano Anterior
+                    </th>
+                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                      Variação YoY
+                    </th>
+                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                      Registros
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {categoryData.map((d) => (
-                    <tr key={d.category} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                    <tr
+                      key={d.category}
+                      className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                    >
                       <td className="py-2.5 font-medium text-foreground">{d.category}</td>
-                      <td className="py-2.5 text-right tabular-nums font-semibold text-foreground">R$ {d.currentAvg.toFixed(2)}</td>
-                      <td className="py-2.5 text-right tabular-nums text-muted-foreground">R$ {d.prevYearAvg.toFixed(2)}</td>
-                      <td className="py-2.5 text-right"><TrendBadge pct={d.yoyPct} /></td>
-                      <td className="py-2.5 text-right text-xs text-muted-foreground tabular-nums">{d.count}</td>
+                      <td className="py-2.5 text-right tabular-nums font-semibold text-foreground">
+                        R$ {d.currentAvg.toFixed(2)}
+                      </td>
+                      <td className="py-2.5 text-right tabular-nums text-muted-foreground">
+                        R$ {d.prevYearAvg.toFixed(2)}
+                      </td>
+                      <td className="py-2.5 text-right">
+                        <TrendBadge pct={d.yoyPct} />
+                      </td>
+                      <td className="py-2.5 text-right text-xs text-muted-foreground tabular-nums">
+                        {d.count}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -2,7 +2,10 @@
 
 import React, { useState } from 'react';
 import { X, Save, LayoutDashboard, Tag, MapPin } from 'lucide-react';
-import { DEFAULT_LAYOUT_CONFIG, type DashboardLayoutConfig } from '@/lib/services/dashboardLayoutService';
+import {
+  DEFAULT_LAYOUT_CONFIG,
+  type DashboardLayoutConfig,
+} from '@/lib/services/dashboardLayoutService';
 
 const KPI_OPTIONS = [
   { id: 'kpi-media', label: 'Média Nacional' },
@@ -44,7 +47,12 @@ const REGION_OPTIONS = [
 interface SaveLayoutModalProps {
   open: boolean;
   onClose: () => void;
-  onSave: (name: string, config: DashboardLayoutConfig, role: string | null, region: string | null) => Promise<any>;
+  onSave: (
+    name: string,
+    config: DashboardLayoutConfig,
+    role: string | null,
+    region: string | null
+  ) => Promise<any>;
   initialName?: string;
   initialConfig?: DashboardLayoutConfig;
   initialRole?: string | null;
@@ -80,7 +88,10 @@ export default function SaveLayoutModal({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) { setError('Informe um nome para o layout.'); return; }
+    if (!name.trim()) {
+      setError('Informe um nome para o layout.');
+      return;
+    }
     setSaving(true);
     setError('');
     const config: DashboardLayoutConfig = { visibleKpis, visibleCharts, visibleWidgets };
@@ -101,7 +112,10 @@ export default function SaveLayoutModal({
               {editId ? 'Editar Layout' : 'Salvar Layout'}
             </h2>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
+          <button
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
             <X size={16} />
           </button>
         </div>
@@ -109,7 +123,9 @@ export default function SaveLayoutModal({
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
           {/* Name */}
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">Nome do Layout</label>
+            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+              Nome do Layout
+            </label>
             <input
               type="text"
               value={name}
@@ -132,7 +148,9 @@ export default function SaveLayoutModal({
                 className="w-full px-3 py-2 text-xs bg-background border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 {ROLE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
                 ))}
               </select>
             </div>
@@ -147,7 +165,9 @@ export default function SaveLayoutModal({
                 className="w-full px-3 py-2 text-xs bg-background border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 {REGION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
                 ))}
               </select>
             </div>
@@ -165,7 +185,9 @@ export default function SaveLayoutModal({
                     onChange={() => toggle(visibleKpis, setVisibleKpis, kpi.id)}
                     className="w-3.5 h-3.5 rounded accent-primary"
                   />
-                  <span className="text-xs text-foreground group-hover:text-primary transition-colors">{kpi.label}</span>
+                  <span className="text-xs text-foreground group-hover:text-primary transition-colors">
+                    {kpi.label}
+                  </span>
                 </label>
               ))}
             </div>
@@ -183,7 +205,9 @@ export default function SaveLayoutModal({
                     onChange={() => toggle(visibleCharts, setVisibleCharts, chart.id)}
                     className="w-3.5 h-3.5 rounded accent-primary"
                   />
-                  <span className="text-xs text-foreground group-hover:text-primary transition-colors">{chart.label}</span>
+                  <span className="text-xs text-foreground group-hover:text-primary transition-colors">
+                    {chart.label}
+                  </span>
                 </label>
               ))}
             </div>
@@ -201,7 +225,9 @@ export default function SaveLayoutModal({
                     onChange={() => toggle(visibleWidgets, setVisibleWidgets, widget.id)}
                     className="w-3.5 h-3.5 rounded accent-primary"
                   />
-                  <span className="text-xs text-foreground group-hover:text-primary transition-colors">{widget.label}</span>
+                  <span className="text-xs text-foreground group-hover:text-primary transition-colors">
+                    {widget.label}
+                  </span>
                 </label>
               ))}
             </div>

@@ -27,7 +27,11 @@ export default function AnomaliasPage() {
       <RoleGuard minRole="analyst">
         <div className="min-h-screen bg-background">
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto space-y-5">
-            <AnomalyHeader timeRange={timeRange} onTimeRangeChange={setTimeRange} onRefresh={handleRefresh} />
+            <AnomalyHeader
+              timeRange={timeRange}
+              onTimeRangeChange={setTimeRange}
+              onRefresh={handleRefresh}
+            />
             <AnomalyKPIStrip timeRange={timeRange} refreshKey={refreshKey} />
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">

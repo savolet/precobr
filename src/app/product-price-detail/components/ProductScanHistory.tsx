@@ -14,13 +14,15 @@ export default function ProductScanHistory() {
 
   useEffect(() => {
     setLoading(true);
-    fetchProductScanHistory(productId, 10).then((data) => {
-      setHistory(data ?? []);
-      setLoading(false);
-    }).catch((e) => {
-      console.error('[ProductScanHistory] load failed:', e);
-      setLoading(false);
-    });
+    fetchProductScanHistory(productId, 10)
+      .then((data) => {
+        setHistory(data ?? []);
+        setLoading(false);
+      })
+      .catch((e) => {
+        console.error('[ProductScanHistory] load failed:', e);
+        setLoading(false);
+      });
   }, [productId]);
 
   if (loading) {
@@ -95,7 +97,8 @@ export default function ProductScanHistory() {
                       }`}
                     >
                       {isUp ? <TrendingUp size={12} /> : isDown ? <TrendingDown size={12} /> : null}
-                      {isUp ? '+' : ''}{scan.change.toFixed(1)}%
+                      {isUp ? '+' : ''}
+                      {scan.change.toFixed(1)}%
                     </div>
                   )}
                 </div>

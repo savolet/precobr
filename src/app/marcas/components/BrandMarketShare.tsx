@@ -25,8 +25,16 @@ interface BrandMarketShareProps {
 }
 
 const PALETTE = [
-  '#3B82F6', '#F59E0B', '#10B981', '#EF4444', '#8B5CF6',
-  '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1',
+  '#3B82F6',
+  '#F59E0B',
+  '#10B981',
+  '#EF4444',
+  '#8B5CF6',
+  '#06B6D4',
+  '#F97316',
+  '#84CC16',
+  '#EC4899',
+  '#6366F1',
 ];
 
 export default function BrandMarketShare({ brands, loading }: BrandMarketShareProps) {
@@ -57,9 +65,13 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
     fullName: b.brand,
     value:
       metric === 'products'
-        ? totalProducts > 0 ? Math.round((b.product_count / totalProducts) * 1000) / 10 : 0
-        : totalPrice > 0 ? Math.round(((b.avg_price ?? 0) / totalPrice) * 1000) / 10 : 0,
-    raw: metric === 'products' ? b.product_count : b.avg_price ?? 0,
+        ? totalProducts > 0
+          ? Math.round((b.product_count / totalProducts) * 1000) / 10
+          : 0
+        : totalPrice > 0
+          ? Math.round(((b.avg_price ?? 0) / totalPrice) * 1000) / 10
+          : 0,
+    raw: metric === 'products' ? b.product_count : (b.avg_price ?? 0),
     color: PALETTE[i % PALETTE.length],
   }));
 
@@ -88,7 +100,11 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
       </div>
       <div className="p-5">
         <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={chartData} layout="vertical" margin={{ left: 0, right: 20, top: 0, bottom: 0 }}>
+          <BarChart
+            data={chartData}
+            layout="vertical"
+            margin={{ left: 0, right: 20, top: 0, bottom: 0 }}
+          >
             <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--border)" />
             <XAxis
               type="number"
@@ -106,7 +122,11 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
               tickLine={false}
             />
             <Tooltip
-              formatter={(value: number, _: string, props: { payload?: { fullName?: string; raw?: number } }) => [
+              formatter={(
+                value: number,
+                _: string,
+                props: { payload?: { fullName?: string; raw?: number } }
+              ) => [
                 `${value}% (${metric === 'products' ? props.payload?.raw + ' produtos' : 'R$ ' + (props.payload?.raw ?? 0).toFixed(2)})`,
                 props.payload?.fullName ?? '',
               ]}
