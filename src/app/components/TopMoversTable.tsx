@@ -1,5 +1,6 @@
 'use client';
 
+import { csvChange } from '@/lib/formatChange';
 import React, { useState, useEffect } from 'react';
 import { csvCell } from '@/lib/csv';
 import Link from 'next/link';
@@ -70,7 +71,10 @@ function StatusBadge({ status }: { status: string | null | undefined }) {
 }
 
 function ChangeCell({ value }: { value: number | null | undefined }) {
-  const v = value ?? 0;
+  if (value === null || value === undefined) {
+    return <span className="text-sm text-muted-foreground">—</span>; // not measurable: never shown as 0
+  }
+  const v = value;
   const isPos = v > 0;
   const isNeg = v < 0;
   return (
@@ -167,8 +171,8 @@ export default function TopMoversTable({
       (p.min_price ?? 0).toFixed(2),
       (p.max_price ?? 0).toFixed(2),
       (p.weekly_change ?? 0).toFixed(2),
-      (p.monthly_change ?? 0).toFixed(2),
-      (p.yearly_change ?? 0).toFixed(2),
+      csvChange(p.monthly_change),
+      csvChange(p.yearly_change),
       (p.price_spread ?? 0).toFixed(2),
       p.product_status ?? 'active',
     ]);

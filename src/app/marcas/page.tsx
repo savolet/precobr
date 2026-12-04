@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import DataNotice from '@/components/DataNotice';
+import { compareDescNullsLast } from '@/lib/formatChange';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import BrandKPIStrip from './components/BrandKPIStrip';
@@ -17,8 +18,8 @@ interface BrandAnalytics {
   product_count: number;
   avg_price: number;
   avg_weekly_change: number;
-  avg_monthly_change: number;
-  avg_yearly_change: number;
+  avg_monthly_change: number | null;
+  avg_yearly_change: number | null;
   min_price: number;
   max_price: number;
   avg_price_spread: number;
@@ -95,14 +96,21 @@ export default function MarcasPage() {
           const valid = arr.filter((v) => v !== null) as number[];
           return valid.length > 0 ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
         };
+        // NULL (not measurable) stays NULL: 0 would say "the price did not change"
+        const avgOrNull = (arr: (number | null)[]): number | null => {
+          const valid = arr.filter((v) => v !== null) as number[];
+          return valid.length > 0
+            ? Math.round((valid.reduce((a, b) => a + b, 0) / valid.length) * 100) / 100
+            : null;
+        };
         const sorted = [...prods].sort((a, b) => (b.avg_price ?? 0) - (a.avg_price ?? 0));
         return {
           brand,
           product_count: prods.length,
           avg_price: Math.round(avg(prods.map((p) => p.avg_price)) * 100) / 100,
           avg_weekly_change: Math.round(avg(prods.map((p) => p.weekly_change)) * 100) / 100,
-          avg_monthly_change: Math.round(avg(prods.map((p) => p.monthly_change)) * 100) / 100,
-          avg_yearly_change: Math.round(avg(prods.map((p) => p.yearly_change)) * 100) / 100,
+          avg_monthly_change: avgOrNull(prods.map((p) => p.monthly_change)),
+          avg_yearly_change: avgOrNull(prods.map((p) => p.yearly_change)),
           min_price: Math.min(...prods.map((p) => p.avg_price ?? 0)),
           max_price: Math.max(...prods.map((p) => p.avg_price ?? 0)),
           avg_price_spread: Math.round(avg(prods.map((p) => p.price_spread)) * 100) / 100,
@@ -123,7 +131,11 @@ export default function MarcasPage() {
         };
       });
 
-      aggregated.sort((a, b) => (b.avg_yearly_change ?? 0) - (a.avg_yearly_change ?? 0));
+      aggregated.sort(
+        (a, b) =>
+          compareDescNullsLast(a.avg_monthly_change, b.avg_monthly_change) ||
+          (b.avg_weekly_change ?? 0) - (a.avg_weekly_change ?? 0)
+      );
       setBrands(aggregated);
       setLastRefresh(new Date());
     } catch (e: unknown) {
@@ -154,11 +166,14 @@ export default function MarcasPage() {
         <div className="min-h-screen bg-background">
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto">
             <div className="mb-5">
-              <DataNotice tone="demo" title="Variações de 30 dias e 12 meses não são medidas">
-                Só a variação de 7 dias é calculada pelas varreduras de preço. As de 30 dias e 12
-                meses vêm de valores carregados no cadastro dos produtos e não são recalculadas (o
-                histórico real tem pouco mais de um mês). O ranking por inflação anual, portanto,
-                não reflete a realidade.
+              <DataNotice
+                tone="partial"
+                title="Variação de 30 dias parcial; a de 12 meses ainda não existe"
+              >
+                A variação de 30 dias só é calculada para os produtos com histórico comparável
+                (preço atual contra o de 25 a 35 dias atrás); as marcas sem esses produtos mostram
+                “—”. A de 12 meses não pode ser medida: o histórico real tem pouco mais de um mês. A
+                de 7 dias vem das varreduras.
               </DataNotice>
             </div>
             {/* Header */}

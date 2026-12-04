@@ -7,8 +7,8 @@ interface BrandStat {
   brand: string;
   product_count: number;
   avg_weekly_change: number;
-  avg_monthly_change: number;
-  avg_yearly_change: number;
+  avg_monthly_change: number | null;
+  avg_yearly_change: number | null;
   avg_price: number;
 }
 
@@ -38,9 +38,10 @@ export default function BrandKPIStrip({ brands, loading }: BrandKPIStripProps) {
       ? brands.reduce((s, b) => s + (b.avg_weekly_change ?? 0), 0) / brands.length
       : 0;
 
-  const topInflating = [...brands].sort(
-    (a, b) => (b.avg_yearly_change ?? 0) - (a.avg_yearly_change ?? 0)
-  )[0];
+  // only brands whose 30-day change is actually measured (NULL = no comparable history)
+  const topInflating = [...brands]
+    .filter((b) => b.avg_monthly_change !== null && b.avg_monthly_change !== undefined)
+    .sort((a, b) => (b.avg_monthly_change ?? 0) - (a.avg_monthly_change ?? 0))[0];
 
   const mostProducts = [...brands].sort((a, b) => b.product_count - a.product_count)[0];
 
@@ -64,8 +65,8 @@ export default function BrandKPIStrip({ brands, loading }: BrandKPIStripProps) {
         avgInflation >= 2 ? 'bg-danger/10' : avgInflation >= 0 ? 'bg-warning/10' : 'bg-success/10',
     },
     {
-      label: 'Maior Inflação Anual',
-      value: topInflating ? `${(topInflating.avg_yearly_change ?? 0).toFixed(1)}%` : '—',
+      label: 'Maior Variação em 30 Dias',
+      value: topInflating ? `${(topInflating.avg_monthly_change ?? 0).toFixed(1)}%` : '—',
       sub: topInflating?.brand ?? '—',
       icon: <Award size={16} />,
       color: 'text-danger',

@@ -455,7 +455,7 @@ export default function ExportarRelatoriosPage() {
       );
       topMovers.forEach((p) => {
         lines.push(
-          `"${p.name}";"${p.brand ?? ''}";"${p.category ?? ''}";"${p.ean ?? ''}";"${(p.avg_price ?? 0).toFixed(2)}";"${(p.min_price ?? 0).toFixed(2)}";"${(p.max_price ?? 0).toFixed(2)}";"${(p.weekly_change ?? 0).toFixed(1)}%";"${(p.monthly_change ?? 0).toFixed(1)}%";"${(p.yearly_change ?? 0).toFixed(1)}%";"${(p.price_spread ?? 0).toFixed(1)}%";"${p.product_status ?? ''}"`
+          `"${p.name}";"${p.brand ?? ''}";"${p.category ?? ''}";"${p.ean ?? ''}";"${(p.avg_price ?? 0).toFixed(2)}";"${(p.min_price ?? 0).toFixed(2)}";"${(p.max_price ?? 0).toFixed(2)}";"${(p.weekly_change ?? 0).toFixed(1)}%";"${fmtPct(p.monthly_change)}";"${fmtPct(p.yearly_change)}";"${(p.price_spread ?? 0).toFixed(1)}%";"${p.product_status ?? ''}"`
         );
       });
       lines.push('');

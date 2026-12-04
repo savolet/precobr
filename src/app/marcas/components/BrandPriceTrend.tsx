@@ -10,8 +10,8 @@ interface BrandDetail {
   product_count: number;
   avg_price: number;
   avg_weekly_change: number;
-  avg_monthly_change: number;
-  avg_yearly_change: number;
+  avg_monthly_change: number | null;
+  avg_yearly_change: number | null;
   product_names: string[];
   product_prices: number[];
   product_weekly_changes: number[];
@@ -24,7 +24,15 @@ interface BrandPriceTrendProps {
   onClose: () => void;
 }
 
-function TrendBadge({ value, label }: { value: number; label: string }) {
+function TrendBadge({ value, label }: { value: number | null; label: string }) {
+  if (value === null) {
+    return (
+      <div className="flex flex-col items-center px-3 py-2 rounded-lg text-muted-foreground bg-muted">
+        <div className="flex items-center gap-1 text-xs font-bold">—</div>
+        <span className="text-xs opacity-70 mt-0.5">{label} (sem dados)</span>
+      </div>
+    );
+  }
   const color =
     value > 2
       ? 'text-danger bg-danger/10'
@@ -48,7 +56,8 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
   if (!brand) {
     // Show top 3 most inflationary brands as a teaser
     const top3 = [...allBrands]
-      .sort((a, b) => (b.avg_yearly_change ?? 0) - (a.avg_yearly_change ?? 0))
+      .filter((b) => b.avg_monthly_change !== null && b.avg_monthly_change !== undefined)
+      .sort((a, b) => (b.avg_monthly_change ?? 0) - (a.avg_monthly_change ?? 0))
       .slice(0, 3);
 
     return (
@@ -62,7 +71,9 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
         </p>
         {top3.length > 0 && (
           <div className="w-full space-y-2">
-            <p className="text-xs font-medium text-muted-foreground mb-2">Top inflação anual:</p>
+            <p className="text-xs font-medium text-muted-foreground mb-2">
+              Maior variação em 30 dias:
+            </p>
             {top3.map((b) => (
               <div
                 key={b.brand}
@@ -70,7 +81,7 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
               >
                 <span className="text-xs font-medium text-foreground">{b.brand}</span>
                 <span className="text-xs font-bold text-danger">
-                  {formatSignedPct(b.avg_yearly_change ?? 0)}
+                  {formatSignedPct(b.avg_monthly_change ?? 0)}
                 </span>
               </div>
             ))}
@@ -108,8 +119,8 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
       {/* Trend summary */}
       <div className="px-5 py-3 border-b border-border flex gap-2">
         <TrendBadge value={brand.avg_weekly_change ?? 0} label="7 dias" />
-        <TrendBadge value={brand.avg_monthly_change ?? 0} label="30 dias" />
-        <TrendBadge value={brand.avg_yearly_change ?? 0} label="12 meses" />
+        <TrendBadge value={brand.avg_monthly_change ?? null} label="30 dias" />
+        <TrendBadge value={brand.avg_yearly_change ?? null} label="12 meses" />
         <div className="flex flex-col items-center px-3 py-2 rounded-lg bg-muted">
           <span className="text-xs font-bold text-foreground">
             R$ {(brand.avg_price ?? 0).toFixed(2)}

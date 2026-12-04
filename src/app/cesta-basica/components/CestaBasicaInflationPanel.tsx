@@ -12,22 +12,22 @@ import {
 import { ShoppingCart } from 'lucide-react';
 
 export default function CestaBasicaInflationPanel() {
-  const { items, chainPrices, chains, loading, error } = useCestaBasicaData();
+  const { items, comparableItems, chainPrices, chains, loading, error } = useCestaBasicaData();
 
   const chainTotals = useMemo(() => {
     return chains
       ?.map((chain) => {
-        const totals = computeBasketTotal(items, chainPrices, chain?.id);
+        const totals = computeBasketTotal(comparableItems, chainPrices, chain?.id, items.length);
         return {
           ...chain,
           ...totals,
-          monthlyInflation: inflationPct(totals?.total, totals?.totalPrevMonth),
-          annualInflation: inflationPct(totals?.total, totals?.totalPrevYear),
+          monthlyInflation: totals?.monthlyPct,
+          annualInflation: totals?.annualPct,
         };
       })
       ?.filter((c) => c?.total > 0)
       ?.sort((a, b) => a?.total - b?.total);
-  }, [items, chainPrices, chains]);
+  }, [items, comparableItems, chainPrices, chains]);
 
   if (loading) return <LoadingSkeleton />;
   if (error) return <ErrorState message={error} />;
@@ -36,9 +36,12 @@ export default function CestaBasicaInflationPanel() {
   const cheapest = chainTotals?.[0];
   const mostExpensive = chainTotals?.[chainTotals?.length - 1];
   const avgTotal = chainTotals?.reduce((s, c) => s + c?.total, 0) / chainTotals?.length;
-  const avgMonthly =
-    chainTotals?.reduce((s, c) => s + c?.monthlyInflation, 0) / chainTotals?.length;
-  const avgAnnual = chainTotals?.reduce((s, c) => s + c?.annualInflation, 0) / chainTotals?.length;
+  const mean = (vals: (number | null)[]): number | null => {
+    const v = vals.filter((x): x is number => x !== null);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const avgMonthly = mean(chainTotals.map((c) => c.monthlyInflation));
+  const avgAnnual = mean(chainTotals.map((c) => c.annualInflation));
   const spread = mostExpensive?.total - cheapest?.total;
 
   return (

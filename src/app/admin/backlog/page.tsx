@@ -291,10 +291,10 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Custo da cesta de 13 itens por rede, impacto no salário mínimo e inflação da cesta.',
     evidence:
-      'Testado no navegador (04/12): a tela carrega sem erros, mas os preços são dados de demonstração de 04/09 (273 linhas, 21 redes, todas com a mesma data); a varredura só grava para 5 redes e com identificadores curtos que não casam com a tabela (0 linhas novas). A tela agora avisa a idade dos dados. A API /api/v1/basket serve os mesmos valores.',
+      'Correção feita (aguarda aplicar a migração 20261204140000): a tabela passa a ser calculada dos preços reais coletados (8 dos 13 itens existem no catálogo; hortifruti, carne e pão não são coletados), com tamanho normalizado (kg, L, 500 g, 900 ml, 200 g) e totais comparados só nos itens que todas as redes têm; redes com preço idêntico são agrupadas; variação mensal só onde há histórico. Cron diário às 19:10 UTC.',
     category: 'Ferramentas',
     priority: 'high',
-    status: 'partial',
+    status: 'to_test',
     effort: '—',
     href: '/cesta-basica',
     icon: <ShoppingBasket size={18} />,
@@ -318,10 +318,10 @@ const FEATURES: BacklogFeature[] = [
     title: 'Inflação por Marca',
     description: 'Ranking e tendência de preços por marca.',
     evidence:
-      'Testado no navegador (04/12): a tela carrega sem erros (126 marcas), mas as variações de 30 dias e 12 meses vêm do seed do cadastro (26 e 38 valores distintos) e nada as recalcula; só a de 7 dias é real. A tela agora avisa. Correção de fundo: calcular a partir do histórico (hoje só ~35 dias).',
+      'Correção feita (aguarda aplicar a migração 20261204150000): a variação de 30 dias passa a ser calculada do histórico real (mediana das séries do produto) e a de 12 meses fica sem dados, porque ~35 dias de histórico não medem um ano. As telas mostram “—” em vez de 0 e não ordenam nem destacam o que não é medido.',
     category: 'Inteligência',
     priority: 'low',
-    status: 'partial',
+    status: 'to_test',
     effort: '—',
     href: '/marcas',
     icon: <Tag size={18} />,

@@ -14,7 +14,7 @@ import { buildFullProductName, buildPriceContext } from '@/lib/priceContext';
 type SortKey = 'item' | 'category' | string;
 
 export default function CestaBasicaTable() {
-  const { items, chainPrices, chains, loading, error } = useCestaBasicaData();
+  const { items, comparableItems, chainPrices, chains, loading, error } = useCestaBasicaData();
   const [sortKey, setSortKey] = useState<SortKey>('item');
   const [sortAsc, setSortAsc] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -30,8 +30,10 @@ export default function CestaBasicaTable() {
   }, [items]);
 
   const chainTotals = useMemo(() => {
-    return activeChains.map((chain) => computeBasketTotal(items, chainPrices, chain.id));
-  }, [items, chainPrices, activeChains]);
+    return activeChains.map((chain) =>
+      computeBasketTotal(comparableItems, chainPrices, chain.id, items.length)
+    );
+  }, [items, comparableItems, chainPrices, activeChains]);
 
   const sortedItems = useMemo(() => {
     const filtered =
@@ -237,7 +239,7 @@ export default function CestaBasicaTable() {
           <tfoot>
             <tr className="border-t-2 border-border bg-muted/40">
               <td className="px-5 py-3 font-bold text-foreground" colSpan={2}>
-                Total da Cesta
+                Total ({comparableItems.length} itens em comum)
               </td>
               <td className="hidden md:table-cell" />
               {activeChains.map((chain, ci) => {
@@ -245,7 +247,10 @@ export default function CestaBasicaTable() {
                 return (
                   <td key={chain.id} className="px-3 py-3 text-right tabular-nums">
                     <div className="font-bold text-foreground">R$ {t.total.toFixed(2)}</div>
-                    <div className="text-xs text-muted-foreground">{t.coverage}% coberto</div>
+                    <div className="text-xs text-muted-foreground">
+                      {chainPrices.filter((p) => p.chain_id === chain.id && p.in_stock).length} de{' '}
+                      {items.length} itens
+                    </div>
                   </td>
                 );
               })}

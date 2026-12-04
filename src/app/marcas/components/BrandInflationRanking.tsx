@@ -8,8 +8,8 @@ interface BrandRow {
   product_count: number;
   avg_price: number;
   avg_weekly_change: number;
-  avg_monthly_change: number;
-  avg_yearly_change: number;
+  avg_monthly_change: number | null;
+  avg_yearly_change: number | null;
   avg_price_spread: number;
   flagged_count: number;
   categories: string[];
@@ -29,8 +29,8 @@ type SortKey =
   | 'avg_price'
   | 'product_count';
 
-function ChangeCell({ value }: { value: number }) {
-  const _abs = Math.abs(value);
+function ChangeCell({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-xs text-muted-foreground">—</span>;
   if (value > 1.5)
     return (
       <span className="inline-flex items-center gap-0.5 text-danger font-semibold text-xs">
@@ -59,7 +59,7 @@ export default function BrandInflationRanking({
   selectedBrand,
   onSelectBrand,
 }: BrandInflationRankingProps) {
-  const [sortKey, setSortKey] = useState<SortKey>('avg_yearly_change');
+  const [sortKey, setSortKey] = useState<SortKey>('avg_monthly_change');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const handleSort = (key: SortKey) => {
@@ -72,9 +72,10 @@ export default function BrandInflationRanking({
   };
 
   const sorted = [...brands].sort((a, b) => {
-    const av = a[sortKey] ?? 0;
-    const bv = b[sortKey] ?? 0;
-    return sortDir === 'desc' ? (bv as number) - (av as number) : (av as number) - (bv as number);
+    const av = a[sortKey] as number | null | undefined;
+    const bv = b[sortKey] as number | null | undefined;
+    if (av == null || bv == null) return av == null && bv == null ? 0 : av == null ? 1 : -1; // NULLs always last
+    return sortDir === 'desc' ? bv - av : av - bv;
   });
 
   const SortIcon = ({ col }: { col: SortKey }) =>
@@ -190,10 +191,10 @@ export default function BrandInflationRanking({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <ChangeCell value={brand.avg_yearly_change ?? 0} />
+                    <ChangeCell value={brand.avg_yearly_change ?? null} />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <ChangeCell value={brand.avg_monthly_change ?? 0} />
+                    <ChangeCell value={brand.avg_monthly_change ?? null} />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <ChangeCell value={brand.avg_weekly_change ?? 0} />

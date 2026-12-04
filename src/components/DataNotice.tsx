@@ -7,7 +7,7 @@ import { AlertTriangle, FlaskConical } from 'lucide-react';
  *  - tone "stale": the data comes from a real generator that has stopped producing (shows how old it is).
  */
 interface DataNoticeProps {
-  tone: 'demo' | 'stale';
+  tone: 'demo' | 'stale' | 'partial';
   title: string;
   children: React.ReactNode;
 }

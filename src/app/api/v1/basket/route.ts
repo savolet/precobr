@@ -55,6 +55,7 @@ export const GET = withApiGate('basket', async () => {
     });
 
     const totalCost = items.reduce((sum, i) => sum + (i.avg_price ?? 0), 0);
+    const itemsWithPrice = items.filter((i) => i.avg_price !== null).length;
 
     return jsonOk(
       {
@@ -62,8 +63,13 @@ export const GET = withApiGate('basket', async () => {
           basket_type: 'basica',
           total_cost: Math.round(totalCost * 100) / 100,
           total_cost_basis:
-            'soma dos preços médios unitários dos itens (sem as quantidades mensais do DIEESE)',
+            'soma dos preços médios unitários dos itens COM preço coletado (sem as quantidades mensais do DIEESE); itens sem preço não entram',
           items_count: items.length,
+          items_with_price: itemsWithPrice,
+          coverage_note:
+            itemsWithPrice < items.length
+              ? `${items.length - itemsWithPrice} item(ns) sem preço coletado (hortifruti, carne e pão não fazem parte do catálogo); total_cost não é a cesta DIEESE completa`
+              : null,
           items,
         },
       },

@@ -4,6 +4,7 @@ import type { DashboardKPIs } from './services/dbService';
 import { csvCell } from '@/lib/csv';
 import { salarioMinimoLabel } from '@/lib/constants';
 import { escapeHtml } from '@/lib/escapeHtml';
+import { csvChange, fmtChange } from '@/lib/formatChange';
 
 export type ExportFormat = 'csv' | 'excel';
 
@@ -240,8 +241,8 @@ export interface TopMoverExportRow {
   minPrice: number;
   maxPrice: number;
   weeklyChange: number;
-  monthlyChange: number;
-  yearlyChange: number;
+  monthlyChange: number | null;
+  yearlyChange: number | null;
   priceSpread: number;
   cheapestChain: string;
   mostExpensiveChain: string;
@@ -306,7 +307,7 @@ export function exportDashboardCSV(
   );
   topMoversData.forEach((p) => {
     lines.push(
-      `"${p.name}";"${p.brand}";"${p.category}";"${p.ean}";"${p.avgPrice.toFixed(2)}";"${p.minPrice.toFixed(2)}";"${p.maxPrice.toFixed(2)}";"${p.weeklyChange.toFixed(1)}";"${p.monthlyChange.toFixed(1)}";"${p.yearlyChange.toFixed(1)}";"${p.priceSpread.toFixed(1)}";"${p.cheapestChain}";"${p.mostExpensiveChain}";"${p.status}"`
+      `"${p.name}";"${p.brand}";"${p.category}";"${p.ean}";"${p.avgPrice.toFixed(2)}";"${p.minPrice.toFixed(2)}";"${p.maxPrice.toFixed(2)}";"${p.weeklyChange.toFixed(1)}";"${csvChange(p.monthlyChange, 1)}";"${csvChange(p.yearlyChange, 1)}";"${p.priceSpread.toFixed(1)}";"${p.cheapestChain}";"${p.mostExpensiveChain}";"${p.status}"`
     );
   });
 
@@ -393,8 +394,8 @@ export function exportDashboardPDF(
         <td style="text-align:right;font-family:monospace">${escapeHtml(p.ean)}</td>
         <td style="text-align:right;font-weight:600">${escapeHtml(fmtBRL(p.avgPrice))}</td>
         <td style="text-align:right;font-weight:700;color:${wColor}">${p.weeklyChange >= 0 ? '+' : ''}${p.weeklyChange.toFixed(1)}%</td>
-        <td style="text-align:right">${p.monthlyChange >= 0 ? '+' : ''}${p.monthlyChange.toFixed(1)}%</td>
-        <td style="text-align:right">${p.yearlyChange >= 0 ? '+' : ''}${p.yearlyChange.toFixed(1)}%</td>
+        <td style="text-align:right">${fmtChange(p.monthlyChange)}</td>
+        <td style="text-align:right">${fmtChange(p.yearlyChange)}</td>
         <td style="text-align:right">${p.priceSpread.toFixed(1)}%</td>
       </tr>`;
     })

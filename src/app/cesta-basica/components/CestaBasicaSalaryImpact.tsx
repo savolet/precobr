@@ -95,24 +95,27 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
 }
 
 export default function CestaBasicaSalaryImpact() {
-  const { items, chainPrices, chains, loading, error } = useCestaBasicaData();
+  const { items, comparableItems, chainPrices, chains, loading, error } = useCestaBasicaData();
 
   const cheapestChain = useMemo(() => {
     if (!chains.length || !items.length) return null;
     const totals = chains
-      .map((c) => ({ chain: c, ...computeBasketTotal(items, chainPrices, c.id) }))
+      .map((c) => ({
+        chain: c,
+        ...computeBasketTotal(comparableItems, chainPrices, c.id, items.length),
+      }))
       .filter((c) => c.total > 0)
       .sort((a, b) => a.total - b.total);
     return totals[0] ?? null;
-  }, [chains, items, chainPrices]);
+  }, [chains, items, comparableItems, chainPrices]);
 
   const avgBasketCost = useMemo(() => {
     if (!chains.length || !items.length) return 0;
     const totals = chains
-      .map((c) => computeBasketTotal(items, chainPrices, c.id).total)
+      .map((c) => computeBasketTotal(comparableItems, chainPrices, c.id, items.length).total)
       .filter((t) => t > 0);
     return totals.length ? totals.reduce((a, b) => a + b, 0) / totals.length : 0;
-  }, [chains, items, chainPrices]);
+  }, [chains, items, comparableItems, chainPrices]);
 
   const salaryRows: SalaryRow[] = useMemo(() => {
     if (!avgBasketCost) return [];
@@ -140,12 +143,12 @@ export default function CestaBasicaSalaryImpact() {
   if (error) return <ErrorState message={error} />;
   if (!avgBasketCost) return null;
 
-  const cheapestInflationMonthly = cheapestChain
-    ? inflationPct(cheapestChain.total, cheapestChain.totalPrevMonth)
-    : 0;
-  const cheapestInflationAnnual = cheapestChain
-    ? inflationPct(cheapestChain.total, cheapestChain.totalPrevYear)
-    : 0;
+  const cheapestInflationMonthly: number | null = cheapestChain?.monthlyPct ?? null;
+  const cheapestInflationAnnual: number | null = cheapestChain?.annualPct ?? null;
+  const fmtPct = (v: number | null) =>
+    v === null ? 'sem dados' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
+  const pctClass = (v: number | null) =>
+    v === null ? 'text-muted-foreground' : v > 0 ? 'text-danger' : 'text-success';
 
   return (
     <div className="card overflow-hidden">
@@ -300,20 +303,14 @@ export default function CestaBasicaSalaryImpact() {
                 <div className="text-right space-y-1">
                   <div className="text-xs text-muted-foreground">
                     Inflação mensal:{' '}
-                    <span
-                      className={`font-semibold ${cheapestInflationMonthly > 0 ? 'text-danger' : 'text-success'}`}
-                    >
-                      {cheapestInflationMonthly > 0 ? '+' : ''}
-                      {cheapestInflationMonthly.toFixed(2)}%
+                    <span className={`font-semibold ${pctClass(cheapestInflationMonthly)}`}>
+                      {fmtPct(cheapestInflationMonthly)}
                     </span>
                   </div>
                   <div className="text-xs text-muted-foreground">
                     Inflação anual:{' '}
-                    <span
-                      className={`font-semibold ${cheapestInflationAnnual > 0 ? 'text-danger' : 'text-success'}`}
-                    >
-                      {cheapestInflationAnnual > 0 ? '+' : ''}
-                      {cheapestInflationAnnual.toFixed(2)}%
+                    <span className={`font-semibold ${pctClass(cheapestInflationAnnual)}`}>
+                      {fmtPct(cheapestInflationAnnual)}
                     </span>
                   </div>
                 </div>

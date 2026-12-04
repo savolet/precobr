@@ -27,7 +27,8 @@ export default function CestaBasicaHeader() {
   const [lastScan, setLastScan] = useState<string | null>(null);
   const [lastScanIso, setLastScanIso] = useState<string | null>(null);
   const [exporting, setExporting] = useState<'csv' | 'pdf' | null>(null);
-  const { items, chainPrices, chains, loading } = useCestaBasicaData();
+  const { items, comparableItems, itemsWithPrice, mergedChains, chainPrices, chains, loading } =
+    useCestaBasicaData();
 
   useEffect(() => {
     async function fetchLastScan() {
@@ -52,7 +53,10 @@ export default function CestaBasicaHeader() {
 
   const buildExportData = useCallback(() => {
     const chainTotals = chains
-      .map((c) => ({ chain: c, ...computeBasketTotal(items, chainPrices, c.id) }))
+      .map((c) => ({
+        chain: c,
+        ...computeBasketTotal(comparableItems, chainPrices, c.id, items.length),
+      }))
       .filter((c) => c.total > 0)
       .sort((a, b) => a.total - b.total);
 
@@ -105,7 +109,7 @@ export default function CestaBasicaHeader() {
       cheapestTotal,
       generatedAt: new Date().toLocaleString('pt-BR'),
     };
-  }, [items, chainPrices, chains]);
+  }, [items, comparableItems, chainPrices, chains]);
 
   const handleCSV = useCallback(async () => {
     if (loading || exporting) return;
@@ -134,10 +138,20 @@ export default function CestaBasicaHeader() {
       {ageDays !== null && ageDays >= STALE_AFTER_DAYS && (
         <div className="mb-5">
           <DataNotice tone="stale" title="Preços da cesta desatualizados">
-            Os preços desta tela foram carregados em {lastScan} (há {ageDays} dias) e não são
-            atualizados pelas varreduras: o cálculo automático só cobre 5 redes e usa
-            identificadores que não correspondem aos da tabela. Trate os valores e as variações como
-            referência, não como preço atual.
+            Os preços desta tela foram calculados em {lastScan} (há {ageDays} dias) e não foram
+            atualizados desde então. Trate os valores como referência, não como preço atual.
+          </DataNotice>
+        </div>
+      )}
+      {itemsWithPrice < items.length && (
+        <div className="mb-5">
+          <DataNotice tone="partial" title="Cesta parcial: só parte dos itens tem preço coletado">
+            {itemsWithPrice} de {items.length} itens têm preço real (o catálogo coletado não inclui
+            hortifruti, carne nem pão francês). Os totais e o ranking comparam as redes apenas nos{' '}
+            {comparableItems.length} itens que todas elas têm, em preço por kg, litro ou embalagem
+            padrão; por isso não equivalem à cesta DIEESE completa.
+            {mergedChains.length > 0 &&
+              ` Redes com preços idênticos foram agrupadas (${mergedChains.join(', ')}).`}
           </DataNotice>
         </div>
       )}

@@ -16,7 +16,7 @@ interface BrandRow {
   brand: string;
   product_count: number;
   avg_price: number;
-  avg_yearly_change: number;
+  avg_yearly_change: number | null;
 }
 
 interface BrandMarketShareProps {
