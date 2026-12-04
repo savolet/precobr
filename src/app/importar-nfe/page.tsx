@@ -1,10 +1,21 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { parseFiscalXml } from '@/lib/fiscal/parseXml';
+import { parsePdfText } from '@/lib/fiscal/parsePdfText';
+import type { FiscalDoc, FiscalItem, ParseResult } from '@/lib/fiscal/types';
+import {
+  REFORMA_INICIO,
+  computeReformaItem,
+  isReformaVigente,
+  sumReforma,
+  type RateEntry,
+  type ReformaResult,
+} from '@/lib/fiscal/reforma';
 import {
   FileText,
   Upload,
@@ -20,36 +31,14 @@ import {
   Loader2,
 } from 'lucide-react';
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-interface NFeProduct {
-  cProd: string;
-  xProd: string;
-  cEAN: string;
-  uCom: string;
-  qCom: number;
-  vUnCom: number;
-  vProd: number;
-  cNCM?: string;
-  cCFOP?: string;
-}
-
-interface NFeData {
-  chNFe: string;
-  nNF: string;
-  dhEmi: string;
-  emitCNPJ: string;
-  emitXNome: string;
-  emitXFant?: string;
-  emitUF: string;
-  emitMun: string;
-  products: NFeProduct[];
-  vNF: number;
-}
-
+// ── Types ──────────────────────────────────────────────────────────────────────
 interface ImportResult {
   fileName: string;
   status: 'success' | 'error' | 'partial';
-  nfe?: NFeData;
+  doc?: FiscalDoc;
+  /** tax-reform result per item (same order as doc.itens) */
+  reforma?: ReformaResult[];
+  alreadyImported?: boolean;
   importedCount?: number;
   errorMessage?: string;
 }
@@ -67,90 +56,15 @@ interface SavedImport {
   produtos_importados: number;
   status: string;
   created_at: string;
+  modelo?: string | null;
+  origem?: string | null;
+  reforma_vigente?: boolean | null;
+  total_cbs?: number | null;
+  total_ibs?: number | null;
+  total_is?: number | null;
 }
 
-// ── XML Parser ────────────────────────────────────────────────────────────────
-function parseNFeXML(xmlText: string): NFeData | null {
-  try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(xmlText, 'application/xml');
-
-    const parseError = doc.querySelector('parsererror');
-    if (parseError) return null;
-
-    const getText = (parent: Element | Document, tag: string): string => {
-      const el = parent.querySelector(tag);
-      return el?.textContent?.trim() ?? '';
-    };
-
-    const getNum = (parent: Element | Document, tag: string): number => {
-      const val = getText(parent, tag);
-      return val ? parseFloat(val) : 0;
-    };
-
-    // Support both namespaced and non-namespaced NF-e XML
-    const infNFe = doc.querySelector('infNFe');
-    if (!infNFe) return null;
-
-    const ide = doc.querySelector('ide');
-    const emit = doc.querySelector('emit');
-    const total = doc.querySelector('total ICMSTot') || doc.querySelector('ICMSTot');
-
-    if (!ide || !emit) return null;
-
-    const chNFe = infNFe.getAttribute('Id')?.replace('NFe', '') ?? getText(doc, 'chNFe');
-    const nNF = getText(ide, 'nNF');
-    const dhEmi = getText(ide, 'dhEmi') || getText(ide, 'dEmi');
-
-    const emitCNPJ = getText(emit, 'CNPJ');
-    const emitXNome = getText(emit, 'xNome');
-    const emitXFant = getText(emit, 'xFant');
-
-    const emitEnderEmit = emit.querySelector('enderEmit');
-    const emitUF = emitEnderEmit ? getText(emitEnderEmit, 'UF') : '';
-    const emitMun = emitEnderEmit ? getText(emitEnderEmit, 'xMun') : '';
-
-    const vNF = total ? getNum(total, 'vNF') : 0;
-
-    const detElements = doc.querySelectorAll('det');
-    const products: NFeProduct[] = [];
-
-    detElements.forEach((det) => {
-      const prod = det.querySelector('prod');
-      if (!prod) return;
-
-      const cEAN = getText(prod, 'cEAN');
-      products.push({
-        cProd: getText(prod, 'cProd'),
-        xProd: getText(prod, 'xProd'),
-        cEAN: cEAN === 'SEM GTIN' ? '' : cEAN,
-        uCom: getText(prod, 'uCom'),
-        qCom: getNum(prod, 'qCom'),
-        vUnCom: getNum(prod, 'vUnCom'),
-        vProd: getNum(prod, 'vProd'),
-        cNCM: getText(prod, 'NCM') || getText(prod, 'cNCM'),
-        cCFOP: getText(prod, 'CFOP') || getText(prod, 'cCFOP'),
-      });
-    });
-
-    if (products.length === 0) return null;
-
-    return {
-      chNFe,
-      nNF,
-      dhEmi,
-      emitCNPJ,
-      emitXNome,
-      emitXFant: emitXFant || undefined,
-      emitUF,
-      emitMun,
-      products,
-      vNF,
-    };
-  } catch {
-    return null;
-  }
-}
+const MODEL_LABEL: Record<string, string> = { '55': 'NF-e', '65': 'NFC-e', '59': 'CF-e SAT' };
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 function formatCNPJ(cnpj: string): string {
@@ -175,13 +89,19 @@ function formatCurrency(val: number): string {
 // ── Product Row ───────────────────────────────────────────────────────────────
 function ProductRow({
   p,
+  reforma,
+  showReforma,
   selected,
   onToggle,
 }: {
-  p: NFeProduct;
+  p: FiscalItem;
+  reforma?: ReformaResult;
+  showReforma: boolean;
   selected: boolean;
   onToggle: () => void;
 }) {
+  const money = (v: number | null | undefined) =>
+    v === null || v === undefined ? '—' : formatCurrency(v);
   return (
     <tr
       className={`border-b border-white/5 transition-colors ${selected ? 'bg-emerald-500/5' : 'hover:bg-white/3'}`}
@@ -194,24 +114,109 @@ function ProductRow({
           className="rounded border-white/20 bg-white/5 text-emerald-500 focus:ring-emerald-500/30"
         />
       </td>
-      <td className="py-2 px-3 text-xs text-muted-foreground font-mono">{p.cProd}</td>
-      <td className="py-2 px-3 text-sm text-foreground max-w-[200px] truncate" title={p.xProd}>
-        {p.xProd}
+      <td className="py-2 px-3 text-xs text-muted-foreground font-mono">{p.codigo}</td>
+      <td className="py-2 px-3 text-sm text-foreground max-w-[200px] truncate" title={p.nome}>
+        {p.nome}
       </td>
-      <td className="py-2 px-3 text-xs text-muted-foreground font-mono">{p.cEAN || '—'}</td>
-      <td className="py-2 px-3 text-xs text-muted-foreground">{p.cNCM || '—'}</td>
+      <td className="py-2 px-3 text-xs text-muted-foreground font-mono">{p.ean || '—'}</td>
+      <td className="py-2 px-3 text-xs text-muted-foreground">{p.ncm || '—'}</td>
       <td className="py-2 px-3 text-xs text-right text-muted-foreground">
-        {p.qCom.toLocaleString('pt-BR')} {p.uCom}
+        {p.quantidade.toLocaleString('pt-BR')} {p.unidade}
       </td>
-      <td className="py-2 px-3 text-sm text-right font-medium text-emerald-400">
-        {formatCurrency(p.vUnCom)}
+      <td
+        className="py-2 px-3 text-sm text-right font-medium text-emerald-400"
+        title={
+          p.desconto > 0
+            ? `Preço comercial ${formatCurrency(p.precoUnitario)}, com desconto de ${formatCurrency(p.desconto)}`
+            : undefined
+        }
+      >
+        {formatCurrency(p.precoUnitarioLiquido)}
       </td>
-      <td className="py-2 px-3 text-sm text-right text-foreground">{formatCurrency(p.vProd)}</td>
+      <td className="py-2 px-3 text-sm text-right text-foreground">
+        {formatCurrency(p.valorTotal)}
+      </td>
+      {showReforma && (
+        <>
+          <td className="py-2 px-3 text-xs text-right text-muted-foreground tabular-nums">
+            {money(reforma?.vCbs)}
+          </td>
+          <td className="py-2 px-3 text-xs text-right text-muted-foreground tabular-nums">
+            {money(reforma?.vIbs)}
+          </td>
+          <td className="py-2 px-3 text-xs text-right text-muted-foreground tabular-nums">
+            {money(reforma?.vIs)}
+          </td>
+        </>
+      )}
     </tr>
   );
 }
 
-// ── NF-e Card ─────────────────────────────────────────────────────────────────
+// ── Reform panel (only for notes issued on/after 2027-01-01) ──────────────────────────────────────────────────
+const REFORMA_STATUS_TEXT: Record<string, string> = {
+  declarado: 'valores informados pelo emitente na nota',
+  estimado: 'estimado com as alíquotas cadastradas',
+  sem_campos: 'a nota não traz os campos IBS/CBS e não há alíquotas cadastradas',
+  sem_aliquota: 'não há alíquota cadastrada para a data desta nota',
+  fora_vigencia: 'emitida antes da vigência',
+};
+
+function ReformaPanel({ doc, results }: { doc: FiscalDoc; results: ReformaResult[] }) {
+  const vigente = isReformaVigente(doc.emissaoDia);
+  const reformaDate = new Date(`${REFORMA_INICIO}T12:00:00`).toLocaleDateString('pt-BR');
+  if (!vigente) {
+    return (
+      <div className="px-4 py-2 border-b border-white/5 text-xs text-muted-foreground">
+        Reforma tributária: esta nota foi emitida antes de {reformaDate}, por isso os novos impostos
+        (CBS, IBS e Imposto Seletivo) não são calculados.
+      </div>
+    );
+  }
+  const totals = sumReforma(results);
+  const statuses = Array.from(new Set(results.map((r) => r.status)));
+  return (
+    <div className="px-4 py-3 border-b border-white/5 bg-blue-500/5">
+      <p className="text-xs font-semibold text-foreground mb-1">
+        Reforma tributária (nota emitida após {reformaDate})
+      </p>
+      {totals.computedItems === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          Não foi possível calcular: {statuses.map((s) => REFORMA_STATUS_TEXT[s] ?? s).join('; ')}.
+        </p>
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-3 text-xs">
+            <div>
+              <p className="text-muted-foreground">CBS</p>
+              <p className="font-semibold text-foreground tabular-nums">
+                {formatCurrency(totals.vCbs)}
+              </p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">IBS</p>
+              <p className="font-semibold text-foreground tabular-nums">
+                {formatCurrency(totals.vIbs)}
+              </p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Imposto Seletivo</p>
+              <p className="font-semibold text-foreground tabular-nums">
+                {formatCurrency(totals.vIs)}
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1.5">
+            {totals.computedItems} de {totals.totalItems} item(ns) calculado(s) —{' '}
+            {statuses.map((s) => REFORMA_STATUS_TEXT[s] ?? s).join('; ')}.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── Note card ─────────────────────────────────────────────────────────────────
 function NFeCard({
   result,
   selectedProducts,
@@ -229,7 +234,7 @@ function NFeCard({
 }) {
   const [expanded, setExpanded] = useState(true);
 
-  if (result.status === 'error') {
+  if (result.status === 'error' || !result.doc) {
     return (
       <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 flex items-start gap-3">
         <XCircle size={18} className="text-red-400 mt-0.5 shrink-0" />
@@ -241,8 +246,10 @@ function NFeCard({
     );
   }
 
-  const nfe = result.nfe!;
-  const allSelected = selectedProducts.size === nfe.products.length;
+  const doc = result.doc;
+  const results = result.reforma ?? [];
+  const showReforma = isReformaVigente(doc.emissaoDia);
+  const allSelected = selectedProducts.size === doc.itens.length;
 
   return (
     <div className="rounded-xl border border-white/10 bg-white/3 overflow-hidden">
@@ -255,13 +262,20 @@ function NFeCard({
           <div>
             <p className="text-sm font-medium text-foreground">{result.fileName}</p>
             <p className="text-xs text-muted-foreground">
-              NF-e nº {nfe.nNF} · {formatDate(nfe.dhEmi)}
+              {MODEL_LABEL[doc.modelo] ?? 'Nota'} nº {doc.numero} ·{' '}
+              {formatDate(doc.emissao || doc.emissaoDia)}
+              {doc.origem === 'pdf' && (
+                <span className="ml-2 px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400">
+                  PDF: conferir
+                </span>
+              )}
             </p>
           </div>
         </div>
         <button
           onClick={() => setExpanded(!expanded)}
           className="p-1.5 rounded-lg hover:bg-white/5 text-muted-foreground transition-colors"
+          aria-label={expanded ? 'Recolher nota' : 'Expandir nota'}
         >
           {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
@@ -269,39 +283,57 @@ function NFeCard({
 
       {expanded && (
         <>
+          {result.alreadyImported && (
+            <div className="px-4 py-2 border-b border-white/5 bg-yellow-500/10 text-xs text-yellow-400">
+              Esta nota já foi importada por você. Importá-la de novo duplicaria os preços, então a
+              importação está bloqueada.
+            </div>
+          )}
+          {doc.avisos.length > 0 && (
+            <ul className="px-4 py-2 border-b border-white/5 text-xs text-yellow-400/90 list-disc list-inside space-y-0.5">
+              {doc.avisos.map((a, i) => (
+                <li key={i}>{a}</li>
+              ))}
+            </ul>
+          )}
+
           {/* Emitter Info */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 border-b border-white/5">
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">Emitente</p>
-              <p className="text-sm font-medium text-foreground truncate" title={nfe.emitXNome}>
-                {nfe.emitXNome}
+              <p className="text-sm font-medium text-foreground truncate" title={doc.emitente.nome}>
+                {doc.emitente.nome || '—'}
               </p>
-              {nfe.emitXFant && (
-                <p className="text-xs text-muted-foreground truncate">{nfe.emitXFant}</p>
+              {doc.emitente.fantasia && (
+                <p className="text-xs text-muted-foreground truncate">{doc.emitente.fantasia}</p>
               )}
             </div>
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">CNPJ</p>
-              <p className="text-sm font-mono text-foreground">{formatCNPJ(nfe.emitCNPJ)}</p>
+              <p className="text-sm font-mono text-foreground">{formatCNPJ(doc.emitente.cnpj)}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">Localização</p>
               <p className="text-sm text-foreground">
-                {nfe.emitMun}
-                {nfe.emitUF ? ` / ${nfe.emitUF}` : ''}
+                {doc.emitente.municipio}
+                {doc.emitente.uf ? ` / ${doc.emitente.uf}` : ''}
               </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground mb-0.5">Valor Total</p>
-              <p className="text-sm font-semibold text-emerald-400">{formatCurrency(nfe.vNF)}</p>
+              <p className="text-sm font-semibold text-emerald-400">
+                {formatCurrency(doc.valorTotal)}
+              </p>
             </div>
           </div>
 
           {/* Chave */}
           <div className="px-4 py-2 border-b border-white/5 bg-white/2">
             <p className="text-xs text-muted-foreground">Chave de Acesso</p>
-            <p className="text-xs font-mono text-foreground/70 break-all">{nfe.chNFe || '—'}</p>
+            <p className="text-xs font-mono text-foreground/70 break-all">{doc.chave || '—'}</p>
           </div>
+
+          <ReformaPanel doc={doc} results={results} />
 
           {/* Products Table */}
           <div className="overflow-x-auto">
@@ -313,6 +345,7 @@ function NFeCard({
                       type="checkbox"
                       checked={allSelected}
                       onChange={onSelectAll}
+                      aria-label="Selecionar todos os itens"
                       className="rounded border-white/20 bg-white/5 text-emerald-500 focus:ring-emerald-500/30"
                     />
                   </th>
@@ -324,18 +357,33 @@ function NFeCard({
                     Qtd.
                   </th>
                   <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
-                    Preço Unit.
+                    Preço pago
                   </th>
                   <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
                     Total
                   </th>
+                  {showReforma && (
+                    <>
+                      <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                        CBS
+                      </th>
+                      <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                        IBS
+                      </th>
+                      <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                        IS
+                      </th>
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody>
-                {nfe.products.map((p, i) => (
+                {doc.itens.map((p, i) => (
                   <ProductRow
                     key={i}
                     p={p}
+                    reforma={results[i]}
+                    showReforma={showReforma}
                     selected={selectedProducts.has(i)}
                     onToggle={() => onToggleProduct(i)}
                   />
@@ -347,7 +395,7 @@ function NFeCard({
           {/* Footer */}
           <div className="flex items-center justify-between p-4 border-t border-white/5 bg-white/2">
             <p className="text-xs text-muted-foreground">
-              {selectedProducts.size} de {nfe.products.length} produto(s) selecionado(s)
+              {selectedProducts.size} de {doc.itens.length} produto(s) selecionado(s)
             </p>
             {result.status === 'success' ? (
               <div className="flex items-center gap-2 text-emerald-400 text-sm">
@@ -357,7 +405,7 @@ function NFeCard({
             ) : (
               <button
                 onClick={onImport}
-                disabled={importing || selectedProducts.size === 0}
+                disabled={importing || selectedProducts.size === 0 || result.alreadyImported}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
               >
                 {importing ? (
@@ -365,7 +413,7 @@ function NFeCard({
                 ) : (
                   <Download size={14} />
                 )}
-                Importar Preços
+                {doc.origem === 'pdf' ? 'Confirmar e Importar' : 'Importar Preços'}
               </button>
             )}
           </div>
@@ -375,10 +423,18 @@ function NFeCard({
   );
 }
 
-// ── History Row ───────────────────────────────────────────────────────────────
+// ── History Row ──────────────────────────────────────────────────────────────
 function HistoryRow({ imp }: { imp: SavedImport }) {
+  const reformaTotal =
+    imp.reforma_vigente && (imp.total_cbs != null || imp.total_ibs != null || imp.total_is != null)
+      ? (imp.total_cbs ?? 0) + (imp.total_ibs ?? 0) + (imp.total_is ?? 0)
+      : null;
   return (
     <tr className="border-b border-white/5 hover:bg-white/3 transition-colors">
+      <td className="py-3 px-4 text-xs text-muted-foreground">
+        {imp.modelo ? (MODEL_LABEL[imp.modelo] ?? imp.modelo) : 'NF-e'}
+        {imp.origem === 'pdf' ? ' (PDF)' : ''}
+      </td>
       <td className="py-3 px-4 text-sm text-foreground">{imp.emitente_nome}</td>
       <td className="py-3 px-4 text-xs font-mono text-muted-foreground">
         {formatCNPJ(imp.emitente_cnpj)}
@@ -389,6 +445,9 @@ function HistoryRow({ imp }: { imp: SavedImport }) {
       <td className="py-3 px-4 text-sm text-muted-foreground">{formatDate(imp.data_emissao)}</td>
       <td className="py-3 px-4 text-sm text-right text-emerald-400">
         {formatCurrency(imp.valor_total)}
+      </td>
+      <td className="py-3 px-4 text-sm text-right text-muted-foreground tabular-nums">
+        {reformaTotal === null ? '—' : formatCurrency(reformaTotal)}
       </td>
       <td className="py-3 px-4 text-sm text-right text-foreground">{imp.produtos_importados}</td>
       <td className="py-3 px-4 text-xs text-muted-foreground">{formatDate(imp.created_at)}</td>
@@ -411,50 +470,123 @@ export default function ImportarNFePage() {
   const [dragOver, setDragOver] = useState(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
 
+  const [rates, setRates] = useState<RateEntry[]>([]);
+  const [existingChaves, setExistingChaves] = useState<Set<string>>(new Set());
+
+  // Registered tax-reform rates (public read) and the access keys this user already imported. Both are best-effort:
+  // before the migration exists they simply stay empty and the page keeps working.
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const [ratesRes, chavesRes] = await Promise.all([
+        supabase.from('tax_reform_rates').select('tax, rate_pct, valid_from, valid_to'),
+        supabase.from('nfe_imports').select('chave_nfe').eq('user_id', user.id).limit(5000),
+      ]);
+      if (!ratesRes.error) {
+        setRates(
+          (ratesRes.data ?? []).map(
+            (r: {
+              tax: string;
+              rate_pct: number;
+              valid_from: string;
+              valid_to: string | null;
+            }) => ({
+              tax: r.tax as RateEntry['tax'],
+              ratePct: Number(r.rate_pct),
+              validFrom: r.valid_from,
+              validTo: r.valid_to,
+            })
+          )
+        );
+      }
+      if (!chavesRes.error) {
+        setExistingChaves(
+          new Set((chavesRes.data ?? []).map((r: { chave_nfe: string }) => r.chave_nfe))
+        );
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   const showToast = (type: 'success' | 'error', msg: string) => {
     setToast({ type, msg });
-    setTimeout(() => setToast(null), 4000);
+    setTimeout(() => setToast(null), 5000);
   };
 
   const processFiles = useCallback(
     async (files: FileList | File[]) => {
-      const fileArr = Array.from(files).filter((f) => f.name.endsWith('.xml'));
+      const fileArr = Array.from(files).filter((f) => /\.(xml|pdf)$/i.test(f.name));
       if (fileArr.length === 0) {
-        showToast('error', 'Nenhum arquivo XML encontrado. Selecione arquivos .xml de NF-e.');
+        showToast(
+          'error',
+          'Nenhum arquivo .xml ou .pdf encontrado. Selecione o XML ou o PDF da nota.'
+        );
         return;
       }
 
       const newResults: ImportResult[] = [];
-      const newSelectedMap = new Map<number, Set<number>>();
+      const newSelections: Set<number>[] = [];
 
       for (const file of fileArr) {
-        const text = await file.text();
-        const nfe = parseNFeXML(text);
+        try {
+          let parsed: ParseResult;
+          if (/\.pdf$/i.test(file.name)) {
+            // the PDF is read in the browser; it is never uploaded
+            const { extractPdfLines } = await import('@/lib/fiscal/pdfText');
+            parsed = parsePdfText(await extractPdfLines(file));
+          } else {
+            parsed = parseFiscalXml(await file.text());
+          }
 
-        if (!nfe) {
+          if (!parsed.ok) {
+            newResults.push({ fileName: file.name, status: 'error', errorMessage: parsed.error });
+            newSelections.push(new Set());
+            continue;
+          }
+          const doc = parsed.doc;
+          const reforma = doc.itens.map((i) =>
+            computeReformaItem(
+              doc.emissaoDia,
+              {
+                baseItem: i.valorTotal,
+                declared: {
+                  vCbs: i.reforma.vCbs,
+                  vIbs: i.reforma.vIbs,
+                  vIs: i.reforma.vIs,
+                  hasFields: i.reforma.hasFields,
+                },
+              },
+              rates
+            )
+          );
+          const alreadyImported = !!doc.chave && existingChaves.has(doc.chave);
+          newResults.push({
+            fileName: file.name,
+            status: 'partial',
+            doc,
+            reforma,
+            alreadyImported,
+          });
+          newSelections.push(alreadyImported ? new Set() : new Set(doc.itens.map((_, i) => i)));
+        } catch (e) {
           newResults.push({
             fileName: file.name,
             status: 'error',
-            errorMessage: 'Arquivo XML inválido ou não é uma NF-e válida.',
+            errorMessage: e instanceof Error ? e.message : 'Não foi possível ler o arquivo.',
           });
-        } else {
-          const idx = newResults.length;
-          newResults.push({ fileName: file.name, status: 'partial', nfe });
-          // Select all products by default
-          newSelectedMap.set(idx, new Set(nfe.products.map((_, i) => i)));
+          newSelections.push(new Set());
         }
       }
 
-      setResults((prev) => {
-        const startIdx = prev.length;
-        newSelectedMap.forEach((v, k) => {
-          selectedMap.set(startIdx + k, v);
-        });
-        setSelectedMap(new Map(selectedMap));
-        return [...prev, ...newResults];
+      setResults((prev) => [...prev, ...newResults]);
+      setSelectedMap((prev) => {
+        const next = new Map(prev);
+        newSelections.forEach((sel, k) => next.set(results.length + k, sel));
+        return next;
       });
     },
-    [selectedMap]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rates, existingChaves, results.length]
   );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -476,82 +608,118 @@ export default function ImportarNFePage() {
   };
 
   const toggleSelectAll = (resultIdx: number) => {
-    const nfe = results[resultIdx]?.nfe;
-    if (!nfe) return;
-    const current = selectedMap.get(resultIdx) ?? new Set();
-    const allSelected = current.size === nfe.products.length;
-    const newSet = allSelected ? new Set<number>() : new Set(nfe.products.map((_, i) => i));
+    const doc = results[resultIdx]?.doc;
+    if (!doc || results[resultIdx]?.alreadyImported) return;
+    const current = selectedMap.get(resultIdx) ?? new Set<number>();
+    const allSelected = current.size === doc.itens.length;
+    const newSet = allSelected ? new Set<number>() : new Set(doc.itens.map((_, i) => i));
     setSelectedMap(new Map(selectedMap.set(resultIdx, newSet)));
   };
 
   const handleImport = async (resultIdx: number) => {
     const result = results[resultIdx];
-    if (!result?.nfe || !user) return;
+    if (!result?.doc || !user || result.alreadyImported) return;
 
-    const selected = selectedMap.get(resultIdx) ?? new Set();
+    const selected = selectedMap.get(resultIdx) ?? new Set<number>();
     if (selected.size === 0) return;
 
     setImporting(resultIdx);
     try {
-      const nfe = result.nfe;
-      const selectedProducts = nfe.products.filter((_, i) => selected.has(i));
+      const doc = result.doc;
+      const reforma = result.reforma ?? [];
+      const picked = doc.itens
+        .map((item, i) => ({ item, ref: reforma[i] }))
+        .filter((_, i) => selected.has(i));
+      const emissaoIso =
+        doc.emissao && !Number.isNaN(new Date(doc.emissao).getTime())
+          ? new Date(doc.emissao).toISOString()
+          : null;
 
-      // Save NF-e import record
+      // totals only when the reform applies (issued on/after 2027-01-01) and at least one item was computed
+      const vigente = isReformaVigente(doc.emissaoDia);
+      const totals = sumReforma(picked.map((p) => p.ref).filter((r): r is ReformaResult => !!r));
+      const hasTotals = vigente && totals.computedItems > 0;
+
+      // Save the note record (privacy: only the issuer and the items — never the consumer's CPF/name)
       const { data: importRecord, error: importErr } = await supabase
         .from('nfe_imports')
         .insert({
           user_id: user.id,
-          chave_nfe: nfe.chNFe,
-          numero_nf: nfe.nNF,
-          data_emissao: nfe.dhEmi ? new Date(nfe.dhEmi).toISOString() : null,
-          emitente_cnpj: nfe.emitCNPJ,
-          emitente_nome: nfe.emitXNome,
-          emitente_fantasia: nfe.emitXFant ?? null,
-          emitente_uf: nfe.emitUF,
-          emitente_municipio: nfe.emitMun,
-          valor_total: nfe.vNF,
-          produtos_importados: selectedProducts.length,
+          chave_nfe: doc.chave,
+          numero_nf: doc.numero,
+          modelo: doc.modelo,
+          serie: doc.serie || null,
+          origem: doc.origem,
+          autorizada: doc.autorizada,
+          data_emissao: emissaoIso,
+          emitente_cnpj: doc.emitente.cnpj,
+          emitente_nome: doc.emitente.nome || `CNPJ ${doc.emitente.cnpj}`,
+          emitente_fantasia: doc.emitente.fantasia || null,
+          emitente_uf: doc.emitente.uf,
+          emitente_municipio: doc.emitente.municipio,
+          valor_total: doc.valorTotal,
+          produtos_importados: picked.length,
+          reforma_vigente: vigente,
+          total_cbs: hasTotals ? totals.vCbs : null,
+          total_ibs: hasTotals ? totals.vIbs : null,
+          total_is: hasTotals ? totals.vIs : null,
           status: 'imported',
         })
         .select('id')
         .single();
 
-      if (importErr) throw importErr;
+      if (importErr) {
+        if ((importErr as { code?: string }).code === '23505') {
+          setResults((prev) =>
+            prev.map((r, i) => (i === resultIdx ? { ...r, alreadyImported: true } : r))
+          );
+          throw new Error('Esta nota já foi importada por você.');
+        }
+        throw importErr;
+      }
 
-      // Save individual product prices
-      const priceRows = selectedProducts.map((p) => ({
+      const priceRows = picked.map(({ item, ref }) => ({
         nfe_import_id: importRecord.id,
         user_id: user.id,
-        codigo_produto: p.cProd,
-        nome_produto: p.xProd,
-        ean_gtin: p.cEAN || null,
-        ncm: p.cNCM || null,
-        cfop: p.cCFOP || null,
-        unidade: p.uCom,
-        quantidade: p.qCom,
-        preco_unitario: p.vUnCom,
-        valor_total_item: p.vProd,
-        emitente_cnpj: nfe.emitCNPJ,
-        emitente_nome: nfe.emitXNome,
-        emitente_uf: nfe.emitUF,
-        emitente_municipio: nfe.emitMun,
-        data_emissao: nfe.dhEmi ? new Date(nfe.dhEmi).toISOString() : null,
+        codigo_produto: item.codigo,
+        nome_produto: item.nome,
+        ean_gtin: item.ean || null,
+        ncm: item.ncm || null,
+        cfop: item.cfop || null,
+        unidade: item.unidade,
+        quantidade: item.quantidade,
+        preco_unitario: item.precoUnitarioLiquido,
+        valor_total_item: item.valorTotal,
+        valor_desconto: item.desconto,
+        class_trib: item.reforma.classTrib,
+        cst_ibscbs: item.reforma.cstIbsCbs,
+        v_cbs: vigente ? (ref?.vCbs ?? null) : null,
+        v_ibs: vigente ? (ref?.vIbs ?? null) : null,
+        v_is: vigente ? (ref?.vIs ?? null) : null,
+        reforma_status: ref?.status ?? null,
+        emitente_cnpj: doc.emitente.cnpj,
+        emitente_nome: doc.emitente.nome || `CNPJ ${doc.emitente.cnpj}`,
+        emitente_uf: doc.emitente.uf,
+        emitente_municipio: doc.emitente.municipio,
+        data_emissao: emissaoIso,
       }));
 
       const { error: pricesErr } = await supabase.from('nfe_product_prices').insert(priceRows);
+      if (pricesErr) {
+        // do not leave a note without its items: remove the record we just created
+        await supabase.from('nfe_imports').delete().eq('id', importRecord.id);
+        throw pricesErr;
+      }
 
-      if (pricesErr) throw pricesErr;
-
-      // Update result status
+      setExistingChaves((prev) => new Set(prev).add(doc.chave));
       setResults((prev) =>
         prev.map((r, i) =>
-          i === resultIdx ? { ...r, status: 'success', importedCount: selectedProducts.length } : r
+          i === resultIdx ? { ...r, status: 'success', importedCount: picked.length } : r
         )
       );
-
-      showToast('success', `${selectedProducts.length} produto(s) importado(s) com sucesso!`);
+      showToast('success', `${picked.length} produto(s) importado(s) com sucesso!`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao importar NF-e';
+      const msg = err instanceof Error ? err.message : 'Erro ao importar a nota';
       showToast('error', msg);
     } finally {
       setImporting(null);
@@ -598,11 +766,11 @@ export default function ImportarNFePage() {
                 <div className="w-9 h-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
                   <FileText size={20} className="text-blue-400" />
                 </div>
-                <h1 className="text-2xl font-bold text-foreground">Importar NF-e / SEFAZ</h1>
+                <h1 className="text-2xl font-bold text-foreground">Importar Notas Fiscais</h1>
               </div>
               <p className="text-sm text-muted-foreground ml-12">
-                Importe preços de produtos diretamente de Notas Fiscais Eletrônicas (XML) para
-                enriquecer a base de dados.
+                Importe preços das suas compras: NF-e (modelo 55), NFC-e (65, inclusive a nota de
+                consumidor de SP) e cupom CF-e SAT (59), em XML ou PDF.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -680,7 +848,7 @@ export default function ImportarNFePage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".xml"
+              accept=".xml,.pdf"
               multiple
               onChange={handleFileChange}
               className="hidden"
@@ -696,7 +864,7 @@ export default function ImportarNFePage() {
               </div>
               <div>
                 <p className="text-base font-medium text-foreground">
-                  {dragOver ? 'Solte os arquivos aqui' : 'Arraste arquivos XML de NF-e'}
+                  {dragOver ? 'Solte os arquivos aqui' : 'Arraste o XML ou o PDF das notas'}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
                   ou{' '}
@@ -708,7 +876,7 @@ export default function ImportarNFePage() {
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground bg-white/5 rounded-lg px-3 py-1.5">
                 <Info size={12} />
-                Apenas arquivos .xml de NF-e emitidos via SEFAZ são suportados
+                NF-e, NFC-e e CF-e SAT em .xml (recomendado) ou .pdf (texto selecionável)
               </div>
             </div>
           </div>
@@ -755,11 +923,13 @@ export default function ImportarNFePage() {
                     <thead>
                       <tr className="border-b border-white/5 bg-white/2">
                         {[
+                          'Tipo',
                           'Emitente',
                           'CNPJ',
                           'Município/UF',
                           'Data Emissão',
                           'Valor Total',
+                          'Novos impostos',
                           'Produtos',
                           'Importado em',
                         ].map((h) => (
@@ -789,26 +959,27 @@ export default function ImportarNFePage() {
               <Info size={16} className="text-blue-400 mt-0.5 shrink-0" />
               <div className="space-y-1">
                 <p className="text-sm font-medium text-foreground">
-                  Como funciona a importação NF-e
+                  Como funciona a importação de notas
                 </p>
                 <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
                   <li>
-                    Faça o download do XML da NF-e no portal da SEFAZ do seu estado ou pelo e-mail
-                    do fornecedor
+                    Baixe o XML da nota no portal da SEFAZ, no aplicativo Nota Fiscal Paulista /
+                    Nota Fiscal do seu estado, ou peça ao estabelecimento. O PDF também funciona
+                    quando o texto é selecionável (não vale foto ou PDF escaneado)
                   </li>
                   <li>
-                    Arraste ou selecione os arquivos XML — múltiplas notas podem ser importadas de
-                    uma vez
+                    Itens lidos de PDF são reconhecidos por texto e sempre precisam da sua
+                    conferência; o XML é exato
+                  </li>
+                  <li>Notas canceladas, denegadas e arquivos de evento são recusados</li>
+                  <li>Uma mesma nota não pode ser importada duas vezes</li>
+                  <li>
+                    O CPF e o nome do consumidor que constam na nota{' '}
+                    <strong>não são lidos nem guardados</strong>: só o emitente (empresa) e os itens
                   </li>
                   <li>
-                    Selecione os produtos cujos preços deseja importar e clique em &quot;Importar
-                    Preços&quot;
-                  </li>
-                  <li>
-                    Os preços são salvos com CNPJ, município e data de emissão para análise regional
-                  </li>
-                  <li>
-                    Produtos com EAN/GTIN são automaticamente vinculados ao catálogo existente
+                    A partir de 01/01/2027 são calculados os novos impostos (CBS, IBS e Imposto
+                    Seletivo) das notas emitidas nessa data ou depois; antes disso, não
                   </li>
                 </ul>
               </div>

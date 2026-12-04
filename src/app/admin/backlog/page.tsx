@@ -354,6 +354,19 @@ const FEATURES: BacklogFeature[] = [
     icon: <Gauge size={18} />,
   },
   {
+    id: 'tax-reform',
+    title: 'Reforma Tributária: CBS, IBS e Imposto Seletivo nas notas',
+    description: 'Calcula os novos impostos das notas importadas emitidas a partir de 01/01/2027.',
+    evidence:
+      'Só notas emitidas a partir de 01/01/2027 são calculadas (antes disso nada). Fonte 1: valores declarados no XML (grupos IBSCBS e IS da NT 2025.002). Fonte 2: alíquotas cadastradas pelo master admin em tax_reform_rates (nenhuma alíquota está no código). Falta: tela para cadastrar as alíquotas e conferir os nomes dos campos com um XML real de 2026/2027.',
+    category: 'Ferramentas',
+    priority: 'high',
+    status: 'in_progress',
+    effort: '—',
+    href: '/importar-nfe',
+    icon: <Landmark size={18} />,
+  },
+  {
     id: 'demand-forecast',
     title: 'Previsão de Demanda',
     description: 'Previsão de demanda por produto, com sazonalidade.',
@@ -380,10 +393,11 @@ const FEATURES: BacklogFeature[] = [
   },
   {
     id: 'nfe-import',
-    title: 'Importar NF-e',
+    title: 'Importar Notas Fiscais (NF-e, NFC-e, CF-e SAT; XML e PDF)',
     description:
       'Importa itens de notas fiscais para comparar o que o usuário pagou com o mercado.',
-    evidence: 'Em uso: 1 importação (43 itens). Cada usuário vê só as próprias notas.',
+    evidence:
+      'Reescrito em 04/12 (biblioteca src/lib/fiscal, 36 testes com notas fictícias): lê NF-e 55, NFC-e 65 (inclui a de SP) e CF-e SAT 59 em XML, e PDF com texto selecionável (heurístico, sempre com conferência); recusa cancelada/denegada/evento; bloqueia nota repetida; chave de acesso validada (CNPJ alfanumérico incluso); não lê nem guarda o CPF/nome do consumidor. Aguarda aplicar a migração 20261204160000 e testar com uma nota real sua. Não cobre NFS-e (serviço) nem consulta por QR code.',
     category: 'Ferramentas',
     priority: 'low',
     status: 'to_test',
