@@ -288,8 +288,10 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'cesta-basica',
     title: 'Cesta Básica DIEESE',
-    description: 'Custo da cesta de 13 itens por rede, impacto no salário mínimo e inflação da cesta.',
-    evidence: '21 redes com os 13 itens e histórico mensal e anual. Salário mínimo vem de um valor único (R$ 1.621).',
+    description:
+      'Custo da cesta de 13 itens por rede, impacto no salário mínimo e inflação da cesta.',
+    evidence:
+      '21 redes com os 13 itens e histórico mensal e anual. Salário mínimo vem de um valor único (R$ 1.621).',
     category: 'Ferramentas',
     priority: 'high',
     status: 'to_test',
@@ -300,7 +302,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'ibge-comparison',
     title: 'Comparação PreçoBR × IBGE',
-    description: 'Compara a cesta do PreçoBR com preços de referência do IBGE por estrato econômico.',
+    description:
+      'Compara a cesta do PreçoBR com preços de referência do IBGE por estrato econômico.',
     evidence:
       'A sincronização do IPCA funciona (1.371 meses), mas ibge_reference_prices tem 0 linhas: sem referência a comparação aparece como "sem referência".',
     category: 'Inteligência',
@@ -363,7 +366,8 @@ const FEATURES: BacklogFeature[] = [
   {
     id: 'nfe-import',
     title: 'Importar NF-e',
-    description: 'Importa itens de notas fiscais para comparar o que o usuário pagou com o mercado.',
+    description:
+      'Importa itens de notas fiscais para comparar o que o usuário pagou com o mercado.',
     evidence: 'Em uso: 1 importação (43 itens). Cada usuário vê só as próprias notas.',
     category: 'Ferramentas',
     priority: 'low',
@@ -386,7 +390,14 @@ const FEATURES: BacklogFeature[] = [
   },
 ];
 
-const STATUS_ORDER: FeatureStatus[] = ['pending', 'in_progress', 'to_test', 'partial', 'done', 'blocked'];
+const STATUS_ORDER: FeatureStatus[] = [
+  'pending',
+  'in_progress',
+  'to_test',
+  'partial',
+  'done',
+  'blocked',
+];
 
 const STATUS_CONFIG: Record<
   FeatureStatus,
@@ -447,13 +458,17 @@ export default function BacklogPage() {
 
   // Status chosen by an admin (feature_backlog_status) overrides the default written in the code.
   const loadStatuses = useCallback(async () => {
-    const { data, error } = await supabase.from('feature_backlog_status').select('feature_id, status');
+    const { data, error } = await supabase
+      .from('feature_backlog_status')
+      .select('feature_id, status');
     if (error) {
       setPersisted(false);
       return;
     }
     setPersisted(true);
-    const byId = new Map((data ?? []).map((r) => [r.feature_id as string, r.status as FeatureStatus]));
+    const byId = new Map(
+      (data ?? []).map((r) => [r.feature_id as string, r.status as FeatureStatus])
+    );
     setFeatures(FEATURES.map((f) => (byId.has(f.id) ? { ...f, status: byId.get(f.id)! } : f)));
   }, [supabase]);
 
@@ -544,9 +559,9 @@ export default function BacklogPage() {
               })}
             </div>
             <p className="text-xs text-muted-foreground mt-3">
-              <strong>Concluído</strong> = a cadeia inteira funciona (dado real entra, algo processa e o usuário vê o
-              resultado). <strong>Parcial</strong> = falta parte dessa cadeia. <strong>A testar</strong> = existe, mas
-              ainda não foi verificado.
+              <strong>Concluído</strong> = a cadeia inteira funciona (dado real entra, algo processa
+              e o usuário vê o resultado). <strong>Parcial</strong> = falta parte dessa cadeia.{' '}
+              <strong>A testar</strong> = existe, mas ainda não foi verificado.
             </p>
           </div>
 
