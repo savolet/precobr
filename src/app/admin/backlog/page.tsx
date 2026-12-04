@@ -125,7 +125,7 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Comparação de preços entre varejo e atacado — Atacadão, Assaí, Makro e outros atacadistas.',
     evidence:
-      'A tela usa listas fixas no código; wholesale_prices tem 0 linhas e nada coleta preço de atacado.',
+      'A tela usa listas fixas no código e mostra o aviso de dados ilustrativos; wholesale_prices tem 0 linhas e nada coleta preço de atacado.',
     category: 'Inteligência',
     priority: 'high',
     status: 'pending',
@@ -330,7 +330,7 @@ const FEATURES: BacklogFeature[] = [
     title: 'Detecção de Cartel',
     description: 'Alertas de reajustes simultâneos entre redes em uma mesma categoria.',
     evidence:
-      'As 7 linhas vêm de seed de migração (todas criadas no mesmo instante, com redes que não são as 11 monitoradas). Nada gera alertas.',
+      'Gerador real (refresh_scan_derived_data: 3+ redes subindo o mesmo produto ≥5% em 3 dias), chamado só no fim da varredura semanal; está parado desde 11/10 (7 alertas daquele dia). A tela avisa quando o dado tem mais de 7 dias. Causa da parada ainda não investigada.',
     category: 'Inteligência',
     priority: 'low',
     status: 'partial',
@@ -339,11 +339,25 @@ const FEATURES: BacklogFeature[] = [
     icon: <Eye size={18} />,
   },
   {
+    id: 'competitiveness-score',
+    title: 'Score de Competitividade',
+    description:
+      'Ranking das redes por preço relativo (índice sobre a média do produto), por estado e categoria.',
+    evidence:
+      'Mesma função de recálculo do cartel (refresh_scan_derived_data): 800 linhas calculadas em 11/10 e sem atualização desde então. A tela avisa quando o cálculo tem mais de 7 dias.',
+    category: 'Inteligência',
+    priority: 'medium',
+    status: 'partial',
+    effort: '—',
+    href: '/score-competitividade',
+    icon: <Gauge size={18} />,
+  },
+  {
     id: 'demand-forecast',
     title: 'Previsão de Demanda',
     description: 'Previsão de demanda por produto, com sazonalidade.',
     evidence:
-      '80 previsões vindas de migração (10 produtos); sem sazonalidade (0 linhas) e sem rotina que atualize.',
+      'Demonstração: 80 previsões inseridas por migração em 11/10 (10 produtos); nenhuma rotina as atualiza; sazonalidade e correlações vazias. A tela mostra o aviso de dados de demonstração.',
     category: 'Inteligência',
     priority: 'low',
     status: 'partial',

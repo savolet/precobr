@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
+import DataNotice from '@/components/DataNotice';
 import {
   TrendingDown,
   BarChart2,
@@ -299,6 +300,11 @@ export default function CoberturaAtacadoPage() {
   return (
     <AppLayout>
       <div className="p-6 max-w-7xl mx-auto space-y-6">
+        <DataNotice tone="demo" title="Dados ilustrativos">
+          Esta tela usa listas fixas no código (redes de atacado, economia média e número de
+          produtos) e não consulta preços de atacado: ainda não existe coleta de preços dos
+          atacadistas. Os valores servem apenas como exemplo da funcionalidade.
+        </DataNotice>
         {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>

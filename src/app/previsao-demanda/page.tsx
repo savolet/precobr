@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
+import DataNotice from '@/components/DataNotice';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -268,6 +269,11 @@ export default function PrevisaoDemandaPage() {
     <RoleGuard minRole="viewer">
       <AppLayout>
         <div className="p-6 space-y-6">
+          <DataNotice tone="demo" title="Dados de demonstração">
+            As previsões foram carregadas uma única vez por uma migração (10 produtos, em
+            11/10/2026) e nenhuma rotina as atualiza. A sazonalidade e a correlação entre produtos
+            estão vazias. Use apenas como exemplo da funcionalidade.
+          </DataNotice>
           {/* Header */}
           <div className="flex items-start justify-between gap-4">
             <div>

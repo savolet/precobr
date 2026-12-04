@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
+import DataNotice, { STALE_AFTER_DAYS, daysSince } from '@/components/DataNotice';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import { useRealtimeScanRefresh } from '@/hooks/useRealtimeScanRefresh';
@@ -277,6 +278,7 @@ export default function DeteccaoCartelPage() {
   const supabase = createClient();
   const { refreshKey } = useRealtimeScanRefresh();
   const [alerts, setAlerts] = useState<CartelAlert[]>([]);
+  const [latestAlertAt, setLatestAlertAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [severityFilter, setSeverityFilter] = useState<Severity>('all');
   const [statusFilter, setStatusFilter] = useState<Status>('open');
@@ -296,6 +298,13 @@ export default function DeteccaoCartelPage() {
 
       const { data, error } = await query.limit(100);
       if (!error && data) setAlerts(data);
+      // age of the newest alert regardless of the filters (drives the "generation stopped" notice)
+      const { data: latest } = await supabase
+        .from('cartel_alerts')
+        .select('created_at')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      setLatestAlertAt(latest?.[0]?.created_at ?? null);
     } catch {
       // silent
     } finally {
@@ -345,11 +354,21 @@ export default function DeteccaoCartelPage() {
     ...Array.from(new Set(allAlerts.map((a) => a.category).filter(Boolean) as string[])),
   ];
 
+  const alertAgeDays = daysSince(latestAlertAt);
+
   return (
     <AppLayout>
       <RoleGuard minRole="analyst">
         <div className="min-h-screen bg-background">
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto space-y-5">
+            {alertAgeDays !== null && alertAgeDays >= STALE_AFTER_DAYS && (
+              <DataNotice tone="stale" title="Geração de alertas parada">
+                Os alertas (3 ou mais redes que subiram o mesmo produto em pelo menos 5% em 3 dias)
+                são gerados no fim da varredura semanal. O alerta mais recente é de{' '}
+                {new Date(latestAlertAt as string).toLocaleDateString('pt-BR')} (há {alertAgeDays}{' '}
+                dias), então a lista abaixo não reflete os preços atuais.
+              </DataNotice>
+            )}
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>

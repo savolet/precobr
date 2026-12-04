@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
+import DataNotice, { STALE_AFTER_DAYS, daysSince } from '@/components/DataNotice';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import { useRealtimeScanRefresh } from '@/hooks/useRealtimeScanRefresh';
@@ -132,6 +133,7 @@ export default function ScoreCompetitividadePage() {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [viewMode, setViewMode] = useState<'ranking' | 'radar' | 'heatmap'>('ranking');
   const [lastUpdated, setLastUpdated] = useState<string>('');
+  const [computedAt, setComputedAt] = useState<string | null>(null);
 
   const fetchScores = useCallback(async () => {
     setLoading(true);
@@ -153,6 +155,7 @@ export default function ScoreCompetitividadePage() {
         setScores(data);
         if (data.length > 0) {
           setLastUpdated(new Date(data[0].computed_at).toLocaleString('pt-BR'));
+          setComputedAt(data[0].computed_at);
         }
       }
     } catch {
@@ -222,6 +225,13 @@ export default function ScoreCompetitividadePage() {
       <RoleGuard minRole="viewer">
         <div className="min-h-screen bg-background">
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto space-y-5">
+            {(daysSince(computedAt) ?? 0) >= STALE_AFTER_DAYS && (
+              <DataNotice tone="stale" title="Scores desatualizados">
+                Os scores são recalculados no fim da varredura semanal e o último cálculo foi em{' '}
+                {lastUpdated} (há {daysSince(computedAt)} dias). Os valores não refletem os preços
+                atuais.
+              </DataNotice>
+            )}
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
