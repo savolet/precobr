@@ -330,7 +330,7 @@ const FEATURES: BacklogFeature[] = [
     title: 'Detecção de Cartel',
     description: 'Alertas de reajustes simultâneos entre redes em uma mesma categoria.',
     evidence:
-      'Gerador real (refresh_scan_derived_data: 3+ redes subindo o mesmo produto ≥5% em 3 dias), chamado só no fim da varredura semanal; está parado desde 11/10 (7 alertas daquele dia). A tela avisa quando o dado tem mais de 7 dias. Causa da parada ainda não investigada.',
+      'Gerador real (refresh_scan_derived_data: 3+ redes subindo o mesmo produto ≥5% em 3 dias). Parou em 11/10 porque a varredura a chama como 'authenticated' (limite de 8 s) e falhava em silêncio; rodada manual em 04/12 funcionou (1 alerta novo). Migração 20261204130000 agenda a execução diária por cron (papel postgres) e remove trechos perigosos; falta aplicar e conferir.',
     category: 'Inteligência',
     priority: 'low',
     status: 'partial',
@@ -344,7 +344,7 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Ranking das redes por preço relativo (índice sobre a média do produto), por estado e categoria.',
     evidence:
-      'Mesma função de recálculo do cartel (refresh_scan_derived_data): 800 linhas calculadas em 11/10 e sem atualização desde então. A tela avisa quando o cálculo tem mais de 7 dias.',
+      'Mesma função do cartel (refresh_scan_derived_data), parada pelo mesmo motivo (limite de 8 s na chamada da varredura). Recalculado manualmente em 04/12 (449 linhas). Migração 20261204130000 agenda o recálculo diário; falta aplicar e conferir. A tela avisa se o cálculo tiver mais de 7 dias.',
     category: 'Inteligência',
     priority: 'medium',
     status: 'partial',
