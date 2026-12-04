@@ -139,10 +139,10 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Monetização da API com planos Free, Pro e Enterprise. Gerenciamento de chaves e rate limits.',
     evidence:
-      'Trava implementada: api_gate no banco confere a chave (hash), aplica limite por minuto e cota mensal do plano, registra o uso; sem chave vale 60 pedidos/hora por IP (hash). Aguarda aplicar a migração 20261204120000 e testar com uma chave real. Os recursos por plano (features) ainda não são aplicados.',
+      'Trava ativa e verificada em produção com chave real (04/12): chave validada por hash, limite do plano Free (10/min) devolve 429 na 11ª chamada, cota mensal e api_usage_log registrados; sem chave vale 60 pedidos/hora por IP (hash). Os recursos por plano (features) ainda não são aplicados: todas as rotas estão liberadas para qualquer chave.',
     category: 'Operações',
     priority: 'high',
-    status: 'to_test',
+    status: 'done',
     effort: '4d',
     href: '/api-planos',
     icon: <CreditCard size={18} />,
