@@ -2,10 +2,12 @@ import { NextResponse } from 'next/server';
 
 /** Shared plumbing for the public read-only /api/v1/* routes. */
 
-const CORS_HEADERS = {
+export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, x-api-key, Authorization',
+  'Access-Control-Expose-Headers':
+    'X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, X-RateLimit-Tier, Retry-After',
 };
 
 export { escapeLike, intParam, sortParam } from './params';

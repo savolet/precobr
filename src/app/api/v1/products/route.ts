@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { escapeLike, intParam, jsonFail, jsonOk, optionsResponse, sortParam } from '@/lib/api/v1';
+import { withApiGate } from '@/lib/api/gate';
 
 const SORTABLE = [
   'name',
@@ -14,7 +14,7 @@ const SORTABLE = [
   'last_updated',
 ] as const;
 
-export async function GET(request: NextRequest) {
+export const GET = withApiGate('products', async (request) => {
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || '';
@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
   } catch (e: unknown) {
     return jsonFail('products', e);
   }
-}
+});
 
 export async function OPTIONS() {
   return optionsResponse();

@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { jsonFail, jsonOk, optionsResponse } from '@/lib/api/v1';
+import { withApiGate } from '@/lib/api/gate';
 
-export async function GET() {
+export const GET = withApiGate('chains', async () => {
   try {
     const supabase = await createClient();
 
@@ -18,7 +19,7 @@ export async function GET() {
   } catch (e: unknown) {
     return jsonFail('chains', e);
   }
-}
+});
 
 export async function OPTIONS() {
   return optionsResponse();

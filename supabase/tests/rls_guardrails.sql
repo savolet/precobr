@@ -37,7 +37,7 @@ where p.pronamespace = 'public'::regnamespace and p.prosecdef
   and has_function_privilege('anon', p.oid, 'execute')
   and p.proname not in ('get_my_profile','get_user_role','has_min_role','scan_progress_is_admin','scan_progress_is_master',
                         'get_supplier_panel_products','get_supplier_product_chain_prices','get_supplier_product_trend',
-                        'sync_my_role_from_metadata');
+                        'sync_my_role_from_metadata','api_gate');
 
 -- 6) a trigger que protege role/is_active existe
 select 'missing_role_trigger' as violacao
@@ -66,3 +66,9 @@ from pg_policies
 where schemaname = 'public' and cmd = 'SELECT' and coalesce(qual,'true') = 'true'
   and roles::text !~ '(service_role)'
   and tablename in ('nfe_imports','nfe_product_prices','monthly_email_subscriptions','price_alerts','user_profiles','audit_logs','api_keys','export_logs','supplier_products','watchlist');
+
+-- 11) contadores da trava da API: sem acesso direto de anon/authenticated (só api_gate mexe nesta tabela)
+select 'api_counters_exposed' violacao, g.grantee || ' ' || g.privilege_type detalhe
+from information_schema.role_table_grants g
+where g.table_schema = 'public' and g.table_name = 'api_rate_counters'
+  and g.grantee in ('anon','authenticated');

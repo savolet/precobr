@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { jsonFail, jsonOk, optionsResponse } from '@/lib/api/v1';
+import { withApiGate } from '@/lib/api/gate';
 
 /**
  * GET /api/v1/basket
@@ -10,7 +11,7 @@ import { jsonFail, jsonOk, optionsResponse } from '@/lib/api/v1';
  * total_cost is the sum of the per-item average UNIT prices (the same figure the app shows). It does NOT apply the
  * DIEESE monthly quantities, so it is an index of the items, not the cost of a full DIEESE basket.
  */
-export async function GET() {
+export const GET = withApiGate('basket', async () => {
   try {
     const supabase = await createClient();
 
@@ -71,7 +72,7 @@ export async function GET() {
   } catch (e: unknown) {
     return jsonFail('basket', e);
   }
-}
+});
 
 export async function OPTIONS() {
   return optionsResponse();

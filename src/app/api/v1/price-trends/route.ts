@@ -1,8 +1,8 @@
-import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { intParam, jsonFail, jsonOk, optionsResponse } from '@/lib/api/v1';
+import { withApiGate } from '@/lib/api/gate';
 
-export async function GET(request: NextRequest) {
+export const GET = withApiGate('price-trends', async (request) => {
   try {
     const { searchParams } = new URL(request.url);
     const limit = intParam(searchParams.get('limit'), 35, 1, 100);
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   } catch (e: unknown) {
     return jsonFail('price-trends', e);
   }
-}
+});
 
 export async function OPTIONS() {
   return optionsResponse();

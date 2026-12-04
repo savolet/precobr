@@ -139,10 +139,10 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Monetização da API com planos Free, Pro e Enterprise. Gerenciamento de chaves e rate limits.',
     evidence:
-      '3 planos e tela de chaves existem, mas as rotas /api/v1 são públicas: não conferem chave nem aplicam limite.',
+      'Trava implementada: api_gate no banco confere a chave (hash), aplica limite por minuto e cota mensal do plano, registra o uso; sem chave vale 60 pedidos/hora por IP (hash). Aguarda aplicar a migração 20261204120000 e testar com uma chave real. Os recursos por plano (features) ainda não são aplicados.',
     category: 'Operações',
     priority: 'high',
-    status: 'partial',
+    status: 'to_test',
     effort: '4d',
     href: '/api-planos',
     icon: <CreditCard size={18} />,
