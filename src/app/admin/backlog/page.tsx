@@ -262,7 +262,7 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Sinalizar conflitos de EAN ou produtos cadastrados duas vezes com nomes diferentes.',
     evidence:
-      'Detecta e agora funde de verdade (função merge_products). A tabela de decisões está vazia: nunca foi usado em produção.',
+      'Testado no navegador (04/12): a regra antiga dava 100% a produtos de marcas e EANs diferentes (68 grupos); como a fusão é irreversível isso era perigoso. Regra nova (src/lib/duplicateScore.ts) bloqueia marca ou tamanho diferentes e usa a confiança do par mais fraco: 68 grupos viraram 6, todos para revisão humana (82%). Falta publicar e usar uma fusão real de teste.',
     category: 'Operações',
     priority: 'low',
     status: 'to_test',
@@ -291,10 +291,10 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Custo da cesta de 13 itens por rede, impacto no salário mínimo e inflação da cesta.',
     evidence:
-      '21 redes com os 13 itens e histórico mensal e anual. Salário mínimo vem de um valor único (R$ 1.621).',
+      'Testado no navegador (04/12): a tela carrega sem erros, mas os preços são dados de demonstração de 04/09 (273 linhas, 21 redes, todas com a mesma data); a varredura só grava para 5 redes e com identificadores curtos que não casam com a tabela (0 linhas novas). A tela agora avisa a idade dos dados. A API /api/v1/basket serve os mesmos valores.',
     category: 'Ferramentas',
     priority: 'high',
-    status: 'to_test',
+    status: 'partial',
     effort: '—',
     href: '/cesta-basica',
     icon: <ShoppingBasket size={18} />,
@@ -317,10 +317,11 @@ const FEATURES: BacklogFeature[] = [
     id: 'brands',
     title: 'Inflação por Marca',
     description: 'Ranking e tendência de preços por marca.',
-    evidence: 'Lê a view brand_analytics (com alternativa direta em products).',
+    evidence:
+      'Testado no navegador (04/12): a tela carrega sem erros (126 marcas), mas as variações de 30 dias e 12 meses vêm do seed do cadastro (26 e 38 valores distintos) e nada as recalcula; só a de 7 dias é real. A tela agora avisa. Correção de fundo: calcular a partir do histórico (hoje só ~35 dias).',
     category: 'Inteligência',
     priority: 'low',
-    status: 'to_test',
+    status: 'partial',
     effort: '—',
     href: '/marcas',
     icon: <Tag size={18} />,

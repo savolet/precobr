@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
+import DataNotice from '@/components/DataNotice';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
 import BrandKPIStrip from './components/BrandKPIStrip';
@@ -152,6 +153,14 @@ export default function MarcasPage() {
       <RoleGuard minRole="analyst">
         <div className="min-h-screen bg-background">
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto">
+            <div className="mb-5">
+              <DataNotice tone="demo" title="Variações de 30 dias e 12 meses não são medidas">
+                Só a variação de 7 dias é calculada pelas varreduras de preço. As de 30 dias e 12
+                meses vêm de valores carregados no cadastro dos produtos e não são recalculadas (o
+                histórico real tem pouco mais de um mês). O ranking por inflação anual, portanto,
+                não reflete a realidade.
+              </DataNotice>
+            </div>
             {/* Header */}
             <div className="flex items-start justify-between mb-6">
               <div className="flex items-center gap-3">

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useCestaBasicaData, computeBasketTotal } from './cestaBasicaUtils';
 import { exportCestaBasicaCSV, exportCestaBasicaPDF } from '@/lib/exportData';
 import { SALARIO_MINIMO, salarioMinimoLabel } from '@/lib/constants';
+import DataNotice, { STALE_AFTER_DAYS, daysSince } from '@/components/DataNotice';
 
 const SALARY_MULTIPLES = [1, 1.5, 2, 3, 5];
 const _STATUS_LABELS: Record<string, string> = {
@@ -24,6 +25,7 @@ function getSalaryStatus(pct: number): string {
 
 export default function CestaBasicaHeader() {
   const [lastScan, setLastScan] = useState<string | null>(null);
+  const [lastScanIso, setLastScanIso] = useState<string | null>(null);
   const [exporting, setExporting] = useState<'csv' | 'pdf' | null>(null);
   const { items, chainPrices, chains, loading } = useCestaBasicaData();
 
@@ -38,6 +40,7 @@ export default function CestaBasicaHeader() {
         .limit(1)
         .maybeSingle();
       if (data?.scanned_at) {
+        setLastScanIso(data.scanned_at);
         const d = new Date(data.scanned_at);
         setLastScan(
           d?.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
@@ -124,59 +127,73 @@ export default function CestaBasicaHeader() {
     }
   }, [loading, exporting, buildExportData]);
 
-  return (
-    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-      <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <ShoppingBasket size={20} className="text-primary" />
-        </div>
-        <div>
-          <h1 className="page-title">Cesta Básica</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            13 itens DIEESE · Comparativo por rede · Impacto salarial
-          </p>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 flex-wrap">
-        {/* Export buttons */}
-        <button
-          onClick={handleCSV}
-          disabled={loading || exporting !== null}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          title="Exportar CSV"
-        >
-          <Download size={13} />
-          {exporting === 'csv' ? 'Exportando…' : 'CSV'}
-        </button>
-        <button
-          onClick={handlePDF}
-          disabled={loading || exporting !== null}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          title="Exportar PDF"
-        >
-          <FileText size={13} />
-          {exporting === 'pdf' ? 'Gerando…' : 'PDF'}
-        </button>
+  const ageDays = daysSince(lastScanIso);
 
-        {/* Scan info */}
-        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/60 px-3 py-2 rounded-lg border border-border">
-          {lastScan ? (
-            <>
-              <Calendar size={13} />
-              <span>Atualizado: {lastScan}</span>
-              <span className="mx-1 text-border">|</span>
-            </>
-          ) : (
-            <>
-              <RefreshCw size={13} className="animate-spin opacity-50" />
-              <span>Aguardando varredura</span>
-              <span className="mx-1 text-border">|</span>
-            </>
-          )}
-          <Info size={13} />
-          <span>Salário mínimo: {salarioMinimoLabel()}</span>
+  return (
+    <>
+      {ageDays !== null && ageDays >= STALE_AFTER_DAYS && (
+        <div className="mb-5">
+          <DataNotice tone="stale" title="Preços da cesta desatualizados">
+            Os preços desta tela foram carregados em {lastScan} (há {ageDays} dias) e não são
+            atualizados pelas varreduras: o cálculo automático só cobre 5 redes e usa
+            identificadores que não correspondem aos da tabela. Trate os valores e as variações como
+            referência, não como preço atual.
+          </DataNotice>
+        </div>
+      )}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <ShoppingBasket size={20} className="text-primary" />
+          </div>
+          <div>
+            <h1 className="page-title">Cesta Básica</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              13 itens DIEESE · Comparativo por rede · Impacto salarial
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Export buttons */}
+          <button
+            onClick={handleCSV}
+            disabled={loading || exporting !== null}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            title="Exportar CSV"
+          >
+            <Download size={13} />
+            {exporting === 'csv' ? 'Exportando…' : 'CSV'}
+          </button>
+          <button
+            onClick={handlePDF}
+            disabled={loading || exporting !== null}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            title="Exportar PDF"
+          >
+            <FileText size={13} />
+            {exporting === 'pdf' ? 'Gerando…' : 'PDF'}
+          </button>
+
+          {/* Scan info */}
+          <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/60 px-3 py-2 rounded-lg border border-border">
+            {lastScan ? (
+              <>
+                <Calendar size={13} />
+                <span>Atualizado: {lastScan}</span>
+                <span className="mx-1 text-border">|</span>
+              </>
+            ) : (
+              <>
+                <RefreshCw size={13} className="animate-spin opacity-50" />
+                <span>Aguardando varredura</span>
+                <span className="mx-1 text-border">|</span>
+              </>
+            )}
+            <Info size={13} />
+            <span>Salário mínimo: {salarioMinimoLabel()}</span>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

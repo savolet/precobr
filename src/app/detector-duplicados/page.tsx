@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import AppLayout from '@/components/AppLayout';
+import { scoreGroup, scorePair } from '@/lib/duplicateScore';
 import RoleGuard from '@/components/RoleGuard';
 import DuplicateHeader from './components/DuplicateHeader';
 import DuplicateKPIStrip from './components/DuplicateKPIStrip';
@@ -35,34 +36,6 @@ function Toast({ toast, onClose }: { toast: ToastType; onClose: () => void }) {
 }
 
 // ── Duplicate detection helpers ──────────────────────────────────────────────
-
-function normalizeProductName(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // strip accents: açúcar -> acucar (the old [^\w] regex deleted the letters)
-    .replace(/[^a-z0-9\s]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function nameSimilarity(a: string, b: string): number {
-  const na = normalizeProductName(a);
-  const nb = normalizeProductName(b);
-  if (na === nb) return 100;
-
-  // Token overlap similarity
-  const tokensA = new Set(na.split(' ').filter((t) => t.length > 2));
-  const tokensB = new Set(nb.split(' ').filter((t) => t.length > 2));
-  if (tokensA.size === 0 || tokensB.size === 0) return 0;
-
-  let overlap = 0;
-  for (const t of tokensA) {
-    if (tokensB.has(t)) overlap++;
-  }
-  const union = new Set([...tokensA, ...tokensB]).size;
-  return Math.round((overlap / union) * 100);
-}
 
 interface RawProduct {
   id: string;
@@ -110,35 +83,9 @@ function detectDuplicateGroups(
       const a = products[i];
       const b = products[j];
 
-      const matchReasons: string[] = [];
-      let confidence = 0;
-
-      // EAN match (highest confidence)
-      if (a.ean && b.ean && a.ean === b.ean) {
-        matchReasons.push('EAN idêntico');
-        confidence = Math.max(confidence, 95);
-      }
-
-      // Same brand + name similarity
-      const similarity = nameSimilarity(a.name, b.name);
-      if (similarity >= 60) {
-        matchReasons.push(`Nome ${similarity}% similar`);
-        confidence = Math.max(confidence, similarity);
-      }
-
-      // Same category
-      if (a.category && b.category && a.category === b.category) {
-        matchReasons.push('Mesma categoria');
-        confidence = Math.min(100, confidence + 3);
-      }
-
-      // Same brand
-      if (a.brand && b.brand && a.brand.toLowerCase() === b.brand.toLowerCase()) {
-        matchReasons.push('Mesma marca');
-        confidence = Math.min(100, confidence + 5);
-      }
-
-      if (confidence >= 60 && matchReasons.length > 0) {
+      // scorePair returns null for different brands/sizes (never duplicates); see src/lib/duplicateScore.ts
+      const pair = scorePair(a, b);
+      if (pair && pair.confidence >= 60) {
         candidates.push(products[j]);
         usedIds.add(products[j].id);
       }
@@ -151,25 +98,11 @@ function detectDuplicateGroups(
     const primary = candidates[0];
     const groupId = `dup-${primary.id}`;
 
-    // Compute group confidence
-    let groupConfidence = 0;
-    const allReasons = new Set<string>();
-    for (let k = 1; k < candidates.length; k++) {
-      const a = primary;
-      const b = candidates[k];
-      if (a.ean && b.ean && a.ean === b.ean) {
-        allReasons.add('EAN idêntico');
-        groupConfidence = Math.max(groupConfidence, 95);
-      }
-      const sim = nameSimilarity(a.name, b.name);
-      if (sim >= 60) {
-        allReasons.add(`Nome ${sim}% similar`);
-        groupConfidence = Math.max(groupConfidence, sim);
-      }
-      if (a.category && b.category && a.category === b.category) allReasons.add('Mesma categoria');
-      if (a.brand && b.brand && a.brand.toLowerCase() === b.brand.toLowerCase())
-        allReasons.add('Mesma marca');
-    }
+    // Group confidence = weakest pair (primary vs each member), reasons = union
+    const { confidence: groupConfidence, reasons: groupReasons } = scoreGroup(
+      primary,
+      candidates.slice(1)
+    );
 
     const pastDecision = decisionMap.get(groupId);
     const status: 'pending' | 'merged' | 'dismissed' = pastDecision
@@ -197,7 +130,7 @@ function detectDuplicateGroups(
       status,
       canonicalProductId: pastDecision?.canonical_product_id ?? undefined,
       products: dupProducts,
-      matchReasons: Array.from(allReasons),
+      matchReasons: groupReasons,
       detectedAt: new Date().toISOString(),
     });
   }
