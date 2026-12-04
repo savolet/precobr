@@ -64,11 +64,20 @@ export function parseGateResult(raw: unknown): GateResult | null {
   };
 }
 
-export function gateHeaders(g: GateResult): Record<string, string> {
+/**
+ * Rate-limit response headers. For responses the CDN may cache (anonymous, allowed) Remaining/Reset are omitted: the
+ * cached copy would freeze them and show every visitor the same stale number.
+ */
+export function gateHeaders(
+  g: GateResult,
+  opts: { cacheable?: boolean } = {}
+): Record<string, string> {
   const h: Record<string, string> = {};
   if (g.limit !== undefined) h['X-RateLimit-Limit'] = String(g.limit);
-  if (g.remaining !== undefined) h['X-RateLimit-Remaining'] = String(g.remaining);
-  if (g.reset !== undefined) h['X-RateLimit-Reset'] = String(g.reset);
+  if (!opts.cacheable) {
+    if (g.remaining !== undefined) h['X-RateLimit-Remaining'] = String(g.remaining);
+    if (g.reset !== undefined) h['X-RateLimit-Reset'] = String(g.reset);
+  }
   if (g.tier) h['X-RateLimit-Tier'] = g.tier;
   if (!g.allowed && g.reset !== undefined) h['Retry-After'] = String(g.reset);
   return h;

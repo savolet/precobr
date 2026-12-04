@@ -97,6 +97,17 @@ test('gateHeaders: rate-limit headers, Retry-After only when blocked', () => {
   assert.equal(blocked['Retry-After'], '1800');
 });
 
+test('gateHeaders: cacheable (anonymous) responses omit Remaining/Reset', () => {
+  const h = gateHeaders(
+    { allowed: true, tier: 'anonymous', limit: 60, remaining: 59, reset: 100 },
+    { cacheable: true }
+  );
+  assert.equal(h['X-RateLimit-Limit'], '60');
+  assert.equal(h['X-RateLimit-Tier'], 'anonymous');
+  assert.equal(h['X-RateLimit-Remaining'], undefined);
+  assert.equal(h['X-RateLimit-Reset'], undefined);
+});
+
 test('blockedMessage: known reasons and a safe default', () => {
   assert.match(blockedMessage('invalid_key'), /inválida/);
   assert.match(blockedMessage('anonymous_rate_limit'), /60 por hora/);

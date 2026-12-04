@@ -61,7 +61,8 @@ export function withApiGate(endpoint: string, handler: Handler): Handler {
     // request that carries a key (which would skip the count). Anonymous cache hits are not counted by design.
     response.headers.append('Vary', 'x-api-key, Authorization');
     if (gate) {
-      for (const [name, value] of Object.entries(gateHeaders(gate)))
+      const cacheable = gate.allowed && (!gate.tier || gate.tier === 'anonymous');
+      for (const [name, value] of Object.entries(gateHeaders(gate, { cacheable })))
         response.headers.set(name, value);
       if (gate.tier && gate.tier !== 'anonymous') {
         response.headers.set('Cache-Control', 'private, no-store');
