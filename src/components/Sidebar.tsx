@@ -597,7 +597,7 @@ const navItems: NavItem[] = [
     href: '/admin/backlog',
     icon: <Layers size={18} />,
     group: 'config',
-    minRole: 'admin',
+    minRole: 'master_admin',
   },
   {
     id: 'nav-perfil',

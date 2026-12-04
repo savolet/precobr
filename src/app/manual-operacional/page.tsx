@@ -655,7 +655,7 @@ export default function ManualOperacionalPage() {
                   ['Configurações', 'Backup do Sistema', '/admin/system-backup', 'Admin'],
                   ['Configurações', 'Engajamento', '/admin/feature-engagement', 'Admin'],
                   ['Configurações', 'Histórico do Sistema', '/admin/historico-sistema', 'Admin'],
-                  ['Configurações', 'Backlog', '/admin/backlog', 'Admin'],
+                  ['Configurações', 'Backlog', '/admin/backlog', 'Master Admin'],
                   ['Configurações', 'Guia de Deploy', '/admin/deploy-guide', 'Admin'],
                   ['Configurações', 'Gerenciar', '/admin/gerenciar', 'Admin'],
                   ['Configurações', 'Scan Monitor (Admin)', '/admin/scan-monitor', 'Admin'],
@@ -2541,7 +2541,7 @@ export default function ManualOperacionalPage() {
               {
                 rota: '/admin/backlog',
                 titulo: 'Backlog de Funcionalidades',
-                desc: 'Gestão do backlog de funcionalidades pendentes e em desenvolvimento. Permite priorizar, comentar e acompanhar o status de cada item. Integrado com o ciclo de atualização dos manuais.',
+                desc: 'Lista de funcionalidades com o que foi verificado em cada uma (código e banco) e o status: Concluído, Parcial, A testar, Em andamento, Pendente ou Bloqueado. Visível só para o Master Admin; o status escolhido fica salvo no banco.',
               },
               {
                 rota: '/admin/deploy-guide',

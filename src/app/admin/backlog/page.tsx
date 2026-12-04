@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import Link from 'next/link';
+import { toast } from 'sonner';
+import { createClient } from '@/lib/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   TrendingUp,
   AlertTriangle,
@@ -28,29 +31,47 @@ import {
   CreditCard,
   Building2,
   CalendarClock,
+  FlaskConical,
+  CircleDot,
+  ShoppingBasket,
+  Landmark,
+  Tag,
+  Users,
+  FileInput,
+  Eye,
+  Gauge,
+  Sparkles,
 } from 'lucide-react';
 
-type FeatureStatus = 'done' | 'in_progress' | 'pending' | 'blocked';
+type FeatureStatus = 'done' | 'partial' | 'in_progress' | 'to_test' | 'pending' | 'blocked';
 type FeaturePriority = 'high' | 'medium' | 'low';
 
 interface BacklogFeature {
   id: string;
   title: string;
   description: string;
+  /** What was actually verified in the code/database (not just "the page exists"). */
+  evidence: string;
   category: string;
   priority: FeaturePriority;
+  /** Default status; the database value (feature_backlog_status) wins when it exists. */
   status: FeatureStatus;
   effort: string;
   href?: string;
   icon: React.ReactNode;
 }
 
+// Criterion for "Concluído": the whole chain works — real data comes in, something processes it and the user sees the
+// result. "Parcial" = part of that chain is missing; "A testar" = exists but was not verified yet.
+// Statuses below reflect the review of 2026-12-04 (code + production database, not a browser walkthrough).
 const FEATURES: BacklogFeature[] = [
   {
     id: 'price-forecasting',
     title: 'Previsão de Preços',
     description:
       'Usar tendências históricas para prever preços da próxima semana por produto e rede.',
+    evidence:
+      'Regressão linear no histórico real de chain_prices (método simples, sem sazonalidade). A tabela price_forecasts não é usada.',
     category: 'Inteligência',
     priority: 'high',
     status: 'done',
@@ -63,10 +84,12 @@ const FEATURES: BacklogFeature[] = [
     title: 'Detecção de Anomalias',
     description:
       'Sinalizar automaticamente picos de preço estatisticamente incomuns vs. padrões sazonais.',
+    evidence:
+      'Só a tela existe. As 8 linhas vêm de um seed de migração (ago/set); nenhuma função ou cron detecta anomalias.',
     category: 'Inteligência',
     priority: 'high',
-    status: 'done',
-    effort: '4d',
+    status: 'partial',
+    effort: '3d',
     href: '/anomalias',
     icon: <AlertTriangle size={18} />,
   },
@@ -74,9 +97,11 @@ const FEATURES: BacklogFeature[] = [
     id: 'geo-price-variation',
     title: 'Variação Geográfica de Preços',
     description: 'Detalhar preços por região/cidade onde as redes operam em múltiplos estados.',
+    evidence:
+      'Compara por rede, não por região ou cidade. A análise por estado está em Analytics Regional.',
     category: 'Inteligência',
     priority: 'medium',
-    status: 'done',
+    status: 'partial',
     effort: '3d',
     href: '/variacao-geografica',
     icon: <MapPin size={18} />,
@@ -85,9 +110,11 @@ const FEATURES: BacklogFeature[] = [
     id: 'price-elasticity',
     title: 'Elasticidade de Preços',
     description: 'Correlacionar variações de preço com disponibilidade de produtos entre redes.',
+    evidence:
+      'Mede amplitude de preço × disponibilidade, não elasticidade de demanda (não há dados de quantidade vendida).',
     category: 'Inteligência',
     priority: 'medium',
-    status: 'done',
+    status: 'partial',
     effort: '5d',
     href: '/elasticidade-precos',
     icon: <BarChart2 size={18} />,
@@ -97,10 +124,12 @@ const FEATURES: BacklogFeature[] = [
     title: 'v1.9 — Cobertura de Atacado',
     description:
       'Comparação de preços entre varejo e atacado — Atacadão, Assaí, Makro e outros atacadistas.',
+    evidence:
+      'A tela usa listas fixas no código; wholesale_prices tem 0 linhas e nada coleta preço de atacado.',
     category: 'Inteligência',
     priority: 'high',
-    status: 'done',
-    effort: '3d',
+    status: 'pending',
+    effort: '5d',
     href: '/cobertura-atacado',
     icon: <Store size={18} />,
   },
@@ -109,10 +138,12 @@ const FEATURES: BacklogFeature[] = [
     title: 'v2.0 — API com Planos de Acesso',
     description:
       'Monetização da API com planos Free, Pro e Enterprise. Gerenciamento de chaves e rate limits.',
+    evidence:
+      '3 planos e tela de chaves existem, mas as rotas /api/v1 são públicas: não conferem chave nem aplicam limite.',
     category: 'Operações',
     priority: 'high',
-    status: 'done',
-    effort: '5d',
+    status: 'partial',
+    effort: '4d',
     href: '/api-planos',
     icon: <CreditCard size={18} />,
   },
@@ -121,6 +152,8 @@ const FEATURES: BacklogFeature[] = [
     title: 'v2.1 — Painel para Fornecedores',
     description:
       'Fabricantes acompanham como seus produtos estão precificados em cada rede varejista, com spread e tendências.',
+    evidence:
+      'Usa 3 funções do banco sobre preços reais (público por decisão). A carteira de fornecedor (supplier_products) está vazia.',
     category: 'Inteligência',
     priority: 'high',
     status: 'done',
@@ -133,9 +166,11 @@ const FEATURES: BacklogFeature[] = [
     title: 'v2.2 — Exportação Agendada',
     description:
       'Relatórios CSV e PDF enviados automaticamente por e-mail em horários definidos (diário, semanal, mensal).',
+    evidence:
+      'Só guarda o agendamento. Não há função nem cron que envie; a própria tela avisa que o e-mail não está configurado.',
     category: 'Operações',
     priority: 'high',
-    status: 'done',
+    status: 'pending',
     effort: '3d',
     href: '/exportacao-agendada',
     icon: <CalendarClock size={18} />,
@@ -145,9 +180,11 @@ const FEATURES: BacklogFeature[] = [
     title: 'Resumo Semanal por E-mail',
     description:
       'Resumo automatizado via Resend com maiores variações, inflação e watchlist toda segunda-feira.',
+    evidence:
+      'Consultas corrigidas e publicadas (v14). Falta verificar um domínio no Resend: o remetente de teste só entrega ao dono da conta.',
     category: 'Notificações',
     priority: 'high',
-    status: 'done',
+    status: 'to_test',
     effort: '2d',
     icon: <Mail size={18} />,
   },
@@ -156,6 +193,8 @@ const FEATURES: BacklogFeature[] = [
     title: 'v1.7 — Bot de Alertas WhatsApp/Telegram',
     description:
       'Notificações de violação de limites via WhatsApp (Twilio) e Telegram Bot API além do canal de e-mail existente.',
+    evidence:
+      'Não há código de Twilio nem de Telegram. Existem só a coluna phone_number e um interruptor de SMS que guardam valores sem enviar.',
     category: 'Notificações',
     priority: 'medium',
     status: 'pending',
@@ -167,10 +206,13 @@ const FEATURES: BacklogFeature[] = [
     title: 'Planejador de Orçamento',
     description:
       'Usuário informa orçamento mensal e recebe recomendação de cesta otimizada por rede.',
+    evidence:
+      'Existe e usa preços reais da cesta (21 redes × 13 itens). O parser de valores e o ranking por cobertura foram corrigidos.',
     category: 'Ferramentas',
     priority: 'medium',
-    status: 'pending',
+    status: 'done',
     effort: '4d',
+    href: '/planejador-orcamento',
     icon: <Calculator size={18} />,
   },
   {
@@ -178,10 +220,13 @@ const FEATURES: BacklogFeature[] = [
     title: 'Montador de Cesta Mais Barata',
     description:
       'Dada uma lista de compras, encontrar a rede ou combinação que minimiza o gasto total.',
+    evidence:
+      'Existe e otimiza entre redes, mas só oferece os 13 itens da cesta básica, não o catálogo de ~1.600 produtos.',
     category: 'Ferramentas',
     priority: 'high',
-    status: 'pending',
-    effort: '4d',
+    status: 'partial',
+    effort: '3d',
+    href: '/cesta-otimizada',
     icon: <ShoppingCart size={18} />,
   },
   {
@@ -189,10 +234,12 @@ const FEATURES: BacklogFeature[] = [
     title: 'Página Pública de Transparência',
     description:
       'Landing page sem login com tendências de preços agregadas para SEO e confiança pública.',
+    evidence: 'Existe e abre sem login (verificado: HTTP 200 anônimo). Lê produtos e inflação.',
     category: 'Ferramentas',
     priority: 'low',
-    status: 'pending',
+    status: 'done',
     effort: '2d',
+    href: '/tendencias-publicas',
     icon: <Globe size={18} />,
   },
   {
@@ -200,10 +247,13 @@ const FEATURES: BacklogFeature[] = [
     title: 'Dashboard de Saúde dos Scans',
     description:
       'Rastrear taxas de sucesso, padrões de falha e atualidade dos dados por rede ao longo do tempo.',
+    evidence:
+      'Existe (Operações, Monitor, Linha do Tempo). Operações passou a ler scan_chain_results (dados reais).',
     category: 'Operações',
     priority: 'medium',
-    status: 'pending',
+    status: 'done',
     effort: '3d',
+    href: '/operacoes',
     icon: <Activity size={18} />,
   },
   {
@@ -211,10 +261,13 @@ const FEATURES: BacklogFeature[] = [
     title: 'Detector de Produtos Duplicados',
     description:
       'Sinalizar conflitos de EAN ou produtos cadastrados duas vezes com nomes diferentes.',
+    evidence:
+      'Detecta e agora funde de verdade (função merge_products). A tabela de decisões está vazia: nunca foi usado em produção.',
     category: 'Operações',
     priority: 'low',
-    status: 'pending',
+    status: 'to_test',
     effort: '2d',
+    href: '/detector-duplicados',
     icon: <Copy size={18} />,
   },
   {
@@ -222,13 +275,118 @@ const FEATURES: BacklogFeature[] = [
     title: 'Camada de API',
     description:
       'Expor dados de preços via API REST para ferramentas externas e stakeholders consultarem.',
+    evidence:
+      'Existe (/api/v1: produtos, redes, cesta, tendências) com documentação em /api-publica. Pública, sem chaves.',
     category: 'Operações',
     priority: 'medium',
-    status: 'pending',
+    status: 'done',
     effort: '5d',
+    href: '/api-publica',
     icon: <Code2 size={18} />,
   },
+  // ── Funcionalidades que existem no menu mas não estavam listadas ───────────────────────────────────────────────
+  {
+    id: 'cesta-basica',
+    title: 'Cesta Básica DIEESE',
+    description: 'Custo da cesta de 13 itens por rede, impacto no salário mínimo e inflação da cesta.',
+    evidence: '21 redes com os 13 itens e histórico mensal e anual. Salário mínimo vem de um valor único (R$ 1.621).',
+    category: 'Ferramentas',
+    priority: 'high',
+    status: 'to_test',
+    effort: '—',
+    href: '/cesta-basica',
+    icon: <ShoppingBasket size={18} />,
+  },
+  {
+    id: 'ibge-comparison',
+    title: 'Comparação PreçoBR × IBGE',
+    description: 'Compara a cesta do PreçoBR com preços de referência do IBGE por estrato econômico.',
+    evidence:
+      'A sincronização do IPCA funciona (1.371 meses), mas ibge_reference_prices tem 0 linhas: sem referência a comparação aparece como "sem referência".',
+    category: 'Inteligência',
+    priority: 'medium',
+    status: 'partial',
+    effort: '—',
+    href: '/comparacao-ibge',
+    icon: <Landmark size={18} />,
+  },
+  {
+    id: 'brands',
+    title: 'Inflação por Marca',
+    description: 'Ranking e tendência de preços por marca.',
+    evidence: 'Lê a view brand_analytics (com alternativa direta em products).',
+    category: 'Inteligência',
+    priority: 'low',
+    status: 'to_test',
+    effort: '—',
+    href: '/marcas',
+    icon: <Tag size={18} />,
+  },
+  {
+    id: 'cartel-detection',
+    title: 'Detecção de Cartel',
+    description: 'Alertas de reajustes simultâneos entre redes em uma mesma categoria.',
+    evidence:
+      'As 7 linhas vêm de seed de migração (todas criadas no mesmo instante, com redes que não são as 11 monitoradas). Nada gera alertas.',
+    category: 'Inteligência',
+    priority: 'low',
+    status: 'partial',
+    effort: '—',
+    href: '/deteccao-cartel',
+    icon: <Eye size={18} />,
+  },
+  {
+    id: 'demand-forecast',
+    title: 'Previsão de Demanda',
+    description: 'Previsão de demanda por produto, com sazonalidade.',
+    evidence:
+      '80 previsões vindas de migração (10 produtos); sem sazonalidade (0 linhas) e sem rotina que atualize.',
+    category: 'Inteligência',
+    priority: 'low',
+    status: 'partial',
+    effort: '—',
+    href: '/previsao-demanda',
+    icon: <Gauge size={18} />,
+  },
+  {
+    id: 'crowdsourcing',
+    title: 'Preços Colaborativos',
+    description: 'Usuários reportam preços vistos em loja, com votação e moderação.',
+    evidence: 'Implementado, mas sem uso: 0 reportes em produção.',
+    category: 'Ferramentas',
+    priority: 'low',
+    status: 'to_test',
+    effort: '—',
+    href: '/crowdsourcing-precos',
+    icon: <Users size={18} />,
+  },
+  {
+    id: 'nfe-import',
+    title: 'Importar NF-e',
+    description: 'Importa itens de notas fiscais para comparar o que o usuário pagou com o mercado.',
+    evidence: 'Em uso: 1 importação (43 itens). Cada usuário vê só as próprias notas.',
+    category: 'Ferramentas',
+    priority: 'low',
+    status: 'to_test',
+    effort: '—',
+    href: '/importar-nfe',
+    icon: <FileInput size={18} />,
+  },
+  {
+    id: 'catalog-prices',
+    title: 'Catálogo e Coleta Diária de Preços',
+    description: 'Descoberta do catálogo das redes (VTEX) e coleta diária de preços em 20 lotes.',
+    evidence:
+      'Rodando: 20 lotes por dia, ~4,6 mil preços de 10 redes em 02/12. Só 11 redes têm catálogo acessível.',
+    category: 'Operações',
+    priority: 'high',
+    status: 'done',
+    effort: '—',
+    icon: <Sparkles size={18} />,
+  },
 ];
+
+const STATUS_ORDER: FeatureStatus[] = ['pending', 'in_progress', 'to_test', 'partial', 'done', 'blocked'];
 
 const STATUS_CONFIG: Record<
   FeatureStatus,
@@ -240,11 +398,23 @@ const STATUS_CONFIG: Record<
     color: 'text-success',
     bg: 'bg-success/10',
   },
+  partial: {
+    label: 'Parcial',
+    icon: <CircleDot size={14} />,
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+  },
   in_progress: {
     label: 'Em andamento',
     icon: <PlayCircle size={14} />,
     color: 'text-primary',
     bg: 'bg-primary/10',
+  },
+  to_test: {
+    label: 'A testar',
+    icon: <FlaskConical size={14} />,
+    color: 'text-info',
+    bg: 'bg-info/10',
   },
   pending: {
     label: 'Pendente',
@@ -269,8 +439,27 @@ const PRIORITY_CONFIG: Record<FeaturePriority, { label: string; color: string }>
 const CATEGORIES = ['Todos', 'Inteligência', 'Notificações', 'Ferramentas', 'Operações'];
 
 export default function BacklogPage() {
+  const supabase = createClient();
+  const { isMasterAdmin } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('Todos');
   const [features, setFeatures] = useState<BacklogFeature[]>(FEATURES);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+
+  // Status chosen by an admin (feature_backlog_status) overrides the default written in the code.
+  const loadStatuses = useCallback(async () => {
+    const { data, error } = await supabase.from('feature_backlog_status').select('feature_id, status');
+    if (error) {
+      setPersisted(false);
+      return;
+    }
+    setPersisted(true);
+    const byId = new Map((data ?? []).map((r) => [r.feature_id as string, r.status as FeatureStatus]));
+    setFeatures(FEATURES.map((f) => (byId.has(f.id) ? { ...f, status: byId.get(f.id)! } : f)));
+  }, [supabase]);
+
+  useEffect(() => {
+    void loadStatuses();
+  }, [loadStatuses]);
 
   const filtered =
     selectedCategory === 'Todos'
@@ -280,23 +469,28 @@ export default function BacklogPage() {
   const stats = {
     total: features.length,
     done: features.filter((f) => f.status === 'done').length,
+    partial: features.filter((f) => f.status === 'partial').length,
     in_progress: features.filter((f) => f.status === 'in_progress').length,
-    pending: features.filter((f) => f.status === 'pending').length,
   };
 
-  const cycleStatus = (id: string) => {
-    const order: FeatureStatus[] = ['pending', 'in_progress', 'done', 'blocked'];
-    setFeatures((prev) =>
-      prev.map((f) => {
-        if (f.id !== id) return f;
-        const idx = order.indexOf(f.status);
-        return { ...f, status: order[(idx + 1) % order.length] };
-      })
-    );
+  const cycleStatus = async (id: string) => {
+    if (!isMasterAdmin) return;
+    const current = features.find((f) => f.id === id);
+    if (!current) return;
+    const next = STATUS_ORDER[(STATUS_ORDER.indexOf(current.status) + 1) % STATUS_ORDER.length];
+    // optimistic update, rolled back if the database refuses
+    setFeatures((prev) => prev.map((f) => (f.id === id ? { ...f, status: next } : f)));
+    const { error } = await supabase
+      .from('feature_backlog_status')
+      .upsert({ feature_id: id, status: next, updated_at: new Date().toISOString() });
+    if (error) {
+      setFeatures((prev) => prev.map((f) => (f.id === id ? { ...f, status: current.status } : f)));
+      toast.error(`Não foi possível salvar o status: ${error.message}`);
+    }
   };
 
   return (
-    <RoleGuard minRole="admin">
+    <RoleGuard minRole="master_admin">
       <AppLayout>
         <div className="p-6 max-w-5xl mx-auto space-y-6">
           {/* Header */}
@@ -307,13 +501,17 @@ export default function BacklogPage() {
                 <h1 className="page-title">Backlog de Funcionalidades</h1>
               </div>
               <p className="text-sm text-muted-foreground">
-                {stats.total} funcionalidades planejadas · {stats.done} concluídas ·{' '}
+                {stats.total} funcionalidades · {stats.done} concluídas · {stats.partial} parciais ·{' '}
                 {stats.in_progress} em andamento
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-lg">
               <Clock size={13} />
-              <span>Clique no status para avançar</span>
+              <span>
+                {persisted === false
+                  ? 'Status só neste navegador (aplique a migração para gravar)'
+                  : 'Clique no status para avançar (fica salvo)'}
+              </span>
             </div>
           </div>
 
@@ -331,8 +529,9 @@ export default function BacklogPage() {
                 style={{ width: `${(stats.done / stats.total) * 100}%` }}
               />
             </div>
-            <div className="flex items-center gap-4 mt-3">
-              {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
+            <div className="flex items-center gap-4 mt-3 flex-wrap">
+              {STATUS_ORDER.map((key) => {
+                const cfg = STATUS_CONFIG[key];
                 const count = features.filter((f) => f.status === key).length;
                 return (
                   <div key={key} className="flex items-center gap-1.5">
@@ -344,6 +543,11 @@ export default function BacklogPage() {
                 );
               })}
             </div>
+            <p className="text-xs text-muted-foreground mt-3">
+              <strong>Concluído</strong> = a cadeia inteira funciona (dado real entra, algo processa e o usuário vê o
+              resultado). <strong>Parcial</strong> = falta parte dessa cadeia. <strong>A testar</strong> = existe, mas
+              ainda não foi verificado.
+            </p>
           </div>
 
           {/* Category filter */}
@@ -399,6 +603,9 @@ export default function BacklogPage() {
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {feature.description}
                     </p>
+                    <p className="text-xs text-foreground/80 leading-relaxed mt-1.5">
+                      <strong>Verificado:</strong> {feature.evidence}
+                    </p>
                     <div className="flex items-center gap-3 mt-2">
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock size={11} /> Esforço: {feature.effort}
@@ -409,13 +616,14 @@ export default function BacklogPage() {
                   {/* Status + action */}
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button
-                      onClick={() => cycleStatus(feature.id)}
+                      onClick={() => void cycleStatus(feature.id)}
+                      disabled={!isMasterAdmin}
                       className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 hover:opacity-80 ${statusCfg.bg} ${statusCfg.color}`}
                     >
                       {statusCfg.icon}
                       {statusCfg.label}
                     </button>
-                    {feature.href && feature.status === 'done' && (
+                    {feature.href && feature.status !== 'pending' && (
                       <Link
                         href={feature.href}
                         className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors duration-150"
