@@ -592,6 +592,14 @@ const navItems: NavItem[] = [
     minRole: 'admin',
   },
   {
+    id: 'nav-aliquotas-reforma',
+    label: 'Alíquotas da Reforma',
+    href: '/admin/aliquotas-reforma',
+    icon: <Layers size={18} />,
+    group: 'config',
+    minRole: 'master_admin',
+  },
+  {
     id: 'nav-backlog',
     label: 'Backlog de Features',
     href: '/admin/backlog',

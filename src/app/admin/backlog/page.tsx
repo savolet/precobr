@@ -358,7 +358,7 @@ const FEATURES: BacklogFeature[] = [
     title: 'Reforma Tributária: CBS, IBS e Imposto Seletivo nas notas',
     description: 'Calcula os novos impostos das notas importadas emitidas a partir de 01/01/2027.',
     evidence:
-      'Só notas emitidas a partir de 01/01/2027 são calculadas (antes disso nada). Fonte 1: valores declarados no XML (grupos IBSCBS e IS da NT 2025.002). Fonte 2: alíquotas cadastradas pelo master admin em tax_reform_rates (nenhuma alíquota está no código). Falta: tela para cadastrar as alíquotas e conferir os nomes dos campos com um XML real de 2026/2027.',
+      'Só notas emitidas a partir de 01/01/2027 são calculadas (antes disso nada). Fonte 1: valores declarados no XML (grupos IBSCBS e IS da NT 2025.002). Fonte 2: alíquotas cadastradas pelo master admin em tax_reform_rates (nenhuma alíquota está no código). Tela de cadastro das alíquotas (só master admin) em /admin/aliquotas-reforma, com fonte oficial obrigatória. Falta conferir os nomes dos campos com um XML real de 2027.',
     category: 'Ferramentas',
     priority: 'high',
     status: 'in_progress',
