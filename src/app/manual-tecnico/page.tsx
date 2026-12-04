@@ -236,6 +236,12 @@ export default function ManualTecnicoPage() {
               ['29', '★ NOVO — API notify-scan-failure'],
               ['30', '★ NOVO — Migração de Dados Regionais (Outras Regiões)'],
               ['31', '★ NOVO — Monitor de Produtos: Implementação Técnica'],
+              ['32', '★ NOVO — Biblioteca Fiscal (importação de notas)'],
+              ['33', '★ NOVO — Reforma Tributária (CBS, IBS, IS)'],
+              ['34', '★ NOVO — Detecção de Anomalias (robust z-score)'],
+              ['35', '★ NOVO — Trava de Chaves e Limites da API (api_gate)'],
+              ['36', '★ NOVO — Rotinas de Recálculo (pg_cron) e Dados Derivados'],
+              ['37', '★ NOVO — Verificação, CI e Procedimento de Entrega'],
             ]?.map(([n, t]) => (
               <li key={n} className="flex gap-3">
                 <span
@@ -449,7 +455,7 @@ export default function ManualTecnicoPage() {
 │   │   ├── trilha-auditoria/     # Audit trail de ações
 │   │   ├── exportar-relatorios/  # Export CSV/JSON
 │   │   ├── exportar-dashboard/   # Export do dashboard
-│   │   ├── importar-nfe/         # Importação de NF-e
+│   │   ├── importar-nfe/         # Importação de notas (NF-e 55, NFC-e 65, CF-e SAT 59; XML/PDF)
 │   │   ├── crowdsourcing-precos/ # Crowdsourcing de preços
 │   │   ├── deteccao-cartel/      # Detecção de cartel
 │   │   ├── score-competitividade/ # Score de competitividade
@@ -3287,10 +3293,406 @@ const filteredProducts = monitoredProducts
           </p>
         </section>
 
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            32. ★ NOVO — Biblioteca Fiscal (importação de notas)
+          </h2>
+          <h3 className="text-base font-semibold mb-3">Arquivos</h3>
+          <div className="overflow-x-auto mb-6">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left p-3 font-semibold border border-border">Arquivo</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Responsabilidade
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  [
+                    'src/lib/fiscal/chave.ts',
+                    'Chave de acesso (44, DV módulo 11) e CNPJ numérico/alfanumérico; UF pelo código',
+                  ],
+                  [
+                    'src/lib/fiscal/parseXml.ts',
+                    'XML de NF-e 55, NFC-e 65 e CF-e SAT 59 (fast-xml-parser 5.12.1); recusa evento, cancelamento, NFS-e e DOCTYPE',
+                  ],
+                  [
+                    'src/lib/fiscal/parsePdfText.ts',
+                    'Texto de DANFE/cupom em PDF: âncora na chave validada; itens por duas regex de colunas; sempre sinaliza conferência',
+                  ],
+                  [
+                    'src/lib/fiscal/pdfText.ts',
+                    'Extrai linhas do PDF no navegador com pdfjs-dist 6.4.299 (importado dinamicamente; o arquivo não sai da máquina)',
+                  ],
+                  ['src/lib/fiscal/reforma.ts', 'Regras da reforma tributária (veja a seção 33)'],
+                  ['src/lib/fiscal/types.ts', 'FiscalDoc, FiscalItem, ParseResult'],
+                  [
+                    'src/app/importar-nfe/page.tsx',
+                    'Tela: leitura dos arquivos, conferência, bloqueio de nota repetida, gravação',
+                  ],
+                ]?.map(([a, b], i) => (
+                  <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border font-mono text-xs text-primary">{a}</td>
+                    <td className="p-3 border border-border">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3 className="text-base font-semibold mb-3">Decisões de projeto</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>LGPD:</strong> o grupo <code>dest</code> (CPF e nome do consumidor) nunca é
+              lido; um teste garante que o CPF fictício não aparece na saída. As tabelas não têm
+              coluna para dados do consumidor.
+            </li>
+            <li>
+              <strong>Valores como texto:</strong> o parser usa <code>parseTagValue: false</code>,
+              para códigos como &quot;00123&quot; e &quot;SEM GTIN&quot; não virarem número.
+            </li>
+            <li>
+              <strong>Preço:</strong> grava o preço líquido por unidade (valor do item menos
+              desconto, dividido pela quantidade). No SAT usa <code>vItem</code>.
+            </li>
+            <li>
+              <strong>Autorização:</strong> NF-e/NFC-e com <code>cStat</code> diferente de 100/150 é
+              recusada; sem protocolo é só aviso. O SAT não traz protocolo.
+            </li>
+            <li>
+              <strong>Teste:</strong> <code>tests/fiscalParse.test.ts</code> (36 casos), só com
+              notas e CNPJ fictícios com dígito verificador válido. A PDF foi validada de ponta a
+              ponta com um PDF fictício gerado localmente; layouts reais de emissores podem diferir.
+            </li>
+            <li>
+              <strong>tsconfig:</strong> <code>allowImportingTsExtensions</code> ligado (projeto
+              noEmit) para os testes do Node importarem os módulos com extensão <code>.ts</code>.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Esquema</h3>
+          <div className="overflow-x-auto mb-6">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left p-3 font-semibold border border-border">Tabela</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Colunas adicionadas (migração 20261204160000)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  [
+                    'nfe_imports',
+                    'modelo, serie, origem (xml/pdf), autorizada, reforma_vigente, total_cbs, total_ibs, total_is; índice único (user_id, chave_nfe)',
+                  ],
+                  [
+                    'nfe_product_prices',
+                    'valor_desconto, class_trib, cst_ibscbs, v_cbs, v_ibs, v_is, reforma_status',
+                  ],
+                ]?.map(([a, b], i) => (
+                  <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border font-mono text-xs text-primary">{a}</td>
+                    <td className="p-3 border border-border">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Limites conhecidos: NFC-e não tem download público do XML (o usuário o obtém no
+            estabelecimento); não há consulta por QR code nem NFS-e; os nomes dos campos IBSCBS/IS
+            do XML seguem a NT 2025.002 e ainda não foram conferidos com uma nota real de 2027.
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            33. ★ NOVO — Reforma Tributária (CBS, IBS, IS)
+          </h2>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Vigência:</strong> constante <code>REFORMA_INICIO = 2027-01-01</code>. Só
+              notas com data de emissão (dia, horário de Brasília, como escrito na nota) nessa data
+              ou depois são calculadas; antes disso o status é <code>fora_vigencia</code> e os
+              valores ficam NULL.
+            </li>
+            <li>
+              <strong>Fonte 1, declarado:</strong> valores do XML nos grupos <code>IBSCBS</code> e{' '}
+              <code>IS</code> de cada item (<code>vCBS</code>, <code>vIBS</code> ou soma de{' '}
+              <code>vIBSUF</code> e <code>vIBSMun</code>, <code>vIS</code>), buscados de forma
+              tolerante. Tem prioridade.
+            </li>
+            <li>
+              <strong>Fonte 2, estimado:</strong> base (valor líquido do item) vezes a alíquota
+              válida na data, de <code>tax_reform_rates</code>.{' '}
+              <strong>Nenhuma alíquota está no código.</strong> Vence a de maior{' '}
+              <code>valid_from</code> quando há sobreposição.
+            </li>
+            <li>
+              <strong>Dinheiro em centavos inteiros</strong> para evitar erro de ponto flutuante nas
+              somas.
+            </li>
+            <li>
+              <strong>Status por item:</strong> <code>declarado</code>, <code>estimado</code>,{' '}
+              <code>sem_campos</code> (nota sem campos e sem alíquotas), <code>sem_aliquota</code>{' '}
+              (há alíquotas, mas nenhuma vale na data) e <code>fora_vigencia</code>.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">tax_reform_rates</h3>
+          <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
+            <pre>{`tax        text    CBS | IBS | IS
+rate_pct   numeric 0..100
+valid_from date    >= 2027-01-01 (CHECK)
+valid_to   date    nulo = sem fim
+source     text    NOT NULL, minimo 5 caracteres (norma que fixa a aliquota)
+RLS: leitura para authenticated; escrita somente master_admin (has_min_role)`}</pre>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Tela de cadastro: <code>src/app/admin/aliquotas-reforma/page.tsx</code> (valida
+            sobreposição de períodos no cliente).
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            34. ★ NOVO — Detecção de Anomalias (robust z-score)
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Migração <code>20261204110000</code>. Duas funções:{' '}
+            <code>price_anomaly_candidates()</code> (somente leitura, serve de simulação e de teste)
+            e <code>detect_price_anomalies()</code> (grava os candidatos ainda não gravados e
+            devolve quantas linhas inseriu). Cron <code>detect-price-anomalies</code> às 18:30 UTC.
+          </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Série:</strong> produto, rede e item da loja, uma observação por dia (a
+              última), de <code>chain_price_history</code>.
+            </li>
+            <li>
+              <strong>Linha de base:</strong> mediana dos preços anteriores (até 30 dias, mínimo de
+              5 dias). Escala: 1,4826 vezes a MAD, com piso de 2% da mediana.
+            </li>
+            <li>
+              <strong>Critério:</strong> |z| de 4 ou mais, desvio de 15% ou mais e mudança de 5% ou
+              mais desde a observação anterior (só o dia do salto é sinalizado), observação dos
+              últimos 3 dias, uma anomalia por produto e rede.
+            </li>
+            <li>
+              <strong>Severidade:</strong> pelo desvio: 50% ou mais crítica, 30% alta, 20% média,
+              senão baixa.
+            </li>
+            <li>
+              <strong>Idempotência:</strong> colunas <code>observed_at</code> e{' '}
+              <code>item_key</code> com índice único parcial; rodar de novo não duplica.
+            </li>
+            <li>
+              <strong>Limitação:</strong> sem sazonalidade (histórico de ~35 dias); erro de
+              casamento de produto aparece como salto de preço. As 8 linhas antigas de seed têm{' '}
+              <code>detection_method = &apos;demo_seed&apos;</code> e as telas as ocultam.
+            </li>
+            <li>
+              <strong>Função refresh_scan_derived_data:</strong> o bloco antigo de anomalias{' '}
+              <code>scan_jump</code> foi removido dela (migração 20261204130000) para não duplicar.
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            35. ★ NOVO — Trava de Chaves e Limites da API (api_gate)
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Migração <code>20261204120000</code>. Código: <code>src/lib/api/gate.ts</code>{' '}
+            (servidor), <code>src/lib/api/gateCore.ts</code> (funções puras testadas) e a função SQL{' '}
+            <code>public.api_gate(key_hash, ip_hash, endpoint)</code>.
+          </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Fluxo:</strong> <code>withApiGate</code> envolve as 4 rotas de{' '}
+              <code>/api/v1</code>. Extrai a chave (<code>x-api-key</code> ou Bearer com prefixo{' '}
+              <code>pbr_</code>), calcula o SHA-256 e chama o RPC. Resposta 401 para chave inválida
+              e 429 para limite excedido.
+            </li>
+            <li>
+              <strong>Contadores:</strong> tabela <code>api_rate_counters</code> (sem grants para
+              anon e authenticated; só a função definer escreve). Janelas por minuto, por hora
+              (visitante) e por mês. Limpeza diária pelo cron <code>api-gate-cleanup</code>.
+            </li>
+            <li>
+              <strong>Privacidade:</strong> o IP nunca chega ao banco em claro: SHA-256 com sal{' '}
+              <code>API_RATE_SALT</code> (variável de ambiente; sem ela usa um valor padrão do
+              código).
+            </li>
+            <li>
+              <strong>Falha aberta:</strong> se o RPC falhar, a requisição passa (a API continua
+              disponível).
+            </li>
+            <li>
+              <strong>Cache:</strong> respostas de visitante são cacheadas pela CDN; por isso o{' '}
+              <code>Vary: x-api-key, Authorization</code>, respostas com chave são{' '}
+              <code>private, no-store</code>, e <code>X-RateLimit-Remaining</code> e{' '}
+              <code>Reset</code> são omitidos nas respostas cacheáveis (ficariam congelados).
+            </li>
+            <li>
+              <strong>Guardrail:</strong> <code>api_gate</code> está na lista de exceções do{' '}
+              <code>anon_definer_unchecked</code>; o guardrail 11 garante que{' '}
+              <code>api_rate_counters</code> continua sem acesso direto.
+            </li>
+            <li>
+              <strong>Não aplicado ainda:</strong> o campo <code>features</code> dos planos (todas
+              as rotas valem para qualquer chave).
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            36. ★ NOVO — Rotinas de Recálculo (pg_cron) e Dados Derivados
+          </h2>
+          <div className="overflow-x-auto mb-6">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left p-3 font-semibold border border-border">Cron (UTC)</th>
+                  <th className="text-left p-3 font-semibold border border-border">Função</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    Migração e comportamento
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  ['18:30', 'detect_price_anomalies()', '20261204110000: anomalias robust_z'],
+                  [
+                    '18:50',
+                    'refresh_scan_derived_data()',
+                    '20261204130000: scores de competitividade e alertas de cartel; timeout 10 min; sem o DELETE do histórico',
+                  ],
+                  [
+                    '19:10',
+                    'refresh_cesta_basica_prices()',
+                    '20261204140000 e 170000: recalcula a cesta de chain_prices (8 itens, tamanho normalizado, mediana por rede); só substitui se houver 20 ou mais linhas',
+                  ],
+                  [
+                    '19:20',
+                    'refresh_product_changes()',
+                    '20261204150000 e 180000: monthly_change do histórico (séries até ±20%); yearly_change NULL; só altera se houver 20 ou mais produtos',
+                  ],
+                ]?.map(([a, b, c], i) => (
+                  <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border">{a}</td>
+                    <td className="p-3 border border-border font-mono text-xs text-primary">{b}</td>
+                    <td className="p-3 border border-border">{c}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3 className="text-base font-semibold mb-3">Lições registradas</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              <strong>Timeout por papel:</strong> o papel <code>authenticated</code> tem{' '}
+              <code>statement_timeout</code> de 8 s; o <code>weekly-price-scan</code> chamava a
+              função pesada com esse papel e ela falhava em silêncio (parou em 11/10). Rotinas
+              pesadas rodam pelo pg_cron (papel postgres) e registram em <code>cron_job_log</code>.
+            </li>
+            <li>
+              <strong>NULL é diferente de 0:</strong> variação não medida fica NULL e a interface
+              mostra &quot;—&quot; (<code>src/lib/formatChange.ts</code>); 0 diria que o preço não
+              mudou.
+            </li>
+            <li>
+              <strong>Comparação justa da cesta:</strong> <code>src/lib/cestaComparison.ts</code>{' '}
+              compara redes só nos itens que todas têm e agrupa redes regionais com preços
+              idênticos.
+            </li>
+            <li>
+              <strong>Detector de duplicados:</strong> <code>src/lib/duplicateScore.ts</code>{' '}
+              bloqueia marca ou unidade diferentes e usa o par mais fraco do grupo; a fusão é
+              irreversível.
+            </li>
+            <li>
+              <strong>Função que grava não roda em modo somente leitura:</strong> separar a consulta
+              (testável) da gravação.
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            37. ★ NOVO — Verificação, CI e Procedimento de Entrega
+          </h2>
+          <h3 className="text-base font-semibold mb-3">Antes de cada push</h3>
+          <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
+            <pre>{`npx tsc --noEmit -p .     # tipos: 0 erros
+npx next lint            # 0 erros (o Prettier tambem bloqueia o build)
+npx next build           # o mesmo que a Vercel executa
+npm test                 # 68 testes (node:test)
+python scripts/check_db_refs.py   # tabelas, RPCs e colunas do codigo existem no banco`}</pre>
+          </div>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>CI:</strong> <code>.github/workflows/ci.yml</code> (tsc, testes e build) roda
+              a cada push. Não acessa o banco de produção de propósito: o repositório é público e um
+              token vazado abriria o banco.
+            </li>
+            <li>
+              <strong>Banco:</strong> <code>npm run verify:db</code> roda os 10 guardrails de RLS (
+              <code>supabase/tests/rls_guardrails.sql</code>) e o verificador de referências, ambos
+              somente leitura, com a Supabase CLI logada.
+            </li>
+            <li>
+              <strong>Migrações:</strong> aplicadas manualmente pelo SQL Editor; o arquivo traz{' '}
+              <code>ACCEPTANCE</code> e <code>ROLLBACK</code> no cabeçalho. Se a função só é criada
+              (não executada), rode-a uma vez para ver o efeito sem esperar o cron.
+            </li>
+            <li>
+              <strong>Avisos de dados:</strong> componente{' '}
+              <code>src/components/DataNotice.tsx</code> (tons demo, stale e partial); o aviso de
+              desatualização calcula a idade real do dado.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">
+            Migrações desta fase (aplicar nesta ordem)
+          </h3>
+          <div className="bg-muted rounded-lg p-3 font-mono text-xs">
+            <pre>{`20261202130000 protege o papel (role) do usuario
+20261202140000 a 190000 crons com segredo, RLS fechada, fusao de produtos, leitura restrita
+20261204100000 feature_backlog_status (so master admin)
+20261204110000 deteccao de anomalias
+20261204120000 api_gate (chaves e limites)
+20261204130000 refresh_scan_derived_data seguro + cron
+20261204140000 cesta basica real + cron
+20261204150000 variacoes reais + cron
+20261204160000 notas (modelos 55/65/59) + tax_reform_rates
+20261204170000 e 180000 janelas de ruido da cesta e das variacoes`}</pre>
+          </div>
+        </section>
+
         {/* Footer */}
         <div className="border-t-2 border-border pt-8 mt-16 text-center text-xs text-muted-foreground">
           <p className="font-bold text-foreground mb-1">PrecoBR — Manual Técnico do Sistema v2.1</p>
-          <p>Documento atualizado em Outubro 2026 · Confidencial — Uso Interno</p>
+          <p>Documento atualizado em 04/12/2026 · Confidencial — Uso Interno</p>
           <p className="mt-1">Atualizado automaticamente a cada 3 novas funcionalidades</p>
           <p className="mt-1">https://precobr1178.builtwithrocket.new</p>
         </div>

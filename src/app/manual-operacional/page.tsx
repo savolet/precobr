@@ -252,6 +252,11 @@ export default function ManualOperacionalPage() {
               ['50', '★ NOVO — Notificação de Falha de Varredura por Email'],
               ['51', '★ NOVO — Dados Regionais — Outras Regiões'],
               ['52', '★ NOVO — Monitor de Produtos (Alertas Personalizados)'],
+              ['53', '★ NOVO — Importar Notas Fiscais (NF-e, NFC-e, CF-e SAT)'],
+              ['54', '★ NOVO — Alíquotas da Reforma Tributária'],
+              ['55', '★ NOVO — Backlog e Avisos de Qualidade dos Dados'],
+              ['56', '★ NOVO — API com Chaves e Limites de Uso'],
+              ['57', '★ NOVO — Rotinas Automáticas Diárias e Verificação'],
             ]?.map(([n, t]) => (
               <li key={n} className="flex gap-3">
                 <span
@@ -2102,6 +2107,15 @@ export default function ManualOperacionalPage() {
             podem indicar erros de coleta, promoções relâmpago, manipulação de preços ou eventos de
             mercado.
           </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            <strong>Como funciona (atualizado em dezembro de 2026):</strong> todo dia às 18:30 UTC o
+            sistema compara o preço mais recente de cada produto em cada rede com a mediana dos
+            preços dos últimos 30 dias. É anomalia quando o desvio é grande (|z| de 4 ou mais), a
+            variação é de 15% ou mais e o preço acabou de mudar (5% ou mais desde a coleta
+            anterior). Casos de embalagem trocada no cadastro aparecem como salto de preço: marque
+            como <strong>Descartada</strong> ou <strong>Confirmada</strong>. Ainda não há análise de
+            sazonalidade, porque o histórico tem pouco mais de um mês.
+          </p>
           <h3 className="text-base font-semibold mb-3">Componentes</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
             <li>
@@ -3505,12 +3519,332 @@ export default function ManualOperacionalPage() {
           </p>
         </section>
 
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            53. Importar Notas Fiscais (NF-e, NFC-e, CF-e SAT)
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/importar-nfe</code> | <strong>Role mínimo:</strong> Viewer
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Importa os preços que você pagou em compras reais. Aceita NF-e (modelo 55), NFC-e
+            (modelo 65, a nota de consumidor, inclusive a de SP) e cupom CF-e SAT (modelo 59), em{' '}
+            <strong>XML</strong> (exato, recomendado) ou <strong>PDF</strong> com texto selecionável
+            (reconhecimento por texto: sempre exige conferência).
+          </p>
+          <h3 className="text-base font-semibold mb-3">Passo a passo</h3>
+          <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
+            <li>Obtenha o arquivo da nota (veja &quot;Como obter o XML&quot; abaixo).</li>
+            <li>
+              Arraste um ou vários arquivos <code>.xml</code> ou <code>.pdf</code> para a área
+              pontilhada, ou clique para selecionar.
+            </li>
+            <li>
+              Confira o emitente, a chave de acesso e a tabela de itens. Desmarque os itens que não
+              deseja importar. Notas de PDF mostram o aviso &quot;PDF: conferir&quot;.
+            </li>
+            <li>
+              Clique em <strong>Importar Preços</strong> (ou <strong>Confirmar e Importar</strong>{' '}
+              no caso de PDF).
+            </li>
+            <li>
+              Use <strong>Histórico</strong> para ver as notas já importadas.
+            </li>
+          </ol>
+          <h3 className="text-base font-semibold mb-3">Como obter o XML</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>NF-e (55):</strong> o XML é baixado do portal da SEFAZ pela chave de acesso ou
+              vem por e-mail do fornecedor.
+            </li>
+            <li>
+              <strong>NFC-e (65) e cupom SAT (59):</strong> não têm download público na maioria dos
+              estados. Peça o XML <strong>ao estabelecimento</strong> (no caixa, informando o
+              e-mail, ou depois pelo SAC com a chave de 44 dígitos). Confira a pasta de spam.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Regras que o sistema aplica</h3>
+          <div className="overflow-x-auto mb-6">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left p-3 font-semibold border border-border">Situação</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    O que acontece
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  ['Nota cancelada, denegada ou rejeitada', 'Recusada, com o motivo na tela'],
+                  [
+                    'Arquivo de evento (cancelamento, carta de correção)',
+                    'Recusado: envie o XML da nota',
+                  ],
+                  ['NFS-e (nota de serviço)', 'Recusada: não traz preço de produto'],
+                  ['Mesma nota importada de novo', 'Bloqueada (o botão fica desabilitado)'],
+                  [
+                    'Dígito verificador da chave inválido',
+                    'Aviso amarelo; a nota ainda pode ser importada',
+                  ],
+                  [
+                    'PDF escaneado (foto) ou sem a tabela reconhecível',
+                    'Recusado, com a orientação de usar o XML',
+                  ],
+                  ['Item com desconto', 'Grava o preço efetivamente pago (após o desconto)'],
+                ]?.map(([a, b], i) => (
+                  <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border">{a}</td>
+                    <td className="p-3 border border-border">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3 className="text-base font-semibold mb-3">Privacidade (LGPD)</h3>
+          <p className="text-sm text-muted-foreground mb-6">
+            O CPF e o nome do consumidor que constam na nota{' '}
+            <strong>não são lidos nem guardados</strong>: só o emitente (empresa) e os itens. Os
+            PDFs são lidos no seu navegador e não são enviados a nenhum servidor. Cada usuário vê
+            apenas as próprias notas; só o administrador enxerga todas.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Novos impostos (a partir de 01/01/2027)</h3>
+          <p className="text-sm text-muted-foreground">
+            Notas emitidas <strong>antes</strong> de 01/01/2027 não têm CBS, IBS nem Imposto
+            Seletivo calculados (a tela informa). Notas emitidas a partir dessa data mostram os
+            valores por item e o total: primeiro os que o emitente informou no XML; se não informou,
+            uma estimativa com as alíquotas cadastradas na seção 54.
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            54. Alíquotas da Reforma Tributária
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/admin/aliquotas-reforma</code> |{' '}
+            <strong>Role mínimo:</strong> Master Admin
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Cadastro das alíquotas de CBS, IBS e Imposto Seletivo usadas para{' '}
+            <strong>estimar</strong> os novos impostos das notas emitidas a partir de 01/01/2027 que
+            não trazem esses valores no XML. <strong>Nenhuma alíquota vem pré-cadastrada</strong>:
+            elas dependem de lei complementar e de resolução do Senado.
+          </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              Informe imposto, alíquota em %, vigência (a partir de 01/01/2027) e a{' '}
+              <strong>fonte oficial</strong> (obrigatória).
+            </li>
+            <li>
+              O sistema bloqueia períodos que se sobrepõem para o mesmo imposto: encerre a alíquota
+              anterior antes de cadastrar a nova.
+            </li>
+            <li>
+              Remover uma alíquota não altera notas já importadas, só as próximas estimativas.
+            </li>
+            <li>
+              Sem alíquota cadastrada e sem valores no XML, a nota mostra &quot;não foi possível
+              calcular&quot; em vez de um número inventado.
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            55. Backlog de Funcionalidades e Avisos de Qualidade dos Dados
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/admin/backlog</code> | <strong>Role mínimo:</strong>{' '}
+            Master Admin
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Lista cada funcionalidade com o que foi <strong>verificado</strong> no código e nos
+            dados reais. O status escolhido (clique no botão do status) fica salvo no banco.
+            Critério de <strong>Concluído</strong>: a cadeia inteira funciona (dado real entra, uma
+            rotina processa e o usuário vê o resultado).
+          </p>
+          <h3 className="text-base font-semibold mb-3">Status</h3>
+          <ul className="text-sm text-muted-foreground space-y-1 list-disc pl-5 mb-6">
+            <li>
+              <strong>Concluído</strong>, <strong>Parcial</strong> (falta parte da cadeia),{' '}
+              <strong>A testar</strong>, <strong>Em andamento</strong>, <strong>Pendente</strong> e{' '}
+              <strong>Bloqueado</strong>.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Avisos amarelos nas telas</h3>
+          <div className="overflow-x-auto mb-2">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left p-3 font-semibold border border-border">Aviso</th>
+                  <th className="text-left p-3 font-semibold border border-border">Significa</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  [
+                    'Dados ilustrativos / de demonstração',
+                    'Valores fixos ou carregados uma vez por migração; nada os atualiza (Cobertura de Atacado, Previsão de Demanda)',
+                  ],
+                  [
+                    'Desatualizado',
+                    'A rotina que gera o dado parou; o aviso mostra a idade (Cartel, Score de Competitividade, Cesta Básica)',
+                  ],
+                  [
+                    'Parcial',
+                    'O dado é real, mas incompleto; o aviso diz o que falta (Cesta Básica: 8 de 13 itens; Marcas: só 30 dias)',
+                  ],
+                ]?.map(([a, b], i) => (
+                  <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border font-medium">{a}</td>
+                    <td className="p-3 border border-border">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Variações que não podem ser medidas aparecem como <strong>&quot;—&quot;</strong> (nunca
+            como 0%), porque 0% afirmaria que o preço não mudou.
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            56. API com Chaves e Limites de Uso
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rotas:</strong> <code>/api-planos</code> (criar chaves) e{' '}
+            <code>/api-publica</code> (documentação) | <strong>Role mínimo:</strong> Viewer
+          </p>
+          <div className="overflow-x-auto mb-6">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left p-3 font-semibold border border-border">Acesso</th>
+                  <th className="text-left p-3 font-semibold border border-border">Limite</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  ['Sem chave', '60 pedidos por hora por IP (guardado apenas como hash)'],
+                  ['Plano Free', '10 pedidos por minuto e 1.000 por mês'],
+                  ['Plano Pro', '100 pedidos por minuto e 50.000 por mês'],
+                  ['Chave inválida ou revogada', 'Resposta 401'],
+                  ['Acima do limite', 'Resposta 429 com o cabeçalho Retry-After'],
+                ]?.map(([a, b], i) => (
+                  <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border font-medium">{a}</td>
+                    <td className="p-3 border border-border">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              Envie a chave no cabeçalho <code>x-api-key</code> (ou{' '}
+              <code>Authorization: Bearer</code>).
+            </li>
+            <li>
+              A chave aparece <strong>uma única vez</strong> ao ser criada: copie e guarde. Nunca a
+              compartilhe em chat ou e-mail; se vazar, revogue em <code>/api-planos</code>.
+            </li>
+            <li>
+              As respostas trazem <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>{' '}
+              e <code>X-RateLimit-Reset</code> (para chamadas com chave).
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            57. Rotinas Automáticas Diárias e Verificação do Sistema
+          </h2>
+          <h3 className="text-base font-semibold mb-3">
+            Rotinas (horários em UTC; Brasília = UTC menos 3)
+          </h3>
+          <div className="overflow-x-auto mb-6">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th className="text-left p-3 font-semibold border border-border">Hora</th>
+                  <th className="text-left p-3 font-semibold border border-border">Rotina</th>
+                  <th className="text-left p-3 font-semibold border border-border">
+                    O que atualiza
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  ['04:10', 'api-gate-cleanup', 'Limpa contadores antigos da API'],
+                  ['06:30', 'inflation-refresh-nightly', 'Inflação e KPIs regionais'],
+                  ['18:30', 'detect-price-anomalies', 'Anomalias de preço (tela Anomalias)'],
+                  ['18:50', 'refresh-derived-data', 'Score de competitividade e alertas de cartel'],
+                  [
+                    '19:10',
+                    'refresh-cesta-basica',
+                    'Preços da Cesta Básica (a partir dos preços reais)',
+                  ],
+                  [
+                    '19:20',
+                    'refresh-product-changes',
+                    'Variação mensal dos produtos (anual fica sem dados)',
+                  ],
+                  ['Segunda 08:00', 'weekly-email-summary-monday', 'E-mail semanal de resumo'],
+                ]?.map(([h, r, d], i) => (
+                  <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border">{h}</td>
+                    <td className="p-3 border border-border font-mono text-xs">{r}</td>
+                    <td className="p-3 border border-border">{d}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3 className="text-base font-semibold mb-3">Conferência semanal (administrador)</h3>
+          <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5">
+            <li>
+              No PowerShell, na pasta do projeto, rode <code>npm run verify:db</code>. O resultado
+              esperado termina com &quot;GUARDRAILS LIMPOS&quot; e &quot;0 coluna(s)
+              inexistente(s)&quot;.
+            </li>
+            <li>
+              No SQL Editor, confira que as rotinas rodaram:{' '}
+              <code>select job, ran_at from cron_job_log order by ran_at desc limit 20;</code>
+            </li>
+            <li>
+              Abra <code>/admin/backlog</code> e leia os avisos de dados desatualizados.
+            </li>
+            <li>
+              Confira o backup em <code>F:\Backup-PrecoBR\_backup_historico.txt</code> (deve ter
+              &quot;OK&quot; nas últimas execuções).
+            </li>
+          </ol>
+        </section>
+
         {/* Footer */}
         <div className="border-t-2 border-border pt-8 mt-16 text-center text-xs text-muted-foreground">
           <p className="font-bold text-foreground mb-1">
             PrecoBR — Manual Operacional Completo v2.1
           </p>
-          <p>Documento atualizado em Outubro 2026 · Para uso interno e treinamento de operadores</p>
+          <p>Documento atualizado em 04/12/2026 · Para uso interno e treinamento de operadores</p>
           <p className="mt-1">Atualizado automaticamente a cada 3 novas funcionalidades</p>
           <p className="mt-1">https://precobr1178.builtwithrocket.new</p>
         </div>
