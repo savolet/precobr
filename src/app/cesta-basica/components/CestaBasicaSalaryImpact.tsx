@@ -21,6 +21,7 @@ import {
 } from 'recharts';
 import { Wallet, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react';
 import { SALARIO_MINIMO } from '@/lib/constants';
+import DataNotice from '@/components/DataNotice';
 
 const SALARY_MULTIPLES = [1, 1.5, 2, 3, 5];
 
@@ -152,6 +153,16 @@ export default function CestaBasicaSalaryImpact() {
 
   return (
     <div className="card overflow-hidden">
+      {comparableItems.length < items.length && (
+        <div className="p-4 border-b border-border">
+          <DataNotice tone="partial" title="Percentuais calculados sobre uma cesta incompleta">
+            O valor da cesta usado aqui soma apenas {comparableItems.length} de {items.length} itens
+            (os que todas as redes têm, sem hortifruti, carne e pão). Ele é bem menor que a cesta
+            DIEESE completa, então os percentuais do salário estão <strong>subestimados</strong> e
+            os rótulos abaixo não devem ser lidos como a situação real.
+          </DataNotice>
+        </div>
+      )}
       <div className="px-5 py-4 border-b border-border">
         <div className="flex items-start gap-3">
           <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -202,7 +213,7 @@ export default function CestaBasicaSalaryImpact() {
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full font-medium ${cfg.bg} ${cfg.text}`}
                       >
-                        {cfg.label}
+                        {comparableItems.length < items.length ? 'parcial' : cfg.label}
                       </span>
                     </div>
                   </div>
