@@ -43,6 +43,7 @@
     "build": "next build",
     "start": "next dev -p 4028",
     "test": "node --test --experimental-strip-types \"tests/**/*.test.ts\"",
+    "verify:db": "python scripts/run_guardrails.py && python scripts/check_db_refs.py",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,md,json}\"",
