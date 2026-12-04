@@ -99,6 +99,7 @@ export default function WatchlistWidget() {
         const { data: anomalies } = await supabase
           .from('anomaly_detections')
           .select('product_id, severity, anomaly_status, pct_deviation, detected_at')
+          .neq('detection_method', 'demo_seed')
           .in('product_id', productIds)
           .in('anomaly_status', ['open', 'reviewed', 'confirmed'])
           .order('detected_at', { ascending: false });

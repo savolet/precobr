@@ -44,6 +44,7 @@ export default function AnomalyKPIStrip({ timeRange, refreshKey }: AnomalyKPIStr
           supabase
             .from('anomaly_detections')
             .select('anomaly_status, severity, pct_deviation')
+            .neq('detection_method', 'demo_seed')
             .gte('detected_at', since.toISOString())
             .order('id', { ascending: true })
             .range(from, to)

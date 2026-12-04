@@ -69,6 +69,7 @@ export default function AnomalyTrendChart({ timeRange, refreshKey }: AnomalyTren
           supabase
             .from('anomaly_detections')
             .select('detected_at, severity')
+            .neq('detection_method', 'demo_seed')
             .gte('detected_at', since.toISOString())
             .order('detected_at', { ascending: true })
             .order('id', { ascending: true })

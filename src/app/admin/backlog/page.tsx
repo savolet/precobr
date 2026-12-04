@@ -85,10 +85,10 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Sinalizar automaticamente picos de preço estatisticamente incomuns vs. padrões sazonais.',
     evidence:
-      'Só a tela existe. As 8 linhas vêm de um seed de migração (ago/set); nenhuma função ou cron detecta anomalias.',
+      'Função detect_price_anomalies (desvio robusto: mediana + MAD sobre o histórico real) com cron diário às 18:30 UTC. Os 8 registros antigos eram demonstração e ficam ocultos. Sem sazonalidade: o histórico tem só ~35 dias.',
     category: 'Inteligência',
     priority: 'high',
-    status: 'partial',
+    status: 'to_test',
     effort: '3d',
     href: '/anomalias',
     icon: <AlertTriangle size={18} />,

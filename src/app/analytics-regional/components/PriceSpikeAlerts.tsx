@@ -77,6 +77,7 @@ export default function PriceSpikeAlerts({ selectedStates, refreshKey }: PriceSp
         .select(
           'id, detected_at, current_price, baseline_price, pct_deviation, severity, products(name), supermarket_chains(name, state)'
         )
+        .neq('detection_method', 'demo_seed')
         .order('detected_at', { ascending: false })
         .limit(200);
 

@@ -106,6 +106,7 @@ export default function AnomalyTable({
       .select(
         'id, detected_at, current_price, baseline_price, seasonal_expected_price, pct_deviation, z_score, severity, anomaly_status, detection_method, notes, products(name, category, unit), supermarket_chains(name, short_name, color)'
       )
+      .neq('detection_method', 'demo_seed')
       .gte('detected_at', since.toISOString())
       .order('detected_at', { ascending: false });
 
