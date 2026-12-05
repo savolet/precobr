@@ -3859,7 +3859,8 @@ export default function ManualOperacionalPage() {
             Em <strong>Exportação Agendada</strong> (<code>/exportacao-agendada</code>) você cria um
             relatório que o sistema envia sozinho por e-mail, na frequência escolhida (diária,
             semanal ou mensal). Os e-mails saem de <code>relatorios@mail.precobr.com.br</code>, com
-            o relatório em <strong>CSV anexo</strong> e as primeiras 20 linhas no corpo da mensagem.
+            o relatório em <strong>CSV ou PDF anexo</strong> e as primeiras 20 linhas no corpo da
+            mensagem.
           </p>
           <h3 className="text-base font-semibold mb-3">Como criar um agendamento</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
@@ -3868,7 +3869,10 @@ export default function ManualOperacionalPage() {
               Escolha o relatório: comparação de preços, competitividade por rede, inflação semanal,
               resumo da cesta básica ou maiores variações de 30 dias.
             </li>
-            <li>Mantenha o formato CSV.</li>
+            <li>
+              Escolha o formato: CSV (planilha, com ponto e vírgula) ou PDF (tabela em A4 paisagem,
+              até 1000 linhas).
+            </li>
             <li>Escolha a frequência, o dia e a hora (horário de Brasília).</li>
             <li>Adicione os destinatários, um por vez (no máximo 5).</li>
           </ol>
@@ -3887,8 +3891,9 @@ export default function ManualOperacionalPage() {
               vez a cada 10 minutos.
             </li>
             <li>
-              <strong>Ainda não disponíveis:</strong> formato PDF e o relatório de alertas da
-              watchlist. A tela bloqueia o salvamento deles em vez de registrar falhas.
+              <strong>Ainda não disponível:</strong> o relatório de alertas da watchlist. A tela
+              bloqueia o salvamento dele em vez de registrar falhas. A hora é sempre cheia (sem
+              minutos): o envio sai no minuto 5.
             </li>
             <li>
               <strong>Relatório sem dados:</strong> nada é enviado e o motivo aparece no histórico.

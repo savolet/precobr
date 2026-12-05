@@ -3723,8 +3723,11 @@ python scripts/check_db_refs.py   # tabelas, RPCs e colunas do codigo existem no
             <li>
               <strong>Relatórios suportados:</strong> price_comparison, chain_competitiveness,
               inflation_weekly, basket_summary e top_movers. O resumo da cesta mostra o custo só dos
-              itens com preço, junto com a contagem de itens. watchlist_alerts e formato PDF
-              registram falha explícita em <code>export_logs</code>.
+              itens com preço, junto com a contagem de itens. watchlist_alerts registra falha
+              explícita em <code>export_logs</code>. Formatos: CSV (separador <code>;</code>, com
+              BOM) e PDF gerado com <code>pdf-lib@1.17.1</code> (Helvetica padrão, A4 paisagem,
+              cabeçalho repetido por página, texto limpo para Latin-1, máximo de 1000 linhas).
+              Validado em produção em 05/12/2026 (CSV e PDF recebidos).
             </li>
             <li>
               <strong>Segurança:</strong> CSV com escape de aspas e prefixo contra injeção de
