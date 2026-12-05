@@ -246,7 +246,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "onboarding@resend.dev",
+        from: "PrecoBR <relatorios@mail.precobr.com.br>",
         to: [recipientEmail],
         subject,
         html: htmlBody,

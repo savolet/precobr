@@ -358,7 +358,7 @@ serve(async (req) => {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "PrecoBR <onboarding@resend.dev>", to: [previewEmail], subject: `[Preview] Relatório Mensal PrecoBR — ${reportMonth}`, html }),
+        body: JSON.stringify({ from: "PrecoBR <relatorios@mail.precobr.com.br>", to: [previewEmail], subject: `[Preview] Relatório Mensal PrecoBR — ${reportMonth}`, html }),
       });
       const data = await res.json();
       return new Response(JSON.stringify({ success: res.ok, preview: true, id: data.id }), {
@@ -402,7 +402,7 @@ serve(async (req) => {
               method: "POST",
               headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
               body: JSON.stringify({
-                from: "PrecoBR <onboarding@resend.dev>",
+                from: "PrecoBR <relatorios@mail.precobr.com.br>",
                 to: [sub.email],
                 subject: `📊 Relatório Mensal PrecoBR — ${monthLabel}`,
                 html,
