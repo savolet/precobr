@@ -165,12 +165,12 @@ const FEATURES: BacklogFeature[] = [
     id: 'scheduled-exports',
     title: 'v2.2 — Exportação Agendada',
     description:
-      'Relatórios CSV e PDF enviados automaticamente por e-mail em horários definidos (diário, semanal, mensal).',
+      'Relatórios CSV enviados automaticamente por e-mail em horários definidos (diário, semanal, mensal). PDF e alertas da watchlist ainda não disponíveis.',
     evidence:
-      'Só guarda o agendamento. Não há função nem cron que envie; a própria tela avisa que o e-mail não está configurado.',
+      'No ar desde 05/12/2026: cron horário (minuto 5) + Edge Function send-scheduled-exports, com envio real validado em produção (CSV anexo recebido).',
     category: 'Operações',
     priority: 'high',
-    status: 'pending',
+    status: 'done',
     effort: '3d',
     href: '/exportacao-agendada',
     icon: <CalendarClock size={18} />,
@@ -181,7 +181,7 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Resumo automatizado via Resend com maiores variações, inflação e watchlist toda segunda-feira.',
     evidence:
-      'Consultas corrigidas e publicadas (v14). Falta verificar um domínio no Resend: o remetente de teste só entrega ao dono da conta.',
+      'Consultas corrigidas e publicadas. Domínio mail.precobr.com.br verificado no Resend (05/12/2026); falta confirmar o primeiro envio real na segunda-feira.',
     category: 'Notificações',
     priority: 'high',
     status: 'to_test',
