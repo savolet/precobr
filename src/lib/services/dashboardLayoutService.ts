@@ -26,7 +26,19 @@ export const DEFAULT_LAYOUT_CONFIG: DashboardLayoutConfig = {
   visibleWidgets: ['top-movers', 'chain-scan-status'],
 };
 
-function rowToLayout(row: any): DashboardLayout {
+interface DashboardLayoutRow {
+  id: string;
+  user_id: string;
+  name: string;
+  is_default: boolean;
+  config: unknown;
+  role?: string | null;
+  region?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+function rowToLayout(row: DashboardLayoutRow): DashboardLayout {
   return {
     id: row.id,
     userId: row.user_id,

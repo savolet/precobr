@@ -1396,7 +1396,7 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
       .from('supermarket_chains')
       .select('id, name, scan_status, enabled, last_scan');
     if (region && region !== 'Nacional') {
-      chainsQuery = (chainsQuery as any).eq('coverage_region', region);
+      chainsQuery = chainsQuery.eq('coverage_region', region);
     }
 
     const regionParam = region && region !== 'Nacional' ? region : null;
@@ -1571,7 +1571,7 @@ export async function fetchChainPriceIndex(
       .select('id, name, short_name, color')
       .eq('enabled', true);
     if (region && region !== 'Nacional') {
-      chainsQuery = (chainsQuery as any).eq('coverage_region', region);
+      chainsQuery = chainsQuery.eq('coverage_region', region);
     }
 
     const [chainsRes, cestaRes, extraProductsRes] = await Promise.all([
@@ -1911,7 +1911,7 @@ export async function fetchChainPricesForProduct(
       .select('id, name, short_name, color, stores, state, coverage_region')
       .eq('enabled', true);
     if (region && region !== 'Nacional') {
-      chainsQuery = (chainsQuery as any).eq('coverage_region', region);
+      chainsQuery = chainsQuery.eq('coverage_region', region);
     }
 
     const [chainsRes, pricesRes] = await Promise.all([

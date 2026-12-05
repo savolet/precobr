@@ -128,14 +128,20 @@ export default function MonitorarProdutosPage() {
         .order('price', { ascending: true });
 
       for (const pid of productIds) {
-        const prod = products?.find((p: any) => p.id === pid);
+        const prod = products?.find((p) => p.id === pid);
         const chains = (chainPrices ?? [])
-          .filter((cp: any) => cp.product_id === pid)
-          .map((cp: any) => ({
-            chain_name: cp.supermarket_chains?.name ?? 'N/A',
-            price: Number(cp.price),
-            color: cp.supermarket_chains?.color ?? '#6B7280',
-          }));
+          .filter((cp) => cp.product_id === pid)
+          .map((cp) => {
+            const chain = cp.supermarket_chains as unknown as {
+              name?: string;
+              color?: string;
+            } | null;
+            return {
+              chain_name: chain?.name ?? 'N/A',
+              price: Number(cp.price),
+              color: chain?.color ?? '#6B7280',
+            };
+          });
 
         summaries[pid] = {
           product_id: pid,
