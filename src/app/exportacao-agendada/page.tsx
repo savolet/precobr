@@ -147,7 +147,7 @@ const REPORT_TYPES: { value: ReportType; label: string; description: string }[] 
   {
     value: 'watchlist_alerts',
     label: 'Alertas da Watchlist',
-    description: 'Produtos monitorados que ultrapassaram limites',
+    description: 'Seus produtos monitorados e os alertas de preço mínimo/máximo disparados',
   },
 ];
 
@@ -236,10 +236,7 @@ function ScheduleModal({
       form.recipients.filter((r) => r !== email)
     );
 
-  // "Alertas da Watchlist" ainda não tem envio automático: ficaria registrado como falha,
-  // então não pode ser salvo.
-  const unsupported = form.reportType === 'watchlist_alerts';
-  const canSave = form.name.trim() && form.recipients.length > 0 && !unsupported;
+  const canSave = form.name.trim() && form.recipients.length > 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -278,9 +275,7 @@ function ScheduleModal({
               onChange={(e) => set('reportType', e.target.value as ReportType)}
               className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
-              {REPORT_TYPES.filter(
-                (rt) => rt.value !== 'watchlist_alerts' || form.reportType === 'watchlist_alerts'
-              ).map((rt) => (
+              {REPORT_TYPES.map((rt) => (
                 <option key={rt.value} value={rt.value}>
                   {rt.label}
                 </option>
@@ -313,11 +308,6 @@ function ScheduleModal({
                 </button>
               ))}
             </div>
-            {unsupported && (
-              <p className="text-xs text-warning mt-1.5">
-                Alertas da Watchlist ainda não têm envio automático. Escolha outro relatório.
-              </p>
-            )}
           </div>
 
           {/* Frequency */}

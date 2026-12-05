@@ -971,6 +971,31 @@ export default function ImportarNFePage() {
                     Itens lidos de PDF são reconhecidos por texto e sempre precisam da sua
                     conferência; o XML é exato
                   </li>
+                  <li>
+                    <details className="inline-block align-top">
+                      <summary className="cursor-pointer text-blue-400">
+                        Como obter o XML da NFC-e (cupom de consumidor)
+                      </summary>
+                      <ol className="mt-1 ml-4 list-decimal space-y-1">
+                        <li>
+                          Aponte a câmera para o QR Code impresso no cupom, ou digite a chave de
+                          acesso (44 números) no site de consulta da SEFAZ do seu estado
+                        </li>
+                        <li>
+                          Na página da nota, procure a opção de baixar o XML ou o arquivo da nota. A
+                          disponibilidade e o nome do botão variam de estado para estado
+                        </li>
+                        <li>
+                          Se não houver essa opção, peça o XML ao estabelecimento ou use o
+                          aplicativo de nota fiscal do seu estado (ex.: Nota Fiscal Paulista)
+                        </li>
+                        <li>
+                          Sem o XML, o PDF da nota com texto selecionável também funciona, mas exige
+                          conferência dos itens
+                        </li>
+                      </ol>
+                    </details>
+                  </li>
                   <li>Notas canceladas, denegadas e arquivos de evento são recusados</li>
                   <li>Uma mesma nota não pode ser importada duas vezes</li>
                   <li>

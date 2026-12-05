@@ -1926,10 +1926,8 @@ Deno.serve(async (req: Request) => {
     }
 
     // ── Close the run ─────────────────────────────────────────────────────────
-    if (savedRows > 0) {
-      const { error: derivedError } = await supabase.rpc('refresh_scan_derived_data');
-      if (derivedError) console.error('refresh_scan_derived_data error:', derivedError.message);
-    }
+    // Dados derivados (cartel, competitividade, anomalias) são recalculados pelo cron diário
+    // `refresh-derived-data` (50 18 * * *, papel postgres); chamar aqui estourava o limite de 8 s.
     // Honest classification: "completed" only when EVERY enabled chain returned prices AND all were saved.
     const hadSaveErrors = saveErrors.length > 0 || savedRows < rows.length;
     const failedChainCount = chainResultRows.filter((r) => r.result_status === 'error').length;

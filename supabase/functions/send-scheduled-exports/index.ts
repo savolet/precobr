@@ -88,7 +88,23 @@ async function toPdf(r: Report, subtitle: string): Promise<Uint8Array> {
 const num = (v: unknown, d = 2) => (v === null || v === undefined || v === "" ? null : Number(Number(v).toFixed(d)));
 
 // ── Relatórios (só colunas já usadas pelo sistema) ───────────────────────────
-async function buildReport(sb: ReturnType<typeof createClient>, type: string): Promise<Report | null> {
+async function buildReport(sb: ReturnType<typeof createClient>, type: string, userId: string): Promise<Report | null> {
+  if (type === "watchlist_alerts") {
+    // Dados do próprio dono do agendamento: filtro explícito por user_id (o cliente do cron ignora a RLS).
+    const { data, error } = await sb.from("watchlist")
+      .select("product_name, product_category, alert_min, alert_max, alert_triggered, alert_triggered_chain, alert_triggered_price, alert_triggered_at, added_at")
+      .eq("user_id", userId).order("alert_triggered", { ascending: false }).order("added_at", { ascending: false }).limit(500);
+    if (error) throw new Error(error.message);
+    const dt = (v: unknown) => (v ? String(v).slice(0, 10) : "");
+    return {
+      title: "Alertas da Watchlist",
+      headers: ["Produto", "Categoria", "Alerta mín. (R$)", "Alerta máx. (R$)", "Disparado", "Rede", "Preço (R$)", "Data"],
+      rows: (data ?? []).map((r) => ({
+        Produto: r.product_name, Categoria: r.product_category ?? "", "Alerta mín. (R$)": num(r.alert_min), "Alerta máx. (R$)": num(r.alert_max),
+        Disparado: r.alert_triggered ? "Sim" : "Não", Rede: r.alert_triggered_chain ?? "", "Preço (R$)": num(r.alert_triggered_price), Data: dt(r.alert_triggered_at),
+      })),
+    };
+  }
   if (type === "chain_competitiveness") {
     const { data, error } = await sb.from("chain_competitiveness_scores")
       .select("chain_name, state_code, category, score, avg_price, rank_position, computed_at")
@@ -163,7 +179,7 @@ async function buildReport(sb: ReturnType<typeof createClient>, type: string): P
       })),
     };
   }
-  return null; // watchlist_alerts ainda não suportado
+  return null; // tipo desconhecido
 }
 
 function buildHtml(name: string, r: Report, attached: boolean): string {
@@ -195,7 +211,7 @@ async function runSchedule(sb: ReturnType<typeof createClient>, key: string, s: 
   try {
     if (s.format !== "csv" && s.format !== "pdf") throw new Error(`Formato "${s.format}" não suportado.`);
     if (recipients.length === 0) throw new Error("Agendamento sem destinatários.");
-    const report = await buildReport(sb, s.report_type);
+    const report = await buildReport(sb, s.report_type, s.user_id);
     if (!report) throw new Error("Este tipo de relatório ainda não é suportado no envio automático.");
     if (report.rows.length === 0) throw new Error("Sem dados para este relatório no momento; nada foi enviado.");
     const isPdf = s.format === "pdf";
