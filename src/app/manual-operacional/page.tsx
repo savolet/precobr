@@ -1592,7 +1592,11 @@ export default function ManualOperacionalPage() {
             <li>
               Acesse <strong>Templates de Email</strong> e use &quot;Enviar Email de Teste&quot;
             </li>
-            <li>Verifique o dashboard do Resend (resend.com) para logs de envio</li>
+            <li>
+              Verifique o dashboard do Resend (resend.com), aba Emails, para logs de envio. Os
+              e-mails saem de relatorios@mail.precobr.com.br; se o domínio mail.precobr.com.br
+              deixar de aparecer como Verified em Domains, revise os registros no Registro.br
+            </li>
           </ol>
           <h3 className="text-base font-semibold mb-3 text-red-500">
             Usuário Não Consegue Fazer Login

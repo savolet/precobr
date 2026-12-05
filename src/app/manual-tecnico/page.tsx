@@ -1257,8 +1257,9 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
             {
               name: 'Resend',
               type: 'Email Transacional',
-              desc: 'Serviço de envio de emails. Usado pelas Edge Functions send-price-alert-email e send-weekly-summary para notificações e resumos semanais.',
-              config: 'RESEND_API_KEY (secret da Edge Function no Supabase)',
+              desc: 'Serviço de envio de emails. Usado pelas Edge Functions send-price-alert-email, send-weekly-summary e send-monthly-report. Remetente: PrecoBR <relatorios@mail.precobr.com.br>, do subdomínio mail.precobr.com.br verificado no Resend (região São Paulo; registros DKIM, SPF e DMARC cadastrados no DNS do Registro.br). Verificado em 05/12/2026 com envio real de preview.',
+              config:
+                'RESEND_API_KEY (secret da Edge Function no Supabase). O remetente fica fixo no campo from de cada função.',
             },
             {
               name: 'Sites das próprias redes de supermercados',
@@ -2177,7 +2178,7 @@ curl https://precobr1178.builtwithrocket.new/api/v1/price-trends?weeks=8`}</pre>
               severity: 'text-amber-700',
               steps: [
                 'Verifique RESEND_API_KEY nos secrets da Edge Function',
-                'Confirme que o domínio remetente está verificado no Resend',
+                'Confirme que mail.precobr.com.br continua Verified no Resend (Domains) e que os registros DKIM/SPF/DMARC seguem na zona DNS do Registro.br',
                 'Teste com "Enviar Email de Teste" em /admin/email-templates',
                 'Verifique logs da Edge Function no painel Supabase → Edge Functions → Logs',
               ],
