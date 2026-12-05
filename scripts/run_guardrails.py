@@ -34,13 +34,16 @@ def run(sql, n):
     p = subprocess.run([exe, 'db', 'query', '--remote', '--read-only', '-f', fp, '-o', 'json'],
                        capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=ROOT)
     text = p.stdout + p.stderr
-    for m in re.finditer(r'\{', text):
+    # CLI antigo: {"rows": [...]}. CLI novo: lista pura [...] precedida da linha "Target: project ...".
+    for m in re.finditer(r'[\{\[]', text):
         try:
             obj, _ = dec.raw_decode(text[m.start():])
-            if isinstance(obj, dict) and 'rows' in obj:
-                return obj['rows'], None
         except Exception:
-            pass
+            continue
+        if isinstance(obj, dict) and 'rows' in obj:
+            return obj['rows'], None
+        if isinstance(obj, list):
+            return obj, None
     return None, text[:300].replace('\n', ' ')
 
 

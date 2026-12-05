@@ -151,6 +151,8 @@ const REPORT_TYPES: { value: ReportType; label: string; description: string }[] 
   },
 ];
 
+const MAX_RECIPIENTS = 5;
+
 const DAYS_OF_WEEK = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 const FREQ_LABELS: Record<ExportFrequency, string> = {
@@ -186,7 +188,7 @@ interface FormState {
 const DEFAULT_FORM: FormState = {
   name: '',
   reportType: 'price_comparison',
-  format: 'pdf',
+  format: 'csv',
   frequency: 'weekly',
   dayOfWeek: 1,
   dayOfMonth: 1,
@@ -211,8 +213,12 @@ function ScheduleModal({
 
   const addRecipient = () => {
     const email = form.recipientInput.trim();
-    if (!email.includes('@')) {
+    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email)) {
       setEmailError('E-mail inválido');
+      return;
+    }
+    if (form.recipients.length >= MAX_RECIPIENTS) {
+      setEmailError(`No máximo ${MAX_RECIPIENTS} destinatários por agendamento`);
       return;
     }
     if (form.recipients.includes(email)) {
@@ -230,7 +236,10 @@ function ScheduleModal({
       form.recipients.filter((r) => r !== email)
     );
 
-  const canSave = form.name.trim() && form.recipients.length > 0;
+  // PDF ainda não é gerado no servidor e "Alertas da Watchlist" ainda não tem envio automático:
+  // ambos ficariam registrados como falha, então não podem ser salvos.
+  const unsupported = form.format === 'pdf' || form.reportType === 'watchlist_alerts';
+  const canSave = form.name.trim() && form.recipients.length > 0 && !unsupported;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -269,7 +278,9 @@ function ScheduleModal({
               onChange={(e) => set('reportType', e.target.value as ReportType)}
               className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
-              {REPORT_TYPES.map((rt) => (
+              {REPORT_TYPES.filter(
+                (rt) => rt.value !== 'watchlist_alerts' || form.reportType === 'watchlist_alerts'
+              ).map((rt) => (
                 <option key={rt.value} value={rt.value}>
                   {rt.label}
                 </option>
@@ -286,11 +297,14 @@ function ScheduleModal({
               Formato
             </label>
             <div className="flex gap-3">
-              {(['pdf', 'csv'] as ExportFormat[]).map((fmt) => (
+              {(['csv', 'pdf'] as ExportFormat[]).map((fmt) => (
                 <button
                   key={fmt}
+                  type="button"
+                  disabled={fmt === 'pdf'}
+                  title={fmt === 'pdf' ? 'PDF ainda não disponível no envio automático' : undefined}
                   onClick={() => set('format', fmt)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                     form.format === fmt
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border text-muted-foreground hover:border-primary/50'
@@ -298,9 +312,17 @@ function ScheduleModal({
                 >
                   {FORMAT_ICON[fmt]}
                   {fmt.toUpperCase()}
+                  {fmt === 'pdf' ? ' (em breve)' : ''}
                 </button>
               ))}
             </div>
+            {unsupported && (
+              <p className="text-xs text-warning mt-1.5">
+                {form.format === 'pdf'
+                  ? 'O PDF ainda não é gerado no envio automático. Escolha CSV para salvar.'
+                  : 'Alertas da Watchlist ainda não têm envio automático. Escolha outro relatório.'}
+              </p>
+            )}
           </div>
 
           {/* Frequency */}
@@ -386,7 +408,7 @@ function ScheduleModal({
           {/* Recipients */}
           <div>
             <label className="block text-xs font-medium text-muted-foreground mb-1.5">
-              Destinatários
+              Destinatários ({form.recipients.length}/{MAX_RECIPIENTS})
             </label>
             <div className="flex gap-2">
               <input
@@ -548,23 +570,31 @@ export default function ExportacaoAgendadaPage() {
   const sendNow = async (s: ScheduledExport) => {
     setSendingId(s.id);
     const supabase = createClient();
-    // No outbound e-mail pipeline exists for scheduled reports yet:
-    // record the manual request honestly as failed instead of faking a send.
-    const { error } = await supabase.from('export_logs').insert({
-      schedule_id: s.id,
-      user_id: user?.id,
-      format: s.format,
-      recipients_count: s.recipients.length,
-      log_status: 'failed',
-      error_message:
-        'Envio manual solicitado, mas o serviço de e-mail de relatórios ainda não está configurado.',
+    // A função valida a posse do agendamento e limita envios manuais a 1 a cada 10 minutos.
+    const { data, error } = await supabase.functions.invoke('send-scheduled-exports', {
+      body: { scheduleId: s.id },
     });
     setSendingId(null);
     if (error) {
-      showToast(`Erro: ${error.message}`);
+      // non-2xx: a função devolve { error } no corpo; tenta mostrar a mensagem real
+      let msg = error.message;
+      try {
+        const ctx = (error as { context?: Response }).context;
+        const body = ctx ? await ctx.json() : null;
+        if (body?.error) msg = body.error;
+      } catch {
+        /* mantém a mensagem genérica */
+      }
+      showToast(`Erro: ${msg}`);
+      await loadData();
       return;
     }
-    showToast('Envio registrado no histórico, mas o serviço de e-mail ainda não está configurado.');
+    const res = data as { success?: boolean; sent?: number; error?: string | null } | null;
+    showToast(
+      res?.success
+        ? `Relatório enviado a ${res.sent ?? 0} destinatário(s).`
+        : `Não enviado: ${res?.error ?? 'veja o histórico de envios.'}`
+    );
     await loadData();
   };
 
@@ -634,7 +664,8 @@ export default function ExportacaoAgendadaPage() {
               <h1 className="page-title">Exportação Agendada</h1>
             </div>
             <p className="text-sm text-muted-foreground">
-              Envie relatórios CSV e PDF automaticamente por e-mail em horários definidos
+              Envie relatórios em CSV automaticamente por e-mail (execução de hora em hora, no
+              minuto 5; até {MAX_RECIPIENTS} destinatários por agendamento)
             </p>
           </div>
           <button
