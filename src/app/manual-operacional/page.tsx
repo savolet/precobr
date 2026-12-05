@@ -3541,7 +3541,10 @@ export default function ManualOperacionalPage() {
           </p>
           <h3 className="text-base font-semibold mb-3">Passo a passo</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
-            <li>Obtenha o arquivo da nota (veja &quot;Como obter o XML&quot; abaixo).</li>
+            <li>
+              Obtenha o arquivo da nota (veja &quot;Como obter o XML&quot; abaixo; a própria tela
+              tem o bloco recolhível &quot;Como obter o XML da NFC-e&quot;).
+            </li>
             <li>
               Arraste um ou vários arquivos <code>.xml</code> ou <code>.pdf</code> para a área
               pontilhada, ou clique para selecionar.
@@ -3891,9 +3894,11 @@ export default function ManualOperacionalPage() {
               vez a cada 10 minutos.
             </li>
             <li>
-              <strong>Ainda não disponível:</strong> o relatório de alertas da watchlist. A tela
-              bloqueia o salvamento dele em vez de registrar falhas. A hora é sempre cheia (sem
-              minutos): o envio sai no minuto 5.
+              <strong>Alertas da Watchlist:</strong> envia a lista dos seus produtos monitorados com
+              os alertas de preço mínimo/máximo, se foram disparados, a rede, o preço e a data. Só
+              entram os produtos da sua própria watchlist. Sem itens na watchlist, nada é enviado e
+              o motivo aparece no histórico. A hora é sempre cheia (sem minutos): o envio sai no
+              minuto 5.
             </li>
             <li>
               <strong>Relatório sem dados:</strong> nada é enviado e o motivo aparece no histórico.

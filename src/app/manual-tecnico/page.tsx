@@ -3613,6 +3613,8 @@ RLS: leitura para authenticated; escrita somente master_admin (has_min_role)`}</
               <code>statement_timeout</code> de 8 s; o <code>weekly-price-scan</code> chamava a
               função pesada com esse papel e ela falhava em silêncio (parou em 11/10). Rotinas
               pesadas rodam pelo pg_cron (papel postgres) e registram em <code>cron_job_log</code>.
+              Desde 05/12/2026 a chamada foi removida da varredura (deploy feito); o cron{' '}
+              <code>refresh-derived-data</code> (<code>50 18 * * *</code>) é o único responsável.
             </li>
             <li>
               <strong>NULL é diferente de 0:</strong> variação não medida fica NULL e a interface
@@ -3646,7 +3648,7 @@ RLS: leitura para authenticated; escrita somente master_admin (has_min_role)`}</
           <h3 className="text-base font-semibold mb-3">Antes de cada push</h3>
           <div className="bg-muted rounded-lg p-3 font-mono text-xs mb-4">
             <pre>{`npx tsc --noEmit -p .     # tipos: 0 erros
-npx next lint            # 0 erros (o Prettier tambem bloqueia o build)
+npx next lint            # 0 erros e 0 avisos de any (o Prettier tambem bloqueia o build)
 npx next build           # o mesmo que a Vercel executa
 npm test                 # 68 testes (node:test)
 python scripts/check_db_refs.py   # tabelas, RPCs e colunas do codigo existem no banco`}</pre>
@@ -3723,11 +3725,14 @@ python scripts/check_db_refs.py   # tabelas, RPCs e colunas do codigo existem no
             <li>
               <strong>Relatórios suportados:</strong> price_comparison, chain_competitiveness,
               inflation_weekly, basket_summary e top_movers. O resumo da cesta mostra o custo só dos
-              itens com preço, junto com a contagem de itens. watchlist_alerts registra falha
-              explícita em <code>export_logs</code>. Formatos: CSV (separador <code>;</code>, com
-              BOM) e PDF gerado com <code>pdf-lib@1.17.1</code> (Helvetica padrão, A4 paisagem,
-              cabeçalho repetido por página, texto limpo para Latin-1, máximo de 1000 linhas).
-              Validado em produção em 05/12/2026 (CSV e PDF recebidos).
+              itens com preço, junto com a contagem de itens. watchlist_alerts lê a tabela{' '}
+              <code>watchlist</code> com filtro explícito por <code>user_id</code> do dono do
+              agendamento (o cliente do cron usa a chave de serviço e ignora a RLS; sem esse filtro
+              um usuário receberia a lista de outro). Tipo desconhecido registra falha explícita em{' '}
+              <code>export_logs</code>. Formatos: CSV (separador <code>;</code>, com BOM) e PDF
+              gerado com <code>pdf-lib@1.17.1</code> (Helvetica padrão, A4 paisagem, cabeçalho
+              repetido por página, texto limpo para Latin-1, máximo de 1000 linhas). Validado em
+              produção em 05/12/2026 (CSV e PDF recebidos).
             </li>
             <li>
               <strong>Segurança:</strong> CSV com escape de aspas e prefixo contra injeção de
