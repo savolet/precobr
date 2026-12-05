@@ -236,9 +236,9 @@ function ScheduleModal({
       form.recipients.filter((r) => r !== email)
     );
 
-  // PDF ainda não é gerado no servidor e "Alertas da Watchlist" ainda não tem envio automático:
-  // ambos ficariam registrados como falha, então não podem ser salvos.
-  const unsupported = form.format === 'pdf' || form.reportType === 'watchlist_alerts';
+  // "Alertas da Watchlist" ainda não tem envio automático: ficaria registrado como falha,
+  // então não pode ser salvo.
+  const unsupported = form.reportType === 'watchlist_alerts';
   const canSave = form.name.trim() && form.recipients.length > 0 && !unsupported;
 
   return (
@@ -301,10 +301,8 @@ function ScheduleModal({
                 <button
                   key={fmt}
                   type="button"
-                  disabled={fmt === 'pdf'}
-                  title={fmt === 'pdf' ? 'PDF ainda não disponível no envio automático' : undefined}
                   onClick={() => set('format', fmt)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border text-sm font-medium transition-colors ${
                     form.format === fmt
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border text-muted-foreground hover:border-primary/50'
@@ -312,15 +310,12 @@ function ScheduleModal({
                 >
                   {FORMAT_ICON[fmt]}
                   {fmt.toUpperCase()}
-                  {fmt === 'pdf' ? ' (em breve)' : ''}
                 </button>
               ))}
             </div>
             {unsupported && (
               <p className="text-xs text-warning mt-1.5">
-                {form.format === 'pdf'
-                  ? 'O PDF ainda não é gerado no envio automático. Escolha CSV para salvar.'
-                  : 'Alertas da Watchlist ainda não têm envio automático. Escolha outro relatório.'}
+                Alertas da Watchlist ainda não têm envio automático. Escolha outro relatório.
               </p>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { PDFDocument, StandardFonts, rgb } from "https://esm.sh/pdf-lib@1.17.1";
 
 declare const Deno: { env: { get(k: string): string | undefined } };
 
@@ -42,6 +43,46 @@ function toBase64(s: string): string {
   let bin = "";
   for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b);
   return btoa(bin);
+}
+function bytesToBase64(b: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+// PDF simples: tabela A4 paisagem, cabeçalho repetido por página, texto truncado para caber.
+async function toPdf(r: Report, subtitle: string): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const W = 842, H = 595, M = 36, ROW = 16, SZ = 9;
+  const colW = (W - 2 * M) / Math.max(r.headers.length, 1);
+  const clean = (v: unknown) => String(v ?? "").replace(/[^\x20-\x7E\xA0-\xFF]/g, "?");
+  const fit = (t: unknown, f: typeof font, max: number) => {
+    let s = clean(t);
+    if (f.widthOfTextAtSize(s, SZ) <= max) return s;
+    while (s.length > 1 && f.widthOfTextAtSize(s + "...", SZ) > max) s = s.slice(0, -1);
+    return s + "...";
+  };
+  let page = doc.addPage([W, H]);
+  let y = H - M;
+  page.drawText(clean(r.title), { x: M, y: y - 14, size: 14, font: bold });
+  y -= 22;
+  page.drawText(clean(subtitle), { x: M, y: y - 9, size: 9, font, color: rgb(0.4, 0.4, 0.4) });
+  y -= 24;
+  const drawHeader = () => {
+    r.headers.forEach((h, i) => page.drawText(fit(h, bold, colW - 6), { x: M + i * colW, y: y - SZ, size: SZ, font: bold }));
+    y -= ROW;
+    page.drawLine({ start: { x: M, y: y + 4 }, end: { x: W - M, y: y + 4 }, thickness: 0.8, color: rgb(0.6, 0.6, 0.6) });
+  };
+  drawHeader();
+  for (const row of r.rows.slice(0, 1000)) {
+    if (y < M + ROW) { page = doc.addPage([W, H]); y = H - M; drawHeader(); }
+    r.headers.forEach((h, i) => page.drawText(fit(row[h], font, colW - 6), { x: M + i * colW, y: y - SZ, size: SZ, font }));
+    y -= ROW;
+  }
+  if (r.rows.length > 1000) page.drawText(`Mostrando 1000 de ${r.rows.length} linhas.`, { x: M, y: Math.max(y - SZ, 14), size: 8, font });
+  return await doc.save();
 }
 
 const num = (v: unknown, d = 2) => (v === null || v === undefined || v === "" ? null : Number(Number(v).toFixed(d)));
@@ -132,15 +173,15 @@ function buildHtml(name: string, r: Report, attached: boolean): string {
   return `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto">
 <h2>${esc(r.title)}</h2><p style="color:#666">Agendamento: ${esc(name)}</p>
 <table style="border-collapse:collapse;width:100%;font-size:14px"><tr>${head}</tr>${body}</table>
-<p style="color:#666;font-size:12px">${r.rows.length > shown.length ? `Mostrando ${shown.length} de ${r.rows.length} linhas. ` : ""}${attached ? "A tabela completa está no CSV anexo." : ""}</p>
+<p style="color:#666;font-size:12px">${r.rows.length > shown.length ? `Mostrando ${shown.length} de ${r.rows.length} linhas. ` : ""}${attached ? "A tabela completa está no arquivo anexo." : ""}</p>
 <p style="color:#999;font-size:11px">Enviado automaticamente pelo PrecoBR. Para parar, pause o agendamento em Exportação Agendada.</p></div>`;
 }
 
-async function sendOne(key: string, to: string, subject: string, html: string, csv: string | null, file: string) {
+async function sendOne(key: string, to: string, subject: string, html: string, att: { file: string; b64: string }) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(csv ? { attachments: [{ filename: file, content: toBase64(csv) }] } : {}) }),
+    body: JSON.stringify({ from: FROM, to: [to], subject, html, attachments: [{ filename: att.file, content: att.b64 }] }),
   });
   if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message ?? `Resend ${res.status}`);
 }
@@ -152,18 +193,27 @@ async function runSchedule(sb: ReturnType<typeof createClient>, key: string, s: 
   let size: number | null = null;
   let okCount = 0;
   try {
-    if (s.format !== "csv") throw new Error("Formato PDF ainda não disponível no envio automático. Edite o agendamento para CSV.");
+    if (s.format !== "csv" && s.format !== "pdf") throw new Error(`Formato "${s.format}" não suportado.`);
     if (recipients.length === 0) throw new Error("Agendamento sem destinatários.");
     const report = await buildReport(sb, s.report_type);
     if (!report) throw new Error("Este tipo de relatório ainda não é suportado no envio automático.");
     if (report.rows.length === 0) throw new Error("Sem dados para este relatório no momento; nada foi enviado.");
-    const csv = toCsv(report);
-    size = csv.length;
+    const isPdf = s.format === "pdf";
+    let b64: string;
+    if (isPdf) {
+      const pdf = await toPdf(report, `Agendamento: ${s.name}`);
+      size = pdf.length;
+      b64 = bytesToBase64(pdf);
+    } else {
+      const csv = toCsv(report);
+      size = csv.length;
+      b64 = toBase64(csv);
+    }
     const html = buildHtml(s.name, report, true);
-    const file = `precobr-${s.report_type}-${new Date().toISOString().slice(0, 10)}.csv`;
+    const file = `precobr-${s.report_type}-${new Date().toISOString().slice(0, 10)}.${isPdf ? "pdf" : "csv"}`;
     const errs: string[] = [];
     for (const to of recipients) {
-      try { await sendOne(key, to, `PrecoBR — ${report.title}`, html, csv, file); okCount++; }
+      try { await sendOne(key, to, `PrecoBR — ${report.title}`, html, { file, b64 }); okCount++; }
       catch (e) { errs.push((e as Error).message); }
       await new Promise((r) => setTimeout(r, 150));
     }
