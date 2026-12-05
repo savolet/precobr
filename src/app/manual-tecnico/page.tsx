@@ -3686,14 +3686,75 @@ python scripts/check_db_refs.py   # tabelas, RPCs e colunas do codigo existem no
 20261204140000 cesta basica real + cron
 20261204150000 variacoes reais + cron
 20261204160000 notas (modelos 55/65/59) + tax_reform_rates
-20261204170000 e 180000 janelas de ruido da cesta e das variacoes`}</pre>
+20261204170000 e 180000 janelas de ruido da cesta e das variacoes
+20261205100000 exportacao agendada: claim atomico, limites, cron horario`}</pre>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            38. ★ NOVO — Exportação Agendada (Edge Function send-scheduled-exports)
+          </h2>
+          <h3 className="text-base font-semibold mb-3">Fluxo</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Cron:</strong> <code>send-scheduled-exports-hourly</code> (
+              <code>5 * * * *</code>) chama a função com <code>scan_cron_headers()</code> (header{' '}
+              <code>x-scan-secret</code>).
+            </li>
+            <li>
+              <strong>Reivindicação atômica:</strong>{' '}
+              <code>claim_due_scheduled_exports(p_limit)</code> (SECURITY DEFINER, execução só para{' '}
+              <code>service_role</code>) seleciona os vencidos com{' '}
+              <code>FOR UPDATE SKIP LOCKED</code> e já grava o próximo <code>next_send_at</code> via{' '}
+              <code>compute_next_export_send</code>. Duas execuções simultâneas não enviam o mesmo
+              agendamento; se o cron atrasar, o envio ocorre uma vez e pula para a próxima data
+              futura.
+            </li>
+            <li>
+              <strong>Envio manual:</strong> a tela chama a função com{' '}
+              <code>{'{ scheduleId }'}</code> e o JWT do usuário. A leitura do agendamento usa o
+              cliente do usuário, então a RLS garante a posse. Limite de 1 envio a cada 10 minutos (
+              <code>last_sent_at</code>).
+            </li>
+            <li>
+              <strong>Relatórios suportados:</strong> price_comparison, chain_competitiveness,
+              inflation_weekly, basket_summary e top_movers. O resumo da cesta mostra o custo só dos
+              itens com preço, junto com a contagem de itens. watchlist_alerts e formato PDF
+              registram falha explícita em <code>export_logs</code>.
+            </li>
+            <li>
+              <strong>Segurança:</strong> CSV com escape de aspas e prefixo contra injeção de
+              fórmula (=, +, -, @); HTML do e-mail com escape; um e-mail por destinatário (ninguém
+              vê os demais).
+            </li>
+            <li>
+              <strong>Anti-abuso:</strong> o gatilho <code>validate_scheduled_export</code> limita a
+              5 destinatários, valida o formato do e-mail e permite no máximo 10 agendamentos por
+              usuário. Ele dispara só em INSERT e quando <code>recipients</code> muda.
+            </li>
+            <li>
+              <strong>Remetente:</strong>{' '}
+              <code>PrecoBR &lt;relatorios@mail.precobr.com.br&gt;</code>, mesmo domínio verificado
+              das outras funções de e-mail.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Verificação</h3>
+          <div className="bg-muted rounded-lg p-3 font-mono text-xs">
+            <pre>{`select jobname, schedule, active from cron.job where jobname = 'send-scheduled-exports-hourly';
+-- esperado: 5 * * * * | true
+select has_function_privilege('authenticated','public.claim_due_scheduled_exports(integer)','execute');
+-- esperado: false (so service_role executa)`}</pre>
           </div>
         </section>
 
         {/* Footer */}
         <div className="border-t-2 border-border pt-8 mt-16 text-center text-xs text-muted-foreground">
           <p className="font-bold text-foreground mb-1">PrecoBR — Manual Técnico do Sistema v2.1</p>
-          <p>Documento atualizado em 04/12/2026 · Confidencial — Uso Interno</p>
+          <p>Documento atualizado em 05/12/2026 · Confidencial — Uso Interno</p>
           <p className="mt-1">Atualizado automaticamente a cada 3 novas funcionalidades</p>
           <p className="mt-1">https://precobr1178.builtwithrocket.new</p>
         </div>

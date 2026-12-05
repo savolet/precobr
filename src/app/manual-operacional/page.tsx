@@ -3812,6 +3812,11 @@ export default function ManualOperacionalPage() {
                     'Variação mensal dos produtos (anual fica sem dados)',
                   ],
                   ['Segunda 08:00', 'weekly-email-summary-monday', 'E-mail semanal de resumo'],
+                  [
+                    'Toda hora (:05)',
+                    'send-scheduled-exports-hourly',
+                    'Envio das exportações agendadas por e-mail',
+                  ],
                 ]?.map(([h, r, d], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>
                     <td className="p-3 border border-border">{h}</td>
@@ -3843,12 +3848,73 @@ export default function ManualOperacionalPage() {
           </ol>
         </section>
 
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            58. Exportação Agendada por E-mail
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Em <strong>Exportação Agendada</strong> (<code>/exportacao-agendada</code>) você cria um
+            relatório que o sistema envia sozinho por e-mail, na frequência escolhida (diária,
+            semanal ou mensal). Os e-mails saem de <code>relatorios@mail.precobr.com.br</code>, com
+            o relatório em <strong>CSV anexo</strong> e as primeiras 20 linhas no corpo da mensagem.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Como criar um agendamento</h3>
+          <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
+            <li>Clique em novo agendamento e dê um nome.</li>
+            <li>
+              Escolha o relatório: comparação de preços, competitividade por rede, inflação semanal,
+              resumo da cesta básica ou maiores variações de 30 dias.
+            </li>
+            <li>Mantenha o formato CSV.</li>
+            <li>Escolha a frequência, o dia e a hora (horário de Brasília).</li>
+            <li>Adicione os destinatários, um por vez (no máximo 5).</li>
+          </ol>
+          <h3 className="text-base font-semibold mb-3">Regras e limites</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Horário:</strong> o sistema verifica de hora em hora, no minuto 5. Um
+              agendamento das 08:00 sai por volta de 08:05.
+            </li>
+            <li>
+              <strong>Limites:</strong> até 5 destinatários por agendamento e 10 agendamentos por
+              usuário. Cada destinatário recebe um e-mail separado e não vê os demais.
+            </li>
+            <li>
+              <strong>Enviar agora:</strong> envia o agendamento na hora, só o seu, e no máximo 1
+              vez a cada 10 minutos.
+            </li>
+            <li>
+              <strong>Ainda não disponíveis:</strong> formato PDF e o relatório de alertas da
+              watchlist. A tela bloqueia o salvamento deles em vez de registrar falhas.
+            </li>
+            <li>
+              <strong>Relatório sem dados:</strong> nada é enviado e o motivo aparece no histórico.
+            </li>
+            <li>
+              <strong>Histórico:</strong> cada tentativa, com sucesso ou falha e o motivo, fica no
+              histórico de envios da própria tela.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Se o e-mail não chegar</h3>
+          <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5">
+            <li>Veja o histórico de envios na tela e leia a mensagem de erro.</li>
+            <li>Confira a pasta de spam.</li>
+            <li>
+              Veja a aba Emails no painel do Resend (resend.com) e confirme que o domínio{' '}
+              <code>mail.precobr.com.br</code> está Verified.
+            </li>
+          </ol>
+        </section>
+
         {/* Footer */}
         <div className="border-t-2 border-border pt-8 mt-16 text-center text-xs text-muted-foreground">
           <p className="font-bold text-foreground mb-1">
             PrecoBR — Manual Operacional Completo v2.1
           </p>
-          <p>Documento atualizado em 04/12/2026 · Para uso interno e treinamento de operadores</p>
+          <p>Documento atualizado em 05/12/2026 · Para uso interno e treinamento de operadores</p>
           <p className="mt-1">Atualizado automaticamente a cada 3 novas funcionalidades</p>
           <p className="mt-1">https://precobr1178.builtwithrocket.new</p>
         </div>
