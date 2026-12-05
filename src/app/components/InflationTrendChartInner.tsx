@@ -101,15 +101,22 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
           setErrorMsg(result.message);
           setAllData([]);
         } else {
-          const rows: ChartRow[] = (result.data ?? []).map((m: any) => {
-            const wd = typeof m.week_date === 'string' ? m.week_date.slice(0, 10) : '';
-            const [yy, mm, dd] = wd.split('-');
-            return {
-              week: yy && mm && dd ? `${dd}/${mm}` : (m.week_label ?? m.week_date),
-              PrecoBR: Number(m.inflacao),
-              IPCA: m.ipca === null || m.ipca === undefined ? null : Number(m.ipca),
-            };
-          });
+          const rows: ChartRow[] = (result.data ?? []).map(
+            (m: {
+              inflacao?: unknown;
+              week_date?: unknown;
+              week_label?: unknown;
+              ipca?: unknown;
+            }) => {
+              const wd = typeof m.week_date === 'string' ? m.week_date.slice(0, 10) : '';
+              const [yy, mm, dd] = wd.split('-');
+              return {
+                week: yy && mm && dd ? `${dd}/${mm}` : ((m.week_label ?? m.week_date) as string),
+                PrecoBR: Number(m.inflacao),
+                IPCA: m.ipca === null || m.ipca === undefined ? null : Number(m.ipca),
+              };
+            }
+          );
           setAllData(rows);
         }
         setLoading(false);

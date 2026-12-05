@@ -37,6 +37,12 @@ function Toast({ toast, onClose }: { toast: ToastType; onClose: () => void }) {
 
 // ── Duplicate detection helpers ──────────────────────────────────────────────
 
+interface ChainPriceRow {
+  product_id: string;
+  chain_id: string;
+  supermarket_chains: { name: string } | { name: string }[] | null;
+}
+
 interface RawProduct {
   id: string;
   name: string;
@@ -184,7 +190,7 @@ export default function DetectorDuplicadosPage() {
           'group_id, action, canonical_product_id, confidence, match_reasons, product_name, decided_at'
         )
         .order('decided_at', { ascending: false }),
-      fetchAllRowsResult<any>((from, to) =>
+      fetchAllRowsResult<ChainPriceRow>((from, to) =>
         supabase
           .from('chain_prices')
           .select('product_id, chain_id, supermarket_chains(name)')

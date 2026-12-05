@@ -175,7 +175,7 @@ export default function ConfiguracoesPage() {
     if (profile) {
       setProfileForm({
         full_name: profile.full_name ?? '',
-        username: (profile as any).username ?? '',
+        username: (profile as typeof profile & { username?: string | null }).username ?? '',
       });
     }
   }, [profile]);

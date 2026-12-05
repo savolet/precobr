@@ -1,5 +1,6 @@
 'use client';
 
+import type { ChainPriceJoinRow } from '../types';
 import React, { useEffect, useState } from 'react';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { createClient } from '@/lib/supabase/client';
@@ -82,7 +83,7 @@ export default function ElasticityScatterChart({
         const halfWay = new Date(Date.now() - (days / 2) * 24 * 60 * 60 * 1000).toISOString();
 
         // Paginated (PostgREST caps one response at ~1000 rows; the old .limit(3000) silently truncated).
-        const rows = await fetchAllRows<any>((from, to) => {
+        const rows = await fetchAllRows<ChainPriceJoinRow>((from, to) => {
           let q = supabase
             .from('chain_prices')
             .select(

@@ -1,5 +1,6 @@
 'use client';
 
+import type { GeoPriceRow, GeoChainRef } from '../types';
 import React, { useEffect, useState, useCallback } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { MapPin, TrendingUp, TrendingDown, BarChart2, Building2 } from 'lucide-react';
@@ -44,7 +45,7 @@ export default function GeoKPIStrip({ refreshKey }: GeoKPIStripProps) {
         )
         .eq('product_status', 'tracked'),
       // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
-      fetchAllRowsResult<any>((from, to) =>
+      fetchAllRowsResult<GeoPriceRow>((from, to) =>
         supabase
           .from('chain_prices')
           .select('chain_id, price, supermarket_chains(name, short_name)')
@@ -80,8 +81,8 @@ export default function GeoKPIStrip({ refreshKey }: GeoKPIStripProps) {
     const chainAvgMap: Record<string, { total: number; count: number; name: string }> = {};
     for (const cp of chainPrices) {
       const chainName =
-        (cp.supermarket_chains as any)?.short_name ||
-        (cp.supermarket_chains as any)?.name ||
+        (cp.supermarket_chains as GeoChainRef | null)?.short_name ||
+        (cp.supermarket_chains as GeoChainRef | null)?.name ||
         cp.chain_id;
       if (!chainAvgMap[cp.chain_id]) {
         chainAvgMap[cp.chain_id] = { total: 0, count: 0, name: chainName };

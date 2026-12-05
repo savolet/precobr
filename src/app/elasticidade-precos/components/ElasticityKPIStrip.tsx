@@ -1,5 +1,6 @@
 'use client';
 
+import type { ChainPriceSlimRow, ProductNameRow } from '../types';
 import React, { useEffect, useState } from 'react';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { TrendingUp, TrendingDown, Activity, ShoppingCart, Layers } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
       const [pricesRes, chainsRes, productsRes] = await Promise.all([
-        fetchAllRows<any>(
+        fetchAllRows<ChainPriceSlimRow>(
           (from, to) =>
             supabase
               .from('chain_prices')
@@ -43,9 +44,9 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
           20_000
         )
           .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as any[], error: null })),
+          .catch(() => ({ data: [] as ChainPriceSlimRow[], error: null })),
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true),
-        fetchAllRows<any>((from, to) =>
+        fetchAllRows<ProductNameRow>((from, to) =>
           supabase
             .from('products')
             .select('id, name')
@@ -53,7 +54,7 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
             .range(from, to)
         )
           .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as any[], error: null })),
+          .catch(() => ({ data: [] as ProductNameRow[], error: null })),
       ]);
 
       const prices = pricesRes.data ?? [];

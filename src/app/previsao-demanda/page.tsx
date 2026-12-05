@@ -140,6 +140,20 @@ function fmtPct(v: number): string {
 }
 
 // ── Main Component ─────────────────────────────────────────────────────────────
+type ForecastRow = Omit<
+  DemandForecast,
+  'product_name' | 'product_category' | 'chain_name' | 'drivers'
+> & {
+  drivers?: unknown;
+  products?: { name?: string; category?: string | null } | null;
+  chains?: { name?: string | null } | null;
+};
+
+type CorrelationRow = Omit<CrossCorrelation, 'product_a_name' | 'product_b_name'> & {
+  product_a?: { name?: string } | null;
+  product_b?: { name?: string } | null;
+};
+
 export default function PrevisaoDemandaPage() {
   const [forecasts, setForecasts] = useState<DemandForecast[]>([]);
   const [holidays, setHolidays] = useState<Holiday[]>([]);
@@ -175,11 +189,11 @@ export default function PrevisaoDemandaPage() {
 
       if (fErr) throw fErr;
       setForecasts(
-        (fData ?? []).map((r: any) => ({
+        (fData ?? []).map((r: ForecastRow) => ({
           ...r,
           product_name: r.products?.name ?? r.product_id,
-          product_category: r.products?.category ?? null,
-          chain_name: r.chains?.name ?? null,
+          product_category: r.products?.category ?? undefined,
+          chain_name: r.chains?.name ?? undefined,
           drivers: Array.isArray(r.drivers) ? r.drivers : [],
         }))
       );
@@ -210,17 +224,20 @@ export default function PrevisaoDemandaPage() {
 
       if (cErr) throw cErr;
       setCorrelations(
-        (cData ?? []).map((r: any) => ({
+        (cData ?? []).map((r: CorrelationRow) => ({
           ...r,
           product_a_name: r.product_a?.name,
           product_b_name: r.product_b?.name,
         }))
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       setForecasts([]);
       setHolidays([]);
       setCorrelations([]);
-      setLoadError(err?.message || 'Não foi possível carregar os dados de previsão.');
+      setLoadError(
+        (err as { message?: string } | null)?.message ||
+          'Não foi possível carregar os dados de previsão.'
+      );
     } finally {
       setLoading(false);
     }

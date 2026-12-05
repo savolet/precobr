@@ -1,5 +1,6 @@
 'use client';
 
+import type { GeoPriceRow, GeoChainRef, GeoProductRef } from '../types';
 import React, { useState, useMemo, useEffect } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { Building2, ArrowUpDown, TrendingUp, TrendingDown, Minus, Search } from 'lucide-react';
@@ -88,7 +89,7 @@ export default function GeoCityTable({
       const supabase = createClient();
 
       // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
-      const { data, error } = await fetchAllRowsResult<any>((from, to) => {
+      const { data, error } = await fetchAllRowsResult<GeoPriceRow>((from, to) => {
         let q = supabase
           .from('chain_prices')
           .select(
@@ -141,8 +142,8 @@ export default function GeoCityTable({
       > = {};
 
       for (const row of data) {
-        const sc = row.supermarket_chains as any;
-        const cat = (row.products as any)?.category || 'Outros';
+        const sc = row.supermarket_chains as GeoChainRef | null;
+        const cat = (row.products as GeoProductRef | null)?.category || 'Outros';
         if (!sc) continue;
 
         if (selectedCategory !== 'all' && cat.toLowerCase() !== selectedCategory.toLowerCase())

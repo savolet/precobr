@@ -15,7 +15,7 @@ import { useRealtimeScanRefresh } from '@/hooks/useRealtimeScanRefresh';
 import { useDashboardLayouts } from '@/hooks/useDashboardLayouts';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEngagementTracking } from '@/hooks/useEngagementTracking';
-import type { DashboardLayout } from '@/lib/services/dashboardLayoutService';
+import type { DashboardLayout, DashboardLayoutConfig } from '@/lib/services/dashboardLayoutService';
 import WatchlistWidget from './WatchlistWidget';
 import RegionalChainPriceIndexChart from './RegionalChainPriceIndexChart';
 import StaleScanBanner from './StaleScanBanner';
@@ -52,7 +52,12 @@ export default function DashboardClient({ headerSubtitle }: DashboardClientProps
     setModalOpen(true);
   }
 
-  async function handleSave(name: string, config: any, role: string | null, region: string | null) {
+  async function handleSave(
+    name: string,
+    config: DashboardLayoutConfig,
+    role: string | null,
+    region: string | null
+  ) {
     return saveLayout(name, config, role, region, editingLayout?.id);
   }
 

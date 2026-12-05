@@ -1,5 +1,6 @@
 'use client';
 
+import type { ChainPriceJoinRow } from '../types';
 import React, { useEffect, useState } from 'react';
 import { csvCell } from '@/lib/csv';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -67,9 +68,9 @@ export default function ElasticityTable({
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
       // Paginated (PostgREST caps one response at ~1000 rows; the old .limit(4000) silently truncated).
-      let rawData: any[] = [];
+      let rawData: ChainPriceJoinRow[] = [];
       try {
-        rawData = await fetchAllRows<any>((from, to) => {
+        rawData = await fetchAllRows<ChainPriceJoinRow>((from, to) => {
           let q = supabase
             .from('chain_prices')
             .select(

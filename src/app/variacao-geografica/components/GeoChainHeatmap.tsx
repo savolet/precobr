@@ -1,5 +1,6 @@
 'use client';
 
+import type { GeoPriceRow, GeoChainRef, GeoProductRef } from '../types';
 import React, { useEffect, useState, useCallback } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import {
@@ -80,7 +81,7 @@ export default function GeoChainHeatmap({ selectedChain, refreshKey }: GeoChainH
     const supabase = createClient();
 
     // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
-    const { data, error } = await fetchAllRowsResult<any>((from, to) => {
+    const { data, error } = await fetchAllRowsResult<GeoPriceRow>((from, to) => {
       let q = supabase
         .from('chain_prices')
         .select(
@@ -119,7 +120,7 @@ export default function GeoChainHeatmap({ selectedChain, refreshKey }: GeoChainH
     // Build chain meta
     const metaMap: Record<string, ChainMeta> = {};
     for (const row of data) {
-      const sc = row.supermarket_chains as any;
+      const sc = row.supermarket_chains as GeoChainRef | null;
       if (sc && !metaMap[row.chain_id]) {
         metaMap[row.chain_id] = {
           id: row.chain_id,
@@ -133,7 +134,7 @@ export default function GeoChainHeatmap({ selectedChain, refreshKey }: GeoChainH
     // Aggregate avg price per category per chain
     const catChainMap: Record<string, Record<string, { total: number; count: number }>> = {};
     for (const row of data) {
-      const cat = (row.products as any)?.category || 'Outros';
+      const cat = (row.products as GeoProductRef | null)?.category || 'Outros';
       const cid = row.chain_id;
       if (!catChainMap[cat]) catChainMap[cat] = {};
       if (!catChainMap[cat][cid]) catChainMap[cat][cid] = { total: 0, count: 0 };

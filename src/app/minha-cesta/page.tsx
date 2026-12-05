@@ -37,6 +37,14 @@ interface Product {
   weekly_change: number | null;
 }
 
+interface BasketItemRow {
+  id: string;
+  product_id: string;
+  quantity: number | string;
+  unit: string;
+  products: unknown;
+}
+
 interface BasketItem {
   id: string;
   product_id: string;
@@ -151,7 +159,7 @@ export default function MinhaCestaPage() {
           .eq('basket_id', currentBasket.id)
           .order('created_at', { ascending: true });
 
-        const mapped: BasketItem[] = (itemsData ?? []).map((row: any) => ({
+        const mapped: BasketItem[] = (itemsData ?? []).map((row: BasketItemRow) => ({
           id: row.id,
           product_id: row.product_id,
           quantity: Number(row.quantity),

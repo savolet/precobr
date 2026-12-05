@@ -1,5 +1,6 @@
 'use client';
 
+import type { GeoPriceRow, GeoChainRef } from '../types';
 import React, { useEffect, useState } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { ChevronRight } from 'lucide-react';
@@ -50,7 +51,7 @@ export default function GeoRegionMap({
       const supabase = createClient();
 
       // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
-      const { data: chainPrices, error } = await fetchAllRowsResult<any>((from, to) =>
+      const { data: chainPrices, error } = await fetchAllRowsResult<GeoPriceRow>((from, to) =>
         supabase
           .from('chain_prices')
           .select(
@@ -81,7 +82,7 @@ export default function GeoRegionMap({
       > = {};
 
       for (const cp of chainPrices ?? []) {
-        const sc = cp.supermarket_chains as any;
+        const sc = cp.supermarket_chains as GeoChainRef | null;
         if (!sc) continue;
         const cid = cp.chain_id;
         if (!chainMap[cid]) {

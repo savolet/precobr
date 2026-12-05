@@ -1,5 +1,6 @@
 'use client';
 
+import type { ChainPriceJoinRow, ProductCategoryRow } from '../types';
 import React, { useEffect, useState } from 'react';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { createClient } from '@/lib/supabase/client';
@@ -42,7 +43,7 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
 
       const [chainsRes, pricesRes, productsRes] = await Promise.all([
         supabase.from('supermarket_chains').select('id, name').eq('enabled', true).order('name'),
-        fetchAllRows<any>(
+        fetchAllRows<ChainPriceJoinRow>(
           (from, to) =>
             supabase
               .from('chain_prices')
@@ -53,8 +54,8 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
           20_000
         )
           .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as any[], error: null })),
-        fetchAllRows<any>((from, to) =>
+          .catch(() => ({ data: [] as ChainPriceJoinRow[], error: null })),
+        fetchAllRows<ProductCategoryRow>((from, to) =>
           supabase
             .from('products')
             .select('id, category')
@@ -62,7 +63,7 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
             .range(from, to)
         )
           .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as any[], error: null })),
+          .catch(() => ({ data: [] as ProductCategoryRow[], error: null })),
       ]);
 
       const chains = chainsRes.data ?? [];
