@@ -31,6 +31,7 @@ import {
   Loader2,
 } from 'lucide-react';
 
+import { clickOnKey } from '@/lib/a11y';
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface ImportResult {
   fileName: string;
@@ -831,6 +832,10 @@ export default function ImportarNFePage() {
 
           {/* Drop Zone */}
           <div
+            role="button"
+            tabIndex={0}
+            onKeyDown={clickOnKey}
+            aria-label="Selecionar arquivos XML ou PDF"
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(true);

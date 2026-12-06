@@ -400,7 +400,9 @@ export default function InflacaoDiariaPage() {
                         Intensidade
                       </span>
                     </th>
-                    <th className="px-4 py-3 w-10" />
+                    <th className="px-4 py-3 w-10">
+                      <span className="sr-only">Ações</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

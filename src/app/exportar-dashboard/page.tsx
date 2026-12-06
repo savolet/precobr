@@ -393,8 +393,14 @@ export default function ExportarDashboardPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-muted-foreground block mb-1">De</label>
+                    <label
+                      htmlFor="exportar-dashboard-de"
+                      className="text-xs text-muted-foreground block mb-1"
+                    >
+                      De
+                    </label>
                     <input
+                      id="exportar-dashboard-de"
                       type="date"
                       value={dateFrom}
                       onChange={(e) => setDateFrom(e.target.value)}
@@ -402,8 +408,14 @@ export default function ExportarDashboardPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground block mb-1">Até</label>
+                    <label
+                      htmlFor="exportar-dashboard-ate"
+                      className="text-xs text-muted-foreground block mb-1"
+                    >
+                      Até
+                    </label>
                     <input
+                      id="exportar-dashboard-ate"
                       type="date"
                       value={dateTo}
                       onChange={(e) => setDateTo(e.target.value)}

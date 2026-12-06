@@ -382,6 +382,7 @@ export default function MinhaCestaPage() {
                     value={basketName}
                     onChange={(e) => setBasketName(e.target.value)}
                     className="bg-gray-800 border border-gray-600 rounded-lg px-3 py-1 text-lg font-semibold text-white focus:outline-none focus:border-primary"
+                    // eslint-disable-next-line jsx-a11y/no-autofocus -- foco vai para o campo aberto por ação do usuário
                     autoFocus
                   />
                   <button
@@ -516,6 +517,7 @@ export default function MinhaCestaPage() {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Buscar produto por nome, marca ou categoria..."
                       className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary"
+                      // eslint-disable-next-line jsx-a11y/no-autofocus -- foco vai para o campo aberto por ação do usuário
                       autoFocus
                     />
                   </div>
@@ -711,11 +713,15 @@ export default function MinhaCestaPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-gray-400">
+                <label
+                  htmlFor="minha-cesta-disparar-alerta-quando-o-cus"
+                  className="text-xs text-gray-400"
+                >
                   Disparar alerta quando o custo subir acima de:
                 </label>
                 <div className="flex items-center gap-3">
                   <input
+                    id="minha-cesta-disparar-alerta-quando-o-cus"
                     type="range"
                     min={1}
                     max={30}

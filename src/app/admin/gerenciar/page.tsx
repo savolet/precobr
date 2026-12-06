@@ -625,10 +625,11 @@ function AdminGerenciarContent() {
               <div className="space-y-3 border-t border-border pt-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="metric-label">
+                    <label htmlFor="gerenciar-nome-do-produto" className="metric-label">
                       Nome do produto <span className="text-danger">*</span>
                     </label>
                     <input
+                      id="gerenciar-nome-do-produto"
                       type="text"
                       placeholder="Ex: Arroz Branco 5kg"
                       value={newProduct.name}
@@ -637,8 +638,11 @@ function AdminGerenciarContent() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="metric-label">Marca</label>
+                    <label htmlFor="gerenciar-marca" className="metric-label">
+                      Marca
+                    </label>
                     <input
+                      id="gerenciar-marca"
                       type="text"
                       placeholder="Ex: Camil"
                       value={newProduct.brand}
@@ -647,8 +651,11 @@ function AdminGerenciarContent() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="metric-label">Categoria</label>
+                    <label htmlFor="gerenciar-categoria" className="metric-label">
+                      Categoria
+                    </label>
                     <select
+                      id="gerenciar-categoria"
                       value={newProduct.category}
                       onChange={(e) => setNewProduct((p) => ({ ...p, category: e.target.value }))}
                       className="input-base text-sm w-full"
@@ -662,8 +669,11 @@ function AdminGerenciarContent() {
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="metric-label">EAN / Código de barras</label>
+                    <label htmlFor="gerenciar-ean-codigo-de-barras" className="metric-label">
+                      EAN / Código de barras
+                    </label>
                     <input
+                      id="gerenciar-ean-codigo-de-barras"
                       type="text"
                       placeholder="Ex: 7891234567890"
                       value={newProduct.ean}
@@ -672,8 +682,11 @@ function AdminGerenciarContent() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="metric-label">Unidade</label>
+                    <label htmlFor="gerenciar-unidade" className="metric-label">
+                      Unidade
+                    </label>
                     <input
+                      id="gerenciar-unidade"
                       type="text"
                       placeholder="Ex: kg, L, un"
                       value={newProduct.unit}
@@ -682,8 +695,11 @@ function AdminGerenciarContent() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="metric-label">Preço médio (R$)</label>
+                    <label htmlFor="gerenciar-preco-medio-r" className="metric-label">
+                      Preço médio (R$)
+                    </label>
                     <input
+                      id="gerenciar-preco-medio-r"
                       type="number"
                       step="0.01"
                       min="0"
@@ -800,9 +816,12 @@ function AdminGerenciarContent() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="metric-label">Dia da semana</label>
+                <label htmlFor="gerenciar-dia-da-semana" className="metric-label">
+                  Dia da semana
+                </label>
                 <div className="relative">
                   <button
+                    id="gerenciar-dia-da-semana"
                     onClick={() => {
                       setShowDayDropdown((v) => !v);
                       setShowHourDropdown(false);
@@ -836,9 +855,12 @@ function AdminGerenciarContent() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="metric-label">Horário de início</label>
+                <label htmlFor="gerenciar-horario-de-inicio" className="metric-label">
+                  Horário de início
+                </label>
                 <div className="relative">
                   <button
+                    id="gerenciar-horario-de-inicio"
                     onClick={() => {
                       setShowHourDropdown((v) => !v);
                       setShowDayDropdown(false);
@@ -873,12 +895,15 @@ function AdminGerenciarContent() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="metric-label">Varreduras simultâneas</label>
+                  <label htmlFor="gerenciar-varreduras-simultaneas" className="metric-label">
+                    Varreduras simultâneas
+                  </label>
                   <span className="text-sm font-bold text-primary tabular-nums">
                     {maxConcurrent}
                   </span>
                 </div>
                 <input
+                  id="gerenciar-varreduras-simultaneas"
                   type="range"
                   min={1}
                   max={5}

@@ -123,10 +123,14 @@ export default function SaveLayoutModal({
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
           {/* Name */}
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+            <label
+              htmlFor="components-nome-do-layout"
+              className="block text-xs font-medium text-muted-foreground mb-1.5"
+            >
               Nome do Layout
             </label>
             <input
+              id="components-nome-do-layout"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -138,11 +142,15 @@ export default function SaveLayoutModal({
           {/* Role & Region row */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="components-perfil-cargo"
+                className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 <Tag size={11} />
                 Perfil (Cargo)
               </label>
               <select
+                id="components-perfil-cargo"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 className="w-full px-3 py-2 text-xs bg-background border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -155,11 +163,15 @@ export default function SaveLayoutModal({
               </select>
             </div>
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="components-regiao"
+                className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 <MapPin size={11} />
                 Região
               </label>
               <select
+                id="components-regiao"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 className="w-full px-3 py-2 text-xs bg-background border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"

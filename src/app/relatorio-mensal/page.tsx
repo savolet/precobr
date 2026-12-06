@@ -238,6 +238,10 @@ export default function RelatorioMensalPage() {
               </div>
             </div>
             <button
+              type="button"
+              role="switch"
+              aria-checked={subscription.subscribed}
+              aria-label="Receber o relatório mensal"
               onClick={() => setSubscription((s) => ({ ...s, subscribed: !s.subscribed }))}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
                 subscription.subscribed ? 'bg-blue-600' : 'bg-gray-300'

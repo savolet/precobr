@@ -98,8 +98,11 @@ export default function GeoFilters({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="metric-label mb-1 block">Rede Supermercadista</label>
+          <label htmlFor="geo-filtro-rede" className="metric-label mb-1 block">
+            Rede Supermercadista
+          </label>
           <select
+            id="geo-filtro-rede"
             value={selectedChain}
             onChange={(e) => onChainChange(e.target.value)}
             className="input-base"
@@ -112,8 +115,11 @@ export default function GeoFilters({
           </select>
         </div>
         <div>
-          <label className="metric-label mb-1 block">Categoria de Produto</label>
+          <label htmlFor="geo-filtro-categoria" className="metric-label mb-1 block">
+            Categoria de Produto
+          </label>
           <select
+            id="geo-filtro-categoria"
             value={selectedCategory}
             onChange={(e) => onCategoryChange(e.target.value)}
             className="input-base"
@@ -126,8 +132,11 @@ export default function GeoFilters({
           </select>
         </div>
         <div>
-          <label className="metric-label mb-1 block">Visualização</label>
+          <label htmlFor="components-visualizacao" className="metric-label mb-1 block">
+            Visualização
+          </label>
           <select
+            id="components-visualizacao"
             value={selectedState}
             onChange={(e) => onStateChange(e.target.value)}
             className="input-base"

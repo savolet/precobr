@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
+import { clickOnKey } from '@/lib/a11y';
 // ── Types ─────────────────────────────────────────────────────
 interface ScanRun {
   id: string;
@@ -522,8 +523,14 @@ function ScanTriggersContent() {
         {showFilters && (
           <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs text-muted-foreground whitespace-nowrap">De:</label>
+              <label
+                htmlFor="scan-triggers-de"
+                className="text-xs text-muted-foreground whitespace-nowrap"
+              >
+                De:
+              </label>
               <input
+                id="scan-triggers-de"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
@@ -531,8 +538,14 @@ function ScanTriggersContent() {
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs text-muted-foreground whitespace-nowrap">Até:</label>
+              <label
+                htmlFor="scan-triggers-ate"
+                className="text-xs text-muted-foreground whitespace-nowrap"
+              >
+                Até:
+              </label>
               <input
+                id="scan-triggers-ate"
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
@@ -610,6 +623,10 @@ function ScanTriggersContent() {
                 <div key={scan.id} className="transition-colors hover:bg-muted/20">
                   {/* Main row */}
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={clickOnKey}
+                    aria-expanded={isExpanded}
                     className="grid grid-cols-1 md:grid-cols-[1fr_160px_140px_120px_100px_80px] gap-4 px-4 py-3.5 cursor-pointer items-center"
                     onClick={() => setExpandedId(isExpanded ? null : scan.id)}
                   >

@@ -32,6 +32,7 @@ import {
   Cell,
 } from 'recharts';
 
+import { clickOnKey } from '@/lib/a11y';
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface CartelAlert {
   id: string;
@@ -134,6 +135,10 @@ function AlertCard({
     >
       {/* Header row */}
       <div
+        role="button"
+        tabIndex={0}
+        onKeyDown={clickOnKey}
+        aria-expanded={expanded}
         className="flex items-start gap-3 p-4 cursor-pointer hover:bg-muted/30 transition-colors"
         onClick={() => setExpanded(!expanded)}
       >
@@ -482,12 +487,16 @@ export default function DeteccaoCartelPage() {
                   <h2 className="text-sm font-semibold text-foreground">Filtros</h2>
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground font-medium block mb-1.5">
+                  <label
+                    htmlFor="deteccao-cartel-severidade"
+                    className="text-xs text-muted-foreground font-medium block mb-1.5"
+                  >
                     Severidade
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {(['all', 'low', 'medium', 'high', 'critical'] as Severity[]).map((s) => (
                       <button
+                        id="deteccao-cartel-severidade"
                         key={s}
                         onClick={() => setSeverityFilter(s)}
                         className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
@@ -504,13 +513,17 @@ export default function DeteccaoCartelPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground font-medium block mb-1.5">
+                  <label
+                    htmlFor="deteccao-cartel-status"
+                    className="text-xs text-muted-foreground font-medium block mb-1.5"
+                  >
                     Status
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {(['all', 'open', 'reviewed', 'confirmed', 'dismissed'] as Status[]).map(
                       (s) => (
                         <button
+                          id="deteccao-cartel-status"
                           key={s}
                           onClick={() => setStatusFilter(s)}
                           className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
@@ -528,10 +541,14 @@ export default function DeteccaoCartelPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground font-medium block mb-1.5">
+                  <label
+                    htmlFor="deteccao-cartel-categoria"
+                    className="text-xs text-muted-foreground font-medium block mb-1.5"
+                  >
                     Categoria
                   </label>
                   <select
+                    id="deteccao-cartel-categoria"
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
                     className="w-full text-sm bg-muted border border-border rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"

@@ -326,8 +326,14 @@ export default function RegionalAlertRules({
 
           {/* Label */}
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Nome do Alerta</label>
+            <label
+              htmlFor="components-nome-do-alerta"
+              className="text-xs text-muted-foreground mb-1 block"
+            >
+              Nome do Alerta
+            </label>
             <input
+              id="components-nome-do-alerta"
               type="text"
               value={form.label}
               onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
@@ -364,10 +370,16 @@ export default function RegionalAlertRules({
 
           {/* Target Type */}
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Tipo de Alerta</label>
+            <label
+              htmlFor="components-tipo-de-alerta"
+              className="text-xs text-muted-foreground mb-1 block"
+            >
+              Tipo de Alerta
+            </label>
             <div className="flex gap-2 flex-wrap">
               {TARGET_TYPES.map((t) => (
                 <button
+                  id="components-tipo-de-alerta"
                   key={t.key}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, target_type: t.key }))}
@@ -382,8 +394,14 @@ export default function RegionalAlertRules({
           {/* Conditional fields */}
           {form.target_type === 'product' && (
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">Nome do Produto</label>
+              <label
+                htmlFor="components-nome-do-produto"
+                className="text-xs text-muted-foreground mb-1 block"
+              >
+                Nome do Produto
+              </label>
               <input
+                id="components-nome-do-produto"
                 type="text"
                 value={form.product_name ?? ''}
                 onChange={(e) => setForm((f) => ({ ...f, product_name: e.target.value }))}
@@ -395,8 +413,14 @@ export default function RegionalAlertRules({
 
           {form.target_type === 'category' && (
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">Categoria</label>
+              <label
+                htmlFor="components-categoria"
+                className="text-xs text-muted-foreground mb-1 block"
+              >
+                Categoria
+              </label>
               <select
+                id="components-categoria"
                 value={form.category}
                 onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -414,8 +438,14 @@ export default function RegionalAlertRules({
           {/* Threshold */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">Tipo de Limite</label>
+              <label
+                htmlFor="components-tipo-de-limite"
+                className="text-xs text-muted-foreground mb-1 block"
+              >
+                Tipo de Limite
+              </label>
               <select
+                id="components-tipo-de-limite"
                 value={form.threshold_type}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, threshold_type: e.target.value as 'pct' | 'brl' }))

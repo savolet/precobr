@@ -349,6 +349,7 @@ export default function MonitorarProdutosPage() {
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                   className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  // eslint-disable-next-line jsx-a11y/no-autofocus -- foco vai para o campo aberto por ação do usuário
                   autoFocus
                 />
               </div>
@@ -661,10 +662,14 @@ export default function MonitorarProdutosPage() {
                         </p>
                         <div className="grid grid-cols-2 gap-3 mb-3">
                           <div>
-                            <label className="text-xs text-muted-foreground block mb-1">
+                            <label
+                              htmlFor="monitorar-produtos-preco-minimo-r"
+                              className="text-xs text-muted-foreground block mb-1"
+                            >
                               Preço mínimo (R$)
                             </label>
                             <input
+                              id="monitorar-produtos-preco-minimo-r"
                               type="number"
                               step="0.01"
                               min="0"
@@ -682,10 +687,14 @@ export default function MonitorarProdutosPage() {
                             </p>
                           </div>
                           <div>
-                            <label className="text-xs text-muted-foreground block mb-1">
+                            <label
+                              htmlFor="monitorar-produtos-preco-maximo-r"
+                              className="text-xs text-muted-foreground block mb-1"
+                            >
                               Preço máximo (R$)
                             </label>
                             <input
+                              id="monitorar-produtos-preco-maximo-r"
                               type="number"
                               step="0.01"
                               min="0"

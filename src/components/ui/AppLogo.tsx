@@ -3,6 +3,7 @@
 import React, { memo, useMemo } from 'react';
 import AppIcon from './AppIcon';
 import AppImage from './AppImage';
+import { clickOnKey } from '@/lib/a11y';
 
 interface AppLogoProps {
   src?: string; // Image source (optional)
@@ -28,7 +29,13 @@ const AppLogo = memo(function AppLogo({
   }, [onClick, className]);
 
   return (
-    <div className={containerClassName} onClick={onClick}>
+    // Só é clicável (e então focável por teclado) quando recebe onClick.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    <div
+      className={containerClassName}
+      onClick={onClick}
+      {...(onClick ? { role: 'button', tabIndex: 0, onKeyDown: clickOnKey } : {})}
+    >
       {/* Show image if src provided, otherwise show icon */}
       {src ? (
         <AppImage

@@ -583,10 +583,14 @@ export default function ApiPlanosPage() {
             {showNew && (
               <div className="card p-4 flex items-end gap-3 flex-wrap">
                 <div className="flex-1 min-w-[200px]">
-                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                  <label
+                    htmlFor="api-planos-nome-da-chave-plano-free"
+                    className="block text-xs font-medium text-muted-foreground mb-1.5"
+                  >
                     Nome da chave (plano Free)
                   </label>
                   <input
+                    id="api-planos-nome-da-chave-plano-free"
                     type="text"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}

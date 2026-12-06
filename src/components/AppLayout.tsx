@@ -58,9 +58,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
+      <a
+        href="#conteudo-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Pular para o conteúdo
+      </a>
       <EngagementTracker />
       <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       <main
+        id="conteudo-principal"
+        tabIndex={-1}
         className="sidebar-transition flex-1 overflow-y-auto scrollbar-thin"
         style={{
           marginLeft: collapsed ? 'var(--sidebar-collapsed)' : 'var(--sidebar-width)',

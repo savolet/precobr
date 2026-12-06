@@ -487,6 +487,10 @@ export default function SystemBackupPage() {
                       <p className="text-xs text-muted-foreground">Executar backups agendados</p>
                     </div>
                     <button
+                      type="button"
+                      role="switch"
+                      aria-checked={config.autoBackup}
+                      aria-label="Backup automático"
                       onClick={() => setConfig((c) => ({ ...c, autoBackup: !c.autoBackup }))}
                       className={`relative w-10 h-5 rounded-full transition-colors ${config.autoBackup ? 'bg-primary' : 'bg-muted'}`}
                     >

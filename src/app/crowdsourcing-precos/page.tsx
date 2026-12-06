@@ -369,8 +369,14 @@ export default function CrowdsourcingPrecosPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Produto *</label>
+                    <label
+                      htmlFor="crowdsourcing-precos-produto"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
+                      Produto *
+                    </label>
                     <input
+                      id="crowdsourcing-precos-produto"
                       required
                       value={form.product_name}
                       onChange={(e) => setForm((p) => ({ ...p, product_name: e.target.value }))}
@@ -379,10 +385,14 @@ export default function CrowdsourcingPrecosPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">
+                    <label
+                      htmlFor="crowdsourcing-precos-codigo-de-barras"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
                       Código de Barras
                     </label>
                     <input
+                      id="crowdsourcing-precos-codigo-de-barras"
                       value={form.barcode}
                       onChange={(e) => setForm((p) => ({ ...p, barcode: e.target.value }))}
                       placeholder="Ex: 7891234567890"
@@ -390,8 +400,14 @@ export default function CrowdsourcingPrecosPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Preço (R$) *</label>
+                    <label
+                      htmlFor="crowdsourcing-precos-preco-r"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
+                      Preço (R$) *
+                    </label>
                     <input
+                      id="crowdsourcing-precos-preco-r"
                       required
                       value={form.price}
                       onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
@@ -400,8 +416,14 @@ export default function CrowdsourcingPrecosPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Unidade</label>
+                    <label
+                      htmlFor="crowdsourcing-precos-unidade"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
+                      Unidade
+                    </label>
                     <select
+                      id="crowdsourcing-precos-unidade"
                       value={form.unit}
                       onChange={(e) => setForm((p) => ({ ...p, unit: e.target.value }))}
                       className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground"
@@ -414,8 +436,14 @@ export default function CrowdsourcingPrecosPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Rede / Loja</label>
+                    <label
+                      htmlFor="crowdsourcing-precos-rede-loja"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
+                      Rede / Loja
+                    </label>
                     <input
+                      id="crowdsourcing-precos-rede-loja"
                       value={form.chain_name}
                       onChange={(e) => setForm((p) => ({ ...p, chain_name: e.target.value }))}
                       placeholder="Ex: Feira Livre, Padaria Central"
@@ -423,8 +451,14 @@ export default function CrowdsourcingPrecosPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Cidade</label>
+                    <label
+                      htmlFor="crowdsourcing-precos-cidade"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
+                      Cidade
+                    </label>
                     <input
+                      id="crowdsourcing-precos-cidade"
                       value={form.city}
                       onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
                       placeholder="Ex: Maceió"
@@ -432,8 +466,14 @@ export default function CrowdsourcingPrecosPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Estado</label>
+                    <label
+                      htmlFor="crowdsourcing-precos-estado"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
+                      Estado
+                    </label>
                     <select
+                      id="crowdsourcing-precos-estado"
                       value={form.state_code}
                       onChange={(e) => setForm((p) => ({ ...p, state_code: e.target.value }))}
                       className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground"
@@ -447,10 +487,14 @@ export default function CrowdsourcingPrecosPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">
+                    <label
+                      htmlFor="crowdsourcing-precos-data-da-compra"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
                       Data da Compra *
                     </label>
                     <input
+                      id="crowdsourcing-precos-data-da-compra"
                       required
                       type="date"
                       value={form.purchase_date}
@@ -460,8 +504,14 @@ export default function CrowdsourcingPrecosPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground mb-1 block">Observações</label>
+                  <label
+                    htmlFor="crowdsourcing-precos-observacoes"
+                    className="text-xs text-muted-foreground mb-1 block"
+                  >
+                    Observações
+                  </label>
                   <textarea
+                    id="crowdsourcing-precos-observacoes"
                     value={form.notes}
                     onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
                     placeholder="Promoção, condição especial, etc."

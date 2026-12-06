@@ -285,7 +285,9 @@ export default function TopMoversTable({
                 <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
                   Status
                 </th>
-                <th className="px-4 py-3" />
+                <th className="px-4 py-3">
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
             <tbody>

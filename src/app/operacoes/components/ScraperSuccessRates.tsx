@@ -206,7 +206,9 @@ export default function ScraperSuccessRates({
                   <th className="text-right py-2 text-muted-foreground font-medium">Parcial</th>
                   <th className="text-right py-2 text-muted-foreground font-medium">Erro</th>
                   <th className="text-right py-2 text-muted-foreground font-medium">Taxa</th>
-                  <th className="w-6" />
+                  <th className="w-6">
+                    <span className="sr-only">Ações</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

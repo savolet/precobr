@@ -203,7 +203,9 @@ export default function AnomalyTable({
               <th className="text-center px-4 py-3 metric-label font-medium">Severidade</th>
               <th className="text-center px-4 py-3 metric-label font-medium">Status</th>
               <th className="text-center px-4 py-3 metric-label font-medium">Ações</th>
-              <th className="px-4 py-3" />
+              <th className="px-4 py-3">
+                <span className="sr-only">Ações</span>
+              </th>
             </tr>
           </thead>
           <tbody>

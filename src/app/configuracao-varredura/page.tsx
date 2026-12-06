@@ -575,7 +575,9 @@ function ConfiguracaoVarreduraContent() {
                 <th className="px-4 py-3 metric-label">Queda (p.p.)</th>
                 <th className="px-4 py-3 metric-label">Mín. (%)</th>
                 <th className="px-4 py-3 metric-label text-center">Alertas</th>
-                <th className="px-4 py-3" />
+                <th className="px-4 py-3">
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
             <tbody>

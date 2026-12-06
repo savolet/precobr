@@ -47,10 +47,21 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none ${
         checked ? 'bg-primary' : 'bg-border'
@@ -130,7 +141,7 @@ function NotifRow({
         <p className="text-sm font-medium text-foreground">{label}</p>
         {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
       </div>
-      <Toggle checked={checked} onChange={onChange} />
+      <Toggle checked={checked} onChange={onChange} label={label} />
     </div>
   );
 }
@@ -383,10 +394,14 @@ export default function ConfiguracoesPage() {
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="configuracoes-nome-completo"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
                   Nome completo
                 </label>
                 <input
+                  id="configuracoes-nome-completo"
                   className="input-base"
                   value={profileForm.full_name}
                   onChange={(e) => setProfileForm((f) => ({ ...f, full_name: e.target.value }))}
@@ -394,10 +409,14 @@ export default function ConfiguracoesPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="configuracoes-nome-de-usuario"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
                   Nome de usuário
                 </label>
                 <input
+                  id="configuracoes-nome-de-usuario"
                   className="input-base"
                   value={profileForm.username}
                   onChange={(e) => setProfileForm((f) => ({ ...f, username: e.target.value }))}
@@ -407,10 +426,14 @@ export default function ConfiguracoesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="configuracoes-e-mail"
+                className="block text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 E-mail
               </label>
               <input
+                id="configuracoes-e-mail"
                 className="input-base opacity-60 cursor-not-allowed"
                 value={profile?.email ?? ''}
                 readOnly
@@ -464,10 +487,14 @@ export default function ConfiguracoesPage() {
               <form onSubmit={handleChangePassword} className="mt-4 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="relative">
-                    <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                    <label
+                      htmlFor="configuracoes-nova-senha"
+                      className="block text-xs font-medium text-muted-foreground mb-1.5"
+                    >
                       Nova senha
                     </label>
                     <input
+                      id="configuracoes-nova-senha"
                       type={showPwd ? 'text' : 'password'}
                       className="input-base pr-10"
                       value={passwordForm.next}
@@ -483,10 +510,14 @@ export default function ConfiguracoesPage() {
                     </button>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                    <label
+                      htmlFor="configuracoes-confirmar-senha"
+                      className="block text-xs font-medium text-muted-foreground mb-1.5"
+                    >
                       Confirmar senha
                     </label>
                     <input
+                      id="configuracoes-confirmar-senha"
                       type={showPwd ? 'text' : 'password'}
                       className="input-base"
                       value={passwordForm.confirm}
@@ -563,10 +594,14 @@ export default function ConfiguracoesPage() {
             {/* Frequency */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="configuracoes-frequencia-de-alertas"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
                   Frequência de alertas
                 </label>
                 <select
+                  id="configuracoes-frequencia-de-alertas"
                   className="input-base"
                   value={notifPrefs.alert_frequency}
                   onChange={(e) =>
@@ -583,10 +618,14 @@ export default function ConfiguracoesPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="configuracoes-limite-de-variacao"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
                   Limite de variação (%)
                 </label>
                 <input
+                  id="configuracoes-limite-de-variacao"
                   type="number"
                   min={1}
                   max={100}

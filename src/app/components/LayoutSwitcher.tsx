@@ -53,7 +53,12 @@ export default function LayoutSwitcher({
 
       {open && (
         <>
-          <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
+          <div
+            role="presentation"
+            aria-hidden="true"
+            className="fixed inset-0 z-30"
+            onClick={() => setOpen(false)}
+          />
           <div className="absolute right-0 top-full mt-1.5 z-40 w-64 bg-card border border-border rounded-xl shadow-xl overflow-hidden">
             {/* Saved layouts */}
             {layouts.length > 0 && (

@@ -294,9 +294,12 @@ function AdminScanConfigContent() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="metric-label">Dia da semana</label>
+                <label htmlFor="admin-scan-config-dia-da-semana" className="metric-label">
+                  Dia da semana
+                </label>
                 <div className="relative">
                   <button
+                    id="admin-scan-config-dia-da-semana"
                     onClick={() => {
                       setShowDayDropdown((v) => !v);
                       setShowHourDropdown(false);
@@ -327,9 +330,12 @@ function AdminScanConfigContent() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="metric-label">Horário de início</label>
+                <label htmlFor="admin-scan-config-horario-de-inicio" className="metric-label">
+                  Horário de início
+                </label>
                 <div className="relative">
                   <button
+                    id="admin-scan-config-horario-de-inicio"
                     onClick={() => {
                       setShowHourDropdown((v) => !v);
                       setShowDayDropdown(false);
@@ -361,12 +367,18 @@ function AdminScanConfigContent() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="metric-label">Varreduras simultâneas</label>
+                  <label
+                    htmlFor="admin-scan-config-varreduras-simultaneas"
+                    className="metric-label"
+                  >
+                    Varreduras simultâneas
+                  </label>
                   <span className="text-sm font-bold text-primary tabular-nums">
                     {maxConcurrent}
                   </span>
                 </div>
                 <input
+                  id="admin-scan-config-varreduras-simultaneas"
                   type="range"
                   min={1}
                   max={5}

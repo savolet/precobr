@@ -268,10 +268,14 @@ function AlertasPrecoContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Label */}
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="alertas-preco-nome-do-alerta"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Nome do Alerta
                 </label>
                 <input
+                  id="alertas-preco-nome-do-alerta"
                   type="text"
                   value={formLabel}
                   onChange={(e) => setFormLabel(e.target.value)}
@@ -282,11 +286,15 @@ function AlertasPrecoContent() {
 
               {/* Target type */}
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="alertas-preco-monitorar-por"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Monitorar por
                 </label>
                 <div className="flex gap-2">
                   <button
+                    id="alertas-preco-monitorar-por"
                     onClick={() => setFormTargetType('product')}
                     className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
                       formTargetType === 'product'
@@ -347,11 +355,15 @@ function AlertasPrecoContent() {
 
               {/* Threshold type */}
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="alertas-preco-tipo-de-limite"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Tipo de Limite
                 </label>
                 <div className="flex gap-2">
                   <button
+                    id="alertas-preco-tipo-de-limite"
                     onClick={() => setFormThresholdType('pct')}
                     className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
                       formThresholdType === 'pct'
@@ -376,7 +388,10 @@ function AlertasPrecoContent() {
 
               {/* Threshold value */}
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="alertas-preco-valor-do-limite"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Valor do Limite
                 </label>
                 <div className="relative">
@@ -384,6 +399,7 @@ function AlertasPrecoContent() {
                     {formThresholdType === 'pct' ? '%' : 'R$'}
                   </span>
                   <input
+                    id="alertas-preco-valor-do-limite"
                     type="number"
                     min="0.01"
                     step={formThresholdType === 'pct' ? '0.5' : '0.10'}

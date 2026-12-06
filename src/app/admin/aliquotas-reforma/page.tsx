@@ -250,7 +250,9 @@ export default function AliquotasReformaPage() {
                       <th className="py-2 px-4 text-right">Alíquota</th>
                       <th className="py-2 px-4">Vigência</th>
                       <th className="py-2 px-4">Fonte</th>
-                      <th className="py-2 px-4" />
+                      <th className="py-2 px-4">
+                        <span className="sr-only">Ações</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>

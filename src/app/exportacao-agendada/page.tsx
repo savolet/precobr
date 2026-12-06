@@ -253,10 +253,14 @@ function ScheduleModal({
         <div className="p-5 space-y-4">
           {/* Name */}
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+            <label
+              htmlFor="exportacao-agendada-nome-do-agendamento"
+              className="block text-xs font-medium text-muted-foreground mb-1.5"
+            >
               Nome do Agendamento
             </label>
             <input
+              id="exportacao-agendada-nome-do-agendamento"
               type="text"
               value={form.name}
               onChange={(e) => set('name', e.target.value)}
@@ -267,10 +271,14 @@ function ScheduleModal({
 
           {/* Report type */}
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+            <label
+              htmlFor="exportacao-agendada-tipo-de-relatorio"
+              className="block text-xs font-medium text-muted-foreground mb-1.5"
+            >
               Tipo de Relatório
             </label>
             <select
+              id="exportacao-agendada-tipo-de-relatorio"
               value={form.reportType}
               onChange={(e) => set('reportType', e.target.value as ReportType)}
               className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -288,12 +296,16 @@ function ScheduleModal({
 
           {/* Format */}
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+            <label
+              htmlFor="exportacao-agendada-formato"
+              className="block text-xs font-medium text-muted-foreground mb-1.5"
+            >
               Formato
             </label>
             <div className="flex gap-3">
               {(['csv', 'pdf'] as ExportFormat[]).map((fmt) => (
                 <button
+                  id="exportacao-agendada-formato"
                   key={fmt}
                   type="button"
                   onClick={() => set('format', fmt)}
@@ -312,12 +324,16 @@ function ScheduleModal({
 
           {/* Frequency */}
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+            <label
+              htmlFor="exportacao-agendada-frequencia"
+              className="block text-xs font-medium text-muted-foreground mb-1.5"
+            >
               Frequência
             </label>
             <div className="flex gap-2">
               {(['daily', 'weekly', 'monthly'] as ExportFrequency[]).map((f) => (
                 <button
+                  id="exportacao-agendada-frequencia"
                   key={f}
                   onClick={() => set('frequency', f)}
                   className={`flex-1 py-2 rounded-lg border text-xs font-medium transition-colors ${
@@ -335,12 +351,16 @@ function ScheduleModal({
           {/* Day selector */}
           {form.frequency === 'weekly' && (
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="exportacao-agendada-dia-da-semana"
+                className="block text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 Dia da Semana
               </label>
               <div className="flex gap-1.5">
                 {DAYS_OF_WEEK.map((d, i) => (
                   <button
+                    id="exportacao-agendada-dia-da-semana"
                     key={d}
                     onClick={() => set('dayOfWeek', i)}
                     className={`flex-1 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
@@ -358,10 +378,14 @@ function ScheduleModal({
 
           {form.frequency === 'monthly' && (
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="exportacao-agendada-dia-do-mes"
+                className="block text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 Dia do Mês
               </label>
               <input
+                id="exportacao-agendada-dia-do-mes"
                 type="number"
                 min={1}
                 max={28}
@@ -374,10 +398,14 @@ function ScheduleModal({
 
           {/* Hour */}
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+            <label
+              htmlFor="exportacao-agendada-horario-de-envio"
+              className="block text-xs font-medium text-muted-foreground mb-1.5"
+            >
               Horário de Envio
             </label>
             <select
+              id="exportacao-agendada-horario-de-envio"
               value={form.hour}
               onChange={(e) => set('hour', Number(e.target.value))}
               className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"

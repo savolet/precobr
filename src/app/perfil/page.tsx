@@ -103,10 +103,21 @@ const DEFAULT_EXPORT: ExportPrefs = {
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none ${
         checked ? 'bg-primary' : 'bg-border'
@@ -431,10 +442,14 @@ export default function PerfilPage() {
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="perfil-nome-completo"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
                   Nome completo
                 </label>
                 <input
+                  id="perfil-nome-completo"
                   className="input-base"
                   value={profileForm.full_name}
                   onChange={(e) => setProfileForm((f) => ({ ...f, full_name: e.target.value }))}
@@ -442,10 +457,14 @@ export default function PerfilPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="perfil-e-mail"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
                   E-mail
                 </label>
                 <input
+                  id="perfil-e-mail"
                   className="input-base opacity-60 cursor-not-allowed"
                   value={profileForm.email}
                   readOnly
@@ -515,10 +534,14 @@ export default function PerfilPage() {
             {showPasswordSection && (
               <form onSubmit={handleChangePassword} className="mt-4 space-y-3">
                 <div className="relative">
-                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                  <label
+                    htmlFor="perfil-nova-senha"
+                    className="block text-xs font-medium text-muted-foreground mb-1.5"
+                  >
                     Nova senha
                   </label>
                   <input
+                    id="perfil-nova-senha"
                     type={showPwd ? 'text' : 'password'}
                     className="input-base pr-10"
                     value={passwordForm.next}
@@ -534,10 +557,14 @@ export default function PerfilPage() {
                   </button>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                  <label
+                    htmlFor="perfil-confirmar-nova-senha"
+                    className="block text-xs font-medium text-muted-foreground mb-1.5"
+                  >
                     Confirmar nova senha
                   </label>
                   <input
+                    id="perfil-confirmar-nova-senha"
                     type={showPwd ? 'text' : 'password'}
                     className="input-base"
                     value={passwordForm.confirm}
@@ -601,6 +628,7 @@ export default function PerfilPage() {
                       <p className="text-xs text-muted-foreground">{desc}</p>
                     </div>
                     <Toggle
+                      label={label}
                       checked={notifPrefs[key]}
                       onChange={(v) => setNotifPrefs((p) => ({ ...p, [key]: v }))}
                     />
@@ -632,6 +660,7 @@ export default function PerfilPage() {
                       <p className="text-xs text-muted-foreground">{desc}</p>
                     </div>
                     <Toggle
+                      label={label}
                       checked={notifPrefs[key]}
                       onChange={(v) => setNotifPrefs((p) => ({ ...p, [key]: v }))}
                     />
@@ -641,11 +670,15 @@ export default function PerfilPage() {
             </div>
 
             <div className="border-t border-border pt-4">
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="perfil-limite-minimo-de-variacao-pa"
+                className="block text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 Limite mínimo de variação para alertar (%)
               </label>
               <div className="flex items-center gap-3">
                 <input
+                  id="perfil-limite-minimo-de-variacao-pa"
                   type="range"
                   min={1}
                   max={30}
@@ -708,6 +741,7 @@ export default function PerfilPage() {
                 </p>
               </div>
               <Toggle
+                label="Sincronização automática"
                 checked={watchlistPrefs.auto_sync_enabled}
                 onChange={(v) => setWatchlistPrefs((p) => ({ ...p, auto_sync_enabled: v }))}
               />
@@ -715,7 +749,10 @@ export default function PerfilPage() {
 
             {watchlistPrefs.auto_sync_enabled && (
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label
+                  htmlFor="perfil-frequencia-de-sincronizacao"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
                   Frequência de sincronização
                 </label>
                 <div className="flex gap-2">
@@ -727,6 +764,7 @@ export default function PerfilPage() {
                     };
                     return (
                       <button
+                        id="perfil-frequencia-de-sincronizacao"
                         key={freq}
                         type="button"
                         onClick={() => setWatchlistPrefs((p) => ({ ...p, sync_frequency: freq }))}
@@ -752,17 +790,22 @@ export default function PerfilPage() {
                 </p>
               </div>
               <Toggle
+                label="Notificar ao sincronizar"
                 checked={watchlistPrefs.notify_on_sync}
                 onChange={(v) => setWatchlistPrefs((p) => ({ ...p, notify_on_sync: v }))}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="perfil-limite-maximo-de-itens-na-wa"
+                className="block text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 Limite máximo de itens na watchlist
               </label>
               <div className="flex items-center gap-3">
                 <input
+                  id="perfil-limite-maximo-de-itens-na-wa"
                   type="range"
                   min={10}
                   max={200}
@@ -806,10 +849,17 @@ export default function PerfilPage() {
         >
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-2">
+              <span
+                id="perfil-formato-exportacao"
+                className="block text-xs font-medium text-muted-foreground mb-2"
+              >
                 Formato padrão de exportação
-              </label>
-              <div className="grid grid-cols-3 gap-2">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="perfil-formato-exportacao"
+                className="grid grid-cols-3 gap-2"
+              >
                 {(
                   [
                     { fmt: 'csv', label: 'CSV', icon: <FileText size={16} />, desc: 'Planilhas' },
@@ -846,11 +896,15 @@ export default function PerfilPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+              <label
+                htmlFor="perfil-periodo-padrao-de-dados-dias"
+                className="block text-xs font-medium text-muted-foreground mb-1.5"
+              >
                 Período padrão de dados (dias)
               </label>
               <div className="flex items-center gap-3">
                 <input
+                  id="perfil-periodo-padrao-de-dados-dias"
                   type="range"
                   min={7}
                   max={365}
@@ -879,6 +933,7 @@ export default function PerfilPage() {
                 </p>
               </div>
               <Toggle
+                label="Incluir metadados"
                 checked={exportPrefs.include_metadata}
                 onChange={(v) => setExportPrefs((p) => ({ ...p, include_metadata: v }))}
               />
@@ -892,6 +947,7 @@ export default function PerfilPage() {
                 </p>
               </div>
               <Toggle
+                label="Exportação automática semanal"
                 checked={exportPrefs.auto_export_enabled}
                 onChange={(v) => setExportPrefs((p) => ({ ...p, auto_export_enabled: v }))}
               />

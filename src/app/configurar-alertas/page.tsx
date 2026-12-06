@@ -449,10 +449,14 @@ function ConfigurarAlertasContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Label */}
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-muted-foreground mb-1">
+              <label
+                htmlFor="configurar-alertas-nome-do-alerta"
+                className="block text-xs font-medium text-muted-foreground mb-1"
+              >
                 Nome do Alerta <span className="text-danger">*</span>
               </label>
               <input
+                id="configurar-alertas-nome-do-alerta"
                 type="text"
                 value={form.label}
                 onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
@@ -463,12 +467,16 @@ function ConfigurarAlertasContent() {
 
             {/* Target type */}
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-muted-foreground mb-1">
+              <label
+                htmlFor="configurar-alertas-tipo-de-monitoramento"
+                className="block text-xs font-medium text-muted-foreground mb-1"
+              >
                 Tipo de Monitoramento <span className="text-danger">*</span>
               </label>
               <div className="flex gap-2 flex-wrap">
                 {SECTION_TYPES.map((s) => (
                   <button
+                    id="configurar-alertas-tipo-de-monitoramento"
                     key={s.key}
                     onClick={() =>
                       setForm((f) => ({
@@ -494,10 +502,14 @@ function ConfigurarAlertasContent() {
             {/* Product selector */}
             {form.target_type === 'product' && (
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="configurar-alertas-produto"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Produto <span className="text-danger">*</span>
                 </label>
                 <select
+                  id="configurar-alertas-produto"
                   value={form.product_id}
                   onChange={(e) => setForm((f) => ({ ...f, product_id: e.target.value }))}
                   className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
@@ -515,10 +527,14 @@ function ConfigurarAlertasContent() {
             {/* Category selector */}
             {form.target_type === 'category' && (
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="configurar-alertas-categoria"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Categoria <span className="text-danger">*</span>
                 </label>
                 <select
+                  id="configurar-alertas-categoria"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                   className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
@@ -546,11 +562,15 @@ function ConfigurarAlertasContent() {
 
             {/* Threshold type */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">
+              <label
+                htmlFor="configurar-alertas-tipo-de-limite"
+                className="block text-xs font-medium text-muted-foreground mb-1"
+              >
                 Tipo de Limite
               </label>
               <div className="flex gap-2">
                 <button
+                  id="configurar-alertas-tipo-de-limite"
                   onClick={() => setForm((f) => ({ ...f, threshold_type: 'pct' }))}
                   className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
                     form.threshold_type === 'pct'
@@ -577,7 +597,10 @@ function ConfigurarAlertasContent() {
 
             {/* Threshold value */}
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">
+              <label
+                htmlFor="configurar-alertas-valor-do-limite"
+                className="block text-xs font-medium text-muted-foreground mb-1"
+              >
                 Valor do Limite <span className="text-danger">*</span>
               </label>
               <div className="relative">
@@ -585,6 +608,7 @@ function ConfigurarAlertasContent() {
                   {form.threshold_type === 'pct' ? '%' : 'R$'}
                 </span>
                 <input
+                  id="configurar-alertas-valor-do-limite"
                   type="number"
                   min="0.01"
                   step={form.threshold_type === 'pct' ? '0.5' : '0.10'}

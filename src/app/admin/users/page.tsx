@@ -346,6 +346,7 @@ function AdminUsersContent() {
 
   return (
     <div
+      role="presentation"
       className="p-6 max-w-5xl mx-auto space-y-6 fade-in"
       onClick={() => {
         setOpenDropdown(null);
@@ -532,10 +533,12 @@ function AdminUsersContent() {
                           <div className="min-w-0">
                             {isEditingName ? (
                               <div
+                                role="presentation"
                                 className="flex items-center gap-1.5"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <input
+                                  // eslint-disable-next-line jsx-a11y/no-autofocus -- foco vai para o campo aberto por ação do usuário
                                   autoFocus
                                   type="text"
                                   value={editingNameValue}
@@ -586,7 +589,11 @@ function AdminUsersContent() {
 
                       {/* Role dropdown */}
                       <td className="px-4 py-3">
-                        <div className="relative" onClick={(e) => e.stopPropagation()}>
+                        <div
+                          role="presentation"
+                          className="relative"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <button
                             onClick={() =>
                               setOpenDropdown(openDropdown === user.id ? null : user.id)
@@ -665,6 +672,7 @@ function AdminUsersContent() {
                       {/* Actions */}
                       <td className="px-4 py-3">
                         <div
+                          role="presentation"
                           className="flex items-center justify-end gap-1"
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -745,14 +753,17 @@ function AdminUsersContent() {
       {showCreateModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-          onClick={() => {
+          role="presentation"
+          onClick={(e) => {
+            if (e.target !== e.currentTarget) return;
             setShowCreateModal(false);
             setCreateResult(null);
           }}
         >
           <div
             className="bg-card border border-border rounded-xl shadow-xl w-full max-w-md mx-4 p-6"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
           >
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2">
@@ -772,10 +783,14 @@ function AdminUsersContent() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="users-e-mail-2"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide"
+                >
                   E-mail *
                 </label>
                 <input
+                  id="users-e-mail-2"
                   type="email"
                   value={createEmail}
                   onChange={(e) => setCreateEmail(e.target.value)}
@@ -784,10 +799,14 @@ function AdminUsersContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="users-nome-completo-2"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide"
+                >
                   Nome completo
                 </label>
                 <input
+                  id="users-nome-completo-2"
                   type="text"
                   value={createName}
                   onChange={(e) => setCreateName(e.target.value)}
@@ -796,7 +815,10 @@ function AdminUsersContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="users-senha"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide"
+                >
                   Senha *
                 </label>
                 <div className="relative">
@@ -805,6 +827,7 @@ function AdminUsersContent() {
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   />
                   <input
+                    id="users-senha"
                     type="password"
                     value={createPassword}
                     onChange={(e) => setCreatePassword(e.target.value)}
@@ -814,7 +837,10 @@ function AdminUsersContent() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="users-papel-2"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide"
+                >
                   Papel
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -822,6 +848,7 @@ function AdminUsersContent() {
                     .filter(([role]) => assignableRoles.includes(role))
                     .map(([r, cfg]) => (
                       <button
+                        id="users-papel-2"
                         key={r}
                         onClick={() => setCreateRole(r)}
                         className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-colors ${
@@ -882,11 +909,15 @@ function AdminUsersContent() {
       {showInviteModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-          onClick={() => setShowInviteModal(false)}
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowInviteModal(false);
+          }}
         >
           <div
             className="bg-card border border-border rounded-xl shadow-xl w-full max-w-md mx-4 p-6"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
           >
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2">
@@ -903,10 +934,14 @@ function AdminUsersContent() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="users-e-mail"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide"
+                >
                   E-mail *
                 </label>
                 <input
+                  id="users-e-mail"
                   type="email"
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
@@ -915,10 +950,14 @@ function AdminUsersContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="users-nome-completo"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide"
+                >
                   Nome completo
                 </label>
                 <input
+                  id="users-nome-completo"
                   type="text"
                   value={inviteName}
                   onChange={(e) => setInviteName(e.target.value)}
@@ -927,7 +966,10 @@ function AdminUsersContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="users-papel"
+                  className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide"
+                >
                   Papel
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -935,6 +977,7 @@ function AdminUsersContent() {
                     .filter(([role]) => assignableRoles.includes(role))
                     .map(([r, cfg]) => (
                       <button
+                        id="users-papel"
                         key={r}
                         onClick={() => setInviteRole(r)}
                         className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-colors ${

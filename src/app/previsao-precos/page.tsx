@@ -26,6 +26,7 @@ import {
   AreaChart,
 } from 'recharts';
 
+import { clickOnKey } from '@/lib/a11y';
 // ── Types ─────────────────────────────────────────────────────
 interface Product {
   id: string;
@@ -361,7 +362,10 @@ export default function PrevisaoPrecosPage() {
 
           {/* Product selector */}
           <div className="card p-4">
-            <label className="text-sm font-semibold text-foreground mb-2 block">
+            <label
+              htmlFor="previsao-selecionar-produto"
+              className="text-sm font-semibold text-foreground mb-2 block"
+            >
               Selecionar Produto
             </label>
             <div className="relative">
@@ -372,6 +376,7 @@ export default function PrevisaoPrecosPage() {
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   />
                   <input
+                    id="previsao-selecionar-produto"
                     type="text"
                     className="input-base pl-9"
                     placeholder="Buscar produto por nome..."
@@ -587,6 +592,9 @@ export default function PrevisaoPrecosPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {forecasts.map((f, idx) => (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={clickOnKey}
                       key={f.chain_id}
                       className={`card p-4 cursor-pointer transition-all duration-150 hover:shadow-md ${
                         (selectedChainId === 'all' && idx === 0) || selectedChainId === f.chain_id

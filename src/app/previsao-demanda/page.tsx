@@ -359,12 +359,16 @@ export default function PrevisaoDemandaPage() {
                     Filtros
                   </h3>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">
+                    <label
+                      htmlFor="previsao-demanda-nivel-de-risco"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
                       Nível de Risco
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       {(['all', 'low', 'medium', 'high', 'critical'] as RiskLevel[]).map((r) => (
                         <button
+                          id="previsao-demanda-nivel-de-risco"
                           key={r}
                           onClick={() => setRiskFilter(r)}
                           className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${riskFilter === r ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
@@ -375,8 +379,14 @@ export default function PrevisaoDemandaPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Estado</label>
+                    <label
+                      htmlFor="previsao-demanda-estado"
+                      className="text-xs text-muted-foreground mb-1 block"
+                    >
+                      Estado
+                    </label>
                     <select
+                      id="previsao-demanda-estado"
                       value={stateFilter}
                       onChange={(e) => setStateFilter(e.target.value)}
                       className="w-full bg-muted border border-border rounded-lg px-3 py-1.5 text-sm text-foreground"

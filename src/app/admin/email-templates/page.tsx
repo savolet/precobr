@@ -583,10 +583,14 @@ export default function EmailTemplatesPage() {
                     <div className="space-y-4">
                       {/* Subject */}
                       <div>
-                        <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                        <label
+                          htmlFor="email-templates-assunto"
+                          className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5"
+                        >
                           Assunto
                         </label>
                         <input
+                          id="email-templates-assunto"
                           type="text"
                           value={selected.subject}
                           onChange={(e) => updateField('subject', e.target.value)}
@@ -595,7 +599,10 @@ export default function EmailTemplatesPage() {
                       </div>
                       {/* Body */}
                       <div>
-                        <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                        <label
+                          htmlFor="template-body"
+                          className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5"
+                        >
                           Corpo HTML
                         </label>
                         <textarea

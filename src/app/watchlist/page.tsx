@@ -434,10 +434,14 @@ export default function WatchlistPage() {
                           </p>
                           <div className="grid grid-cols-2 gap-2 mb-3">
                             <div>
-                              <label className="text-xs text-muted-foreground block mb-1">
+                              <label
+                                htmlFor="watchlist-preco-minimo-r"
+                                className="text-xs text-muted-foreground block mb-1"
+                              >
                                 Preço mínimo (R$)
                               </label>
                               <input
+                                id="watchlist-preco-minimo-r"
                                 type="number"
                                 step="0.01"
                                 min="0"
@@ -455,10 +459,14 @@ export default function WatchlistPage() {
                               </p>
                             </div>
                             <div>
-                              <label className="text-xs text-muted-foreground block mb-1">
+                              <label
+                                htmlFor="watchlist-preco-maximo-r"
+                                className="text-xs text-muted-foreground block mb-1"
+                              >
                                 Preço máximo (R$)
                               </label>
                               <input
+                                id="watchlist-preco-maximo-r"
                                 type="number"
                                 step="0.01"
                                 min="0"

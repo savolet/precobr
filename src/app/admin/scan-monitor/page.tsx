@@ -48,6 +48,7 @@ import {
 } from 'recharts';
 import { useAuth } from '@/contexts/AuthContext';
 
+import { clickOnKey } from '@/lib/a11y';
 // ── Types ──────────────────────────────────────────────────────
 interface Chain {
   id: string;
@@ -1071,6 +1072,10 @@ export default function AdminScanMonitorPage() {
 
                       return (
                         <div
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={clickOnKey}
+                          aria-pressed={isSelected}
                           key={chain.id}
                           onClick={() => setSelectedChainId(isSelected ? null : chain.id)}
                           className={`flex flex-col gap-2 p-3 rounded-xl border cursor-pointer transition-all duration-200 ${

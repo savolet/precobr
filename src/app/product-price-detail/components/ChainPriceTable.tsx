@@ -236,7 +236,9 @@ export default function ChainPriceTable() {
                 <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
                   Última Varredura
                 </th>
-                <th className="px-5 py-3" />
+                <th className="px-5 py-3">
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
             <tbody>

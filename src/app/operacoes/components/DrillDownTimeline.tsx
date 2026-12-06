@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
+import { clickOnKey } from '@/lib/a11y';
 interface ScanEvent {
   id: string;
   run_date: string;
@@ -233,6 +234,10 @@ export default function DrillDownTimeline({ timeRange }: DrillDownTimelineProps)
                   </div>
 
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={clickOnKey}
+                    aria-expanded={isExpanded}
                     className={`rounded-xl border transition-all cursor-pointer ${
                       isExpanded
                         ? 'border-primary/30 bg-primary/5 shadow-sm'

@@ -426,10 +426,14 @@ function BuscaContent() {
           {showFilters && (
             <div className="mt-3 p-4 rounded-xl border border-border bg-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="busca-ean-codigo-de-barras"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   EAN / Código de barras
                 </label>
                 <input
+                  id="busca-ean-codigo-de-barras"
                   type="text"
                   value={ean}
                   onChange={(e) => setEan(e.target.value)}
@@ -438,10 +442,14 @@ function BuscaContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="busca-categoria"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Categoria
                 </label>
                 <select
+                  id="busca-categoria"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm"
@@ -455,10 +463,14 @@ function BuscaContent() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="busca-rede-supermercado"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Rede / Supermercado
                 </label>
                 <select
+                  id="busca-rede-supermercado"
                   value={chain}
                   onChange={(e) => setChain(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm"
@@ -472,10 +484,14 @@ function BuscaContent() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="busca-preco-minimo-r"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Preço mínimo (R$)
                 </label>
                 <input
+                  id="busca-preco-minimo-r"
                   type="number"
                   min="0"
                   step="0.01"
@@ -486,10 +502,14 @@ function BuscaContent() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                <label
+                  htmlFor="busca-preco-maximo-r"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
+                >
                   Preço máximo (R$)
                 </label>
                 <input
+                  id="busca-preco-maximo-r"
                   type="number"
                   min="0"
                   step="0.01"
@@ -637,8 +657,11 @@ function BuscaContent() {
               {/* Sort control */}
               <div className="flex items-center gap-2">
                 <ArrowUpDown size={13} className="text-muted-foreground" />
-                <label className="text-xs text-muted-foreground">Ordenar por:</label>
+                <label htmlFor="busca-ordenar-por" className="text-xs text-muted-foreground">
+                  Ordenar por:
+                </label>
                 <select
+                  id="busca-ordenar-por"
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortOption)}
                   className="text-xs px-2 py-1.5 rounded-lg border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
@@ -670,7 +693,9 @@ function BuscaContent() {
                     <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden sm:table-cell">
                       Semana
                     </th>
-                    <th className="px-4 py-3 w-10" />
+                    <th className="px-4 py-3 w-10">
+                      <span className="sr-only">Ações</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

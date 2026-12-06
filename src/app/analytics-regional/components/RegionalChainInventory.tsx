@@ -348,8 +348,14 @@ export default function RegionalChainInventory({
           <p className="text-xs font-semibold text-foreground">Nova Rede Regional</p>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="text-xs text-muted-foreground mb-1 block">Nome da Rede *</label>
+              <label
+                htmlFor="components-nome-da-rede"
+                className="text-xs text-muted-foreground mb-1 block"
+              >
+                Nome da Rede *
+              </label>
               <input
+                id="components-nome-da-rede"
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
@@ -358,8 +364,14 @@ export default function RegionalChainInventory({
               />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">Estado *</label>
+              <label
+                htmlFor="components-estado"
+                className="text-xs text-muted-foreground mb-1 block"
+              >
+                Estado *
+              </label>
               <select
+                id="components-estado"
                 value={form.state}
                 onChange={(e) =>
                   setForm((f) => ({
@@ -378,8 +390,14 @@ export default function RegionalChainInventory({
               </select>
             </div>
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">Nº de Lojas</label>
+              <label
+                htmlFor="components-n-de-lojas"
+                className="text-xs text-muted-foreground mb-1 block"
+              >
+                Nº de Lojas
+              </label>
               <input
+                id="components-n-de-lojas"
                 type="number"
                 min="1"
                 value={form.store_count}
@@ -388,8 +406,14 @@ export default function RegionalChainInventory({
               />
             </div>
             <div className="col-span-2">
-              <label className="text-xs text-muted-foreground mb-1 block">Cidade Sede *</label>
+              <label
+                htmlFor="components-cidade-sede"
+                className="text-xs text-muted-foreground mb-1 block"
+              >
+                Cidade Sede *
+              </label>
               <input
+                id="components-cidade-sede"
                 type="text"
                 value={form.headquarters_city}
                 onChange={(e) => setForm((f) => ({ ...f, headquarters_city: e.target.value }))}

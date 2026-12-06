@@ -178,7 +178,12 @@ function MultiSelect({
       </button>
       {open && (
         <>
-          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div
+            role="presentation"
+            aria-hidden="true"
+            className="fixed inset-0 z-10"
+            onClick={() => setOpen(false)}
+          />
           <div className="absolute top-full left-0 mt-1 z-20 bg-card border border-border rounded-xl shadow-elevated min-w-[200px] max-h-60 overflow-y-auto scrollbar-thin">
             <div className="p-1">
               <button
