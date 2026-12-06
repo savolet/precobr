@@ -257,6 +257,7 @@ export default function GeoCityTable({
             className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
           />
           <input
+            aria-label="Buscar rede ou categoria"
             type="text"
             placeholder="Buscar rede ou categoria..."
             value={search}

@@ -344,6 +344,7 @@ export default function MonitorarProdutosPage() {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
                 <input
+                  aria-label="Buscar por nome, marca ou categoria"
                   type="text"
                   placeholder="Buscar por nome, marca ou categoria..."
                   value={productSearch}
@@ -470,6 +471,7 @@ export default function MonitorarProdutosPage() {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
                 <input
+                  aria-label="Filtrar produtos"
                   type="text"
                   placeholder="Filtrar produtos..."
                   value={searchQuery}

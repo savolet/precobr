@@ -737,6 +737,7 @@ export default function PainelFornecedoresPage() {
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
             <input
+              aria-label="Buscar produto, marca ou EAN"
               type="text"
               placeholder="Buscar produto, marca ou EAN…"
               value={search}

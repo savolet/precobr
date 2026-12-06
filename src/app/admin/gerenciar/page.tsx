@@ -739,6 +739,7 @@ function AdminGerenciarContent() {
                 </span>
               </div>
               <input
+                aria-label="Buscar por nome, EAN ou categoria"
                 type="text"
                 placeholder="Buscar por nome, EAN ou categoria..."
                 value={productSearch}

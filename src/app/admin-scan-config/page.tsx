@@ -487,6 +487,7 @@ function AdminScanConfigContent() {
 
               <div className="space-y-2">
                 <input
+                  aria-label="Nome do produto (ex: Arroz 5kg)"
                   type="text"
                   placeholder="Nome do produto (ex: Arroz 5kg)"
                   value={newAlertProduct}
@@ -500,6 +501,7 @@ function AdminScanConfigContent() {
                       className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
                     />
                     <input
+                      aria-label="+55 11 99999-9999"
                       type="tel"
                       placeholder="+55 11 99999-9999"
                       value={newAlertPhone}
