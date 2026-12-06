@@ -295,6 +295,17 @@ test('PDF A4 DANFE layout with NCM/CFOP columns', () => {
   assert.equal(r.doc.itens[0].valorTotal, 26.97);
 });
 
+test('PDF sem camada de texto (Microsoft Print to PDF / escaneado): o erro diz a causa e a saída', () => {
+  for (const lines of [[], ['', '  '], ['ab']]) {
+    const r = parsePdfText(lines);
+    assert.equal(r.ok, false);
+    if (!r.ok) {
+      assert.match(r.error, /não tem texto selecionável/);
+      assert.match(r.error, /Salvar como PDF/);
+    }
+  }
+});
+
 test('PDF: no valid key, or key without a recognisable item table, fails with guidance (use the XML)', () => {
   const noKey = parsePdfText(['qualquer texto', 'sem chave 1234 5678']);
   assert.equal(noKey.ok, false);

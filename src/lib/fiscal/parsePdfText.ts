@@ -77,6 +77,15 @@ function emitterName(lines: string[]): string {
 export function parsePdfText(lines: string[]): ParseResult {
   const cleaned = lines.map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const all = cleaned.join('\n');
+  // PDF sem camada de texto: "Microsoft Print to PDF" desenha as letras como vetores e PDF escaneado é imagem.
+  // O olho vê a chave, mas não há texto para ler; dizer isso em vez de "não encontrei a chave".
+  if (all.replace(/\s/g, '').length < 30) {
+    return {
+      ok: false,
+      error:
+        'Este PDF não tem texto selecionável (foi gerado por "Microsoft Print to PDF" ou é uma imagem escaneada), então não consigo ler a chave. Gere o PDF de novo pelo navegador usando "Salvar como PDF" (não "Microsoft Print to PDF") ou envie o XML da nota.',
+    };
+  }
   const chave = findChave(all);
   if (!chave) {
     return {
