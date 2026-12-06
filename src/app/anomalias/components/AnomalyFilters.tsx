@@ -123,6 +123,7 @@ export default function AnomalyFilters({
       <div>
         <p className="metric-label mb-2">Rede</p>
         <select
+          aria-label="Rede"
           value={chainFilter ?? ''}
           onChange={(e) => onChainChange(e.target.value || null)}
           className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"

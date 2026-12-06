@@ -425,6 +425,7 @@ function ScheduleModal({
             </label>
             <div className="flex gap-2">
               <input
+                aria-label="Destinatário do e-mail"
                 type="email"
                 value={form.recipientInput}
                 onChange={(e) => set('recipientInput', e.target.value)}

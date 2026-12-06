@@ -504,6 +504,7 @@ export default function SystemBackupPage() {
                   <div>
                     <p className="text-xs font-medium text-muted-foreground mb-1.5">Frequência</p>
                     <select
+                      aria-label="Frequência do backup"
                       value={config.frequency}
                       onChange={(e) =>
                         setConfig((c) => ({
@@ -529,6 +530,7 @@ export default function SystemBackupPage() {
                       </span>
                     </p>
                     <input
+                      aria-label="Dias de retenção do backup"
                       type="range"
                       min={7}
                       max={90}

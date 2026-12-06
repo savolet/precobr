@@ -400,6 +400,7 @@ function TrilhaAuditoriaContent() {
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
               <input
+                aria-label="Buscar na trilha de auditoria"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -440,6 +441,7 @@ function TrilhaAuditoriaContent() {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
                 <select
+                  aria-label="Filtrar por usuário"
                   value={userFilter}
                   onChange={(e) => setUserFilter(e.target.value)}
                   className="pl-8 pr-8 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary appearance-none"
@@ -463,6 +465,7 @@ function TrilhaAuditoriaContent() {
               <Clock size={13} className="text-muted-foreground" />
               <span className="text-xs text-muted-foreground">De</span>
               <input
+                aria-label="Data inicial"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
@@ -470,6 +473,7 @@ function TrilhaAuditoriaContent() {
               />
               <span className="text-xs text-muted-foreground">até</span>
               <input
+                aria-label="Data final"
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}

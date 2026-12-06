@@ -141,6 +141,7 @@ export default function BudgetInput({ onSubmit, onReset, submitted, budget }: Pr
               R$
             </span>
             <input
+              aria-label="Valor do orçamento"
               type="text"
               value={inputValue}
               onChange={(e) => {

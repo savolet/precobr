@@ -418,6 +418,7 @@ export default function CoberturaAtacadoPage() {
           <div className="ml-auto flex items-center gap-2">
             <span className="text-xs text-muted-foreground">Ordenar:</span>
             <select
+              aria-label="Ordenar por"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'savings' | 'savingsPct' | 'name')}
               className="text-xs border border-border rounded-lg px-2 py-1.5 bg-card text-foreground"

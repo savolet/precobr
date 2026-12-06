@@ -483,6 +483,7 @@ function ScanTriggersContent() {
 
           {/* Status filter */}
           <select
+            aria-label="Filtrar por status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
             className="px-3 py-2 text-sm bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-foreground"
@@ -496,6 +497,7 @@ function ScanTriggersContent() {
 
           {/* Trigger type filter */}
           <select
+            aria-label="Filtrar por gatilho"
             value={triggerFilter}
             onChange={(e) => setTriggerFilter(e.target.value as TriggerFilter)}
             className="px-3 py-2 text-sm bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-foreground"

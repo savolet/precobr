@@ -273,6 +273,7 @@ function WeeklySummaryPanel() {
               Teste o email em um endereço específico antes do envio em massa.
             </p>
             <input
+              aria-label="E-mail para o preview"
               type="email"
               value={previewEmail}
               onChange={(e) => setPreviewEmail(e.target.value)}
@@ -500,6 +501,7 @@ export default function EmailTemplatesPage() {
                   Enviar Teste
                 </p>
                 <input
+                  aria-label="E-mail para o teste"
                   type="email"
                   value={testEmail}
                   onChange={(e) => setTestEmail(e.target.value)}

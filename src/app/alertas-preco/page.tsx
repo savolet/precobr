@@ -326,6 +326,7 @@ function AlertasPrecoContent() {
                 </label>
                 {formTargetType === 'product' ? (
                   <select
+                    aria-label="Produto do alerta"
                     value={formProductId}
                     onChange={(e) => setFormProductId(e.target.value)}
                     className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
@@ -339,6 +340,7 @@ function AlertasPrecoContent() {
                   </select>
                 ) : (
                   <select
+                    aria-label="Categoria do alerta"
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
                     className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"

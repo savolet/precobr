@@ -307,6 +307,7 @@ export default function ScoreCompetitividadePage() {
                 <div className="flex items-center gap-2">
                   <MapPin size={14} className="text-muted-foreground" />
                   <select
+                    aria-label="Estado"
                     value={selectedState}
                     onChange={(e) => setSelectedState(e.target.value)}
                     className="text-sm bg-muted border border-border rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -321,6 +322,7 @@ export default function ScoreCompetitividadePage() {
                 <div className="flex items-center gap-2">
                   <ShoppingCart size={14} className="text-muted-foreground" />
                   <select
+                    aria-label="Categoria"
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     className="text-sm bg-muted border border-border rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"

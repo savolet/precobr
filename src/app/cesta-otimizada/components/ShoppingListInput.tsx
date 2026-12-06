@@ -138,6 +138,7 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
             <input
+              aria-label="Buscar produto para a lista"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

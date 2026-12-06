@@ -179,6 +179,7 @@ export default function IbgeReferenceEditor({
                   {i.name} <span className="text-muted-foreground font-normal">({i.unit})</span>
                 </span>
                 <input
+                  aria-label="Valor de referência do item"
                   type="text"
                   inputMode="decimal"
                   value={values[i.itemId] ?? ''}
@@ -196,6 +197,7 @@ export default function IbgeReferenceEditor({
                 IPCA do trimestre (%) — opcional
               </span>
               <input
+                aria-label="IPCA do período"
                 type="text"
                 inputMode="decimal"
                 value={ipca}

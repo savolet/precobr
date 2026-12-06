@@ -512,6 +512,7 @@ function AdminScanConfigContent() {
                   <div className="flex items-center gap-1 flex-shrink-0">
                     <span className="text-xs text-muted-foreground">+</span>
                     <input
+                      aria-label="Limite do novo alerta"
                       type="number"
                       min={1}
                       max={50}

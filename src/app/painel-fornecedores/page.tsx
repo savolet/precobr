@@ -670,6 +670,7 @@ export default function PainelFornecedoresPage() {
             <div className="flex items-center gap-2">
               <Eye size={14} className="text-muted-foreground" />
               <select
+                aria-label="Produto"
                 value={selectedProductId}
                 onChange={(e) => setSelectedProductId(e.target.value)}
                 disabled={products.length === 0}

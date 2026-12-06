@@ -161,6 +161,7 @@ export default function ChainPriceTable() {
             <div className="flex items-center gap-1.5">
               <MapPin size={13} className="text-muted-foreground" />
               <select
+                aria-label="Filtrar por estado"
                 value={selectedState}
                 onChange={(e) => setSelectedState(e.target.value)}
                 className="text-xs border border-border bg-card text-foreground rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"

@@ -539,6 +539,7 @@ function AdminUsersContent() {
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <input
+                                  aria-label="Nome do usuário"
                                   // eslint-disable-next-line jsx-a11y/no-autofocus -- foco vai para o campo aberto por ação do usuário
                                   autoFocus
                                   type="text"

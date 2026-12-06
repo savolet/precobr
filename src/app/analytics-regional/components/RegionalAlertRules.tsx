@@ -461,6 +461,7 @@ export default function RegionalAlertRules({
                 Valor Limite {form.threshold_type === 'pct' ? '(%)' : '(R$)'}
               </label>
               <input
+                aria-label="Valor limite da regra"
                 type="number"
                 min="0.1"
                 step="0.1"

@@ -72,6 +72,7 @@ export default function DuplicateFilters({
         </div>
 
         <select
+          aria-label="Filtrar por confiança"
           value={filterConfidence}
           onChange={(e) => onConfidenceChange(e.target.value as 'all' | 'high' | 'medium' | 'low')}
           className="text-xs bg-background border border-border/60 rounded-lg px-2 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500/50"

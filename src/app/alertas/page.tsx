@@ -515,6 +515,7 @@ function AlertasContent() {
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
             />
             <select
+              aria-label="Filtrar por rede"
               value={chainFilter}
               onChange={(e) => setChainFilter(e.target.value)}
               className="pl-8 pr-7 py-1.5 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary/40 appearance-none cursor-pointer min-w-[160px]"

@@ -379,6 +379,7 @@ export default function MinhaCestaPage() {
               {editingName ? (
                 <div className="flex items-center gap-2">
                   <input
+                    aria-label="Nome da cesta"
                     value={basketName}
                     onChange={(e) => setBasketName(e.target.value)}
                     className="bg-gray-800 border border-gray-600 rounded-lg px-3 py-1 text-lg font-semibold text-white focus:outline-none focus:border-primary"
@@ -513,6 +514,7 @@ export default function MinhaCestaPage() {
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
                     />
                     <input
+                      aria-label="Buscar produto para a cesta"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Buscar produto por nome, marca ou categoria..."

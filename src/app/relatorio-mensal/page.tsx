@@ -357,6 +357,7 @@ export default function RelatorioMensalPage() {
           <div className="px-6 py-5">
             <div className="flex gap-3">
               <input
+                aria-label="E-mail para o preview"
                 type="email"
                 value={previewEmail}
                 onChange={(e) => setPreviewEmail(e.target.value)}

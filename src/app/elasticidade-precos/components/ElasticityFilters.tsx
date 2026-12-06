@@ -42,6 +42,7 @@ export default function ElasticityFilters({
           Categoria:
         </span>
         <select
+          aria-label="Categoria"
           value={selectedCategory}
           onChange={(e) => onCategoryChange(e.target.value)}
           className="text-xs bg-muted border-0 rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -57,6 +58,7 @@ export default function ElasticityFilters({
       <div className="flex items-center gap-2">
         <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">Rede:</span>
         <select
+          aria-label="Rede"
           value={selectedChain}
           onChange={(e) => onChainChange(e.target.value)}
           className="text-xs bg-muted border-0 rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"

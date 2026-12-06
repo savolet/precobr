@@ -795,6 +795,7 @@ export default function ExportarRelatoriosPage() {
               <Calendar size={14} className="text-muted-foreground" />
               <span className="text-xs font-medium text-muted-foreground">De</span>
               <input
+                aria-label="Data inicial"
                 type="date"
                 value={filters.dateFrom}
                 onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
@@ -802,6 +803,7 @@ export default function ExportarRelatoriosPage() {
               />
               <span className="text-xs text-muted-foreground">até</span>
               <input
+                aria-label="Data final"
                 type="date"
                 value={filters.dateTo}
                 onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}

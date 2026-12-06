@@ -560,6 +560,7 @@ export default function CrowdsourcingPrecosPage() {
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
               <input
+                aria-label="Buscar produto"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar produto, rede ou cidade…"
