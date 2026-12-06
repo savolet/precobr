@@ -87,3 +87,12 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
   `catalog-discovery`, `price-scan-by-category`) com SUBCONJUNTOS diferentes (ex.: `catalog-discovery` e `price-scan-by-category` só têm `chain-muffato` e `chain-supernosso-df`, as outras 2 funções têm também as redes irmãs
   desativadas). Unificar num `_shared/storeHosts.ts` exige decidir qual conjunto cada função varre (mudança de comportamento) e republicar as 9 funções; fazer junto com o endurecimento da conta de serviço do cron.
 - CORS: o bloco se repete em 9 funções, mas com cabeçalhos diferentes (só as de varredura aceitam `x-scan-secret`); ganho de unificar é pequeno.
+
+## Conta de serviço dedicada do cron (decisão técnica, 2026-12-06; tarefa do usuário)
+
+- As funções `weekly-price-scan`, `daily-price-scan`, `catalog-discovery` e `price-scan-by-category` entram com `SCAN_USER_EMAIL`/`SCAN_USER_PASSWORD` (hoje a conta do master admin humano; a RLS só deixa
+  `master_admin` iniciar scan). Enum de papéis: viewer, analyst, admin, master_admin (não existe papel "service").
+- Melhoria viável SEM código: criar uma conta NÃO humana (ex.: `cron-scanner@<domínio do projeto>`) com papel master_admin em /admin/users ("Criar Novo Usuário"), com senha longa aleatória, e trocar os segredos:
+  `supabase secrets set SCAN_USER_EMAIL=<novo e-mail> SCAN_USER_PASSWORD=<senha>` (a senha nunca passa pelo chat). Ganho: a senha da conta humana sai das Edge Functions, a auditoria separa quem iniciou o scan e a conta do cron
+  pode ser girada sem afetar ninguém. Depois confirmar uma varredura (cron_job_log) e desativar a senha antiga.
+- Melhoria maior (não feita): papel `service` com permissões mínimas (só as tabelas de varredura) exige criar o valor no enum e revisar as políticas de ~15 tabelas; fica para quando houver mais de um operador.
