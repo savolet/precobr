@@ -77,6 +77,23 @@ lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (s�
   não publicar como "inflação do Brasil". Conferir contra o IPCA de alimentação quando houver o ano completo e mais redes.
 - Falta ligar à tela (etapa 3): público vê só a coleta (Jevons) e o agregado; as notas (vendas repetidas) ficam para admin enquanto não houver compras suficientes.
 
+## Etapa 3 — tela `/inflacao-por-rede` (NO AR em 2026-12-06, verificada no navegador em produção)
+
+- `src/app/inflacao-por-rede/page.tsx` + funções puras `src/lib/inflation/indexView.ts` (média móvel, variação acumulada, ligação do estimador de vendas
+  repetidas às linhas de `price_series_pairs`) com 6 testes (88 no total). Menu: grupo Análise, "Inflação por Rede", role mínimo viewer.
+- Controles: rede, fonte (coleta para todos; **notas fiscais só admin**) e janela (7 opções; notas só de mês em diante). Mostra variação acumulada, períodos com
+  índice, último índice, gráfico (Jevons azul; média móvel de 7 dias na diária; vendas repetidas verde só admin) e tabela com variação, nº de produtos comparáveis
+  e confiança. Rótulo fixo: índice da cesta observada, não a inflação do Brasil.
+- A tela só chama `price_index` e `price_series_pairs`; os pisos de privacidade são do SERVIDOR (migrações 20261206120000/130000/140000), não da tela.
+- Verificação no navegador (master admin, produção): coleta Muffato semanal +3,37% (6 de 6, índice 103,37 = simulação do banco); notas Tauste mensal 6 de 9
+  períodos, 98,56 em junho, setembro/outubro "dados insuficientes" — bate com o banco.
+- Dois defeitos achados NO NAVEGADOR e corrigidos: (1) fonte "notas" listava as redes da coleta e não tinha Tauste/Coop (Tauste está desativado na varredura) →
+  lista vem de `nfe_rede_map`; (2) corrida entre consultas ao trocar fonte/rede (resposta vazia da rede antiga sobrescrevia a certa; cartões "0 de 0") →
+  só a consulta mais recente vale.
+- Limites conhecidos: na tabela, um período pode mostrar variação do passo mas índice "—" quando a cadeia de Jevons quebrou antes (dez/2026 do Tauste: -7,27% com
+  6 comparáveis, sem índice). É correto (o passo é válido, o índice não tem âncora) mas pode confundir; considerar tooltip. A lista de redes da coleta inclui redes
+  sem observações (aparece "dados insuficientes"). Viewer: não testado no navegador (só master admin), mas o servidor recusa nota/dia para não admin (testado por SQL).
+
 ## Achados que pedem cuidado
 
 - **Cadeia quebra fácil com notas:** com o mínimo padrão (10), só março (14) e junho (14) passariam no Tauste; fevereiro (6) já quebraria o índice. Notas
@@ -91,5 +108,5 @@ lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (s�
 ## Próximas etapas
 
 2b. (FEITA) Índice de vendas repetidas para notas esparsas.
-3. Tela por rede (janela, índice, nº de comparáveis, bandeira de confiança; média móvel de 7 dias para a diária) e API.
+3. (FEITA) Tela por rede. Falta: API pública do índice da coleta e conferência com o IPCA.
 4. Conferência com notas reais do ano todo (usuário importando desde janeiro) e contra o IPCA de alimentação.
