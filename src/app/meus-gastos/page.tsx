@@ -83,7 +83,8 @@ export default function MeusGastosPage() {
   }, [load]);
 
   const pivot = useMemo(() => pivotMonthly(monthly), [monthly]);
-  const inflation = useMemo(() => categoryInflation(cats, pairs), [cats, pairs]);
+  // mínimo de 10 comparações por categoria: com 3 ou 4 o número é ruído (visto em produção: Limpeza, Outros)
+  const inflation = useMemo(() => categoryInflation(cats, pairs, 10), [cats, pairs]);
   const chartData = useMemo(
     () =>
       pivot.months.map((m) => ({
