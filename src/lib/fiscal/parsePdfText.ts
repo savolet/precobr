@@ -72,6 +72,12 @@ function emitterName(lines: string[]): string {
     const m = line.match(/^(.{3,80}?)\s+CNPJ[:\s]/i);
     if (m && !/consumidor|destinat/i.test(m[1])) return m[1].trim();
   }
+  // tela de consulta da NFC-e: o nome do emitente fica numa linha e "CNPJ: ..." na linha seguinte
+  const head = lines.slice(0, 25);
+  for (let i = 1; i < head.length; i++) {
+    if (/^CNPJ[:\s]/i.test(head[i]) && !/consumidor|destinat|^CNPJ/i.test(head[i - 1]))
+      return head[i - 1].trim();
+  }
   return '';
 }
 

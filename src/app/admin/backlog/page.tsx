@@ -417,6 +417,19 @@ const FEATURES: BacklogFeature[] = [
     effort: '—',
     icon: <Sparkles size={18} />,
   },
+  {
+    id: 'inflation-by-chain',
+    title: 'Inflação por Rede (notas fiscais)',
+    description:
+      'Índice de preços de cada rede ao longo do tempo, medido pelo MESMO produto em notas fiscais de meses (ou semanas) diferentes: relativos de preço entre períodos, média geométrica (Jevons) e encadeamento do índice. Mostra a inflação real de cada rede, não só da cesta.',
+    evidence:
+      'Não existe. Dados medidos em 05/12/2026 nas notas importadas: o produto se identifica por EAN ou código (todas as notas do Tauste têm EAN); só 18% dos produtos do Tauste, 6% da Coop e 6% do Pão de Açúcar aparecem em 2 ou mais meses, e os pares de meses têm de 1 a 8 produtos comparáveis, com relativos de 0,70 a 4,66. Com tão poucos pontos o índice é instável: precisa de limite mínimo de produtos comparáveis, mediana/média aparada dos relativos e mais notas (1 por semana ou mês, de preferência de compras recorrentes). Hoje a cesta guarda só o último preço (janela de 180 dias) e não serve para variação.',
+    category: 'Inteligência',
+    priority: 'high',
+    status: 'pending',
+    effort: '5d',
+    icon: <TrendingUp size={18} />,
+  },
 ];
 
 const STATUS_ORDER: FeatureStatus[] = [

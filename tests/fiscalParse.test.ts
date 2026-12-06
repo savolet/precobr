@@ -380,6 +380,7 @@ test('consulta NFC-e: parsePdfText usa a leitura por posição quando o texto po
   const chave = makeChave({ mod: '65' });
   const lines = [
     'MERCADO FICTICIO LTDA',
+    'CNPJ: 12.345.678/0001-95',
     'Emissão: 01/12/2026 10:15:44',
     'Chave de acesso',
     spaced(chave),
@@ -392,6 +393,7 @@ test('consulta NFC-e: parsePdfText usa a leitura por posição quando o texto po
   assert.equal(r.doc.itens.length, 3);
   assert.equal(r.doc.itens[2].unidade, 'KG');
   assert.equal(r.doc.valorTotal, 48);
+  assert.equal(r.doc.emitente.nome, 'MERCADO FICTICIO LTDA', 'nome na linha acima do CNPJ');
   assert.ok(r.doc.avisos.some((a) => /CONFIRA/.test(a)));
   // sem os trechos de posição o mesmo texto continua falhando com orientação (XML)
   const semPosicao = parsePdfText(lines);
