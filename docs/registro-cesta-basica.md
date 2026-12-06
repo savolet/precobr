@@ -31,8 +31,31 @@
 - **Estado:** aguardando a importação das notas pelo usuário. Nenhum código escrito ainda.
 - **Reparos de scanner a investigar depois:** Assaí e Pão de Açúcar (VTEX 404); Tauste só com permissão escrita ou feed.
 
-## 3. Próximo da fila
+## 3. Redes irmãs com preços copiados (CONCLUÍDO em produção, 2026-12-05)
 
-Redes regionais duplicadas: Muffato (3 ids) e Super Nosso (2 ids) têm valores idênticos na cesta (ex.: café R$ 25,19 e R$ 28,99),
-contando a mesma rede várias vezes. Depois: acessibilidade → agregação no servidor → `_shared` das Edge Functions + pin do
+- **Sintoma:** Muffato (3 ids), Super Nosso (2 ids) e GBarbosa/Cencosud (2 ids) apareciam com os mesmos valores em cesta, rankings e variação geográfica.
+- **Causa:** a varredura consulta o site sem enviar região (CEP/canal de venda) e grava o preço padrão da vitrine sob todos os ids que
+  apontam para o mesmo host (`STORE_CATALOGS`). Medido nos produtos em comum dos últimos 10 dias: 100% de preço e URL idênticos
+  (Muffato x3: 55 produtos; Super Nosso: 45; GBarbosa/Cencosud: 42).
+- **Decisão do dono:** manter 1 por site e apagar as cópias. Mantidas: `chain-muffato`, `chain-supernosso-df` (a que `catalog-discovery`
+  e `price-scan-by-category` já usam) e `chain-gbarbosa-ba`. Desativadas (`enabled=false`): `chain-super-muffato-mt`,
+  `chain-super-muffato-pe`, `chain-super-nosso-es`, `chain-cencosud`.
+- **Migração:** `supabase/migrations/20261205130000_redes_irmas_duplicadas.sql`, aplicada com
+  `supabase db query --remote --yes -f <arquivo>`, seguida de `refresh_cesta_basica_prices()`.
+- **Apagado (só cópias derivadas):** chain_price_history 7.636; chain_prices 775; catalog_item_listings 2.462; catalog_price_history 718;
+  catalog_prices 196; product_ean_map 45; cesta_basica_chain_prices 29; anomaly_detections 8.
+  **Preservado:** cadastro das redes, `chain_store_configs`, `chain_scan_preferences`, `scan_chain_results`, `catalog_discovery_runs`.
+- **Verificação pós-aplicação:** 0 linhas das 4 redes em todas as tabelas acima; as 4 com `enabled=false`; as 3 mantidas com `enabled=true`;
+  cesta recalculada: 63 linhas (eram 92), 11 redes, 8 itens, 36 com variação mensal.
+- **Não precisou de deploy:** as varreduras só leem redes com `enabled=true`.
+- **Rollback:** `update supermarket_chains set enabled=true where id in (...)`; as cópias apagadas não voltam (eram duplicatas).
+  **NÃO reativar** sem antes a varredura enviar a região (VTEX regionId/CEP), senão as cópias voltam.
+- **Aberto (opcional):** preço regional de verdade exige a varredura enviar a região da loja; hoje o dado de Muffato/Super Nosso/GBarbosa é o da vitrine padrão do site, sem região.
+- **Pendente de mesma natureza:** outros ids no mesmo host em `STORE_CATALOGS` (ex.: `chain-comper-go`/`ms`, `chain-fort-atacadista`/`-ms`,
+  `chain-oba`/`chain-hortifruti`, `chain-gpa`/`chain-pao-de-acucar-pr`) não mostraram preços idênticos no teste de hoje (sem produtos em comum com dados), mas
+  devem ser reconferidos quando tiverem preços.
+
+## 4. Próximo da fila
+
+Acessibilidade → agregação no servidor → `_shared` das Edge Functions + pin do
 supabase-js → conta de serviço do cron → `features` por plano → testes de UI. Cartographer só ao fim da fila.
