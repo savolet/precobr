@@ -430,6 +430,19 @@ const FEATURES: BacklogFeature[] = [
     effort: '7d',
     icon: <TrendingUp size={18} />,
   },
+  {
+    id: 'spending-by-cpf',
+    title: 'Gastos em Supermercado por CPF (mês e ano, por categoria)',
+    description:
+      'Quanto cada consumidor gasta em supermercado por mês e no ano todo, estratificado por categoria de produto (hortifrúti, carnes, laticínios, mercearia, bebidas, limpeza etc.), com comparação mês a mês e participação de cada categoria no total.',
+    evidence:
+      'Não existe, e hoje NÃO é possível como descrito: o CPF do consumidor é lido do XML/PDF só para ser descartado e nunca é gravado (regra do projeto e LGPD, Lei 13.709/2018). Agrupar gastos por CPF cria um perfil de consumo de pessoa identificável (dado pessoal; pode revelar hábitos, saúde e renda) e exige base legal, finalidade, minimização e consentimento explícito, além de direitos de acesso, correção e exclusão. DECISÃO DE PRIVACIDADE PENDENTE antes de qualquer código. Alternativas a escolher: (A) por USUÁRIO LOGADO, sem gravar CPF (cada pessoa vê só os próprios gastos; as notas já têm user_id e RLS por dono; recomendado); (B) CPF pseudonimizado (hash com sal e segredo no servidor, nunca o CPF aberto) só com consentimento por escrito e tela para o titular ver e apagar; (C) agregado sem identificação (gasto médio por faixa, nunca por pessoa). Dados existentes: nfe_product_prices tem valor_total_item, valor_desconto, NCM, unidade e data da nota; falta a categoria (mapear NCM e nome para as categorias do catálogo de produtos) e tratar notas duplicadas pela chave de acesso. Entrega prevista: tabela mensal por usuário e categoria, tela com gráfico empilhado por mês e total do ano, exportação CSV/PDF do próprio usuário e teste com notas fictícias.',
+    category: 'Ferramentas',
+    priority: 'medium',
+    status: 'blocked',
+    effort: '6d',
+    icon: <ShoppingBasket size={18} />,
+  },
 ];
 
 const STATUS_ORDER: FeatureStatus[] = [

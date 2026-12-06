@@ -61,6 +61,22 @@ lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (s�
 - **Teste (transação desfeita, como viewer e master_admin):** viewer em notas → 0 passos; viewer em coleta semanal → 5 passos; admin em notas → 6 passos como antes;
   janela estreita de viewer é alinhada ao mês inteiro.
 
+## Etapa 2b — índice de vendas repetidas (FEITA em 2026-12-06)
+
+- `src/lib/inflation/repeatSales.ts` (função PURA) + `tests/repeatSales.test.ts` (11 testes fictícios de resposta conhecida): cada par de observações consecutivas
+  do mesmo produto vira `ln(p2/p1) = I(t2) − I(t1)`; resolve por mínimos quadrados ponderados (peso cai com o intervalo, estilo Case-Shiller) com ajuste
+  robusto (IRLS, biweight de Tukey, escala MAD). Descarta razões fora de 0,25x–4x; só o componente conectado principal recebe valor; mínimo de pares por período;
+  erro-padrão por período. `pairsFromSeries()` monta pares a partir de séries.
+- `supabase/migrations/20261206150000_price_series_pairs.sql` (APLICADA): `price_series_pairs(source, chain, granularity, from, to)` devolve só
+  (período inicial, período final, ln da razão) por par; **só admin** (viewer recusado, testado em transação desfeita); sem produto, preço, loja ou dia.
+- **Resultado em dados reais (notas do Tauste, mensal, 147 pares):** 100 (jan) → 99,97 → 99,32 → 100,07 → 100,70 → 101,82 (jun) → 100,26 (out) → **103,07 (dez)**,
+  erro-padrão 1,5 a 2,1 pontos, confiança alta até junho e média em outubro e dezembro. Setembro fica de fora porque nenhum produto dele se repete em outro mês.
+  O encadeamento Jevons estrito dava -8,8% no ano (6 a 14 comparáveis por passo): instável e implausível. As vendas repetidas aproveitam produtos que voltam após
+  meses (147 pares contra 6-14 por passo).
+- Leitura honesta: +3,1% de janeiro a dezembro com erro de ±2 pontos é plausível para alimentos, mas ainda é UMA rede (Tauste), poucas notas e uma cesta que muda;
+  não publicar como "inflação do Brasil". Conferir contra o IPCA de alimentação quando houver o ano completo e mais redes.
+- Falta ligar à tela (etapa 3): público vê só a coleta (Jevons) e o agregado; as notas (vendas repetidas) ficam para admin enquanto não houver compras suficientes.
+
 ## Achados que pedem cuidado
 
 - **Cadeia quebra fácil com notas:** com o mínimo padrão (10), só março (14) e junho (14) passariam no Tauste; fevereiro (6) já quebraria o índice. Notas
@@ -74,6 +90,6 @@ lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (s�
 
 ## Próximas etapas
 
-2b. Índice de vendas repetidas para notas esparsas (função pura + testes), substituindo o encadeamento estrito nas notas.
+2b. (FEITA) Índice de vendas repetidas para notas esparsas.
 3. Tela por rede (janela, índice, nº de comparáveis, bandeira de confiança; média móvel de 7 dias para a diária) e API.
 4. Conferência com notas reais do ano todo (usuário importando desde janeiro) e contra o IPCA de alimentação.
