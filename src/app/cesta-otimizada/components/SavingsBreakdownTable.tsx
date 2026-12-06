@@ -188,7 +188,7 @@ export default function SavingsBreakdownTable({
                   <div className="col-span-2 text-right flex items-center justify-end gap-1">
                     {hasDiff ? (
                       <span className="text-sm font-bold tabular-nums text-success">
-                        R$ {step.savingTotal.toFixed(2)}
+                        {formatBRL(step.savingTotal)}
                       </span>
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
@@ -229,14 +229,14 @@ export default function SavingsBreakdownTable({
                           </div>
                           <div className="flex items-center gap-3">
                             <span className="text-xs tabular-nums text-muted-foreground">
-                              R$ {cp.price.toFixed(2)}/un
+                              {formatBRL(cp.price)}/un
                             </span>
                             <span className="text-xs font-semibold tabular-nums text-foreground">
-                              R$ {cp.subtotal.toFixed(2)}
+                              {formatBRL(cp.subtotal)}
                             </span>
                             {diff > 0 && (
                               <span className="text-xs text-danger tabular-nums">
-                                +R$ {diff.toFixed(2)}
+                                +{formatBRL(diff)}
                               </span>
                             )}
                           </div>

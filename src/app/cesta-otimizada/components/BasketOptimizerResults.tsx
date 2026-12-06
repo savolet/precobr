@@ -14,6 +14,7 @@ import {
 import { ShoppingListItem } from '../page';
 import SavingsBreakdownTable from './SavingsBreakdownTable';
 
+import { formatBRL } from '@/lib/formatBRL';
 interface ChainData {
   id: string;
   name: string;
@@ -254,7 +255,7 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
             <h2 className="text-sm font-semibold text-foreground">Melhor Rede Única</h2>
             {savingsVsBestSingle > 0 && (
               <span className="ml-auto text-xs text-muted-foreground">
-                Multi-rede economiza mais R$ {savingsVsBestSingle.toFixed(2)}
+                Multi-rede economiza mais {formatBRL(savingsVsBestSingle)}
               </span>
             )}
           </div>
@@ -285,14 +286,14 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
               <div className="flex gap-6 shrink-0">
                 <div className="text-center">
                   <div className="text-2xl font-bold tabular-nums text-foreground">
-                    R$ {bestSingle.total.toFixed(2)}
+                    {formatBRL(bestSingle.total)}
                   </div>
                   <div className="text-xs text-muted-foreground">total da lista</div>
                 </div>
                 {bestSingle.savings > 0 && (
                   <div className="text-center">
                     <div className="text-2xl font-bold tabular-nums text-success">
-                      R$ {bestSingle.savings.toFixed(2)}
+                      {formatBRL(bestSingle.savings)}
                     </div>
                     <div className="text-xs text-muted-foreground">vs. mais cara</div>
                   </div>
@@ -315,8 +316,8 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
               <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20">
                 <TrendingDown size={11} className="text-success" />
                 <span className="text-xs font-bold text-success">
-                  Economiza R$ {savingsVsBestSingle.toFixed(2)} ({savingsPct.toFixed(1)}%) vs.
-                  melhor rede única
+                  Economiza {formatBRL(savingsVsBestSingle)} ({savingsPct.toFixed(1)}%) vs. melhor
+                  rede única
                 </span>
               </div>
             )}
@@ -327,7 +328,7 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
             <div className="flex flex-wrap items-center gap-4 mb-5 pb-4 border-b border-border">
               <div>
                 <div className="text-2xl font-bold tabular-nums text-foreground">
-                  R$ {multiChainResult.total.toFixed(2)}
+                  {formatBRL(multiChainResult.total)}
                 </div>
                 <div className="text-xs text-muted-foreground">total otimizado</div>
               </div>
@@ -381,12 +382,12 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      R$ {alloc.price.toFixed(2)}/un
+                      {formatBRL(alloc.price)}/un
                     </span>
                   </div>
                   <div className="col-span-2 text-right">
                     <span className="text-sm font-bold tabular-nums text-foreground">
-                      R$ {alloc.subtotal.toFixed(2)}
+                      {formatBRL(alloc.subtotal)}
                     </span>
                   </div>
                   <div className="col-span-1 text-right">
@@ -474,7 +475,7 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
 
                     <div className="text-right shrink-0">
                       <div className="text-sm font-bold tabular-nums text-foreground">
-                        R$ {result.total.toFixed(2)}
+                        {formatBRL(result.total)}
                       </div>
                       {pctVsBest > 0 && (
                         <div className="text-xs text-danger tabular-nums">

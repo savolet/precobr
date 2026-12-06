@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import AppLayout from '@/components/AppLayout';
 import { scoreGroup, scorePair } from '@/lib/duplicateScore';
@@ -163,9 +163,18 @@ export default function DetectorDuplicadosPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<ToastType>(null);
 
+  // um só timer: um aviso novo cancela o anterior (senão o antigo apagava o novo) e a saída da página o cancela
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    []
+  );
   const showToast = (message: string, kind: 'success' | 'error') => {
     setToast({ message, kind });
-    setTimeout(() => setToast(null), 4000);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 4000);
   };
 
   const loadData = useCallback(async () => {

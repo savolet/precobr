@@ -10,6 +10,7 @@ import {
   computeBasketTotal,
 } from '@/app/cesta-basica/components/cestaBasicaUtils';
 
+import { formatBRL } from '@/lib/formatBRL';
 interface OptimizedChain {
   chain: Chain;
   total: number;
@@ -157,7 +158,7 @@ export default function BasketOptimizationResults({ budget }: Props) {
               <div className="flex gap-6 shrink-0">
                 <div className="text-center">
                   <div className="text-2xl font-bold tabular-nums text-foreground">
-                    R$ {bestChain.total.toFixed(2)}
+                    {formatBRL(bestChain.total)}
                   </div>
                   <div className="text-xs text-muted-foreground">custo total</div>
                 </div>
@@ -165,14 +166,14 @@ export default function BasketOptimizationResults({ budget }: Props) {
                   <div
                     className={`text-2xl font-bold tabular-nums ${bestChain.isAffordable ? 'text-success' : 'text-danger'}`}
                   >
-                    R$ {bestChain.remaining.toFixed(2)}
+                    {formatBRL(bestChain.remaining)}
                   </div>
                   <div className="text-xs text-muted-foreground">sobra do orçamento</div>
                 </div>
                 {maxSavings > 0 && (
                   <div className="text-center">
                     <div className="text-2xl font-bold tabular-nums text-success">
-                      R$ {maxSavings.toFixed(2)}
+                      {formatBRL(maxSavings)}
                     </div>
                     <div className="text-xs text-muted-foreground">economia vs. mais cara</div>
                   </div>
@@ -264,7 +265,7 @@ export default function BasketOptimizationResults({ budget }: Props) {
                   </div>
 
                   <div className="text-xl font-bold tabular-nums text-foreground mb-0.5">
-                    R$ {item.total.toFixed(2)}
+                    {formatBRL(item.total)}
                   </div>
                   <div className="text-xs text-muted-foreground mb-3">
                     {item.coverage}% cobertura · {item.itemCount} itens
@@ -293,12 +294,12 @@ export default function BasketOptimizationResults({ budget }: Props) {
                       {item.isAffordable ? (
                         <>
                           <CheckCircle size={10} className="inline mr-0.5" />
-                          sobra R$ {item.remaining.toFixed(2)}
+                          sobra {formatBRL(item.remaining)}
                         </>
                       ) : (
                         <>
                           <AlertTriangle size={10} className="inline mr-0.5" />
-                          falta R$ {Math.abs(item.remaining).toFixed(2)}
+                          falta {formatBRL(Math.abs(item.remaining))}
                         </>
                       )}
                     </span>

@@ -2,7 +2,16 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Plus, Trash2, ShoppingCart, ArrowRight, RotateCcw, Search, Package } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  ShoppingCart,
+  ArrowRight,
+  RotateCcw,
+  Search,
+  Package,
+  Zap,
+} from 'lucide-react';
 import { ShoppingListItem } from '../page';
 
 interface CatalogItem {
@@ -297,23 +306,5 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
         </div>
       </div>
     </div>
-  );
-}
-
-function Zap({ size, className }: { size: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-    </svg>
   );
 }

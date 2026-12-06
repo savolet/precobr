@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { TrendingDown, BarChart3, AlertTriangle } from 'lucide-react';
 import { CestaItem, ChainPrice, Chain } from '@/app/cesta-basica/components/cestaBasicaUtils';
 
+import { formatBRL } from '@/lib/formatBRL';
 interface CategorySavings {
   category: string;
   bestChainName: string;
@@ -148,7 +149,7 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20">
             <TrendingDown size={12} className="text-success" />
             <span className="text-xs font-semibold text-success">
-              Até R$ {totalSavings.toFixed(2)} de economia ({pctSavings.toFixed(1)}% do orçamento)
+              Até {formatBRL(totalSavings)} de economia ({pctSavings.toFixed(1)}% do orçamento)
             </span>
           </div>
         )}
@@ -185,12 +186,12 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
                   </div>
                   <div className="col-span-2 text-right">
                     <span className="text-sm font-semibold tabular-nums text-success">
-                      R$ {cat.bestPrice.toFixed(2)}
+                      {formatBRL(cat.bestPrice)}
                     </span>
                   </div>
                   <div className="col-span-2 text-right">
                     <span className="text-sm font-semibold tabular-nums text-danger">
-                      R$ {cat.worstPrice.toFixed(2)}
+                      {formatBRL(cat.worstPrice)}
                     </span>
                   </div>
                   <div className="col-span-3">
@@ -202,7 +203,7 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
                     {cat.savings > 0 ? (
                       <div>
                         <span className="text-sm font-bold tabular-nums text-success">
-                          R$ {cat.savings.toFixed(2)}
+                          {formatBRL(cat.savings)}
                         </span>
                         <div className="text-xs text-muted-foreground">
                           {savingsPct.toFixed(0)}% menos
@@ -227,7 +228,7 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
               R$ {budget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </strong>
             , compre cada categoria na rede mais barata indicada acima. A economia potencial total é
-            de <strong className="text-success">R$ {totalSavings.toFixed(2)}</strong> em relação a
+            de <strong className="text-success">{formatBRL(totalSavings)}</strong> em relação a
             comprar tudo na rede mais cara.
           </p>
         </div>
