@@ -43,13 +43,16 @@ Pontos de projeto: usar a mesma série (rede + produto + unidade); descartar rel
 exigir um mínimo de pares por período; erro-padrão por ponto. Implementar como função pura em TypeScript, com testes fictícios de resposta conhecida,
 lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (série diária densa) pode continuar no encadeamento Jevons.
 
-## Segurança de `price_index()` (2 revisões automáticas, 06/12; ambas corrigidas e aplicadas)
+## Segurança de `price_index()` (3 revisões automáticas, 06/12; todas corrigidas e aplicadas)
 
 - **Achado 1** (migração `20261206120000_price_index_hardening.sql`): a função é SECURITY DEFINER e estava liberada a qualquer autenticado com parâmetros livres;
   com mínimo 1 e granularidade diária reconstruía a variação de preço de um item de uma compra. Agora, para não admin: piso de 10 comparáveis, notas só de mês em
   diante, só redes mapeadas (sem `nfe:<cnpj>`), `n_series` oculto nas notas e `n_comparables` NULL abaixo do piso.
 - **Achado 2** (`20261206130000_price_index_hardening2.sql`): janela `p_from`/`p_to` livre ainda permitia fatiar um "mês" até conter uma nota só. Agora, para não admin
   em notas: a janela é alinhada a períodos inteiros e **cada período precisa de observações em >= 3 dias distintos**; sem isso o passo e o índice ficam NULL.
+- **Achado 3** (`20261206140000_price_index_hardening3.sql`): o piso de 3 dias era do período inteiro; um produto que só aparece numa compra ainda entrava na
+  comparação (o período tinha 3 dias de OUTRAS compras). Agora o piso vale **por série (produto + unidade) em cada período**: só entra no relativo quem tem
+  observações em >= 3 dias distintos no período atual e no anterior. Teste desfeito: viewer em notas 0 passos, viewer em coleta 5, admin em notas 6, admin em coleta 5.
 - **Sobre a unidade do piso (k):** o ideal seria contar notas/compras distintas por período. `price_observations` não guarda a nota (de propósito, LGPD),
   então o proxy é **dias distintos**, que é um limite inferior de compras (uma nota por loja por dia). Hoje todas as notas vêm de um único usuário, então "usuários
   distintos" não serve de unidade. Se um dia houver várias notas no mesmo dia/loja, o piso fica conservador. Melhoria possível: gravar `n_notas` por linha de observação.
