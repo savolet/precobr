@@ -245,6 +245,7 @@ test('sumReforma adds in cents (no float drift) and counts computed items', () =
 
 // ── PDF text (DANFE) — synthetic text lines, FICTITIOUS data ─────────────────────────────────────────────────────
 import { findChave, parsePdfText } from '../src/lib/fiscal/parsePdfText.ts';
+import { consultaRows, type PdfToken } from '../src/lib/fiscal/parsePdfConsulta.ts';
 
 const spaced = (c: string) => c.replace(/(.{4})/g, '$1 ').trim();
 
@@ -293,6 +294,108 @@ test('PDF A4 DANFE layout with NCM/CFOP columns', () => {
   assert.equal(r.doc.itens[0].cfop, '5102');
   assert.equal(r.doc.itens[0].quantidade, 3);
   assert.equal(r.doc.itens[0].valorTotal, 26.97);
+});
+
+// ── PDF da tela de consulta da NFC-e (cupom estreito, item em 1-3 linhas): leitura POR POSIÇÃO, dados FICTÍCIOS ─────────
+const tk = (x: number, y: number, s: string): PdfToken => ({ page: 1, x, y, s });
+function consultaTokens(): PdfToken[] {
+  return [
+    // cabeçalho do emitente (longe do 1º item: não pode vazar para o nome)
+    tk(354, 585, 'MERCADO FICTICIO LTDA'),
+    tk(370, 579, 'CNPJ: 12.345.678/0001-95'),
+    // item A: descrição em 1 linha; o total fica na linha da quantidade
+    tk(322, 558, 'PAO FRANCES TESTE'),
+    tk(390, 558, ' '),
+    tk(392, 558, '(Código: 1000001 )'),
+    tk(447, 558, 'Vl. Total'),
+    tk(322, 554, 'Qtde.:'),
+    tk(340, 554, '2'),
+    tk(350, 554, 'UN:'),
+    tk(363, 554, 'UN'),
+    tk(373, 554, 'Vl. Unit.:'),
+    tk(401, 554, '5,5'),
+    tk(454, 554, '11,00'),
+    // item B: o ")" do código quebra para a linha de baixo e o total vem uma linha abaixo do rótulo
+    tk(322, 548, 'LEITE INTEGRAL 1L'),
+    tk(393, 548, ' '),
+    tk(396, 548, '(Código: 1000002'),
+    tk(447, 548, 'Vl. Total'),
+    tk(322, 544, ')'),
+    tk(458, 544, '7,00'),
+    tk(322, 540, 'Qtde.:'),
+    tk(340, 540, '1'),
+    tk(350, 540, 'UN:'),
+    tk(363, 540, 'kg'),
+    tk(373, 540, 'Vl. Unit.:'),
+    tk(401, 540, '7,0'),
+    // item C: descrição em 2 linhas, depois a linha do código; vendido por peso
+    tk(322, 534, 'QUEIJO MUSSARELA'),
+    tk(447, 534, 'Vl. Total'),
+    tk(322, 530, 'FATIADO'),
+    tk(454, 530, '30,00'),
+    tk(322, 526, '(Código: 1000003 )'),
+    tk(322, 522, 'Qtde.:'),
+    tk(340, 522, '0,500'),
+    tk(350, 522, 'UN:'),
+    tk(363, 522, 'kg'),
+    tk(373, 522, 'Vl. Unit.:'),
+    tk(401, 522, '60,0'),
+  ];
+}
+
+test('consulta NFC-e: item em 1, 2 e 3 linhas; nome, código, unidade, quantidade, unitário e total', () => {
+  const rows = consultaRows(consultaTokens());
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows[0], {
+    codigo: '1000001',
+    nome: 'PAO FRANCES TESTE',
+    unidade: 'UN',
+    qtd: 2,
+    unit: 5.5,
+    total: 11,
+  });
+  assert.deepEqual(rows[1], {
+    codigo: '1000002',
+    nome: 'LEITE INTEGRAL 1L',
+    unidade: 'kg',
+    qtd: 1,
+    unit: 7,
+    total: 7,
+  });
+  assert.deepEqual(rows[2], {
+    codigo: '1000003',
+    nome: 'QUEIJO MUSSARELA FATIADO',
+    unidade: 'kg',
+    qtd: 0.5,
+    unit: 60,
+    total: 30,
+  });
+  assert.ok(
+    !rows.some((r) => /FICTICIO|CNPJ/.test(r.nome)),
+    'cabeçalho não entra no nome do 1º item'
+  );
+});
+
+test('consulta NFC-e: parsePdfText usa a leitura por posição quando o texto por linha não acha itens', () => {
+  const chave = makeChave({ mod: '65' });
+  const lines = [
+    'MERCADO FICTICIO LTDA',
+    'Emissão: 01/12/2026 10:15:44',
+    'Chave de acesso',
+    spaced(chave),
+    'Informações gerais da Nota',
+  ];
+  const r = parsePdfText(lines, consultaTokens());
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.equal(r.doc.modelo, '65');
+  assert.equal(r.doc.itens.length, 3);
+  assert.equal(r.doc.itens[2].unidade, 'KG');
+  assert.equal(r.doc.valorTotal, 48);
+  assert.ok(r.doc.avisos.some((a) => /CONFIRA/.test(a)));
+  // sem os trechos de posição o mesmo texto continua falhando com orientação (XML)
+  const semPosicao = parsePdfText(lines);
+  assert.equal(semPosicao.ok, false);
 });
 
 test('PDF sem camada de texto (Microsoft Print to PDF / escaneado): o erro diz a causa e a saída', () => {

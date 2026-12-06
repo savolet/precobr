@@ -3554,6 +3554,14 @@ export default function ManualOperacionalPage() {
               deseja importar. Notas de PDF mostram o aviso &quot;PDF: conferir&quot;.
             </li>
             <li>
+              <strong>PDF da NFC-e:</strong> gere o PDF pelo navegador em Imprimir → Destino{' '}
+              <em>Salvar como PDF</em>. Não use &quot;Microsoft Print to PDF&quot;: ele transforma
+              as letras em desenho, o PDF fica sem texto e o importador avisa que não consegue ler a
+              chave. A tela de consulta da NFC-e (cupom estreito, item em 1 a 3 linhas) é lida por
+              posição e confere com o total da nota. O preço de cada item é o preço unitário da
+              nota; o desconto, quando existe, vale só no total.
+            </li>
+            <li>
               Clique em <strong>Importar Preços</strong> (ou <strong>Confirmar e Importar</strong>{' '}
               no caso de PDF).
             </li>

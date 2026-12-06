@@ -5,6 +5,7 @@ import {
   UF_BY_CODE,
   validateChave,
 } from './chave.ts';
+import { consultaRows, type PdfToken } from './parsePdfConsulta.ts';
 import type { FiscalDoc, FiscalItem, ParseResult } from './types.ts';
 
 /**
@@ -74,7 +75,7 @@ function emitterName(lines: string[]): string {
   return '';
 }
 
-export function parsePdfText(lines: string[]): ParseResult {
+export function parsePdfText(lines: string[], tokens?: PdfToken[]): ParseResult {
   const cleaned = lines.map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const all = cleaned.join('\n');
   // PDF sem camada de texto: "Microsoft Print to PDF" desenha as letras como vetores e PDF escaneado é imagem.
@@ -100,42 +101,26 @@ export function parsePdfText(lines: string[]): ParseResult {
   }
 
   const itens: FiscalItem[] = [];
-  for (const line of cleaned) {
-    let n = 0;
-    let codigo = '';
-    let nome = '';
-    let ncm = '';
-    let cfop = '';
-    let unidade = '';
-    let qtd = NaN;
-    let unit = NaN;
-    let total = NaN;
-    const d = line.match(DANFE);
-    if (d) {
-      [, codigo, nome, ncm, cfop, unidade] = d as unknown as string[];
-      qtd = br(d[6]);
-      unit = br(d[7]);
-      total = br(d[8]);
-    } else {
-      const c = line.match(CUPOM);
-      if (!c) continue;
-      [, codigo, nome] = c as unknown as string[];
-      qtd = br(c[3]);
-      unidade = c[4];
-      unit = br(c[5]);
-      total = br(c[6]);
-    }
+  const pushItem = (
+    codigo: string,
+    nome: string,
+    ncm: string,
+    cfop: string,
+    unidade: string,
+    qtd: number,
+    unit: number,
+    total: number
+  ): void => {
     if (![qtd, unit, total].every((v) => Number.isFinite(v)) || !(qtd > 0) || nome.length < 3)
-      continue;
+      return;
     // sanity: qty x unit should be close to the total (± 1 cent per unit, or a discount of up to 100%)
     if (
       Math.abs(qtd * unit - total) > Math.max(0.05, qtd * unit * 0.5) &&
       total > qtd * unit + 0.05
     )
-      continue;
-    n++;
+      return;
     itens.push({
-      n: itens.length + n,
+      n: itens.length + 1,
       codigo,
       nome: nome.trim(),
       ean: '',
@@ -157,6 +142,20 @@ export function parsePdfText(lines: string[]): ParseResult {
         vIs: null,
       },
     });
+  };
+  for (const line of cleaned) {
+    const d = line.match(DANFE);
+    if (d) {
+      pushItem(d[1], d[2], d[3], d[4], d[5], br(d[6]), br(d[7]), br(d[8]));
+      continue;
+    }
+    const c = line.match(CUPOM);
+    if (c) pushItem(c[1], c[2], '', '', c[4], br(c[3]), br(c[5]), br(c[6]));
+  }
+  // tela de consulta da NFC-e impressa pelo navegador (cupom estreito, item em 1-3 linhas): leitura por posição
+  if (itens.length === 0 && tokens && tokens.length > 0) {
+    for (const r of consultaRows(tokens))
+      pushItem(r.codigo, r.nome, '', '', r.unidade, r.qtd, r.unit, r.total);
   }
   if (itens.length === 0) {
     return {

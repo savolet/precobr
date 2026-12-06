@@ -3324,11 +3324,15 @@ const filteredProducts = monitoredProducts
                   ],
                   [
                     'src/lib/fiscal/parsePdfText.ts',
-                    'Texto de DANFE/cupom em PDF: âncora na chave validada; itens por duas regex de colunas; sempre sinaliza conferência',
+                    'Texto de DANFE/cupom em PDF: âncora na chave validada; itens por duas regex de colunas ou, se nenhuma servir, pela leitura por posição da tela de consulta; PDF sem texto devolve erro específico; sempre sinaliza conferência',
+                  ],
+                  [
+                    'src/lib/fiscal/parsePdfConsulta.ts',
+                    'Tela de consulta da NFC-e impressa em PDF (cupom estreito, item em 1-3 linhas): monta cada item a partir da âncora "Qtde.:" usando x/y dos trechos; bloco do item = linhas coladas (gap <= 5); total na coluna da direita',
                   ],
                   [
                     'src/lib/fiscal/pdfText.ts',
-                    'Extrai linhas do PDF no navegador com pdfjs-dist 6.4.299 (importado dinamicamente; o arquivo não sai da máquina)',
+                    'Extrai linhas e trechos com posição (extractPdfContent) do PDF no navegador com pdfjs-dist 6.4.299 (importado dinamicamente; o arquivo não sai da máquina)',
                   ],
                   ['src/lib/fiscal/reforma.ts', 'Regras da reforma tributária (veja a seção 33)'],
                   ['src/lib/fiscal/types.ts', 'FiscalDoc, FiscalItem, ParseResult'],
@@ -3365,9 +3369,18 @@ const filteredProducts = monitoredProducts
               recusada; sem protocolo é só aviso. O SAT não traz protocolo.
             </li>
             <li>
-              <strong>Teste:</strong> <code>tests/fiscalParse.test.ts</code> (36 casos), só com
-              notas e CNPJ fictícios com dígito verificador válido. A PDF foi validada de ponta a
-              ponta com um PDF fictício gerado localmente; layouts reais de emissores podem diferir.
+              <strong>Teste:</strong> <code>tests/fiscalParse.test.ts</code> (casos de XML, PDF e da
+              tela de consulta), só com notas e CNPJ fictícios com dígito verificador válido. Em
+              05/12/2026 o leitor por posição foi conferido em 2 PDFs reais da tela de consulta de
+              SP (20 e 12 itens): contagem de itens e soma dos totais bateram com o rodapé de cada
+              nota. Outros emissores e outras SEFAZ podem ter layouts diferentes.
+            </li>
+            <li>
+              <strong>PDF sem texto:</strong> &quot;Microsoft Print to PDF&quot; converte letras em
+              vetores (sem camada de texto). OCR foi medido e NÃO adotado: na página limpa leu a
+              chave (validada pelo dígito verificador) e o total, mas nas linhas de item sobrepostas
+              a confiança caiu a 65% e só 11 de 20 códigos foram achados. Sem itens a importação não
+              serve; a saída é &quot;Salvar como PDF&quot; ou o XML.
             </li>
             <li>
               <strong>tsconfig:</strong> <code>allowImportingTsExtensions</code> ligado (projeto

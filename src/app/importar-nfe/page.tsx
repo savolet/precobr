@@ -533,8 +533,9 @@ export default function ImportarNFePage() {
           let parsed: ParseResult;
           if (/\.pdf$/i.test(file.name)) {
             // the PDF is read in the browser; it is never uploaded
-            const { extractPdfLines } = await import('@/lib/fiscal/pdfText');
-            parsed = parsePdfText(await extractPdfLines(file));
+            const { extractPdfContent } = await import('@/lib/fiscal/pdfText');
+            const pdf = await extractPdfContent(file);
+            parsed = parsePdfText(pdf.lines, pdf.tokens);
           } else {
             parsed = parseFiscalXml(await file.text());
           }
