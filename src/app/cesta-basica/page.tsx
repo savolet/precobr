@@ -4,6 +4,7 @@ import CestaBasicaHeader from './components/CestaBasicaHeader';
 import CestaBasicaTable from './components/CestaBasicaTable';
 import CestaBasicaInflationPanel from './components/CestaBasicaInflationPanel';
 import CestaBasicaSalaryImpact from './components/CestaBasicaSalaryImpact';
+import CestaBasicaNfePrices from './components/CestaBasicaNfePrices';
 
 export default function CestaBasicaPage() {
   return (
@@ -20,6 +21,11 @@ export default function CestaBasicaPage() {
           {/* Main price comparison table */}
           <div className="mt-5">
             <CestaBasicaTable />
+          </div>
+
+          {/* Preços por kg de notas fiscais (itens que as varreduras não cobrem); some se não houver dados */}
+          <div className="mt-5">
+            <CestaBasicaNfePrices />
           </div>
 
           {/* Salary impact intelligence */}

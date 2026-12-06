@@ -16,20 +16,30 @@
 - **Rollback:** reaplicar a função de `20261204170000_cesta_prev_month_window.sql` e rodar `refresh_cesta_basica_prices()`.
   O cron `refresh-cesta-basica` (19:10 UTC) recalcula todo dia.
 
-## 2. Itens sem preço (carne, batata, tomate, pão francês, banana) — EM ANDAMENTO
+## 2. Itens sem preço (carne, batata, tomate, pão francês, banana) — preço por kg de NOTA FISCAL (codificado 2026-12-05)
 
-- A função `refresh_cesta_basica_prices()` só casa 8 dos 13 itens (arroz, feijão, farinha, açúcar, óleo, manteiga, leite, café).
-  Os 5 acima não existem no catálogo coletado.
-- Fontes de varredura (estado em 2026-12-05): só Atacadão (~205 preços) e Carrefour (~16) geram preço. Assaí e Pão de Açúcar:
-  0 preços ativos desde 2026-10-16 (endpoint VTEX responde 404). Mateus e Tauste: desativados/erro.
-  O robots.txt do Tauste proíbe rastreadores (exceto Googlebot) — não raspar, nem fingir ser Googlebot.
-- **Decisão do dono do projeto:** preços **por kg**, usando as notas fiscais (NF-e/NFC-e) que ele mesmo importa em `/importar-nfe`.
-  Pão francês é vendido por kg no Tauste, Assaí e Pão de Açúcar.
-- **Plano:** mediana dos itens com unidade KG nos últimos 60 dias (`nfe_product_prices`), por rede (CNPJ do emitente → rede),
-  rótulo "preço de nota fiscal"; sem nota por kg, o item segue "sem fonte". Banana vendida por dúzia: perguntar antes de converter.
-  Ler apenas agregados — nunca o conteúdo das notas (LGPD; CPF/nome do consumidor nunca são gravados).
-- **Estado:** aguardando a importação das notas pelo usuário. Nenhum código escrito ainda.
-- **Reparos de scanner a investigar depois:** Assaí e Pão de Açúcar (VTEX 404); Tauste só com permissão escrita ou feed.
+- **Problema:** `refresh_cesta_basica_prices()` só casa 8 dos 13 itens (arroz, feijão, farinha, açúcar, óleo, manteiga, leite, café). Os 5 acima não
+  existem no catálogo coletado. Fontes de varredura: só Atacadão e Carrefour geram preço; Assaí e Pão de Açúcar com 0 preços desde 2026-10-16
+  (API VTEX 404); Mateus e Tauste desativados; robots.txt do Tauste proíbe rastreadores (não raspar, nem fingir ser Googlebot).
+- **Decisão do dono:** usar o preço POR KG das notas fiscais que ele mesmo importa em `/importar-nfe`.
+- **Por que tabela separada:** a tela compara redes só nos itens que TODAS têm e exige >= 4 itens por rede (`src/lib/cestaComparison.ts`). Linhas de nota
+  (2-4 itens por rede) não entrariam na comparação e poderiam derrubar redes válidas; API v1, planejador e cesta otimizada leem `cesta_basica_chain_prices`.
+- **Migração:** `supabase/migrations/20261205140000_cesta_precos_nota_fiscal.sql` cria `nfe_rede_map` (CNPJ raiz de 8 dígitos -> rede: 65897910 Tauste,
+  57508426 Coop), `cesta_basica_nfe_prices` (item, rede, preço/kg, nº itens, nº notas, data da nota mais recente), a função
+  `refresh_cesta_nfe_prices()` e o cron `refresh-cesta-nfe` (19:20 UTC, após o refresh da cesta às 19:10).
+- **Regras do cálculo:** só unidade KG; regex estrita por item com exclusões e limites plausíveis por kg (carne 15-200, batata 1-30, tomate 1-40,
+  pão 5-60); mediana discreta dos últimos 180 dias; só notas importadas por usuários ativos master_admin/admin/analyst (dado público não pode ser
+  envenenado por nota de usuário comum). Carne = só "músculo" (o item da cesta é "Carne Bovina (músculo)", referência DIEESE); cortes nobres inflariam.
+  Banana fica sem preço por kg: o item da cesta é por dúzia (7,5 dz) e não há conversão dz<->kg definida (decisão pendente do dono).
+- **Guarda só agregado:** nenhum user_id, nome de produto ou dado pessoal; CPF/nome do consumidor nunca são gravados.
+- **Prévia (leitura, antes de aplicar):** 6 linhas — Coop: batata 5,94 (3 notas), carne 39,99, pão 15,88, tomate 7,96; Tauste: carne 51,58, pão 15,85 (2 notas, 01/12).
+  Na prévia o pão do Tauste só apareceu depois de alargar a regra para "francês" em qualquer posição do nome (testado só com contagens, sem ler itens).
+- **Tela:** bloco "Preços por kg de notas fiscais" (`CestaBasicaNfePrices.tsx`) abaixo da tabela principal, com data e nº de notas; some sozinho sem dados.
+  Fica FORA do total e da comparação.
+- **Limites:** amostra pequena (1-3 notas por item), notas da Coop são de jul-ago (mais de 100 dias). Mais notas importadas melhoram o dado; o cron recalcula
+  todo dia e o `select refresh_cesta_nfe_prices();` recalcula na hora.
+- **Rollback:** `select cron.unschedule('refresh-cesta-nfe'); drop function public.refresh_cesta_nfe_prices(); drop table public.cesta_basica_nfe_prices; drop table public.nfe_rede_map;`
+- **Aberto:** conversão da banana (dz->kg); reparar scanners do Assaí/Pão de Açúcar; Tauste só com permissão escrita ou feed; mapear outras redes (basta uma linha em `nfe_rede_map`).
 
 ## 3. Redes irmãs com preços copiados (CONCLUÍDO em produção, 2026-12-05)
 
