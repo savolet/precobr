@@ -357,7 +357,8 @@ export default function ApiPublicaPage() {
               <h1 className="text-2xl font-bold text-white">API Pública PrecoBR</h1>
               <p className="text-slate-400 mt-1 text-sm">
                 Acesse dados de preços, redes, tendências e cesta básica diretamente via REST API.
-                Sem autenticação necessária — dados públicos e atualizados semanalmente.
+                Sem chave: produtos e redes (até 60 pedidos por hora). Cesta básica e tendências
+                exigem chave de um plano pago — veja /api-planos.
               </p>
             </div>
           </div>

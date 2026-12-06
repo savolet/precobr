@@ -96,3 +96,12 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
   `supabase secrets set SCAN_USER_EMAIL=<novo e-mail> SCAN_USER_PASSWORD=<senha>` (a senha nunca passa pelo chat). Ganho: a senha da conta humana sai das Edge Functions, a auditoria separa quem iniciou o scan e a conta do cron
   pode ser girada sem afetar ninguém. Depois confirmar uma varredura (cron_job_log) e desativar a senha antiga.
 - Melhoria maior (não feita): papel `service` com permissões mínimas (só as tabelas de varredura) exige criar o valor no enum e revisar as políticas de ~15 tabelas; fica para quando houver mais de um operador.
+
+## `features` por plano da API (2026-12-06)
+
+- Migração `20261206190000_api_gate_features.sql` (APLICADA): `api_gate` passa a aplicar `api_plans.features`. Com chave: endpoint fora do plano → 403 `feature_not_in_plan`, antes de contar limite ou
+  cota. Sem chave: vale o plano free (products, chains); basket e price-trends exigem chave de plano pago. Lista de features vazia/nula = sem restrição (plano customizado não fica trancado).
+- Alinha o servidor ao que `/api-planos` já prometia (free sem cesta básica e sem tendências). Nenhuma tela do site consome `/api/v1`.
+- Testado com chaves de teste em transação desfeita: free recebe 403 em basket e price-trends e passa em products; pro passa em basket e price-trends e recebe 403 em bulk-export (só enterprise); as
+  recusas não gastam cota (requests_this_month = 1 após 1 chamada permitida e 2 recusas). Chaves de teste não ficaram no banco.
+- Rollback: reaplicar a função de `20261204120000_api_gate.sql` e `drop function public.api_plan_allows(jsonb, text)`.

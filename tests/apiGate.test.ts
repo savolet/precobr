@@ -110,6 +110,7 @@ test('gateHeaders: cacheable (anonymous) responses omit Remaining/Reset', () => 
 
 test('blockedMessage: known reasons and a safe default', () => {
   assert.match(blockedMessage('invalid_key'), /inválida/);
+  assert.match(blockedMessage('feature_not_in_plan'), /plano/);
   assert.match(blockedMessage('anonymous_rate_limit'), /60 por hora/);
   assert.equal(blockedMessage('whatever'), 'Requisição bloqueada.');
   assert.equal(blockedMessage(undefined), 'Requisição bloqueada.');

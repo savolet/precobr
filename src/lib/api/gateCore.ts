@@ -87,6 +87,8 @@ const MESSAGES: Record<string, string> = {
   invalid_key: 'Chave de API inválida, revogada ou expirada.',
   rate_limit: 'Limite de requisições por minuto do seu plano excedido.',
   monthly_quota: 'Cota mensal de requisições do seu plano esgotada.',
+  feature_not_in_plan:
+    'Este endpoint não está incluído no seu plano (ou exige chave de um plano pago). Veja os planos em /api-planos.',
   anonymous_rate_limit:
     'Limite de requisições sem chave excedido (60 por hora). Crie uma chave gratuita para aumentar o limite.',
 };
