@@ -232,6 +232,14 @@ const navItems: NavItem[] = [
     minRole: 'viewer',
   },
   {
+    id: 'nav-inflacao-por-rede',
+    label: 'Inflação por Rede',
+    href: '/inflacao-por-rede',
+    icon: <BarChart3 size={18} />,
+    group: 'analise',
+    minRole: 'viewer',
+  },
+  {
     id: 'nav-anomalias',
     label: 'Detecção de Anomalias',
     href: '/anomalias',

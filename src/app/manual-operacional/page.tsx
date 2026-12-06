@@ -625,6 +625,7 @@ export default function ManualOperacionalPage() {
                   ['Análise', 'Elasticidade de Preços', '/elasticidade-precos', 'Viewer'],
                   ['Análise', 'Previsão de Preços', '/previsao-precos', 'Viewer'],
                   ['Análise', 'Inflação Diária', '/inflacao-diaria', 'Viewer'],
+                  ['Análise', 'Inflação por Rede', '/inflacao-por-rede', 'Viewer'],
                   ['Análise', 'Score de Competitividade', '/score-competitividade', 'Viewer'],
                   ['Análise', 'Analytics Regional', '/analytics-regional', 'Analyst'],
                   ['Análise', 'Anomalias', '/anomalias', 'Analyst'],
@@ -2406,6 +2407,48 @@ export default function ManualOperacionalPage() {
             <strong>ℹ️ Nota:</strong> A inflação diária é calculada pela Edge Function{' '}
             <code>daily-price-scan</code>, que executa varreduras de amostragem diária em um
             subconjunto de produtos e redes.
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            38-A. Inflação por Rede
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/inflacao-por-rede</code> | <strong>Role mínimo:</strong>{' '}
+            Viewer (a fonte &quot;Notas fiscais&quot; é só para Admin)
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Índice de preços de cada rede ao longo do tempo, base 100 no primeiro período, nas
+            janelas diária, semanal, quinzenal, mensal, trimestral, semestral e anual. Compara o{' '}
+            <strong>mesmo produto</strong> entre períodos (média geométrica aparada, encadeada) e
+            mostra quantos produtos foram comparáveis e a confiança de cada ponto. Na janela diária
+            mostra também a média móvel de 7 dias.
+          </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Coleta:</strong> preços lidos nos sites das redes (região padrão do site).
+              Disponível para todos, em todas as janelas.
+            </li>
+            <li>
+              <strong>Notas fiscais (Admin):</strong> preços pagos, das notas importadas. Poucas
+              compras por mês: além da cadeia comum, o estimador de <em>vendas repetidas</em> liga
+              meses sem produtos em comum (linha verde).
+            </li>
+            <li>
+              Período com poucos produtos comparáveis aparece como &quot;dados insuficientes&quot;,
+              nunca como número. O servidor impõe pisos de privacidade: quem não é Admin nunca vê
+              índice construído com poucas compras.
+            </li>
+          </ul>
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm text-amber-700">
+            <strong>⚠️ Leitura correta:</strong> é o índice da{' '}
+            <em>cesta que o PreçoBR observa nesta rede</em>, não a inflação do Brasil. Promoções e
+            produtos que entram ou saem do site mexem no número; compare com o IPCA de alimentação
+            como referência.
           </div>
         </section>
 

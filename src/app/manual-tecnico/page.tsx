@@ -437,6 +437,7 @@ export default function ManualTecnicoPage() {
 │   │   ├── elasticidade-precos/  # Elasticidade de preços
 │   │   ├── previsao-precos/      # Previsão de preços
 │   │   ├── inflacao-diaria/      # Inflação diária
+│   │   ├── inflacao-por-rede/    # Índice por rede: price_index (Jevons) e vendas repetidas (admin)
 │   │   ├── tendencias-publicas/  # Tendências públicas
 │   │   ├── api-publica/          # Documentação da API pública
 │   │   ├── alertas-preco/        # Gestão de alertas de preço
