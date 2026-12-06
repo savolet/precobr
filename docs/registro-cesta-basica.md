@@ -78,3 +78,12 @@
 
 Acessibilidade → agregação no servidor → `_shared` das Edge Functions + pin do
 supabase-js → conta de serviço do cron → `features` por plano → testes de UI. Cartographer só ao fim da fila.
+
+## Manutenção das Edge Functions (2026-12-06)
+
+- `supabase-js` já está fixado em `@2.49.4` nas 9 funções (item "pin" da fila: concluído). pdf-lib em 1.17.1; `std@0.192.0` nas 4 que usam `serve`.
+- Removida a cópia morta `daily-price-scan/storeCatalogs.ts` (239 linhas idênticas à da `weekly-price-scan`; nenhuma função a importava).
+- **Duplicação que sobra, de propósito não mexida:** o mapa de hosts das redes (`STORE_CATALOGS`) existe em 5 lugares (`weekly-price-scan/storeCatalogs.ts` e `index.ts`, `daily-price-scan/index.ts`,
+  `catalog-discovery`, `price-scan-by-category`) com SUBCONJUNTOS diferentes (ex.: `catalog-discovery` e `price-scan-by-category` só têm `chain-muffato` e `chain-supernosso-df`, as outras 2 funções têm também as redes irmãs
+  desativadas). Unificar num `_shared/storeHosts.ts` exige decidir qual conjunto cada função varre (mudança de comportamento) e republicar as 9 funções; fazer junto com o endurecimento da conta de serviço do cron.
+- CORS: o bloco se repete em 9 funções, mas com cabeçalhos diferentes (só as de varredura aceitam `x-scan-secret`); ganho de unificar é pequeno.
