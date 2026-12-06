@@ -41,6 +41,15 @@
 - **Rollback:** `select cron.unschedule('refresh-cesta-nfe'); drop function public.refresh_cesta_nfe_prices(); drop table public.cesta_basica_nfe_prices; drop table public.nfe_rede_map;`
 - **Aberto:** conversão da banana (dz->kg); reparar scanners do Assaí/Pão de Açúcar; Tauste só com permissão escrita ou feed; mapear outras redes (basta uma linha em `nfe_rede_map`).
 
+### Banana por peso e por unidade (2026-12-06)
+
+- Pedido do dono: calcular a banana "pelos 2 tipos, peso e unidade, se der". Migração `20261206160000_cesta_nfe_banana_peso_unidade.sql` (APLICADA):
+  `cesta_basica_nfe_prices` ganha `basis` ('kg' ou 'dz') na chave; a função calcula banana em kg (itens KG, limite 2 a 30) e em dúzia (itens DZ como estão, itens UN x 12,
+  limite 3 a 40). NÃO há conversão kg<->dúzia (peso médio não inventado).
+- Estado: todas as notas de banana são por KG (Coop 6,94 em 07/2026; Pão de Açúcar 5,29 em 10/2026; Tauste 6,98 em 05/2026, fora da janela de 180 dias).
+  Nenhuma por unidade/dúzia, então a linha "por dúzia" fica "—" e aparece sozinha quando houver nota por unidade ou dúzia.
+- Tela: a tabela "Preços de notas fiscais (por kg e por dúzia)" tem 2 linhas de banana.
+
 ## 3. Redes irmãs com preços copiados (CONCLUÍDO em produção, 2026-12-05)
 
 - **Sintoma:** Muffato (3 ids), Super Nosso (2 ids) e GBarbosa/Cencosud (2 ids) apareciam com os mesmos valores em cesta, rankings e variação geográfica.

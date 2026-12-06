@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 interface NfePriceRow {
   item_id: string;
   cnpj_root: string;
+  basis: 'kg' | 'dz';
   price_kg: number | string;
   n_itens: number;
   n_notas: number;
@@ -21,9 +22,16 @@ interface ItemRow {
   name: string;
 }
 
-// Itens da cesta que as varreduras não coletam. Banana é por dúzia na cesta e não há conversão dz↔kg definida.
-const ITENS_KG = ['cb-carne', 'cb-batata', 'cb-tomate', 'cb-pao'];
-const ITEM_SEM_FONTE = 'cb-banana';
+// Itens da cesta que as varreduras não coletam. A banana é calculada pelos DOIS tipos de venda que a nota traz, peso (kg) e
+// unidade/dúzia (dz), sem converter um no outro: não há peso médio por dúzia definido e a conversão não é inventada.
+const LINHAS: { id: string; basis: 'kg' | 'dz'; rotulo?: string }[] = [
+  { id: 'cb-carne', basis: 'kg' },
+  { id: 'cb-batata', basis: 'kg' },
+  { id: 'cb-tomate', basis: 'kg' },
+  { id: 'cb-pao', basis: 'kg' },
+  { id: 'cb-banana', basis: 'kg', rotulo: 'por kg' },
+  { id: 'cb-banana', basis: 'dz', rotulo: 'por dúzia (nota por unidade/dúzia)' },
+];
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBr = (iso: string) => {
@@ -49,12 +57,12 @@ export default function CestaBasicaNfePrices() {
         const [p, r, i] = await Promise.all([
           supabase
             .from('cesta_basica_nfe_prices')
-            .select('item_id, cnpj_root, price_kg, n_itens, n_notas, data_ref'),
+            .select('item_id, cnpj_root, basis, price_kg, n_itens, n_notas, data_ref'),
           supabase.from('nfe_rede_map').select('cnpj_root, rede_nome'),
           supabase
             .from('cesta_basica_items')
             .select('id, name')
-            .in('id', [...ITENS_KG, ITEM_SEM_FONTE]),
+            .in('id', Array.from(new Set(LINHAS.map((l) => l.id)))),
         ]);
         if (!alive) return;
         if (p.error || r.error || i.error) {
@@ -80,8 +88,8 @@ export default function CestaBasicaNfePrices() {
 
   const redesComDado = redes.filter((r) => prices.some((p) => p.cnpj_root === r.cnpj_root));
   const nomeItem = (id: string) => items.find((i) => i.id === id)?.name ?? id;
-  const cell = (itemId: string, cnpj: string) =>
-    prices.find((p) => p.item_id === itemId && p.cnpj_root === cnpj);
+  const cell = (itemId: string, cnpj: string, basis: 'kg' | 'dz') =>
+    prices.find((p) => p.item_id === itemId && p.cnpj_root === cnpj && p.basis === basis);
 
   return (
     <section className="card p-5" aria-labelledby="cesta-nfe-titulo">
@@ -91,11 +99,12 @@ export default function CestaBasicaNfePrices() {
         </div>
         <div>
           <h2 id="cesta-nfe-titulo" className="text-base font-semibold text-foreground">
-            Preços por kg de notas fiscais
+            Preços de notas fiscais (por kg e por dúzia)
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Itens que as varreduras não cobrem. Mediana dos itens vendidos por kg nas notas
-            importadas. Não entra no total nem na comparação da cesta: são poucas notas por rede.
+            Itens que as varreduras não cobrem. Mediana dos itens nas notas importadas, na unidade
+            em que cada nota vende (kg ou dúzia, sem converter um no outro). Não entra no total nem
+            na comparação da cesta: são poucas notas por rede.
           </p>
         </div>
       </div>
@@ -118,19 +127,24 @@ export default function CestaBasicaNfePrices() {
             </tr>
           </thead>
           <tbody>
-            {ITENS_KG.map((itemId) => (
-              <tr key={itemId} className="border-b border-border/60">
+            {LINHAS.map((l) => (
+              <tr key={`${l.id}-${l.basis}`} className="border-b border-border/60">
                 <th scope="row" className="py-2.5 pr-4 text-left font-medium text-foreground">
-                  {nomeItem(itemId)}
+                  {nomeItem(l.id)}
+                  {l.rotulo && (
+                    <span className="block text-[11px] font-normal text-muted-foreground">
+                      {l.rotulo}
+                    </span>
+                  )}
                 </th>
                 {redesComDado.map((r) => {
-                  const c = cell(itemId, r.cnpj_root);
+                  const c = cell(l.id, r.cnpj_root, l.basis);
                   return (
                     <td key={r.cnpj_root} className="py-2.5 px-4 text-right tabular-nums">
                       {c ? (
                         <>
                           <span className="font-semibold text-foreground">
-                            {brl(Number(c.price_kg))}/kg
+                            {brl(Number(c.price_kg))}/{l.basis === 'dz' ? 'dz' : 'kg'}
                           </span>
                           <span className="block text-[11px] text-muted-foreground">
                             nota de {dataBr(c.data_ref)} · {c.n_notas}{' '}
@@ -138,7 +152,10 @@ export default function CestaBasicaNfePrices() {
                           </span>
                         </>
                       ) : (
-                        <span className="text-muted-foreground" aria-label="sem nota fiscal por kg">
+                        <span
+                          className="text-muted-foreground"
+                          aria-label="sem nota fiscal nesta unidade"
+                        >
                           —
                         </span>
                       )}
@@ -147,17 +164,6 @@ export default function CestaBasicaNfePrices() {
                 })}
               </tr>
             ))}
-            <tr>
-              <th scope="row" className="py-2.5 pr-4 text-left font-medium text-foreground">
-                {nomeItem(ITEM_SEM_FONTE)}
-              </th>
-              <td
-                colSpan={Math.max(1, redesComDado.length)}
-                className="py-2.5 px-4 text-right text-xs text-muted-foreground"
-              >
-                sem preço por kg (o item da cesta é por dúzia)
-              </td>
-            </tr>
           </tbody>
         </table>
       </div>
