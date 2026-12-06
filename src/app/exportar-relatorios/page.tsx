@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { trackEngagement } from '@/lib/featureEngagement';
 import { escapeHtml } from '@/lib/escapeHtml';
@@ -284,18 +285,22 @@ export default function ExportarRelatoriosPage() {
       .then(({ data }) => {
         if (data) setAvailableChains(data.map((c) => c.name).sort());
       });
-    supabase
-      .from('products')
-      .select('category')
-      .not('category', 'is', null)
-      .then(({ data }) => {
-        if (data) {
-          const cats: string[] = Array.from(
-            new Set<string>(data.map((p) => p.category as string))
-          ).sort();
-          setAvailableCategories(cats);
-        }
-      });
+    // paginado: sem isso, com mais de 1.000 produtos as últimas categorias sumiriam do filtro
+    fetchAllRowsResult<{ category: string | null }>((from, to) =>
+      supabase
+        .from('products')
+        .select('category')
+        .not('category', 'is', null)
+        .order('id')
+        .range(from, to)
+    ).then(({ data }) => {
+      if (data) {
+        const cats: string[] = Array.from(
+          new Set<string>(data.map((p) => p.category as string))
+        ).sort();
+        setAvailableCategories(cats);
+      }
+    });
   }, []);
 
   const toggleSection = (id: ReportSection) => {

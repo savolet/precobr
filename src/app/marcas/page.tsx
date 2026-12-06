@@ -6,12 +6,27 @@ import DataNotice from '@/components/DataNotice';
 import { compareDescNullsLast } from '@/lib/formatChange';
 import RoleGuard from '@/components/RoleGuard';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import BrandKPIStrip from './components/BrandKPIStrip';
 import BrandInflationRanking from './components/BrandInflationRanking';
 import BrandMarketShare from './components/BrandMarketShare';
 import BrandPriceTrend from './components/BrandPriceTrend';
 import { Tag, RefreshCw, AlertCircle } from 'lucide-react';
 import { useRealtimeScanRefresh } from '@/hooks/useRealtimeScanRefresh';
+
+interface ProductRow {
+  id: string;
+  name: string;
+  brand: string | null;
+  category: string | null;
+  avg_price: number | null;
+  weekly_change: number | null;
+  monthly_change: number | null;
+  yearly_change: number | null;
+  price_spread: number | null;
+  product_status: string | null;
+  last_updated: string | null;
+}
 
 interface BrandAnalytics {
   brand: string;
@@ -68,13 +83,19 @@ export default function MarcasPage() {
         );
 
       // Fallback: aggregate directly from products table
-      const { data: products, error: prodError } = await supabase
-        .from('products')
-        .select(
-          'id, name, brand, category, avg_price, weekly_change, monthly_change, yearly_change, price_spread, product_status, last_updated'
-        )
-        .not('brand', 'is', null)
-        .neq('product_status', 'archived');
+      // paginado: o PostgREST corta em 1.000 linhas e a análise de marcas mostraria totais parciais como exatos
+      const { data: products, error: prodError } = await fetchAllRowsResult<ProductRow>(
+        (from, to) =>
+          supabase
+            .from('products')
+            .select(
+              'id, name, brand, category, avg_price, weekly_change, monthly_change, yearly_change, price_spread, product_status, last_updated'
+            )
+            .not('brand', 'is', null)
+            .neq('product_status', 'archived')
+            .order('id')
+            .range(from, to)
+      );
 
       if (prodError) throw new Error(prodError.message);
       if (!products || products.length === 0) {
