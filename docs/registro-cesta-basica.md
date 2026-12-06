@@ -105,3 +105,14 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
 - Testado com chaves de teste em transação desfeita: free recebe 403 em basket e price-trends e passa em products; pro passa em basket e price-trends e recebe 403 em bulk-export (só enterprise); as
   recusas não gastam cota (requests_this_month = 1 após 1 chamada permitida e 2 recusas). Chaves de teste não ficaram no banco.
 - Rollback: reaplicar a função de `20261204120000_api_gate.sql` e `drop function public.api_plan_allows(jsonb, text)`.
+
+### Segurança das features/planos da API (2 revisões automáticas, 2026-12-06; corrigidas e aplicadas)
+
+- **Escalada de plano (HIGH, CONFIRMADA por teste):** as policies `api_keys_own_insert/update` só checavam o dono; qualquer usuário autenticado podia criar uma chave já no plano enterprise ou trocar `plan_id` da
+  própria chave (provado como viewer em transação desfeita; vale desde antes das features). Correção `20261206200000_api_keys_escalation_fix.sql` (APLICADA): sem INSERT direto; UPDATE só em `name` e `status`
+  (GRANT por coluna) + trigger `api_keys_guard` (não admin não muda plano, hash, dono, uso, validade; chave revogada não reativa). Provas pós-correção: UPDATE de plano, INSERT no enterprise e zerar
+  uso/validade → `permission denied`; reativar revogada → bloqueada; renomear e revogar a própria chave e `create_api_key('x','free')` → funcionam; `create_api_key(…,'enterprise')` como usuário comum já era
+  recusada pela função ("Only the free plan can be self-assigned"). Nenhuma chave de teste ficou no banco.
+- **Falha aberta (MEDIUM):** `api_plan_allows` liberava tudo com lista nula/vazia. Agora NEGA por padrão; liberar tudo exige `"*"` na lista; chave com plano inexistente → 403; plano free ausente ou sem lista →
+  só `products` e `chains`. Os 3 planos atuais têm lista explícita, então nada muda para eles. Observação: um plano customizado novo com `features = '[]'` fica sem acesso até receber lista ou `"*"`.
+- Pendência de higiene: verificar outras tabelas com policy "own insert/update" que guardem campos de privilégio (plano, papel, cota) editáveis pelo dono; `user_profiles.role` já foi tratada em 04/12.
