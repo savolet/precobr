@@ -1,0 +1,61 @@
+# Registro — Inflação por Rede (backlog `inflation-by-chain`)
+
+Última atualização: 2026-12-06. Proposta e método completos estão no item do backlog (`/admin/backlog`).
+
+## Etapa 1 — tabela de observações (APLICADA em produção em 2026-12-06)
+
+- `supabase/migrations/20261206100000_price_observations.sql`: tabela `price_observations` (fonte, rede, produto, unidade, dia, preço, nº de amostras),
+  função `refresh_price_observations()` (idempotente, upsert) e cron `refresh-price-observations` às 19:30 UTC (depois do refresh da cesta 19:10 e do de notas 19:20).
+- Fontes: **coleta** (`chain_price_history` + `chain_prices`, mediana do dia em America/Sao_Paulo; chave `prod:<products.id>`, porque os EANs do catálogo
+  coletado são sintéticos) e **nfe** (`nfe_product_prices`; preço unitário da nota, o desconto vale só no total; chave `ean:<gtin>` ou `cod:<código da loja>`;
+  rede = `nfe_rede_map.chain_id` ou `nfe:<cnpj raiz>`; só notas de usuários master_admin/admin/analyst ativos). Unidade faz parte da chave.
+- Carga inicial: 21.816 linhas de coleta (11 redes, 2.617 séries, 31/10 a 06/12) e 712 de notas (4 redes, 522 séries, 08/01 a 01/12).
+- LGPD: sem `user_id` nem referência à nota; RLS só admin lê as linhas (loja+dia+produtos pode reconstruir uma compra). O público verá só índices agregados.
+- Rollback: `select cron.unschedule('refresh-price-observations'); drop function public.refresh_price_observations(); drop table public.price_observations;`
+
+## Etapa 2 — função `price_index()` (APLICADA em produção em 2026-12-06)
+
+- `supabase/migrations/20261206110000_price_index.sql`: `price_index(p_source, p_chain, p_granularity, p_from, p_to, p_min_comparables)`.
+- Método: mediana por série e período; relativo de preço entre períodos consecutivos (mesmo produto + unidade); descarta relativos fora de 0,25x–4x; média
+  geométrica aparada (10% de cada ponta); índice encadeado base 100. Passo com menos de `p_min_comparables` (padrão 10) comparáveis NÃO gera número e
+  quebra a cadeia (índice NULL dali em diante). Confiança: alta >= 30, média >= mínimo, insuficiente abaixo. Períodos: day, week, fortnight, month, quarter,
+  semester, year. Coleta e notas são índices separados (`p_source`), nunca fundidos.
+- Validação com 5 casos fictícios de resposta conhecida (rodados em leitura, com `price_observations` substituída por VALUES): +10%/+5% → 110 e 115,5;
+  outlier 5x descartado; média aparada ignora ponta extrema; poucos comparáveis → NULL; mesma chave com unidade diferente não compara. Todos corretos.
+- Em dados reais (simulação em leitura): coleta Muffato semanal 100 → 103,4 em 5 semanas (54 comparáveis, confiança alta); notas Tauste mensal com
+  mínimo 3: 100 → 91,2 de jan a dez (6 a 14 comparáveis, confiança só "média").
+
+## Resultado com as notas de setembro (2026-12-06, depois de importadas)
+
+- Observações recarregadas: 756 linhas de notas. Setembro do Tauste entrou com 28 séries, mas **0 produtos comparáveis** com junho e com outubro.
+- `price_index('nfe','chain-tauste','month',…,10)`: com o mínimo padrão de 10 só março (14), abril (10) e junho (14) passam; fevereiro (6) e maio (8)
+  quebram a cadeia e o índice fica NULL desde fevereiro. Com mínimo 3: 100 → 98,6 até junho; setembro e outubro "insuficiente"; dezembro sem índice.
+- Coleta Muffato mensal: 100 → 100,9 (nov, 127 comparáveis) → 103,7 (dez, 55), confiança alta.
+- Nota: a função só pode ser chamada por usuário autenticado (REVOKE de public/anon); a CLI em modo `--read-only` recebe "permission denied",
+  então a conferência é feita com a CLI em modo normal (`--yes`), que só lê.
+
+## Conclusão de método (próxima etapa, 2b)
+
+O encadeamento estrito entre períodos VIZINHOS não serve para notas esparsas: descarta o produto que aparece em janeiro e volta em outubro. O método certo
+para dados irregulares é o índice de VENDAS REPETIDAS (repeat-sales, Bailey-Muth-Nourse): para cada produto, cada par de observações (t1 < t2) dá
+ln(p2/p1) = I(t2) − I(t1); resolve-se por mínimos quadrados robustos (aparando/ponderando pelo intervalo), o que conecta períodos com meses no meio.
+Pontos de projeto: usar a mesma série (rede + produto + unidade); descartar relativos fora de 0,25x–4x; ponderar pares curtos mais que longos;
+exigir um mínimo de pares por período; erro-padrão por ponto. Implementar como função pura em TypeScript, com testes fictícios de resposta conhecida,
+lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (série diária densa) pode continuar no encadeamento Jevons.
+
+## Achados que pedem cuidado
+
+- **Cadeia quebra fácil com notas:** com o mínimo padrão (10), só março (14) e junho (14) passariam no Tauste; fevereiro (6) já quebraria o índice. Notas
+  esparsas precisam de mais produtos recorrentes por mês ou de um método de ponte (ex.: janelas deslizantes) para não perder a série.
+- **Notas Tauste -8,8% no ano é implausível** com 6 a 14 produtos por passo: compras mensais isoladas misturam promoção e cestas diferentes. Não publicar
+  esse número; é exatamente o caso que o mínimo de comparáveis existe para barrar.
+- **Coleta +3,4% em 5 semanas** parece alto para alimentos (IPCA alimentação costuma ficar bem abaixo): checar efeito de promoções, produtos que saem/entram e
+  o preço do site vs loja antes de publicar; comparar com o IPCA de alimentação do IBGE como referência.
+- Cobertura da coleta varia (294 séries na 1ª semana, ~54 nas seguintes): o índice usa só produtos presentes nos dois períodos, então não é afetado, mas
+  convém registrar a cobertura em cada ponto.
+
+## Próximas etapas
+
+2b. Índice de vendas repetidas para notas esparsas (função pura + testes), substituindo o encadeamento estrito nas notas.
+3. Tela por rede (janela, índice, nº de comparáveis, bandeira de confiança; média móvel de 7 dias para a diária) e API.
+4. Conferência com notas reais do ano todo (usuário importando desde janeiro) e contra o IPCA de alimentação.
