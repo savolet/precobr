@@ -110,3 +110,15 @@ lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (s�
 2b. (FEITA) Índice de vendas repetidas para notas esparsas.
 3. (FEITA) Tela por rede. Falta: API pública do índice da coleta e conferência com o IPCA.
 4. Conferência com notas reais do ano todo (usuário importando desde janeiro) e contra o IPCA de alimentação.
+
+## Meus Gastos (`/meus-gastos`, 2026-12-06) — decisão A do dono: por usuário logado, CPF nunca gravado
+
+- Migrações aplicadas: `20261206170000_my_spending.sql` (tabela `ncm_category_map`, funções `my_spending_monthly`, `my_spending_by_category`, `my_price_pairs`,
+  todas SECURITY INVOKER com filtro `user_id = auth.uid()`) e `20261206180000_spending_category_fallback.sql` (`spending_category(ncm, nome)`: capítulo do NCM e,
+  sem NCM, palavras-chave do nome; "Outros" caiu de 17,7% para 10,5%).
+- Isolamento testado em transação desfeita: o dono vê o próprio dado; outro usuário (viewer) recebe 0 linhas; admin também só vê o próprio nesta tela.
+- Tela: gasto mensal por rede com nº de compras (gráfico empilhado + tabela), cartões (gasto do ano, compras, média por compra, efeito estimado da inflação) e quadro anual por
+  categoria com participação, inflação (vendas repetidas por categoria, mínimo 3 pares) e efeito em R$ = gasto × (1 − 100/índice final). Pura em `src/lib/inflation/spendingView.ts`
+  (6 testes; 94 no total).
+- Limites: PDF não traz NCM (categoria por nome, heurística); gasto por categoria soma itens e pode exceder o pago quando há desconto no total; poucas notas por categoria
+  geram "dados insuficientes"; cadeia de produtos depende de repetição entre meses.

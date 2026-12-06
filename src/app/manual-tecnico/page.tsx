@@ -438,6 +438,7 @@ export default function ManualTecnicoPage() {
 │   │   ├── previsao-precos/      # Previsão de preços
 │   │   ├── inflacao-diaria/      # Inflação diária
 │   │   ├── inflacao-por-rede/    # Índice por rede: price_index (Jevons) e vendas repetidas (admin)
+│   │   ├── meus-gastos/          # Gastos do usuário por rede/mês/categoria (my_spending_*, SECURITY INVOKER)
 │   │   ├── tendencias-publicas/  # Tendências públicas
 │   │   ├── api-publica/          # Documentação da API pública
 │   │   ├── alertas-preco/        # Gestão de alertas de preço

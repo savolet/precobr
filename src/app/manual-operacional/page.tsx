@@ -626,6 +626,7 @@ export default function ManualOperacionalPage() {
                   ['Análise', 'Previsão de Preços', '/previsao-precos', 'Viewer'],
                   ['Análise', 'Inflação Diária', '/inflacao-diaria', 'Viewer'],
                   ['Análise', 'Inflação por Rede', '/inflacao-por-rede', 'Viewer'],
+                  ['Análise', 'Meus Gastos', '/meus-gastos', 'Viewer'],
                   ['Análise', 'Score de Competitividade', '/score-competitividade', 'Viewer'],
                   ['Análise', 'Analytics Regional', '/analytics-regional', 'Analyst'],
                   ['Análise', 'Anomalias', '/anomalias', 'Analyst'],
@@ -2407,6 +2408,44 @@ export default function ManualOperacionalPage() {
             <strong>ℹ️ Nota:</strong> A inflação diária é calculada pela Edge Function{' '}
             <code>daily-price-scan</code>, que executa varreduras de amostragem diária em um
             subconjunto de produtos e redes.
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
+            Novo
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            38-B. Meus Gastos em Supermercado
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/meus-gastos</code> | <strong>Role mínimo:</strong> Viewer
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Mostra, a partir das <strong>suas</strong> notas importadas, o gasto mês a mês em cada
+            rede com o número de compras, o gasto do ano por categoria de produto e quanto cada
+            categoria inflacionou (e quanto isso representou em R$).
+          </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Privacidade:</strong> só você vê os seus dados (nem o admin os vê aqui) e o
+              CPF da nota nunca é gravado.
+            </li>
+            <li>
+              <strong>Categoria:</strong> vem do capítulo do NCM da nota XML; em notas de PDF, que
+              não trazem NCM, é inferida pelo nome do produto (o que não casa fica em
+              &quot;Outros&quot;).
+            </li>
+            <li>
+              <strong>Inflação por categoria:</strong> compara o mesmo produto entre meses nas suas
+              notas. Com poucas comparações a tela diz &quot;dados insuficientes&quot; em vez de um
+              número.
+            </li>
+          </ul>
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm text-amber-700">
+            <strong>⚠️ Leitura correta:</strong> o gasto por categoria soma os itens e pode ficar
+            acima do pago quando a nota tem desconto no total. O efeito em R$ da inflação é uma
+            estimativa.
           </div>
         </section>
 

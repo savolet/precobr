@@ -232,6 +232,14 @@ const navItems: NavItem[] = [
     minRole: 'viewer',
   },
   {
+    id: 'nav-meus-gastos',
+    label: 'Meus Gastos',
+    href: '/meus-gastos',
+    icon: <Wallet size={18} />,
+    group: 'analise',
+    minRole: 'viewer',
+  },
+  {
     id: 'nav-inflacao-por-rede',
     label: 'Inflação por Rede',
     href: '/inflacao-por-rede',
