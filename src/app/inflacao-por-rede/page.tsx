@@ -56,7 +56,8 @@ export default function InflacaoPorRedePage() {
   const { hasRole } = useRole();
   const isAdmin = hasRole('admin');
 
-  const [chains, setChains] = useState<ChainOption[]>([]);
+  const [chainsColeta, setChainsColeta] = useState<ChainOption[]>([]);
+  const [chainsNfe, setChainsNfe] = useState<ChainOption[]>([]);
   const [chain, setChain] = useState('');
   const [source, setSource] = useState<Source>('coleta');
   const [granularity, setGranularity] = useState<Granularity>('week');
@@ -67,22 +68,28 @@ export default function InflacaoPorRedePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Redes: as que têm observações na fonte escolhida e estão ativas no cadastro.
+  // Coleta: redes ativas no cadastro. Notas (admin): redes do mapa CNPJ→rede, inclusive as desativadas na varredura
+  // (Tauste, Coop), porque o preço vem da nota e não do site.
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
         const supabase = createClient();
-        const { data, error: e } = await supabase
-          .from('supermarket_chains')
-          .select('id, name')
-          .eq('enabled', true)
-          .order('name');
-        if (e) throw new Error(e.message);
+        const [c, m] = await Promise.all([
+          supabase.from('supermarket_chains').select('id, name').eq('enabled', true).order('name'),
+          supabase.from('nfe_rede_map').select('cnpj_root, rede_nome, chain_id').order('rede_nome'),
+        ]);
+        if (c.error) throw new Error(c.error.message);
         if (!alive) return;
-        const list = (data ?? []) as ChainOption[];
-        setChains(list);
-        setChain((c) => c || list.find((x) => x.id === 'chain-muffato')?.id || list[0]?.id || '');
+        setChainsColeta((c.data ?? []) as ChainOption[]);
+        setChainsNfe(
+          (
+            (m.data ?? []) as { cnpj_root: string; rede_nome: string; chain_id: string | null }[]
+          ).map((r) => ({
+            id: r.chain_id ?? `nfe:${r.cnpj_root}`,
+            name: r.rede_nome,
+          }))
+        );
       } catch (err) {
         if (alive) setError(err instanceof Error ? err.message : 'Falha ao carregar as redes');
       }
@@ -91,6 +98,19 @@ export default function InflacaoPorRedePage() {
       alive = false;
     };
   }, []);
+
+  const chains = source === 'nfe' ? chainsNfe : chainsColeta;
+  // Ao trocar a fonte (ou carregar a lista), garante uma rede válida para ela.
+  useEffect(() => {
+    if (chains.length === 0) return;
+    if (!chains.some((c) => c.id === chain)) {
+      setChain(
+        source === 'nfe'
+          ? (chains.find((x) => x.id === 'chain-tauste') ?? chains[0]).id
+          : (chains.find((x) => x.id === 'chain-muffato') ?? chains[0]).id
+      );
+    }
+  }, [chains, chain, source]);
 
   // Notas só para admin: se o papel mudar, volta para a coleta.
   useEffect(() => {
