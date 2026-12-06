@@ -419,15 +419,15 @@ const FEATURES: BacklogFeature[] = [
   },
   {
     id: 'inflation-by-chain',
-    title: 'Inflação por Rede (notas fiscais)',
+    title: 'Inflação por Rede (coleta + notas fiscais)',
     description:
-      'Índice de preços de cada rede ao longo do tempo, medido pelo MESMO produto em notas fiscais de meses (ou semanas) diferentes: relativos de preço entre períodos, média geométrica (Jevons) e encadeamento do índice. Mostra a inflação real de cada rede, não só da cesta.',
+      'Índices de inflação por rede em janelas diária (média móvel de 7 dias), semanal, quinzenal, mensal, trimestral, semestral e anual. Método: mesmo produto (EAN ou código) comparado entre períodos, média geométrica (Jevons) das variações com média aparada, encadeada. Dois índices separados, coleta nos sites e notas fiscais, comparados entre si como validação, nunca fundidos num número só.',
     evidence:
-      'Não existe. Dados medidos em 05/12/2026 nas notas importadas: o produto se identifica por EAN ou código (todas as notas do Tauste têm EAN); só 18% dos produtos do Tauste, 6% da Coop e 6% do Pão de Açúcar aparecem em 2 ou mais meses, e os pares de meses têm de 1 a 8 produtos comparáveis, com relativos de 0,70 a 4,66. Com tão poucos pontos o índice é instável: precisa de limite mínimo de produtos comparáveis, mediana/média aparada dos relativos e mais notas (1 por semana ou mês, de preferência de compras recorrentes). Hoje a cesta guarda só o último preço (janela de 180 dias) e não serve para variação.',
+      'Proposta de 06/12/2026, ainda não iniciada. Dados medidos: coleta tem 37 dias (31/10 a 06/12), 11 redes, 2.617 séries (2.248 com 2+ dias, 508 com 7+, 334 com 30+); notas vão de 08/01 a 01/12, 5 emitentes, 17 dias de compra, e só 18% dos produtos do Tauste (6% Coop e Pão de Açúcar) aparecem em 2+ meses. Hoje a cesta guarda só o último preço. Viabilidade por janela: diária só coleta (média móvel); semanal e quinzenal coleta; mensal coleta e notas comparadas; trimestral notas (coleta ainda sem 3 meses); semestral e anual só notas (coleta chega lá em meados de 2027). Plano: (1) tabela única de observações (produto, rede, data, preço, unidade, fonte) com carga das notas e da coleta; (2) funções de índice com mínimo de produtos comparáveis (ex.: 10, abaixo disso "dados insuficientes") e média aparada; (3) tela por rede com janela, índice, nº de produtos e bandeira de confiança; (4) testes fictícios e conferência com as notas reais. Rotular como índice da cesta observada, não inflação do Brasil; comparar com IPCA de alimentação do IBGE só como referência. Pede notas contínuas do ano todo e de compras recorrentes (arroz, leite, café, óleo, pão).',
     category: 'Inteligência',
     priority: 'high',
     status: 'pending',
-    effort: '5d',
+    effort: '7d',
     icon: <TrendingUp size={18} />,
   },
 ];
