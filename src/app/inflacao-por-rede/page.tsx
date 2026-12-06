@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import {
   CartesianGrid,
@@ -67,6 +67,8 @@ export default function InflacaoPorRedePage() {
   >([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Só a resposta da consulta MAIS RECENTE vale: trocar fonte/rede/janela dispara consultas em sequência e uma antiga pode chegar por último.
+  const requestId = useRef(0);
 
   // Coleta: redes ativas no cadastro. Notas (admin): redes do mapa CNPJ→rede, inclusive as desativadas na varredura
   // (Tauste, Coop), porque o preço vem da nota e não do site.
@@ -130,7 +132,10 @@ export default function InflacaoPorRedePage() {
   }, [allowed, granularity]);
 
   const load = useCallback(async () => {
-    if (!chain) return;
+    // não consulta com uma rede que não pertence à fonte escolhida (a lista ainda está sendo ajustada)
+    if (!chain || !(source === 'nfe' ? chainsNfe : chainsColeta).some((c) => c.id === chain))
+      return;
+    const myId = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
@@ -145,6 +150,7 @@ export default function InflacaoPorRedePage() {
         p_min_comparables: minComp,
       });
       if (e) throw new Error(e.message);
+      if (myId !== requestId.current) return;
       setPoints(toPoints((data ?? []) as IndexRow[], granularity === 'day' ? 7 : 0));
 
       // Vendas repetidas: só admin e só para notas (função de pares é restrita a admin no servidor).
@@ -157,6 +163,7 @@ export default function InflacaoPorRedePage() {
           p_to: null,
         });
         if (pairs.error) throw new Error(pairs.error.message);
+        if (myId !== requestId.current) return;
         const { periods, results } = repeatSalesFromRows((pairs.data ?? []) as PairRow[], {
           minPairs: 3,
         });
@@ -167,13 +174,14 @@ export default function InflacaoPorRedePage() {
         setRepeat([]);
       }
     } catch (err) {
+      if (myId !== requestId.current) return;
       setPoints([]);
       setRepeat([]);
       setError(err instanceof Error ? err.message : 'Falha ao calcular o índice');
     } finally {
-      setLoading(false);
+      if (myId === requestId.current) setLoading(false);
     }
-  }, [chain, source, granularity, isAdmin]);
+  }, [chain, source, granularity, isAdmin, chainsColeta, chainsNfe]);
 
   useEffect(() => {
     void load();
