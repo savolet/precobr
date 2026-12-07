@@ -403,6 +403,7 @@ export default function CoberturaAtacadoPage() {
           <div className="flex items-center gap-2 flex-wrap">
             {CATEGORIES.map((cat) => (
               <button
+                aria-pressed={selectedCategory === cat}
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${

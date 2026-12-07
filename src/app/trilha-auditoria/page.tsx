@@ -420,6 +420,7 @@ function TrilhaAuditoriaContent() {
                 ] as { key: ActionFilter; label: string }[]
               ).map((tab) => (
                 <button
+                  aria-pressed={actionFilter === tab.key}
                   key={tab.key}
                   onClick={() => setActionFilter(tab.key)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${

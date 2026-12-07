@@ -190,6 +190,7 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
           <div className="flex items-center gap-1 bg-muted rounded-lg p-0.5">
             {PERIODS.map((p) => (
               <button
+                aria-pressed={activePeriod === p.id}
                 key={p.id}
                 onClick={() => setActivePeriod(p.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-150 ${

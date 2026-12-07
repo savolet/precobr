@@ -38,3 +38,7 @@ Medição extra com `control-has-associated-label` (não faz parte do `recommend
   foco em fluxos complexos não foram avaliados.
 - Dois `<td>` vazios decorativos em `CestaBasicaTable` ficaram como estão.
 - Os rótulos "Ações" dos `<th>` são genéricos; refinar se alguma coluna tiver outro propósito.
+
+## aria-pressed nos botões de filtro/aba (2026-12-07)
+- 46 botões em 29 arquivos ganharam `aria-pressed={estado === valor}`: só onde o `onClick={() => setX(v)}` e a classe ativa usam exatamente a mesma expressão `x === v` (script de conferência; nada inferido).
+- Abas (activeTab) também usam aria-pressed: anuncia a seleção; trocar por `role="tablist"/"tab"` + `aria-selected` fica como melhoria opcional.

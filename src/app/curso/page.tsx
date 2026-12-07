@@ -510,6 +510,7 @@ export default function CursoPage() {
         <div className="flex flex-col sm:flex-row gap-4 mb-10">
           {tracks.map((track) => (
             <button
+              aria-pressed={activeTrack === track.id}
               key={track.id}
               onClick={() => setActiveTrack(track.id)}
               className={`flex-1 flex items-start gap-3 p-5 rounded-2xl border-2 text-left transition-all ${

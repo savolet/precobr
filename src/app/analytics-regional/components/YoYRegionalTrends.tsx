@@ -311,6 +311,7 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
       <div className="px-5 pt-4 flex gap-2">
         {(['states', 'categories'] as const).map((tab) => (
           <button
+            aria-pressed={activeTab === tab}
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}

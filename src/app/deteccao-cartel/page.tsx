@@ -496,6 +496,7 @@ export default function DeteccaoCartelPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {(['all', 'low', 'medium', 'high', 'critical'] as Severity[]).map((s) => (
                       <button
+                        aria-pressed={severityFilter === s}
                         id="deteccao-cartel-severidade"
                         key={s}
                         onClick={() => setSeverityFilter(s)}
@@ -523,6 +524,7 @@ export default function DeteccaoCartelPage() {
                     {(['all', 'open', 'reviewed', 'confirmed', 'dismissed'] as Status[]).map(
                       (s) => (
                         <button
+                          aria-pressed={statusFilter === s}
                           id="deteccao-cartel-status"
                           key={s}
                           onClick={() => setStatusFilter(s)}

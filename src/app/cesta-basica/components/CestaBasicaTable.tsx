@@ -92,6 +92,7 @@ export default function CestaBasicaTable() {
           <span className="text-xs text-muted-foreground">Categoria:</span>
           <div className="flex gap-1.5 flex-wrap">
             <button
+              aria-pressed={selectedCategory === 'all'}
               onClick={() => setSelectedCategory('all')}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                 selectedCategory === 'all'
@@ -103,6 +104,7 @@ export default function CestaBasicaTable() {
             </button>
             {categories.map((cat) => (
               <button
+                aria-pressed={selectedCategory === cat}
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${

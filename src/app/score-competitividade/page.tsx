@@ -337,6 +337,7 @@ export default function ScoreCompetitividadePage() {
                 <div className="ml-auto flex items-center gap-1 bg-muted rounded-lg p-1">
                   {(['ranking', 'radar', 'heatmap'] as const).map((mode) => (
                     <button
+                      aria-pressed={viewMode === mode}
                       key={mode}
                       onClick={() => setViewMode(mode)}
                       className={`px-3 py-1 rounded-md text-xs font-medium transition-colors capitalize ${

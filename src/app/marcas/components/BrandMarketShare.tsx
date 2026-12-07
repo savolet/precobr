@@ -87,6 +87,7 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
         <div className="flex gap-1 bg-muted rounded-lg p-0.5">
           {(['products', 'price'] as const).map((m) => (
             <button
+              aria-pressed={metric === m}
               key={m}
               onClick={() => setMetric(m)}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${

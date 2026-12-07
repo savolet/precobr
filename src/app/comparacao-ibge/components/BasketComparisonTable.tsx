@@ -85,6 +85,7 @@ export default function BasketComparisonTable({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs text-muted-foreground">Categoria:</span>
             <button
+              aria-pressed={categoryFilter === 'all'}
               onClick={() => setCategoryFilter('all')}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                 categoryFilter === 'all'
@@ -96,6 +97,7 @@ export default function BasketComparisonTable({
             </button>
             {categories.map((cat) => (
               <button
+                aria-pressed={categoryFilter === cat}
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${

@@ -621,6 +621,7 @@ function LojasScrapersContent() {
           <div className="flex items-center gap-1 flex-wrap">
             {filterTabs.map((t) => (
               <button
+                aria-pressed={filter === t.key}
                 key={t.key}
                 type="button"
                 onClick={() => setFilter(t.key)}

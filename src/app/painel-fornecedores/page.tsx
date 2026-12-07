@@ -750,6 +750,7 @@ export default function PainelFornecedoresPage() {
             <Filter size={14} className="text-muted-foreground" />
             {categories.map((cat) => (
               <button
+                aria-pressed={categoryFilter === cat}
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
                 className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${

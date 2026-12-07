@@ -161,6 +161,7 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
 
         <div className="flex items-center gap-1 bg-muted/40 rounded-lg p-1">
           <button
+            aria-pressed={view === 'cost'}
             onClick={() => setView('cost')}
             className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
               view === 'cost'
@@ -171,6 +172,7 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
             R$ Custo
           </button>
           <button
+            aria-pressed={view === 'pct'}
             onClick={() => setView('pct')}
             className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
               view === 'pct'

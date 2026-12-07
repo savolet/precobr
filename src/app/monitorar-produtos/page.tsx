@@ -488,6 +488,7 @@ export default function MonitorarProdutosPage() {
                   ] as { key: FilterMode; label: string; count: number }[]
                 ).map((f) => (
                   <button
+                    aria-pressed={filterMode === f.key}
                     key={f.key}
                     onClick={() => setFilterMode(f.key)}
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all duration-150 ${

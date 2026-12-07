@@ -334,6 +334,7 @@ export default function PrevisaoDemandaPage() {
           <div className="flex gap-1 bg-muted/40 rounded-lg p-1 w-fit">
             {(['forecasts', 'holidays', 'correlations'] as const).map((tab) => (
               <button
+                aria-pressed={activeTab === tab}
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${activeTab === tab ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
@@ -368,6 +369,7 @@ export default function PrevisaoDemandaPage() {
                     <div className="flex flex-wrap gap-1.5">
                       {(['all', 'low', 'medium', 'high', 'critical'] as RiskLevel[]).map((r) => (
                         <button
+                          aria-pressed={riskFilter === r}
                           id="previsao-demanda-nivel-de-risco"
                           key={r}
                           onClick={() => setRiskFilter(r)}

@@ -294,6 +294,7 @@ function AlertasPrecoContent() {
                 </label>
                 <div className="flex gap-2">
                   <button
+                    aria-pressed={formTargetType === 'product'}
                     id="alertas-preco-monitorar-por"
                     onClick={() => setFormTargetType('product')}
                     className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
@@ -306,6 +307,7 @@ function AlertasPrecoContent() {
                     Produto
                   </button>
                   <button
+                    aria-pressed={formTargetType === 'category'}
                     onClick={() => setFormTargetType('category')}
                     className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
                       formTargetType === 'category'
@@ -365,6 +367,7 @@ function AlertasPrecoContent() {
                 </label>
                 <div className="flex gap-2">
                   <button
+                    aria-pressed={formThresholdType === 'pct'}
                     id="alertas-preco-tipo-de-limite"
                     onClick={() => setFormThresholdType('pct')}
                     className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
@@ -376,6 +379,7 @@ function AlertasPrecoContent() {
                     % Percentual
                   </button>
                   <button
+                    aria-pressed={formThresholdType === 'brl'}
                     onClick={() => setFormThresholdType('brl')}
                     className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
                       formThresholdType === 'brl'
@@ -437,6 +441,7 @@ function AlertasPrecoContent() {
         {/* Tabs */}
         <div className="flex gap-1 border-b border-border">
           <button
+            aria-pressed={activeTab === 'thresholds'}
             onClick={() => setActiveTab('thresholds')}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'thresholds'
@@ -450,6 +455,7 @@ function AlertasPrecoContent() {
             </span>
           </button>
           <button
+            aria-pressed={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
               activeTab === 'history'

@@ -570,6 +570,7 @@ export default function CrowdsourcingPrecosPage() {
             <div className="flex gap-1.5">
               {(['all', 'pending', 'approved', 'rejected'] as StatusFilter[]).map((s) => (
                 <button
+                  aria-pressed={statusFilter === s}
                   key={s}
                   onClick={() => setStatusFilter(s)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${statusFilter === s ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}

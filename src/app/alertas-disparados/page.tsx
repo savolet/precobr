@@ -461,6 +461,7 @@ function AlertasDisparadosContent() {
           ] as { key: FilterState; label: string; count: number }[]
         ).map((tab) => (
           <button
+            aria-pressed={filter === tab.key}
             key={tab.key}
             onClick={() => setFilter(tab.key)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${

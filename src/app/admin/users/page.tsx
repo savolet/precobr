@@ -467,6 +467,7 @@ function AdminUsersContent() {
         <div className="flex gap-2">
           {(['all', 'admin', 'analyst', 'viewer'] as const).map((r) => (
             <button
+              aria-pressed={roleFilter === r}
               key={r}
               onClick={() => setRoleFilter(r)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
@@ -850,6 +851,7 @@ function AdminUsersContent() {
                     .filter(([role]) => assignableRoles.includes(role))
                     .map(([r, cfg]) => (
                       <button
+                        aria-pressed={createRole === r}
                         id="users-papel-2"
                         key={r}
                         onClick={() => setCreateRole(r)}
@@ -979,6 +981,7 @@ function AdminUsersContent() {
                     .filter(([role]) => assignableRoles.includes(role))
                     .map(([r, cfg]) => (
                       <button
+                        aria-pressed={inviteRole === r}
                         id="users-papel"
                         key={r}
                         onClick={() => setInviteRole(r)}

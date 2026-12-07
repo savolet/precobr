@@ -780,6 +780,7 @@ export default function MasterScanDashboardPage() {
               <div className="flex items-center gap-1.5">
                 {(['all', 'success', 'partial', 'failed'] as const).map((f) => (
                   <button
+                    aria-pressed={historyFilter === f}
                     key={f}
                     onClick={() => setHistoryFilter(f)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${

@@ -261,6 +261,7 @@ export default function RegionalPriceReport({
         {/* Category filter */}
         <div className="flex items-center gap-2 flex-wrap">
           <button
+            aria-pressed={categoryFilter === 'all'}
             type="button"
             onClick={() => setCategoryFilter('all')}
             className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${categoryFilter === 'all' ? 'bg-primary text-primary-foreground border-primary' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}
@@ -269,6 +270,7 @@ export default function RegionalPriceReport({
           </button>
           {categories.map((cat) => (
             <button
+              aria-pressed={categoryFilter === cat}
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}

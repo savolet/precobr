@@ -132,6 +132,7 @@ export default function QuarterlyEvolutionChart({
         </div>
         <div className="flex gap-1.5">
           <button
+            aria-pressed={view === 'absolute'}
             onClick={() => setView('absolute')}
             className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
               view === 'absolute'
@@ -142,6 +143,7 @@ export default function QuarterlyEvolutionChart({
             Valores (R$)
           </button>
           <button
+            aria-pressed={view === 'divergence'}
             onClick={() => setView('divergence')}
             className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
               view === 'divergence'

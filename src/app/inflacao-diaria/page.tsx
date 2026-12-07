@@ -327,6 +327,7 @@ export default function InflacaoDiariaPage() {
           {/* Tabs */}
           <div className="flex gap-1 mb-4 bg-muted/40 rounded-xl p-1 w-fit">
             <button
+              aria-pressed={tab === 'spikes'}
               onClick={() => setTab('spikes')}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 tab === 'spikes'
@@ -343,6 +344,7 @@ export default function InflacaoDiariaPage() {
               )}
             </button>
             <button
+              aria-pressed={tab === 'drops'}
               onClick={() => setTab('drops')}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 tab === 'drops'

@@ -477,6 +477,7 @@ export default function HistoricoVarredurasPage() {
               <div className="flex rounded-lg border border-border overflow-hidden">
                 {PERIODS.map((p) => (
                   <button
+                    aria-pressed={days === p.days}
                     key={p.id}
                     onClick={() => setDays(p.days)}
                     className={`px-3 py-2 text-sm font-medium transition-colors ${
@@ -748,6 +749,7 @@ export default function HistoricoVarredurasPage() {
                     }[]
                   ).map((f) => (
                     <button
+                      aria-pressed={failureFilter === f.id}
                       key={f.id}
                       onClick={() => setFailureFilter(f.id)}
                       className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${

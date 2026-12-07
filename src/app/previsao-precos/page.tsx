@@ -468,6 +468,7 @@ export default function PrevisaoPrecosPage() {
               {/* Chain selector */}
               <div className="flex items-center gap-2 flex-wrap">
                 <button
+                  aria-pressed={selectedChainId === 'all'}
                   onClick={() => setSelectedChainId('all')}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 ${
                     selectedChainId === 'all'
@@ -479,6 +480,7 @@ export default function PrevisaoPrecosPage() {
                 </button>
                 {forecasts.map((f) => (
                   <button
+                    aria-pressed={selectedChainId === f.chain_id}
                     key={f.chain_id}
                     onClick={() => setSelectedChainId(f.chain_id)}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 ${
