@@ -485,16 +485,28 @@ export default function ApiPlanosPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground"
+                      >
                         Funcionalidade
                       </th>
-                      <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground"
+                      >
                         Free
                       </th>
-                      <th className="text-center px-4 py-3 text-xs font-semibold text-primary">
+                      <th
+                        scope="col"
+                        className="text-center px-4 py-3 text-xs font-semibold text-primary"
+                      >
                         Pro
                       </th>
-                      <th className="text-center px-4 py-3 text-xs font-semibold text-purple-600">
+                      <th
+                        scope="col"
+                        className="text-center px-4 py-3 text-xs font-semibold text-purple-600"
+                      >
                         Enterprise
                       </th>
                     </tr>
@@ -536,6 +548,7 @@ export default function ApiPlanosPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-foreground">Chaves de API</h2>
               <button
+                aria-expanded={showNew}
                 onClick={() => setShowNew((v) => !v)}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm hover:opacity-90 transition-opacity"
               >
@@ -725,13 +738,22 @@ export default function ApiPlanosPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="text-left px-5 py-2.5 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-left px-5 py-2.5 text-xs font-semibold text-muted-foreground"
+                      >
                         Endpoint
                       </th>
-                      <th className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground"
+                      >
                         Requisições
                       </th>
-                      <th className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-right px-5 py-2.5 text-xs font-semibold text-muted-foreground"
+                      >
                         Tempo médio
                       </th>
                     </tr>
@@ -776,16 +798,28 @@ export default function ApiPlanosPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                      >
                         Método
                       </th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                      >
                         Endpoint
                       </th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                      >
                         Descrição
                       </th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                      <th
+                        scope="col"
+                        className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                      >
                         Plano
                       </th>
                     </tr>

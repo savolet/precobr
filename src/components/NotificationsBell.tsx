@@ -74,6 +74,7 @@ export default function NotificationsBell() {
   return (
     <div className="relative" ref={panelRef}>
       <button
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
         aria-label="Alertas de preço"

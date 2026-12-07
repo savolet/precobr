@@ -488,19 +488,34 @@ function AdminUsersContent() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                <th
+                  scope="col"
+                  className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                >
                   Usuário
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                <th
+                  scope="col"
+                  className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                >
                   Papel
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                <th
+                  scope="col"
+                  className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                >
                   Status
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                <th
+                  scope="col"
+                  className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                >
                   Desde
                 </th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                <th
+                  scope="col"
+                  className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                >
                   Ações
                 </th>
               </tr>

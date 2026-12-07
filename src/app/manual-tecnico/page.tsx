@@ -334,10 +334,18 @@ export default function ManualTecnicoPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Categoria</th>
-                  <th className="text-left p-3 font-semibold border border-border">Tecnologia</th>
-                  <th className="text-left p-3 font-semibold border border-border">Versão</th>
-                  <th className="text-left p-3 font-semibold border border-border">Finalidade</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Categoria
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tecnologia
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Versão
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Finalidade
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -764,9 +772,13 @@ export default function ManualTecnicoPage() {
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="bg-muted/60">
-                      <th className="text-left p-2 font-semibold border border-border">Coluna</th>
-                      <th className="text-left p-2 font-semibold border border-border">Tipo</th>
-                      <th className="text-left p-2 font-semibold border border-border">
+                      <th scope="col" className="text-left p-2 font-semibold border border-border">
+                        Coluna
+                      </th>
+                      <th scope="col" className="text-left p-2 font-semibold border border-border">
+                        Tipo
+                      </th>
+                      <th scope="col" className="text-left p-2 font-semibold border border-border">
                         Descrição
                       </th>
                     </tr>
@@ -800,12 +812,18 @@ export default function ManualTecnicoPage() {
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">Tabela</th>
-                  <th className="text-left p-2 font-semibold border border-border">SELECT</th>
-                  <th className="text-left p-2 font-semibold border border-border">
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    SELECT
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
                     INSERT/UPDATE/DELETE
                   </th>
-                  <th className="text-left p-2 font-semibold border border-border">Observação</th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Observação
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -894,11 +912,15 @@ public.set_updated_at() → TRIGGER (BEFORE UPDATE)`}</pre>
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
                     Propriedade/Método
                   </th>
-                  <th className="text-left p-2 font-semibold border border-border">Tipo</th>
-                  <th className="text-left p-2 font-semibold border border-border">Descrição</th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Tipo
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1098,9 +1120,15 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">Função</th>
-                  <th className="text-left p-2 font-semibold border border-border">Retorno</th>
-                  <th className="text-left p-2 font-semibold border border-border">Descrição</th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Função
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Retorno
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1300,10 +1328,18 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">Variável</th>
-                  <th className="text-left p-2 font-semibold border border-border">Obrigatória</th>
-                  <th className="text-left p-2 font-semibold border border-border">Escopo</th>
-                  <th className="text-left p-2 font-semibold border border-border">Descrição</th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Variável
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Obrigatória
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Escopo
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1372,8 +1408,12 @@ Autenticação: Requer JWT de usuário com role=admin`}</pre>
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">Arquivo</th>
-                  <th className="text-left p-2 font-semibold border border-border">Conteúdo</th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Arquivo
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Conteúdo
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1794,9 +1834,13 @@ ALTER PUBLICATION supabase_realtime ADD TABLE export_logs;`}</pre>
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Verificação</th>
-                  <th className="text-left p-3 font-semibold border border-border">Como Testar</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Verificação
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Como Testar
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Resultado Esperado
                   </th>
                 </tr>
@@ -1855,11 +1899,15 @@ ALTER PUBLICATION supabase_realtime ADD TABLE export_logs;`}</pre>
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-2 font-semibold border border-border">
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
                     Variável de Ambiente
                   </th>
-                  <th className="text-left p-2 font-semibold border border-border">Obrigatória</th>
-                  <th className="text-left p-2 font-semibold border border-border">Usada por</th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Obrigatória
+                  </th>
+                  <th scope="col" className="text-left p-2 font-semibold border border-border">
+                    Usada por
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1922,9 +1970,15 @@ Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Tabela</th>
-                  <th className="text-left p-3 font-semibold border border-border">Migração</th>
-                  <th className="text-left p-3 font-semibold border border-border">Finalidade</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Migração
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Finalidade
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -2201,10 +2255,10 @@ curl https://precobr1178.builtwithrocket.new/api/v1/price-trends?weeks=8`}</pre>
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Onde Encontrar
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     O Que Verificar
                   </th>
                 </tr>
@@ -2349,13 +2403,15 @@ export async function updateSubscriptionGateStatus(open: boolean): Promise<void>
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Valor em <code>scan_config</code>
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Banner exibido
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">Cor</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Cor
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -2463,9 +2519,15 @@ pct_change >= 5   → 'low'    // Monitoramento passivo`}</pre>
             <table className="w-full text-sm border border-border rounded-xl overflow-hidden">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left px-4 py-2 border border-border">Prop</th>
-                  <th className="text-left px-4 py-2 border border-border">Tipo</th>
-                  <th className="text-left px-4 py-2 border border-border">Descrição</th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Prop
+                  </th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Tipo
+                  </th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -2533,9 +2595,15 @@ pct_change >= 5   → 'low'    // Monitoramento passivo`}</pre>
             <table className="w-full text-sm border border-border rounded-xl overflow-hidden">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left px-4 py-2 border border-border">Tabela</th>
-                  <th className="text-left px-4 py-2 border border-border">Operação</th>
-                  <th className="text-left px-4 py-2 border border-border">Finalidade</th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Operação
+                  </th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Finalidade
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -2681,9 +2749,15 @@ supabase.from('chains')
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Tabela</th>
-                  <th className="text-left p-3 font-semibold border border-border">Operação</th>
-                  <th className="text-left p-3 font-semibold border border-border">Finalidade</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Operação
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Finalidade
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -2870,9 +2944,15 @@ export const config = {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Condição</th>
-                  <th className="text-left p-3 font-semibold border border-border">Destino</th>
-                  <th className="text-left p-3 font-semibold border border-border">Query Params</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Condição
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Destino
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Query Params
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -2924,8 +3004,12 @@ export const config = {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Campo</th>
-                  <th className="text-left p-3 font-semibold border border-border">Valor</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Campo
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Valor
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3065,11 +3149,13 @@ WHERE c.coverage_region = 'Sudeste'
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Região</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Região
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Multiplicador
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Justificativa
                   </th>
                 </tr>
@@ -3131,9 +3217,15 @@ WHERE c.coverage_region = 'Sudeste'
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Tabela</th>
-                  <th className="text-left p-3 font-semibold border border-border">Operação</th>
-                  <th className="text-left p-3 font-semibold border border-border">Observação</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Operação
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Observação
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3176,9 +3268,15 @@ WHERE c.coverage_region = 'Sudeste'
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Tabela</th>
-                  <th className="text-left p-3 font-semibold border border-border">Operação</th>
-                  <th className="text-left p-3 font-semibold border border-border">Finalidade</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Operação
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Finalidade
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3308,8 +3406,10 @@ const filteredProducts = monitoredProducts
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Arquivo</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Arquivo
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Responsabilidade
                   </th>
                 </tr>
@@ -3394,8 +3494,10 @@ const filteredProducts = monitoredProducts
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Tabela</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Colunas adicionadas (migração 20261204160000)
                   </th>
                 </tr>
@@ -3586,9 +3688,13 @@ RLS: leitura para authenticated; escrita somente master_admin (has_min_role)`}</
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Cron (UTC)</th>
-                  <th className="text-left p-3 font-semibold border border-border">Função</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Cron (UTC)
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Função
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Migração e comportamento
                   </th>
                 </tr>

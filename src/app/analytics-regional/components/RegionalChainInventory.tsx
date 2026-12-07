@@ -295,6 +295,7 @@ export default function RegionalChainInventory({
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           </button>
           <button
+            aria-expanded={expanded}
             type="button"
             onClick={() => setExpanded((v) => !v)}
             className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -487,19 +488,34 @@ export default function RegionalChainInventory({
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/50 border-b border-border">
-                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-left px-3 py-2 font-semibold text-muted-foreground"
+                    >
                       Rede
                     </th>
-                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-left px-3 py-2 font-semibold text-muted-foreground"
+                    >
                       Estado
                     </th>
-                    <th className="text-left px-3 py-2 font-semibold text-muted-foreground hidden sm:table-cell">
+                    <th
+                      scope="col"
+                      className="text-left px-3 py-2 font-semibold text-muted-foreground hidden sm:table-cell"
+                    >
                       Cidade Sede
                     </th>
-                    <th className="text-right px-3 py-2 font-semibold text-muted-foreground hidden md:table-cell">
+                    <th
+                      scope="col"
+                      className="text-right px-3 py-2 font-semibold text-muted-foreground hidden md:table-cell"
+                    >
                       Lojas
                     </th>
-                    <th className="text-center px-3 py-2 font-semibold text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-center px-3 py-2 font-semibold text-muted-foreground"
+                    >
                       Status
                     </th>
                   </tr>

@@ -274,6 +274,7 @@ function NFeCard({
           </div>
         </div>
         <button
+          aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
           className="p-1.5 rounded-lg hover:bg-white/5 text-muted-foreground transition-colors"
           aria-label={expanded ? 'Recolher nota' : 'Expandir nota'}
@@ -341,7 +342,7 @@ function NFeCard({
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-white/5 bg-white/2">
-                  <th className="py-2 px-3 w-8">
+                  <th scope="col" className="py-2 px-3 w-8">
                     <input
                       type="checkbox"
                       checked={allSelected}
@@ -350,28 +351,54 @@ function NFeCard({
                       className="rounded border-white/20 bg-white/5 text-emerald-500 focus:ring-emerald-500/30"
                     />
                   </th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground">Cód.</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground">Produto</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground">EAN/GTIN</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground">NCM</th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                  <th scope="col" className="py-2 px-3 text-xs font-medium text-muted-foreground">
+                    Cód.
+                  </th>
+                  <th scope="col" className="py-2 px-3 text-xs font-medium text-muted-foreground">
+                    Produto
+                  </th>
+                  <th scope="col" className="py-2 px-3 text-xs font-medium text-muted-foreground">
+                    EAN/GTIN
+                  </th>
+                  <th scope="col" className="py-2 px-3 text-xs font-medium text-muted-foreground">
+                    NCM
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-xs font-medium text-muted-foreground text-right"
+                  >
                     Qtd.
                   </th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-xs font-medium text-muted-foreground text-right"
+                  >
                     Preço pago
                   </th>
-                  <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-xs font-medium text-muted-foreground text-right"
+                  >
                     Total
                   </th>
                   {showReforma && (
                     <>
-                      <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                      <th
+                        scope="col"
+                        className="py-2 px-3 text-xs font-medium text-muted-foreground text-right"
+                      >
                         CBS
                       </th>
-                      <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                      <th
+                        scope="col"
+                        className="py-2 px-3 text-xs font-medium text-muted-foreground text-right"
+                      >
                         IBS
                       </th>
-                      <th className="py-2 px-3 text-xs font-medium text-muted-foreground text-right">
+                      <th
+                        scope="col"
+                        className="py-2 px-3 text-xs font-medium text-muted-foreground text-right"
+                      >
                         IS
                       </th>
                     </>
@@ -940,6 +967,7 @@ export default function ImportarNFePage() {
                           'Importado em',
                         ].map((h) => (
                           <th
+                            scope="col"
                             key={h}
                             className="py-2 px-4 text-xs font-medium text-muted-foreground"
                           >

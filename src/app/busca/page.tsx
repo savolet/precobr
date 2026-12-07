@@ -404,6 +404,7 @@ function BuscaContent() {
               )}
             </div>
             <button
+              aria-expanded={showFilters}
               type="button"
               onClick={() => setShowFilters((v) => !v)}
               className={`flex items-center gap-1.5 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all ${
@@ -679,22 +680,37 @@ function BuscaContent() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Produto
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell"
+                    >
                       Categoria
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell"
+                    >
                       EAN
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Preço médio
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden sm:table-cell">
+                    <th
+                      scope="col"
+                      className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden sm:table-cell"
+                    >
                       Semana
                     </th>
-                    <th className="px-4 py-3 w-10">
+                    <th scope="col" className="px-4 py-3 w-10">
                       <span className="sr-only">Ações</span>
                     </th>
                   </tr>

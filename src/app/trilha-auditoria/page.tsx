@@ -320,6 +320,7 @@ function TrilhaAuditoriaContent() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            aria-expanded={showFilters}
             onClick={() => setShowFilters((v) => !v)}
             className={`btn-secondary ${showFilters ? 'bg-primary/10 text-primary border-primary/30' : ''}`}
           >
@@ -524,16 +525,28 @@ function TrilhaAuditoriaContent() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40">
-                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                  >
                     Timestamp
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                  >
                     Usuário
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                  >
                     Ação
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                  >
                     Detalhes
                   </th>
                 </tr>

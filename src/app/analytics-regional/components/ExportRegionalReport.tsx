@@ -211,8 +211,8 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         <h2 style="color:#1e3a5f;font-size:15px;margin:20px 0 8px;border-bottom:2px solid #e5e7eb;padding-bottom:5px;">📊 KPIs Regionais</h2>
         <table style="width:100%;border-collapse:collapse;font-size:12px;">
           <thead><tr style="background:#1e3a5f;color:#fff;">
-            <th style="padding:6px 10px;text-align:left;">Métrica</th>
-            <th style="padding:6px 10px;text-align:right;">Valor</th>
+            <th scope="col" style="padding:6px 10px;text-align:left;">Métrica</th>
+            <th scope="col" style="padding:6px 10px;text-align:right;">Valor</th>
           </tr></thead>
           <tbody>
             <tr style="background:#f9fafb;"><td style="padding:5px 10px;">Redes Monitoradas</td><td style="padding:5px 10px;text-align:right;font-weight:600;">${escapeHtml(chains.length)}</td></tr>
@@ -229,9 +229,9 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         <h2 style="color:#1e3a5f;font-size:15px;margin:20px 0 8px;border-bottom:2px solid #e5e7eb;padding-bottom:5px;">🏪 Redes por Estado</h2>
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
           <thead><tr style="background:#1e3a5f;color:#fff;">
-            <th style="padding:6px 10px;text-align:left;">Rede</th>
-            <th style="padding:6px 10px;text-align:left;">Estado</th>
-            <th style="padding:6px 10px;text-align:right;">Lojas</th>
+            <th scope="col" style="padding:6px 10px;text-align:left;">Rede</th>
+            <th scope="col" style="padding:6px 10px;text-align:left;">Estado</th>
+            <th scope="col" style="padding:6px 10px;text-align:right;">Lojas</th>
           </tr></thead>
           <tbody>
             ${chains
@@ -253,11 +253,11 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         <h2 style="color:#1e3a5f;font-size:15px;margin:20px 0 8px;border-bottom:2px solid #e5e7eb;padding-bottom:5px;">💰 Relatório de Preços (top 100)</h2>
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
           <thead><tr style="background:#1e3a5f;color:#fff;">
-            <th style="padding:6px 10px;text-align:left;">Produto</th>
-            <th style="padding:6px 10px;text-align:left;">Categoria</th>
-            <th style="padding:6px 10px;text-align:left;">Rede</th>
-            <th style="padding:6px 10px;text-align:left;">Estado</th>
-            <th style="padding:6px 10px;text-align:right;">Preço</th>
+            <th scope="col" style="padding:6px 10px;text-align:left;">Produto</th>
+            <th scope="col" style="padding:6px 10px;text-align:left;">Categoria</th>
+            <th scope="col" style="padding:6px 10px;text-align:left;">Rede</th>
+            <th scope="col" style="padding:6px 10px;text-align:left;">Estado</th>
+            <th scope="col" style="padding:6px 10px;text-align:right;">Preço</th>
           </tr></thead>
           <tbody>
             ${prices

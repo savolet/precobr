@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { ariaSort } from '@/lib/a11y';
 import {
   useCestaBasicaData,
   computeBasketTotal,
@@ -129,7 +130,11 @@ export default function CestaBasicaTable() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/30">
-              <th className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">
+              <th
+                scope="col"
+                aria-sort={ariaSort(sortKey === 'item', sortAsc)}
+                className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap"
+              >
                 <button
                   onClick={() => handleSort('item')}
                   className="flex items-center gap-1.5 hover:text-foreground transition-colors"
@@ -137,7 +142,11 @@ export default function CestaBasicaTable() {
                   Item <SortIcon col="item" />
                 </button>
               </th>
-              <th className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap hidden md:table-cell">
+              <th
+                scope="col"
+                aria-sort={ariaSort(sortKey === 'category', sortAsc)}
+                className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap hidden md:table-cell"
+              >
                 <button
                   onClick={() => handleSort('category')}
                   className="flex items-center gap-1.5 hover:text-foreground transition-colors"
@@ -146,7 +155,12 @@ export default function CestaBasicaTable() {
                 </button>
               </th>
               {activeChains.map((chain) => (
-                <th key={chain.id} className="text-right px-3 py-3 font-medium whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === chain.id, sortAsc)}
+                  key={chain.id}
+                  className="text-right px-3 py-3 font-medium whitespace-nowrap"
+                >
                   <button
                     onClick={() => handleSort(chain.id)}
                     className="flex items-center gap-1.5 ml-auto hover:text-foreground transition-colors"
@@ -156,7 +170,10 @@ export default function CestaBasicaTable() {
                   </button>
                 </th>
               ))}
-              <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap hidden lg:table-cell">
+              <th
+                scope="col"
+                className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap hidden lg:table-cell"
+              >
                 Variação Mensal
               </th>
             </tr>

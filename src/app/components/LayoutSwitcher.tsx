@@ -38,6 +38,7 @@ export default function LayoutSwitcher({
   return (
     <div className="relative">
       <button
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-lg text-foreground hover:bg-muted/50 transition-colors"
       >

@@ -212,7 +212,11 @@ function AlertasPrecoContent() {
               <RefreshCw size={15} />
               Atualizar
             </button>
-            <button onClick={() => setShowForm((v) => !v)} className="btn-primary">
+            <button
+              aria-expanded={showForm}
+              onClick={() => setShowForm((v) => !v)}
+              className="btn-primary"
+            >
               <Plus size={16} />
               Novo Limite
             </button>

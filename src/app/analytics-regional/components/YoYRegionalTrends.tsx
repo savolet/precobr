@@ -466,19 +466,34 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-2 text-xs font-medium text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-left py-2 text-xs font-medium text-muted-foreground"
+                    >
                       Categoria
                     </th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-right py-2 text-xs font-medium text-muted-foreground"
+                    >
                       Preço Atual
                     </th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-right py-2 text-xs font-medium text-muted-foreground"
+                    >
                       Ano Anterior
                     </th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-right py-2 text-xs font-medium text-muted-foreground"
+                    >
                       Variação YoY
                     </th>
-                    <th className="text-right py-2 text-xs font-medium text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="text-right py-2 text-xs font-medium text-muted-foreground"
+                    >
                       Registros
                     </th>
                   </tr>

@@ -355,6 +355,7 @@ function HistoricoSistemaContent() {
           {/* Action filter */}
           <div className="relative">
             <button
+              aria-expanded={showFilterDropdown}
               onClick={() => setShowFilterDropdown((v) => !v)}
               className="flex items-center gap-2 text-sm border border-border rounded-lg px-3 py-2 bg-card hover:bg-muted transition-colors"
             >
@@ -427,16 +428,28 @@ function HistoricoSistemaContent() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Ação
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Detalhes
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Usuário
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Timestamp
                     </th>
                   </tr>

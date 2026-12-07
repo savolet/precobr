@@ -1,6 +1,7 @@
 'use client';
 
 import { csvChange } from '@/lib/formatChange';
+import { ariaSort } from '@/lib/a11y';
 import React, { useState, useEffect } from 'react';
 import { csvCell } from '@/lib/csv';
 import Link from 'next/link';
@@ -259,34 +260,67 @@ export default function TopMoversTable({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'name', sortDir === 'asc')}
+                  className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   <ThBtn col="name">Produto</ThBtn>
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   Categoria
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   EAN
                 </th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'avg_price', sortDir === 'asc')}
+                  className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   <ThBtn col="avg_price">Média R$</ThBtn>
                 </th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'weekly_change', sortDir === 'asc')}
+                  className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   <ThBtn col="weekly_change">Semanal</ThBtn>
                 </th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'monthly_change', sortDir === 'asc')}
+                  className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   <ThBtn col="monthly_change">Mensal</ThBtn>
                 </th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'yearly_change', sortDir === 'asc')}
+                  className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   <ThBtn col="yearly_change">Anual</ThBtn>
                 </th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'price_spread', sortDir === 'asc')}
+                  className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   <ThBtn col="price_spread">Spread</ThBtn>
                 </th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap">
+                <th
+                  scope="col"
+                  className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
+                >
                   Status
                 </th>
-                <th className="px-4 py-3">
+                <th scope="col" className="px-4 py-3">
                   <span className="sr-only">Ações</span>
                 </th>
               </tr>

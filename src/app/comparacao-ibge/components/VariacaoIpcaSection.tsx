@@ -201,13 +201,27 @@ export default function VariacaoIpcaSection() {
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-muted-foreground border-b border-border">
-                <th className="py-2 pr-3 font-medium">Subitem IPCA</th>
-                <th className="py-2 pr-3 font-medium text-right">Peso</th>
-                <th className="py-2 pr-3 font-medium text-right">IPCA</th>
-                <th className="py-2 pr-3 font-medium text-right">PreçoBR</th>
-                <th className="py-2 pr-3 font-medium text-right">Pares / redes</th>
-                <th className="py-2 pr-3 font-medium text-right">Janela</th>
-                <th className="py-2 font-medium">Cobertura</th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Subitem IPCA
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium text-right">
+                  Peso
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium text-right">
+                  IPCA
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium text-right">
+                  PreçoBR
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium text-right">
+                  Pares / redes
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium text-right">
+                  Janela
+                </th>
+                <th scope="col" className="py-2 font-medium">
+                  Cobertura
+                </th>
               </tr>
             </thead>
             <tbody>

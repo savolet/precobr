@@ -312,7 +312,11 @@ export default function MonitorarProdutosPage() {
                 <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
                 Atualizar
               </button>
-              <button onClick={() => setShowAddPanel((v) => !v)} className="btn-primary">
+              <button
+                aria-expanded={showAddPanel}
+                onClick={() => setShowAddPanel((v) => !v)}
+                className="btn-primary"
+              >
                 <Plus size={15} />
                 Adicionar Produto
               </button>

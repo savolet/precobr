@@ -12,3 +12,9 @@ export function clickOnKey(e: KeyboardEvent<HTMLElement>): void {
     e.currentTarget.click();
   }
 }
+
+/** Valor de `aria-sort` para o cabeçalho de uma coluna ordenável. */
+export function ariaSort(active: boolean, asc: boolean): 'ascending' | 'descending' | 'none' {
+  if (!active) return 'none';
+  return asc ? 'ascending' : 'descending';
+}

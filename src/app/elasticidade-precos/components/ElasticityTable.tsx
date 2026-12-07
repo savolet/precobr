@@ -1,6 +1,7 @@
 'use client';
 
 import type { ChainPriceJoinRow } from '../types';
+import { ariaSort } from '@/lib/a11y';
 import React, { useEffect, useState } from 'react';
 import { csvCell } from '@/lib/csv';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -235,35 +236,122 @@ export default function ElasticityTable({
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th className={thCls} onClick={() => handleSort('productName')}>
-                  Produto <SortIcon col="productName" />
-                </th>
-                <th className={thCls} onClick={() => handleSort('category')}>
-                  Categoria <SortIcon col="category" />
-                </th>
-                <th className={thCls} onClick={() => handleSort('chainName')}>
-                  Rede <SortIcon col="chainName" />
-                </th>
-                <th className={thCls + ' text-right'} onClick={() => handleSort('minPrice')}>
-                  Mín <SortIcon col="minPrice" />
-                </th>
-                <th className={thCls + ' text-right'} onClick={() => handleSort('maxPrice')}>
-                  Máx <SortIcon col="maxPrice" />
-                </th>
-                <th className={thCls + ' text-right'} onClick={() => handleSort('avgPrice')}>
-                  Médio <SortIcon col="avgPrice" />
-                </th>
-                <th className={thCls + ' text-right'} onClick={() => handleSort('priceChange')}>
-                  Variação <SortIcon col="priceChange" />
-                </th>
-                <th className={thCls + ' text-right'} onClick={() => handleSort('availability')}>
-                  Disp. <SortIcon col="availability" />
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'productName', sortDir === 'asc')}
+                  className={thCls}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('productName')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Produto <SortIcon col="productName" />
+                  </button>
                 </th>
                 <th
-                  className={thCls + ' text-center'}
-                  onClick={() => handleSort('elasticityScore')}
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'category', sortDir === 'asc')}
+                  className={thCls}
                 >
-                  Elasticidade <SortIcon col="elasticityScore" />
+                  <button
+                    type="button"
+                    onClick={() => handleSort('category')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Categoria <SortIcon col="category" />
+                  </button>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'chainName', sortDir === 'asc')}
+                  className={thCls}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('chainName')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Rede <SortIcon col="chainName" />
+                  </button>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'minPrice', sortDir === 'asc')}
+                  className={thCls + ' text-right'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('minPrice')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Mín <SortIcon col="minPrice" />
+                  </button>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'maxPrice', sortDir === 'asc')}
+                  className={thCls + ' text-right'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('maxPrice')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Máx <SortIcon col="maxPrice" />
+                  </button>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'avgPrice', sortDir === 'asc')}
+                  className={thCls + ' text-right'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('avgPrice')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Médio <SortIcon col="avgPrice" />
+                  </button>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'priceChange', sortDir === 'asc')}
+                  className={thCls + ' text-right'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('priceChange')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Variação <SortIcon col="priceChange" />
+                  </button>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'availability', sortDir === 'asc')}
+                  className={thCls + ' text-right'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('availability')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Disp. <SortIcon col="availability" />
+                  </button>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'elasticityScore', sortDir === 'asc')}
+                  className={thCls + ' text-center'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort('elasticityScore')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Elasticidade <SortIcon col="elasticityScore" />
+                  </button>
                 </th>
               </tr>
             </thead>

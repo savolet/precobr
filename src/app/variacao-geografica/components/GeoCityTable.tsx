@@ -1,6 +1,7 @@
 'use client';
 
 import type { GeoPriceRow, GeoChainRef, GeoProductRef } from '../types';
+import { ariaSort } from '@/lib/a11y';
 import React, { useState, useMemo, useEffect } from 'react';
 import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { Building2, ArrowUpDown, TrendingUp, TrendingDown, Minus, Search } from 'lucide-react';
@@ -280,26 +281,54 @@ export default function GeoCityTable({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left py-2.5 px-3 metric-label font-medium">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'chainName', sortDir === 'asc')}
+                  className="text-left py-2.5 px-3 metric-label font-medium"
+                >
                   <SortBtn col="chainName" label="Rede" />
                 </th>
-                <th className="text-left py-2.5 px-3 metric-label font-medium">Categoria</th>
-                <th className="text-right py-2.5 px-3 metric-label font-medium">
+                <th scope="col" className="text-left py-2.5 px-3 metric-label font-medium">
+                  Categoria
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'avgPrice', sortDir === 'asc')}
+                  className="text-right py-2.5 px-3 metric-label font-medium"
+                >
                   <SortBtn col="avgPrice" label="Preço Médio" />
                 </th>
-                <th className="text-right py-2.5 px-3 metric-label font-medium hidden md:table-cell">
+                <th
+                  scope="col"
+                  className="text-right py-2.5 px-3 metric-label font-medium hidden md:table-cell"
+                >
                   Min / Max
                 </th>
-                <th className="text-center py-2.5 px-3 metric-label font-medium">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'priceIndex', sortDir === 'asc')}
+                  className="text-center py-2.5 px-3 metric-label font-medium"
+                >
                   <SortBtn col="priceIndex" label="Índice" />
                 </th>
-                <th className="text-right py-2.5 px-3 metric-label font-medium">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'weeklyChange', sortDir === 'asc')}
+                  className="text-right py-2.5 px-3 metric-label font-medium"
+                >
                   <SortBtn col="weeklyChange" label="Variação" />
                 </th>
-                <th className="text-right py-2.5 px-3 metric-label font-medium hidden xl:table-cell">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'productsTracked', sortDir === 'asc')}
+                  className="text-right py-2.5 px-3 metric-label font-medium hidden xl:table-cell"
+                >
                   <SortBtn col="productsTracked" label="Produtos" />
                 </th>
-                <th className="text-right py-2.5 px-3 metric-label font-medium hidden xl:table-cell">
+                <th
+                  scope="col"
+                  className="text-right py-2.5 px-3 metric-label font-medium hidden xl:table-cell"
+                >
                   Última Varredura
                 </th>
               </tr>

@@ -246,11 +246,19 @@ export default function AliquotasReformaPage() {
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-border text-xs text-muted-foreground">
-                      <th className="py-2 px-4">Imposto</th>
-                      <th className="py-2 px-4 text-right">Alíquota</th>
-                      <th className="py-2 px-4">Vigência</th>
-                      <th className="py-2 px-4">Fonte</th>
-                      <th className="py-2 px-4">
+                      <th scope="col" className="py-2 px-4">
+                        Imposto
+                      </th>
+                      <th scope="col" className="py-2 px-4 text-right">
+                        Alíquota
+                      </th>
+                      <th scope="col" className="py-2 px-4">
+                        Vigência
+                      </th>
+                      <th scope="col" className="py-2 px-4">
+                        Fonte
+                      </th>
+                      <th scope="col" className="py-2 px-4">
                         <span className="sr-only">Ações</span>
                       </th>
                     </tr>

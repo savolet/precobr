@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { ariaSort } from '@/lib/a11y';
 import { EconomicStrata, StrataBasket } from './ibgeData';
 import { ChevronDown, ChevronUp, ArrowUpDown } from 'lucide-react';
 
@@ -147,7 +148,11 @@ export default function BasketComparisonTable({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/30">
-                <th className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'name', sortAsc)}
+                  className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap"
+                >
                   <button
                     onClick={() => handleSort('name')}
                     className="flex items-center gap-1.5 hover:text-foreground transition-colors"
@@ -155,7 +160,11 @@ export default function BasketComparisonTable({
                     Item <SortIcon col="name" />
                   </button>
                 </th>
-                <th className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap hidden md:table-cell">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'category', sortAsc)}
+                  className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap hidden md:table-cell"
+                >
                   <button
                     onClick={() => handleSort('category')}
                     className="flex items-center gap-1.5 hover:text-foreground transition-colors"
@@ -163,10 +172,15 @@ export default function BasketComparisonTable({
                     Categoria <SortIcon col="category" />
                   </button>
                 </th>
-                <th className="text-right px-3 py-3 font-medium text-muted-foreground whitespace-nowrap">
+                <th
+                  scope="col"
+                  className="text-right px-3 py-3 font-medium text-muted-foreground whitespace-nowrap"
+                >
                   Peso IBGE
                 </th>
                 <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'precobrPrice', sortAsc)}
                   className="text-right px-3 py-3 font-medium whitespace-nowrap"
                   style={{ color: strataInfo?.color }}
                 >
@@ -177,7 +191,11 @@ export default function BasketComparisonTable({
                     PrecoBR <SortIcon col="precobrPrice" />
                   </button>
                 </th>
-                <th className="text-right px-3 py-3 font-medium text-muted-foreground whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'ibgePrice', sortAsc)}
+                  className="text-right px-3 py-3 font-medium text-muted-foreground whitespace-nowrap"
+                >
                   <button
                     onClick={() => handleSort('ibgePrice')}
                     className="flex items-center gap-1.5 ml-auto hover:text-foreground transition-colors"
@@ -185,7 +203,11 @@ export default function BasketComparisonTable({
                     IBGE/IPCA <SortIcon col="ibgePrice" />
                   </button>
                 </th>
-                <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">
+                <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === 'divergencePct', sortAsc)}
+                  className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap"
+                >
                   <button
                     onClick={() => handleSort('divergencePct')}
                     className="flex items-center gap-1.5 ml-auto hover:text-foreground transition-colors"

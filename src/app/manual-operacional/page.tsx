@@ -605,10 +605,18 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Grupo</th>
-                  <th className="text-left p-3 font-semibold border border-border">Item</th>
-                  <th className="text-left p-3 font-semibold border border-border">Rota</th>
-                  <th className="text-left p-3 font-semibold border border-border">Role Mínimo</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Grupo
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Item
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Rota
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Role Mínimo
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -707,9 +715,15 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">KPI</th>
-                  <th className="text-left p-3 font-semibold border border-border">Descrição</th>
-                  <th className="text-left p-3 font-semibold border border-border">Cálculo</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    KPI
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Descrição
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Cálculo
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1066,9 +1080,15 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Tipo</th>
-                  <th className="text-left p-3 font-semibold border border-border">Alvo</th>
-                  <th className="text-left p-3 font-semibold border border-border">Exemplo</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tipo
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Alvo
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Exemplo
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1227,9 +1247,15 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Parâmetro</th>
-                  <th className="text-left p-3 font-semibold border border-border">Padrão</th>
-                  <th className="text-left p-3 font-semibold border border-border">Descrição</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Parâmetro
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Padrão
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1450,9 +1476,15 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Evento</th>
-                  <th className="text-left p-3 font-semibold border border-border">Mensagem</th>
-                  <th className="text-left p-3 font-semibold border border-border">Cor</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Evento
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Mensagem
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Cor
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -1819,11 +1851,13 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Coeficiente</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Coeficiente
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Classificação
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Interpretação
                   </th>
                 </tr>
@@ -2064,13 +2098,13 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Funcionalidade
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Cesta Otimizada
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Planejador de Orçamento
                   </th>
                 </tr>
@@ -2149,9 +2183,13 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Tipo</th>
-                  <th className="text-left p-3 font-semibold border border-border">Descrição</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tipo
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Descrição
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Ação Recomendada
                   </th>
                 </tr>
@@ -2510,9 +2548,15 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Endpoint</th>
-                  <th className="text-left p-3 font-semibold border border-border">Método</th>
-                  <th className="text-left p-3 font-semibold border border-border">Descrição</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Endpoint
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Método
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -2743,13 +2787,13 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Estado do Toggle
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Comportamento
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Mensagem na Tela de Login
                   </th>
                 </tr>
@@ -2889,9 +2933,15 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border border-border rounded-xl overflow-hidden">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left px-4 py-2 border border-border">Severidade</th>
-                  <th className="text-left px-4 py-2 border border-border">Variação</th>
-                  <th className="text-left px-4 py-2 border border-border">Ação</th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Severidade
+                  </th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Variação
+                  </th>
+                  <th scope="col" className="text-left px-4 py-2 border border-border">
+                    Ação
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -3075,8 +3125,12 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">KPI</th>
-                  <th className="text-left p-3 font-semibold border border-border">Descrição</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    KPI
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3207,9 +3261,13 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Rota</th>
-                  <th className="text-left p-3 font-semibold border border-border">Role Exigido</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Rota
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Role Exigido
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Redirecionamento se Negado
                   </th>
                 </tr>
@@ -3384,11 +3442,13 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Região</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Região
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Redes Cobertas
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Variação de Preço vs Média Nacional
                   </th>
                 </tr>
@@ -3503,8 +3563,12 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Filtro</th>
-                  <th className="text-left p-3 font-semibold border border-border">Descrição</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Filtro
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Descrição
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3561,11 +3625,15 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Aspecto</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Aspecto
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     Monitor de Produtos
                   </th>
-                  <th className="text-left p-3 font-semibold border border-border">Watchlist</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Watchlist
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3668,8 +3736,10 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Situação</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Situação
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     O que acontece
                   </th>
                 </tr>
@@ -3783,8 +3853,12 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Aviso</th>
-                  <th className="text-left p-3 font-semibold border border-border">Significa</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Aviso
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Significa
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3831,8 +3905,12 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Acesso</th>
-                  <th className="text-left p-3 font-semibold border border-border">Limite</th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Acesso
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Limite
+                  </th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
@@ -3881,9 +3959,13 @@ export default function ManualOperacionalPage() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-muted">
-                  <th className="text-left p-3 font-semibold border border-border">Hora</th>
-                  <th className="text-left p-3 font-semibold border border-border">Rotina</th>
-                  <th className="text-left p-3 font-semibold border border-border">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Hora
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Rotina
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
                     O que atualiza
                   </th>
                 </tr>

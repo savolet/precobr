@@ -42,3 +42,9 @@ Medição extra com `control-has-associated-label` (não faz parte do `recommend
 ## aria-pressed nos botões de filtro/aba (2026-12-07)
 - 46 botões em 29 arquivos ganharam `aria-pressed={estado === valor}`: só onde o `onClick={() => setX(v)}` e a classe ativa usam exatamente a mesma expressão `x === v` (script de conferência; nada inferido).
 - Abas (activeTab) também usam aria-pressed: anuncia a seleção; trocar por `role="tablist"/"tab"` + `aria-selected` fica como melhoria opcional.
+
+## Lote 3 dos achados "low" (2026-12-07)
+- **aria-sort em 35 cabeçalhos ordenáveis** (8 tabelas): helper `ariaSort()` em `src/lib/a11y.ts`. Em 16 cabeçalhos o clique ficava no próprio `<th>` (sem foco por teclado: tabelas regionais, marcas, elasticidade, variação geográfica); passou para um `<button type="button">` dentro do `<th>`.
+- **aria-expanded em 32 botões** que abrem/fecham seção, menu ou formulário; **aria-pressed em 8** que ligam/desligam opção (atualização automática, mostrar senha, repetir em erro, notificar ao concluir) + 2 de "ordenar por preço/nome" no detalhe do produto. Classificação pelo nome do estado, revisada à mão (showPasswordSection = seção; showPwd = mostrar senha).
+- **scope="col" em 379 `<th>`** dentro de `<thead>` (37 arquivos). 4 `<th>` fora de `<thead>` ficaram sem.
+- Sobra: texto alternativo para gráficos (recharts); `role="alert"`/`aria-busy` em estados de erro/carregamento.

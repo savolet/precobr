@@ -38,11 +38,21 @@ export default function ChainDetailTable({ rows }: { rows: ChainDetailRow[] }) {
         <table className="w-full text-xs">
           <thead className="bg-muted/50 text-muted-foreground">
             <tr>
-              <th className="text-left px-2 py-1.5 font-semibold">Rede</th>
-              <th className="text-right px-2 py-1.5 font-semibold">Preços gravados</th>
-              <th className="text-right px-2 py-1.5 font-semibold">Produtos tentados</th>
-              <th className="text-left px-2 py-1.5 font-semibold">Situação / motivo</th>
-              <th className="text-right px-2 py-1.5 font-semibold">Tempo</th>
+              <th scope="col" className="text-left px-2 py-1.5 font-semibold">
+                Rede
+              </th>
+              <th scope="col" className="text-right px-2 py-1.5 font-semibold">
+                Preços gravados
+              </th>
+              <th scope="col" className="text-right px-2 py-1.5 font-semibold">
+                Produtos tentados
+              </th>
+              <th scope="col" className="text-left px-2 py-1.5 font-semibold">
+                Situação / motivo
+              </th>
+              <th scope="col" className="text-right px-2 py-1.5 font-semibold">
+                Tempo
+              </th>
             </tr>
           </thead>
           <tbody>

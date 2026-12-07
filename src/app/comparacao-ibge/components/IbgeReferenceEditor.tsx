@@ -150,6 +150,7 @@ export default function IbgeReferenceEditor({
   return (
     <div className="card overflow-hidden">
       <button
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-muted/30 transition-colors"
       >

@@ -398,6 +398,7 @@ function ConfigurarAlertasContent() {
       {/* Info panel */}
       <div className="card p-4 border-border/60">
         <button
+          aria-expanded={expandedInfo}
           onClick={() => setExpandedInfo((v) => !v)}
           className="w-full flex items-center justify-between text-sm font-medium text-foreground"
         >

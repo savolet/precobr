@@ -493,6 +493,7 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
 
             {singleChainResults.length > 4 && (
               <button
+                aria-expanded={showAllChains}
                 onClick={() => setShowAllChains((v) => !v)}
                 className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
               >

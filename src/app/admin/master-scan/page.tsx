@@ -434,6 +434,7 @@ export default function MasterScanDashboardPage() {
                 </span>
               )}
               <button
+                aria-pressed={autoRefresh}
                 onClick={() => setAutoRefresh((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   autoRefresh

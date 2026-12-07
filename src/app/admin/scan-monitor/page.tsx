@@ -701,6 +701,7 @@ export default function AdminScanMonitorPage() {
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <button
+                aria-pressed={autoRefresh}
                 onClick={() => setAutoRefresh((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   autoRefresh
@@ -925,6 +926,7 @@ export default function AdminScanMonitorPage() {
               {showResultsPanel && triggerStates.length > 0 && (
                 <div className="card p-4 border-primary/20 bg-primary/3">
                   <button
+                    aria-expanded={showResultsPanel}
                     onClick={() => setShowResultsPanel((v) => !v)}
                     className="flex items-center justify-between w-full mb-3"
                   >

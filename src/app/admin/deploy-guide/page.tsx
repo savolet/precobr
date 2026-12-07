@@ -222,6 +222,7 @@ function SectionCard({
   return (
     <div id={id} className="rounded-xl border border-border bg-card overflow-hidden">
       <button
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors"
       >

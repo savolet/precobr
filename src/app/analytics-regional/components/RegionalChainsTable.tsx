@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { ariaSort } from '@/lib/a11y';
 import { createClient } from '@/lib/supabase/client';
 import { fetchChainPriceStats } from '@/lib/chainPriceStats';
 import DataErrorState from '@/components/ui/DataErrorState';
@@ -144,31 +145,61 @@ export default function RegionalChainsTable({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   Rede
                 </th>
                 <th
+                  scope="col"
+                  aria-sort={ariaSort(sortField === 'state', sortAsc)}
                   className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide cursor-pointer hover:text-foreground select-none"
-                  onClick={() => toggleSort('state')}
                 >
-                  Estado <SortIcon field="state" />
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('state')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Estado <SortIcon field="state" />
+                  </button>
                 </th>
                 <th
+                  scope="col"
+                  aria-sort={ariaSort(sortField === 'stores', sortAsc)}
                   className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide cursor-pointer hover:text-foreground select-none"
-                  onClick={() => toggleSort('stores')}
                 >
-                  Lojas <SortIcon field="stores" />
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('stores')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Lojas <SortIcon field="stores" />
+                  </button>
                 </th>
                 <th
+                  scope="col"
+                  aria-sort={ariaSort(sortField === 'avgPrice', sortAsc)}
                   className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide cursor-pointer hover:text-foreground select-none"
-                  onClick={() => toggleSort('avgPrice')}
                 >
-                  Preço Médio <SortIcon field="avgPrice" />
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('avgPrice')}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    Preço Médio <SortIcon field="avgPrice" />
+                  </button>
                 </th>
-                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   vs Média Regional
                 </th>
-                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   Registros
                 </th>
               </tr>

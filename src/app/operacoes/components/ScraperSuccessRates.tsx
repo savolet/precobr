@@ -200,12 +200,22 @@ export default function ScraperSuccessRates({
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left py-2 text-muted-foreground font-medium">Rede</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Sucesso</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Parcial</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Erro</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Taxa</th>
-                  <th className="w-6">
+                  <th scope="col" className="text-left py-2 text-muted-foreground font-medium">
+                    Rede
+                  </th>
+                  <th scope="col" className="text-right py-2 text-muted-foreground font-medium">
+                    Sucesso
+                  </th>
+                  <th scope="col" className="text-right py-2 text-muted-foreground font-medium">
+                    Parcial
+                  </th>
+                  <th scope="col" className="text-right py-2 text-muted-foreground font-medium">
+                    Erro
+                  </th>
+                  <th scope="col" className="text-right py-2 text-muted-foreground font-medium">
+                    Taxa
+                  </th>
+                  <th scope="col" className="w-6">
                     <span className="sr-only">Ações</span>
                   </th>
                 </tr>

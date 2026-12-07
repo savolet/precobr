@@ -437,28 +437,52 @@ export default function CoberturaAtacadoPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Produto
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Categoria
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Preço Varejo
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Preço Atacado
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Rede
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Economia R$
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Economia %
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
+                  >
                     Embalagem
                   </th>
                 </tr>

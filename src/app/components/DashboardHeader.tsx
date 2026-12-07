@@ -275,6 +275,7 @@ export default function DashboardHeader({
             {/* Full dataset export dropdown */}
             <div className="relative" ref={menuRef}>
               <button
+                aria-expanded={showExportMenu}
                 onClick={() => setShowExportMenu((prev) => !prev)}
                 disabled={isBusy}
                 className="btn-secondary flex items-center gap-1"

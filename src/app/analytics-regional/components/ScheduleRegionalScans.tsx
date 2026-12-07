@@ -190,6 +190,7 @@ export default function ScheduleRegionalScans({ selectedStates }: ScheduleRegion
           </div>
         </div>
         <button
+          aria-expanded={expanded}
           type="button"
           onClick={() => setExpanded((v) => !v)}
           className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"

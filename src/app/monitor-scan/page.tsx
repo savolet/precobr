@@ -419,6 +419,7 @@ export default function MonitorScanPage() {
             </div>
             <div className="flex items-center gap-2">
               <button
+                aria-pressed={autoRefresh}
                 onClick={() => setAutoRefresh((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   autoRefresh
@@ -641,6 +642,7 @@ export default function MonitorScanPage() {
               {showResults && triggerResults.length > 0 && (
                 <div className="card p-4">
                   <button
+                    aria-expanded={showResults}
                     onClick={() => setShowResults((v) => !v)}
                     className="flex items-center justify-between w-full mb-3"
                   >

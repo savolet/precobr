@@ -182,6 +182,7 @@ export default function ChainPriceTable() {
           {/* Sort toggle */}
           <div className="flex items-center gap-1 bg-muted rounded-lg p-0.5">
             <button
+              aria-pressed={sortByPrice}
               onClick={() => setSortByPrice(true)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-150 ${
                 sortByPrice
@@ -192,6 +193,7 @@ export default function ChainPriceTable() {
               Por preço
             </button>
             <button
+              aria-pressed={!sortByPrice}
               onClick={() => setSortByPrice(false)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-150 ${
                 !sortByPrice
@@ -214,30 +216,51 @@ export default function ChainPriceTable() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   Rede
                 </th>
                 {selectedState === 'all' && availableStates.length > 1 && (
-                  <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                  <th
+                    scope="col"
+                    className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                  >
                     Estado
                   </th>
                 )}
-                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   Preço Atual
                 </th>
-                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   vs Média
                 </th>
-                <th className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   Variação Sem.
                 </th>
-                <th className="text-center px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-center px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   Em Estoque
                 </th>
-                <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide">
+                <th
+                  scope="col"
+                  className="text-left px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
+                >
                   Última Varredura
                 </th>
-                <th className="px-5 py-3">
+                <th scope="col" className="px-5 py-3">
                   <span className="sr-only">Ações</span>
                 </th>
               </tr>

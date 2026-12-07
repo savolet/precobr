@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ariaSort } from '@/lib/a11y';
 import { TrendingUp, TrendingDown, Minus, ChevronUp, ChevronDown } from 'lucide-react';
 
 interface BrandRow {
@@ -122,22 +123,38 @@ export default function BrandInflationRanking({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/30">
-              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground w-6">
+              <th
+                scope="col"
+                className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground w-6"
+              >
                 #
               </th>
-              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">
+              <th
+                scope="col"
+                className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground"
+              >
                 Marca
               </th>
-              <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">
+              <th
+                scope="col"
+                className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground"
+              >
                 Categorias
               </th>
               {cols.map((c) => (
                 <th
+                  scope="col"
+                  aria-sort={ariaSort(sortKey === c.key, sortDir === 'asc')}
                   key={c.key}
                   className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground cursor-pointer hover:text-foreground select-none whitespace-nowrap"
-                  onClick={() => handleSort(c.key)}
                 >
-                  {c.label} <SortIcon col={c.key} />
+                  <button
+                    type="button"
+                    onClick={() => handleSort(c.key)}
+                    className="inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    {c.label} <SortIcon col={c.key} />
+                  </button>
                 </th>
               ))}
             </tr>

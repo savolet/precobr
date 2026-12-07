@@ -492,18 +492,25 @@ export default function ScoreCompetitividadePage() {
                     <table className="w-full text-xs border-collapse">
                       <thead>
                         <tr>
-                          <th className="text-left p-2 text-muted-foreground font-medium sticky left-0 bg-card">
+                          <th
+                            scope="col"
+                            className="text-left p-2 text-muted-foreground font-medium sticky left-0 bg-card"
+                          >
                             Rede
                           </th>
                           {radarCategories.map((cat) => (
                             <th
+                              scope="col"
                               key={cat}
                               className="p-2 text-muted-foreground font-medium text-center whitespace-nowrap"
                             >
                               {cat}
                             </th>
                           ))}
-                          <th className="p-2 text-muted-foreground font-medium text-center">
+                          <th
+                            scope="col"
+                            className="p-2 text-muted-foreground font-medium text-center"
+                          >
                             Média
                           </th>
                         </tr>

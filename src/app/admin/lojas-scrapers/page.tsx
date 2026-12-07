@@ -678,7 +678,7 @@ function LojasScrapersContent() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-muted/50 text-left">
-                <th className="px-4 py-3 w-10">
+                <th scope="col" className="px-4 py-3 w-10">
                   <input
                     type="checkbox"
                     checked={allFilteredSelected}
@@ -690,14 +690,30 @@ function LojasScrapersContent() {
                     aria-label="Selecionar todas as redes filtradas"
                   />
                 </th>
-                <th className="px-4 py-3 metric-label">Rede</th>
-                <th className="px-4 py-3 metric-label min-w-[240px]">URL da loja</th>
-                <th className="px-4 py-3 metric-label">Scraper</th>
-                <th className="px-4 py-3 metric-label">Atraso (ms)</th>
-                <th className="px-4 py-3 metric-label">Máx. req.</th>
-                <th className="px-4 py-3 metric-label">Ativo</th>
-                <th className="px-4 py-3 metric-label">Último teste</th>
-                <th className="px-4 py-3 metric-label text-right">Ações</th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Rede
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label min-w-[240px]">
+                  URL da loja
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Scraper
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Atraso (ms)
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Máx. req.
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Ativo
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Último teste
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label text-right">
+                  Ações
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -1026,9 +1042,15 @@ function ValidationDetails({ data }: { data: StoreTestDetails }) {
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-muted-foreground">
-                <th className="py-1 pr-4 font-medium">Produto extraído</th>
-                <th className="py-1 pr-4 font-medium">Preço</th>
-                <th className="py-1 font-medium">Link</th>
+                <th scope="col" className="py-1 pr-4 font-medium">
+                  Produto extraído
+                </th>
+                <th scope="col" className="py-1 pr-4 font-medium">
+                  Preço
+                </th>
+                <th scope="col" className="py-1 font-medium">
+                  Link
+                </th>
               </tr>
             </thead>
             <tbody>

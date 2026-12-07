@@ -418,6 +418,7 @@ export default function MinhaCestaPage() {
 
           <div className="flex items-center gap-2">
             <button
+              aria-expanded={showHistory}
               onClick={() => setShowHistory(!showHistory)}
               className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm text-gray-300 transition-colors"
             >
@@ -498,6 +499,7 @@ export default function MinhaCestaPage() {
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-sm font-semibold text-gray-300">Produtos na Cesta</h2>
                 <button
+                  aria-expanded={showProductSearch}
                   onClick={() => setShowProductSearch(!showProductSearch)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-sm transition-colors"
                 >

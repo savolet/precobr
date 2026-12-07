@@ -471,6 +471,7 @@ export default function ConfiguracoesPage() {
           {/* Password */}
           <div className="mt-5 pt-4 border-t border-border">
             <button
+              aria-expanded={showPasswordSection}
               type="button"
               onClick={() => setShowPasswordSection((v) => !v)}
               className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
@@ -502,6 +503,7 @@ export default function ConfiguracoesPage() {
                       placeholder="Mínimo 8 caracteres"
                     />
                     <button
+                      aria-pressed={showPwd}
                       type="button"
                       onClick={() => setShowPwd((v) => !v)}
                       className="absolute right-3 top-8 text-muted-foreground hover:text-foreground"

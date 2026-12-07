@@ -245,6 +245,7 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
   return (
     <div className="border border-slate-700 rounded-xl overflow-hidden bg-slate-800/50">
       <button
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         className="w-full flex items-center gap-3 px-5 py-4 hover:bg-slate-700/40 transition-colors text-left"
       >
@@ -273,10 +274,18 @@ function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-xs text-slate-500 border-b border-slate-700">
-                      <th className="pb-2 pr-4 font-medium">Nome</th>
-                      <th className="pb-2 pr-4 font-medium">Tipo</th>
-                      <th className="pb-2 pr-4 font-medium">Obrigatório</th>
-                      <th className="pb-2 font-medium">Descrição</th>
+                      <th scope="col" className="pb-2 pr-4 font-medium">
+                        Nome
+                      </th>
+                      <th scope="col" className="pb-2 pr-4 font-medium">
+                        Tipo
+                      </th>
+                      <th scope="col" className="pb-2 pr-4 font-medium">
+                        Obrigatório
+                      </th>
+                      <th scope="col" className="pb-2 font-medium">
+                        Descrição
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-700/50">

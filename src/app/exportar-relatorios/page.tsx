@@ -162,6 +162,7 @@ function MultiSelect({
   return (
     <div className="relative">
       <button
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground hover:border-primary/50 transition-colors duration-150 min-w-[160px] justify-between"
       >
@@ -552,13 +553,13 @@ export default function ExportarRelatoriosPage() {
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">📊 Maiores Variações de Preço</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
-          <th style="padding:6px 8px;text-align:left;">Produto</th>
-          <th style="padding:6px 8px;text-align:left;">Categoria</th>
-          <th style="padding:6px 8px;text-align:right;">Preço Médio</th>
-          <th style="padding:6px 8px;text-align:right;">Semanal</th>
-          <th style="padding:6px 8px;text-align:right;">Mensal</th>
-          <th style="padding:6px 8px;text-align:right;">Anual</th>
-          <th style="padding:6px 8px;text-align:right;">Spread</th>
+          <th scope="col" style="padding:6px 8px;text-align:left;">Produto</th>
+          <th scope="col" style="padding:6px 8px;text-align:left;">Categoria</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Preço Médio</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Semanal</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Mensal</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Anual</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Spread</th>
         </tr></thead>
         <tbody>
           ${topMovers
@@ -586,10 +587,10 @@ export default function ExportarRelatoriosPage() {
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">📈 Tendência de Inflação</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
-          <th style="padding:6px 8px;text-align:left;">Semana</th>
-          <th style="padding:6px 8px;text-align:right;">PrecoBR (%)</th>
-          <th style="padding:6px 8px;text-align:right;">IPCA (%)</th>
-          <th style="padding:6px 8px;text-align:right;">Diferença (pp)</th>
+          <th scope="col" style="padding:6px 8px;text-align:left;">Semana</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">PrecoBR (%)</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">IPCA (%)</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Diferença (pp)</th>
         </tr></thead>
         <tbody>
           ${inflationData
@@ -614,10 +615,10 @@ export default function ExportarRelatoriosPage() {
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">🏪 Comparação entre Redes</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
-          <th style="padding:6px 8px;text-align:left;">Rede</th>
-          <th style="padding:6px 8px;text-align:right;">Preço Médio</th>
-          <th style="padding:6px 8px;text-align:right;">Produtos</th>
-          <th style="padding:6px 8px;text-align:right;">Índice</th>
+          <th scope="col" style="padding:6px 8px;text-align:left;">Rede</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Preço Médio</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Produtos</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Índice</th>
         </tr></thead>
         <tbody>
           ${chainData
@@ -641,13 +642,13 @@ export default function ExportarRelatoriosPage() {
       <h2 style="color:#1e3a5f;font-size:16px;margin:24px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">🕒 Histórico de Varreduras</h2>
       <table style="width:100%;border-collapse:collapse;font-size:11px;">
         <thead><tr style="background:#1e3a5f;color:#fff;">
-          <th style="padding:6px 8px;text-align:left;">Data/Hora</th>
-          <th style="padding:6px 8px;text-align:left;">Rede</th>
-          <th style="padding:6px 8px;text-align:left;">Status</th>
-          <th style="padding:6px 8px;text-align:right;">Produtos</th>
-          <th style="padding:6px 8px;text-align:right;">Alt. Preço</th>
-          <th style="padding:6px 8px;text-align:right;">Cobertura</th>
-          <th style="padding:6px 8px;text-align:right;">Duração</th>
+          <th scope="col" style="padding:6px 8px;text-align:left;">Data/Hora</th>
+          <th scope="col" style="padding:6px 8px;text-align:left;">Rede</th>
+          <th scope="col" style="padding:6px 8px;text-align:left;">Status</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Produtos</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Alt. Preço</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Cobertura</th>
+          <th scope="col" style="padding:6px 8px;text-align:right;">Duração</th>
         </tr></thead>
         <tbody>
           ${scanHistory
@@ -949,6 +950,7 @@ export default function ExportarRelatoriosPage() {
                           'Spread',
                         ].map((h) => (
                           <th
+                            scope="col"
                             key={h}
                             className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
                           >
@@ -1029,6 +1031,7 @@ export default function ExportarRelatoriosPage() {
                       <tr className="border-b border-border bg-muted/40">
                         {['Semana', 'PrecoBR (%)', 'IPCA (%)', 'Diferença (pp)'].map((h) => (
                           <th
+                            scope="col"
                             key={h}
                             className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
                           >
@@ -1101,6 +1104,7 @@ export default function ExportarRelatoriosPage() {
                           'Posição',
                         ].map((h) => (
                           <th
+                            scope="col"
                             key={h}
                             className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
                           >
@@ -1190,6 +1194,7 @@ export default function ExportarRelatoriosPage() {
                           'Duração',
                         ].map((h) => (
                           <th
+                            scope="col"
                             key={h}
                             className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wide whitespace-nowrap"
                           >

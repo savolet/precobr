@@ -614,6 +614,7 @@ function AdminGerenciarContent() {
                 </span>
               )}
               <button
+                aria-expanded={showAddForm}
                 onClick={() => setShowAddForm((v) => !v)}
                 className={`btn-ghost text-sm py-1.5 px-3 flex items-center gap-1.5 ${showAddForm ? 'text-danger' : 'text-primary'}`}
               >
@@ -753,14 +754,24 @@ function AdminGerenciarContent() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-2 px-3 metric-label font-semibold">Produto</th>
-                    <th className="text-left py-2 px-3 metric-label font-semibold hidden sm:table-cell">
+                    <th scope="col" className="text-left py-2 px-3 metric-label font-semibold">
+                      Produto
+                    </th>
+                    <th
+                      scope="col"
+                      className="text-left py-2 px-3 metric-label font-semibold hidden sm:table-cell"
+                    >
                       Categoria
                     </th>
-                    <th className="text-left py-2 px-3 metric-label font-semibold hidden md:table-cell">
+                    <th
+                      scope="col"
+                      className="text-left py-2 px-3 metric-label font-semibold hidden md:table-cell"
+                    >
                       EAN
                     </th>
-                    <th className="text-right py-2 px-3 metric-label font-semibold">Preço médio</th>
+                    <th scope="col" className="text-right py-2 px-3 metric-label font-semibold">
+                      Preço médio
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -927,6 +938,7 @@ function AdminGerenciarContent() {
                     <p className="text-xs text-muted-foreground">Até 3 tentativas por rede</p>
                   </div>
                   <button
+                    aria-pressed={retryOnError}
                     onClick={() => setRetryOnError((v) => !v)}
                     className="text-primary transition-colors"
                   >
@@ -943,6 +955,7 @@ function AdminGerenciarContent() {
                     <p className="text-xs text-muted-foreground">Alerta no painel ao finalizar</p>
                   </div>
                   <button
+                    aria-pressed={notifyOnComplete}
                     onClick={() => setNotifyOnComplete((v) => !v)}
                     className="text-primary transition-colors"
                   >

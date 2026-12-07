@@ -510,6 +510,7 @@ function ScanTriggersContent() {
 
           {/* Date range toggle */}
           <button
+            aria-expanded={showFilters}
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
               showFilters || dateFrom || dateTo

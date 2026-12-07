@@ -569,14 +569,28 @@ function ConfiguracaoVarreduraContent() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-muted/50 text-left">
-                <th className="px-4 py-3 metric-label">Rede</th>
-                <th className="px-4 py-3 metric-label">Cobertura</th>
-                <th className="px-4 py-3 metric-label">Frequência</th>
-                <th className="px-4 py-3 metric-label">Prioridade</th>
-                <th className="px-4 py-3 metric-label">Queda (p.p.)</th>
-                <th className="px-4 py-3 metric-label">Mín. (%)</th>
-                <th className="px-4 py-3 metric-label text-center">Alertas</th>
-                <th className="px-4 py-3">
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Rede
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Cobertura
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Frequência
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Prioridade
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Queda (p.p.)
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label">
+                  Mín. (%)
+                </th>
+                <th scope="col" className="px-4 py-3 metric-label text-center">
+                  Alertas
+                </th>
+                <th scope="col" className="px-4 py-3">
                   <span className="sr-only">Ações</span>
                 </th>
               </tr>

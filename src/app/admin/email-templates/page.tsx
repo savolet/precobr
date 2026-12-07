@@ -551,6 +551,7 @@ export default function EmailTemplatesPage() {
                     ))}
                   </div>
                   <button
+                    aria-expanded={showVariables}
                     onClick={() => setShowVariables((v) => !v)}
                     className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors py-3"
                   >

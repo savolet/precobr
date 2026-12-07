@@ -382,27 +382,42 @@ export default function InflacaoDiariaPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-8">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-8"
+                    >
                       #
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Produto
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">
+                    <th
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell"
+                    >
                       Categoria
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Preço médio
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <th
+                      scope="col"
+                      className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                    >
                       Variação
                     </th>
-                    <th className="px-4 py-3 hidden lg:table-cell w-32">
+                    <th scope="col" className="px-4 py-3 hidden lg:table-cell w-32">
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                         Intensidade
                       </span>
                     </th>
-                    <th className="px-4 py-3 w-10">
+                    <th scope="col" className="px-4 py-3 w-10">
                       <span className="sr-only">Ações</span>
                     </th>
                   </tr>

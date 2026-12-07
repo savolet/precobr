@@ -109,16 +109,28 @@ export default function MethodologyPanel() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/30">
-              <th className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-40">
+              <th
+                scope="col"
+                className="text-left px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-40"
+              >
                 Dimensão
               </th>
-              <th className="text-left px-3 py-3 font-medium text-primary whitespace-nowrap">
+              <th
+                scope="col"
+                className="text-left px-3 py-3 font-medium text-primary whitespace-nowrap"
+              >
                 PrecoBR
               </th>
-              <th className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap">
+              <th
+                scope="col"
+                className="text-left px-3 py-3 font-medium text-muted-foreground whitespace-nowrap"
+              >
                 IBGE / IPCA
               </th>
-              <th className="text-center px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-28">
+              <th
+                scope="col"
+                className="text-center px-5 py-3 font-medium text-muted-foreground whitespace-nowrap w-28"
+              >
                 Impacto
               </th>
             </tr>
@@ -149,6 +161,7 @@ export default function MethodologyPanel() {
 
       <div className="px-5 py-3 border-t border-border">
         <button
+          aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
           className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
         >
@@ -167,11 +180,11 @@ export default function MethodologyPanel() {
       {/* Summary note */}
       <div className="px-5 py-4 bg-muted/20 border-t border-border">
         <p className="text-xs text-muted-foreground leading-relaxed">
-          <strong className="text-foreground">Nota metodológica:</strong> A divergência sistemática
-          de ~7–15% entre PrecoBR e IBGE/IPCA reflete principalmente a frequência de coleta (semanal
-          vs. mensal), a cobertura de redes regionais com margens distintas e a ausência de ajuste
-          hedônico no PrecoBR. Estratos de maior renda (A e B) apresentam maior divergência pois
-          consomem produtos com maior volatilidade de preço e menor padronização de qualidade.
+          <strong className="text-foreground">Nota metodológica:</strong> A diferença entre o
+          PrecoBR e o IBGE/IPCA varia conforme o período, o estrato e a categoria; os valores
+          medidos estão na tabela e no gráfico desta página. As causas mais comuns são a frequência
+          de coleta (diária/semanal no PrecoBR, mensal no IBGE), a cesta de produtos e as redes
+          cobertas, os pesos de cada item e a ausência de ajuste de qualidade (hedônico) no PrecoBR.
         </p>
       </div>
     </div>

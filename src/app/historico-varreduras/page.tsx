@@ -637,13 +637,27 @@ export default function HistoricoVarredurasPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50 text-left text-xs text-muted-foreground">
-                      <th className="px-4 py-2 font-medium">Rede</th>
-                      <th className="px-4 py-2 font-medium">Resultado</th>
-                      <th className="px-4 py-2 font-medium text-right">Tentados</th>
-                      <th className="px-4 py-2 font-medium text-right">Associados</th>
-                      <th className="px-4 py-2 font-medium text-right">Preços salvos</th>
-                      <th className="px-4 py-2 font-medium text-right">Ignorados</th>
-                      <th className="px-4 py-2 font-medium">Motivo da falha</th>
+                      <th scope="col" className="px-4 py-2 font-medium">
+                        Rede
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium">
+                        Resultado
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Tentados
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Associados
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Preços salvos
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Ignorados
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium">
+                        Motivo da falha
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -774,11 +788,21 @@ export default function HistoricoVarredurasPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-muted/50 text-left text-xs text-muted-foreground">
-                        <th className="px-4 py-2 font-medium">Rede</th>
-                        <th className="px-4 py-2 font-medium">Tipo</th>
-                        <th className="px-4 py-2 font-medium">Motivo</th>
-                        <th className="px-4 py-2 font-medium text-right">Ocorrências</th>
-                        <th className="px-4 py-2 font-medium text-right">Última</th>
+                        <th scope="col" className="px-4 py-2 font-medium">
+                          Rede
+                        </th>
+                        <th scope="col" className="px-4 py-2 font-medium">
+                          Tipo
+                        </th>
+                        <th scope="col" className="px-4 py-2 font-medium">
+                          Motivo
+                        </th>
+                        <th scope="col" className="px-4 py-2 font-medium text-right">
+                          Ocorrências
+                        </th>
+                        <th scope="col" className="px-4 py-2 font-medium text-right">
+                          Última
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -964,12 +988,24 @@ export default function HistoricoVarredurasPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50 text-left text-xs text-muted-foreground">
-                      <th className="px-4 py-2 font-medium">Rede</th>
-                      <th className="px-4 py-2 font-medium text-right">Varreduras</th>
-                      <th className="px-4 py-2 font-medium text-right">Cobertura média</th>
-                      <th className="px-4 py-2 font-medium text-right">Produtos</th>
-                      <th className="px-4 py-2 font-medium text-right">Variações</th>
-                      <th className="px-4 py-2 font-medium text-right">Duração média</th>
+                      <th scope="col" className="px-4 py-2 font-medium">
+                        Rede
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Varreduras
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Cobertura média
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Produtos
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Variações
+                      </th>
+                      <th scope="col" className="px-4 py-2 font-medium text-right">
+                        Duração média
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
