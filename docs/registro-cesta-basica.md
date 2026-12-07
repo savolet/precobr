@@ -116,3 +116,9 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
 - **Falha aberta (MEDIUM):** `api_plan_allows` liberava tudo com lista nula/vazia. Agora NEGA por padrão; liberar tudo exige `"*"` na lista; chave com plano inexistente → 403; plano free ausente ou sem lista →
   só `products` e `chains`. Os 3 planos atuais têm lista explícita, então nada muda para eles. Observação: um plano customizado novo com `features = '[]'` fica sem acesso até receber lista ou `"*"`.
 - Pendência de higiene: verificar outras tabelas com policy "own insert/update" que guardem campos de privilégio (plano, papel, cota) editáveis pelo dono; `user_profiles.role` já foi tratada em 04/12.
+
+## Agregação no servidor (2026-12-07)
+- Migração `20261207140000_chain_price_stats.sql` (APLICADA): RPC `get_chain_price_stats()` (SECURITY INVOKER, anon+authenticated) devolve por rede quantidade e soma dos preços em estoque de `chain_prices`.
+- `/analytics-regional`: RegionalChainsTable, RegionalKPIStrip e StateComparisonChart usam `src/lib/chainPriceStats.ts` (uma chamada compartilhada, dedupe de 2 s) em vez de baixar ~2,6 mil linhas cada (9 pedidos paginados → 1). Médias/spread/estado são matematicamente idênticos (média ponderada = Σsoma/Σqtd). Conferido em produção: 11 redes, 2.612 linhas, soma R$ 37.502,40 igual à consulta direta.
+- Não mexido: ExportRegionalReport e RegionalPriceReport (precisam das linhas por produto).
+- Renomeadas 2 migrações com timestamp repetido: `20261207120000_email_crons_http_timeout.sql`, `20261207130000_nfe_rede_map_carrefour.sql` (Carrefour aplicado hoje).

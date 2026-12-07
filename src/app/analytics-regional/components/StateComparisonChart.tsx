@@ -12,7 +12,7 @@ import {
   Cell,
 } from 'recharts';
 import { createClient } from '@/lib/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
+import { fetchChainPriceStats } from '@/lib/chainPriceStats';
 import DataErrorState from '@/components/ui/DataErrorState';
 
 interface StateComparisonChartProps {
@@ -88,43 +88,34 @@ export default function StateComparisonChart({
     setError(null);
     try {
       const supabase = createClient();
-      const [chainsRes, priceRows] = await Promise.all([
+      const [chainsRes, stats] = await Promise.all([
         supabase
           .from('supermarket_chains')
           .select('id, state')
           .eq('enabled', true)
           .in('state', selectedStates),
-        fetchAllRows<{ chain_id: string; price: number }>((from, to) =>
-          supabase
-            .from('chain_prices')
-            .select('chain_id, price')
-            .eq('in_stock', true)
-            .order('id')
-            .range(from, to)
-        ),
+        fetchChainPriceStats(),
       ]);
       if (chainsRes.error) throw new Error(chainsRes.error.message);
 
       const chains = chainsRes.data ?? [];
-      const chainStateMap: Record<string, string> = {};
-      for (const c of chains) chainStateMap[c.id] = c.state ?? '';
-
-      const byState: Record<string, { prices: number[]; chainIds: Set<string> }> = {};
-      for (const p of priceRows) {
-        const state = chainStateMap[p.chain_id];
-        if (!state) continue;
-        if (!byState[state]) byState[state] = { prices: [], chainIds: new Set() };
-        byState[state].prices.push(Number(p.price));
-        byState[state].chainIds.add(p.chain_id);
+      const byState: Record<string, { sum: number; count: number; chains: number }> = {};
+      for (const c of chains) {
+        const s = stats.get(c.id);
+        if (!c.state || !s || s.count === 0) continue;
+        if (!byState[c.state]) byState[c.state] = { sum: 0, count: 0, chains: 0 };
+        byState[c.state].sum += s.sum;
+        byState[c.state].count += s.count;
+        byState[c.state].chains += 1;
       }
 
       const result: StateRow[] = selectedStates
         .filter((s) => byState[s])
         .map((s) => ({
           state: s,
-          avgPrice: byState[s].prices.reduce((a, b) => a + b, 0) / byState[s].prices.length,
-          chainCount: byState[s].chainIds.size,
-          priceCount: byState[s].prices.length,
+          avgPrice: byState[s].sum / byState[s].count,
+          chainCount: byState[s].chains,
+          priceCount: byState[s].count,
         }))
         .sort((a, b) => b.avgPrice - a.avgPrice);
 

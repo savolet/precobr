@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
+import { fetchChainPriceStats } from '@/lib/chainPriceStats';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { ArrowUp, ArrowDown, MapPin } from 'lucide-react';
 
@@ -42,42 +42,28 @@ export default function RegionalChainsTable({
     setError(null);
     try {
       const supabase = createClient();
-      const [chainsRes, priceRows] = await Promise.all([
+      const [chainsRes, stats] = await Promise.all([
         supabase
           .from('supermarket_chains')
           .select('id, name, short_name, state, stores, color')
           .eq('enabled', true)
           .in('state', selectedStates),
-        fetchAllRows<{ chain_id: string; price: number }>((from, to) =>
-          supabase
-            .from('chain_prices')
-            .select('chain_id, price')
-            .eq('in_stock', true)
-            .order('id')
-            .range(from, to)
-        ),
+        fetchChainPriceStats(),
       ]);
       if (chainsRes.error) throw new Error(chainsRes.error.message);
 
       const chains = chainsRes.data ?? [];
-      const chainIds = new Set(chains.map((c) => c.id));
-      const byChain: Record<string, number[]> = {};
-      for (const p of priceRows) {
-        if (!chainIds.has(p.chain_id)) continue;
-        if (!byChain[p.chain_id]) byChain[p.chain_id] = [];
-        byChain[p.chain_id].push(Number(p.price));
-      }
-
       const result: ChainStat[] = chains.map((c) => {
-        const prices = byChain[c.id] ?? [];
+        const s = stats.get(c.id);
+        const count = s?.count ?? 0;
         return {
           id: c.id,
           name: c.name,
           shortName: c.short_name ?? c.name,
           state: c.state ?? '—',
           stores: c.stores ?? 0,
-          avgPrice: prices.length > 0 ? prices.reduce((a, b) => a + b, 0) / prices.length : 0,
-          priceCount: prices.length,
+          avgPrice: count > 0 ? (s?.sum ?? 0) / count : 0,
+          priceCount: count,
           color: c.color ?? '#6366f1',
         };
       });

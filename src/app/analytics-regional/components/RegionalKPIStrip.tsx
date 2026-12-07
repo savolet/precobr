@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { MapPin, Store, TrendingUp, BarChart2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
+import { fetchChainPriceStats } from '@/lib/chainPriceStats';
 
 interface KPI {
   label: string;
@@ -31,39 +31,26 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
     setLoading(true);
     try {
       const supabase = createClient();
-      const [chainsRes, priceRows] = await Promise.all([
+      const [chainsRes, stats] = await Promise.all([
         supabase
           .from('supermarket_chains')
           .select('id, name, state, stores')
           .eq('enabled', true)
           .in('state', selectedStates),
-        fetchAllRows<{ price: number; chain_id: string }>((from, to) =>
-          supabase
-            .from('chain_prices')
-            .select('price, chain_id')
-            .eq('in_stock', true)
-            .order('id')
-            .range(from, to)
-        ),
+        fetchChainPriceStats(),
       ]);
 
       const chains = chainsRes.data ?? [];
-      const chainIds = new Set(chains.map((c) => c.id));
-      const prices = priceRows.filter((p) => chainIds.has(p.chain_id));
+      const chainStats = chains
+        .map((c) => stats.get(c.id))
+        .filter((s): s is NonNullable<typeof s> => !!s && s.count > 0);
+      const priceCount = chainStats.reduce((n, s) => n + s.count, 0);
 
       const totalStores = chains.reduce((s, c) => s + (c.stores ?? 0), 0);
-      const avgPrice =
-        prices.length > 0 ? prices.reduce((s, p) => s + Number(p.price), 0) / prices.length : 0;
+      const avgPrice = priceCount > 0 ? chainStats.reduce((t, s) => t + s.sum, 0) / priceCount : 0;
 
       // Price spread: max avg - min avg per chain
-      const byChain: Record<string, number[]> = {};
-      for (const p of prices) {
-        if (!byChain[p.chain_id]) byChain[p.chain_id] = [];
-        byChain[p.chain_id].push(Number(p.price));
-      }
-      const chainAvgs = Object.values(byChain).map(
-        (arr) => arr.reduce((s, v) => s + v, 0) / arr.length
-      );
+      const chainAvgs = chainStats.map((s) => s.sum / s.count);
       const spread = chainAvgs.length > 1 ? Math.max(...chainAvgs) - Math.min(...chainAvgs) : 0;
 
       setKpis([
@@ -84,7 +71,7 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
         {
           label: 'Preço Médio Regional',
           value: avgPrice > 0 ? `R$ ${avgPrice.toFixed(2)}` : '—',
-          sub: `${prices.length.toLocaleString('pt-BR')} registros`,
+          sub: `${priceCount.toLocaleString('pt-BR')} registros`,
           icon: <TrendingUp size={18} />,
           color: 'text-success',
         },
