@@ -41,3 +41,8 @@ turbo/.env
 
 # Supabase CLI local link state
 supabase/.temp
+
+# Playwright (sessão da conta de teste NUNCA vai ao git)
+e2e/.auth/
+test-results/
+playwright-report/

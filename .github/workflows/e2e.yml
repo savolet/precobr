@@ -1,0 +1,45 @@
+name: E2E (site publicado)
+
+# Testes de interface somente leitura contra https://precobr.com.br.
+# Rodam depois de cada deploy de produção da Vercel, todo dia às 10:00 UTC e sob demanda.
+# Sem os segredos E2E_EMAIL/E2E_PASSWORD, só os testes públicos rodam.
+# A Vercel informa o deploy como "commit status" (context "Vercel"), não como
+# GitHub Deployment; por isso o gatilho é `status`.
+on:
+  status:
+  schedule:
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: e2e
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    if: >-
+      github.event_name != 'status' ||
+      (github.event.context == 'Vercel' &&
+       github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npx playwright test
+        env:
+          E2E_BASE_URL: https://precobr.com.br
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+      # De propósito NÃO há upload de artefatos: o repo é público e um trace
+      # guardaria o token de sessão da conta de teste.
