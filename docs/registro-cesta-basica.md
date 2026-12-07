@@ -137,3 +137,10 @@ Reconferidos contra o código atual; já corrigidos antes: `+-2,1%` em marcas, `
 - `cesta-basica`: "13 itens DIEESE" vem de `items.length`; ordenar por preço de uma rede manda itens sem preço para o fim (antes contavam como R$ 0 e iam ao topo).
 - `marcas`: botão de fechar do detalhe ganhou `aria-label` e `type="button"`.
 - Removido código morto `weekly-price-scan/priceDataService.ts` (endpoint SEFAZ em `http://` e token de exemplo; nada importava).
+
+## Achados "low" do cartographer — lote 2 (2026-12-07)
+Já corrigidos antes (reconferidos): meses mais antigos no histórico salarial e no PDF, barras R$ 0 no gráfico de variação geográfica, "1.234,56" virando NaN no editor IBGE, timer do toast em detector-duplicados.
+- `relatorios-salario`: tendência com 1º mês = 0 dava "Infinity%/NaN%" (tela e PDF); agora só calcula com base > 0. Mensagem técnica do Supabase não aparece mais ao usuário (vai para o console) nos 3 cartões.
+- `cesta-otimizada`: economia por item "-12.50" → "-R$ 12,50" (formatBRL).
+- `cesta-basica`: "Aguardando varredura" girava para sempre se a consulta falhasse ou viesse vazia; agora mostra "Carregando…" e depois "Sem coleta registrada".
+- Não mexido de propósito: prévia HTML do editor de e-mail (`dangerouslySetInnerHTML`) — os templates não são gravados, o HTML é só o que o próprio admin digita; texto fixo de metodologia em comparacao-ibge ("divergência ~7–15%") é conteúdo, decidir com o usuário.

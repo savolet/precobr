@@ -87,7 +87,9 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
         if (err) throw new Error(err.message);
         setSnapshots([...(data ?? [])].reverse());
       } catch (e: unknown) {
-        setError((e as Error).message);
+        // Mensagem técnica do banco só no console; o usuário vê texto em português.
+        console.error('[BasketMonthlyHistory]', e);
+        setError('Não foi possível carregar os dados agora. Tente atualizar a página.');
       } finally {
         setLoading(false);
       }
@@ -108,7 +110,7 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
     return (
       <div className="card p-6 flex items-center gap-3 text-danger">
         <RefreshCw size={16} />
-        <span className="text-sm">Erro ao carregar histórico: {error}</span>
+        <span className="text-sm">Erro ao carregar histórico. {error}</span>
       </div>
     );
   }
@@ -130,7 +132,7 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
 
   // Compute trend
   const trend =
-    chartData.length >= 2
+    chartData.length >= 2 && chartData[0].avg > 0
       ? ((chartData[chartData.length - 1].avg - chartData[0].avg) / chartData[0].avg) * 100
       : 0;
 

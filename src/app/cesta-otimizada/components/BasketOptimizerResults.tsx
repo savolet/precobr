@@ -393,7 +393,7 @@ export default function BasketOptimizerResults({ shoppingList }: Props) {
                   <div className="col-span-1 text-right">
                     {alloc.saving > 0 ? (
                       <span className="text-xs font-bold tabular-nums text-success">
-                        -{alloc.saving.toFixed(2)}
+                        -{formatBRL(alloc.saving)}
                       </span>
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>

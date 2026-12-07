@@ -439,7 +439,7 @@ export default function ExportPDFButton({ basketId, salaryTier, basketType }: Pr
         });
 
         // Trend note
-        if (snapshots.length >= 2) {
+        if (snapshots.length >= 2 && snapshots[0].avg_total_cost > 0) {
           const trend =
             ((snapshots[snapshots.length - 1].avg_total_cost - snapshots[0].avg_total_cost) /
               snapshots[0].avg_total_cost) *

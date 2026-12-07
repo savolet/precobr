@@ -26,6 +26,7 @@ function getSalaryStatus(pct: number): string {
 export default function CestaBasicaHeader() {
   const [lastScan, setLastScan] = useState<string | null>(null);
   const [lastScanIso, setLastScanIso] = useState<string | null>(null);
+  const [scanChecked, setScanChecked] = useState(false);
   const [exporting, setExporting] = useState<'csv' | 'pdf' | null>(null);
   const { items, comparableItems, itemsWithPrice, mergedChains, chainPrices, chains, loading } =
     useCestaBasicaData();
@@ -33,13 +34,16 @@ export default function CestaBasicaHeader() {
   useEffect(() => {
     async function fetchLastScan() {
       const supabase = createClient();
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('cesta_basica_chain_prices')
         .select('scanned_at')
         .not('scanned_at', 'is', null)
         .order('scanned_at', { ascending: false })
         .limit(1)
         .maybeSingle();
+      // Terminou a consulta (com erro ou sem linha): para de girar o ícone.
+      setScanChecked(true);
+      if (error) console.error('[CestaBasicaHeader] última coleta:', error);
       if (data?.scanned_at) {
         setLastScanIso(data.scanned_at);
         const d = new Date(data.scanned_at);
@@ -199,8 +203,11 @@ export default function CestaBasicaHeader() {
               </>
             ) : (
               <>
-                <RefreshCw size={13} className="animate-spin opacity-50" />
-                <span>Aguardando varredura</span>
+                <RefreshCw
+                  size={13}
+                  className={scanChecked ? 'opacity-50' : 'animate-spin opacity-50'}
+                />
+                <span>{scanChecked ? 'Sem coleta registrada' : 'Carregando…'}</span>
                 <span className="mx-1 text-border">|</span>
               </>
             )}

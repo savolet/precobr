@@ -54,7 +54,9 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
         if (err && err.code !== 'PGRST116') throw new Error(err.message);
         setSnapshot(data ?? null);
       } catch (e: unknown) {
-        setError((e as Error).message);
+        // Mensagem técnica do banco só no console; o usuário vê texto em português.
+        console.error('[BasketCostSummary]', e);
+        setError('Não foi possível carregar os dados agora. Tente atualizar a página.');
       } finally {
         setLoading(false);
       }
@@ -77,7 +79,7 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
     return (
       <div className="card p-5 flex items-center gap-3 text-danger">
         <RefreshCw size={16} />
-        <span className="text-sm">Erro: {error}</span>
+        <span className="text-sm">{error}</span>
       </div>
     );
   }
