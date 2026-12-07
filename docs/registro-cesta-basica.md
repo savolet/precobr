@@ -128,3 +128,4 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
 - Público (18 testes, verdes no CI): 4 páginas abertas, 4 com "Acesso Restrito", amostra que redireciona p/ /login, contagem das 66 rotas (`e2e/routes.ts` — rota nova = incluir lá), API v1 (products/chains 200; basket/price-trends 403 feature_not_in_plan).
 - Viewer (só com segredos `E2E_EMAIL`/`E2E_PASSWORD`): 50 telas abrem sem erro JS e sem voltar ao login; 12 telas /admin redirecionam o viewer para /.
 - SEGURANÇA: trace/vídeo/screenshot desligados e nenhum upload de artefato (repo público: o trace guardaria o token de sessão). Sessão salva em `e2e/.auth/` (gitignored).
+- 2026-12-07: conta de teste `e2e-viewer@precobrdb.com` (viewer, sem dado pessoal) criada; segredos `E2E_EMAIL`/`E2E_PASSWORD` no GitHub. Primeira execução completa: **82/82 verdes** (18 públicos + login + 63 do viewer). Senha não existe fora do GitHub: para trocar, gerar outra e regravar o segredo.
