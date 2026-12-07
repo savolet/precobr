@@ -1,6 +1,6 @@
 # Farmácias — Etapa 1: Meus Gastos em Farmácia por tipo de produto
 
-Data: 2026-12-07 · Status: rascunho para aprovação do dono
+Data: 2026-12-07 · Status: **APROVADO pelo dono em 2026-12-07** (com o ajuste de "pessoas da casa")
 
 ## Intenção (por quê)
 Abrir a fase "farmácias" do PreçoBR repetindo o que existe para supermercados. O dono quer, nesta ordem:
@@ -86,14 +86,20 @@ Farmácia é **gasto pessoal**: cada usuário vê só as próprias notas. **Deci
 - Dado compartilhado (índices, cesta, inflação por rede) lê notas de segmento `compartilhavel = true`. Item de segmento sensível **ou** com NCM de medicamento/curativo (3003–3006, mesmo em nota de supermercado) só entra se o titular deu consentimento (`user_consents`) e pela via anonimizada (ver LGPD) [decisão Claude, ajustada à decisão (c) do dono].
 - **Correção de segmento não deixa resíduo**: hoje `refresh_price_observations()` e `refresh_cesta_nfe_prices()` só fazem upsert. Passam a reconciliar a parte `nfe`: apagar linhas cuja nota de origem deixou de ser `supermercado` (ou recalcular a fonte `nfe` inteira). Basta na próxima execução noturna; a correção não precisa disparar reconstrução imediata [decisão Claude].
 
-### 6. Domicílio (soma da casa opcional) — esquema nesta etapa, telas na 1b
-- `households(id, nome, created_by)`, `household_members(household_id, user_id, papel, status)` com convite aceito pelo próprio convidado; uma pessoa em no máximo um domicílio.
-- `household_share(user_id, segmento, compartilha bool)`: **cada membro escolhe por segmento** o que entra na soma da casa. Segmento sensível começa **desligado**; não sensível começa ligado (ajustável).
-- RPCs de gastos ganham `p_scope` (`eu` | `casa`); `casa` soma só o que cada membro compartilhou, sem expor de qual membro veio um item sensível.
-- RLS: membro vê do outro só o que a RPC agrega; nada de SELECT direto nas notas de outro membro.
+### 6. Domicílio e pessoas da casa — esquema nesta etapa, telas na 1b
+Decisão do dono: contas separadas, soma da casa opcional, e **qualquer pessoa da família pode importar as notas de todos**.
+- `households(id, nome, created_by)`.
+- `household_people(id, household_id, user_id NULL, apelido, menor bool, responsavel_person_id NULL)`: pessoa da casa **com ou sem conta** (filhos, pais idosos). `user_id` liga à conta quando existir; uma conta em no máximo um domicílio. Apelido, não nome civil; nada de CPF.
+- Membros com conta entram por convite aceito pelo próprio convidado.
+- `nfe_imports` ganha `person_id` (de quem é a compra; FK `household_people`) além do `user_id` atual, que passa a significar **quem importou**. Padrão: a pessoa de quem importa. Sem domicílio, `person_id` fica nulo e vale `user_id` (compatível com as 50 notas atuais).
+- **Quem vê uma nota**: quem importou + a dona da compra (se tiver conta). Pessoa com conta controla as próprias notas (corrigir segmento, apagar, consentimento), mesmo as importadas por outra pessoa. Pessoa sem conta: administrada pelo responsável da casa.
+- `household_share(person_id, segmento, compartilha bool)`: cada pessoa (ou o responsável, para quem não tem conta) escolhe por segmento o que entra na **soma da casa**. Segmento sensível começa desligado; não sensível ligado.
+- RPCs de gastos ganham `p_scope` (`eu` | `casa`) e opcional `p_person_id`; `casa` soma só o compartilhado e não revela de qual pessoa veio um item sensível.
+- RLS: as policies "own" de `nfe_imports`/`nfe_product_prices` passam a aceitar importador **ou** dona da compra; membro da casa não faz SELECT direto em nota alheia.
 
 ### 7. Consentimento para uso agregado
-- `user_consents(user_id, finalidade, segmento, concedido_em, revogado_em, versao_texto)`; finalidade inicial `indices_precos`. Para segmento **sensível**: consentimento **específico e destacado** (LGPD art. 11, I), desligado por padrão, revogável a qualquer momento, com texto versionado. Para segmentos não sensíveis vale a regra atual do projeto.
+- `user_consents(person_id, concedido_por_user_id, finalidade, segmento, concedido_em, revogado_em, versao_texto)` (por **pessoa**); finalidade inicial `indices_precos`. Para segmento **sensível**: consentimento **específico e destacado** (LGPD art. 11, I), desligado por padrão, revogável a qualquer momento, com texto versionado. Para segmentos não sensíveis vale a regra atual do projeto.
+- **Quem pode consentir**: a própria pessoa com conta; para **menor**, o responsável (LGPD art. 14); **adulto sem conta não tem quem consinta** → as notas sensíveis dele nunca entram em cálculo compartilhado, só na tela da casa.
 - Revogação: notas do titular deixam de alimentar cálculos a partir da próxima execução; dados já anonimizados e agregados não são reidentificáveis e não precisam ser apagados (art. 12), mas as observações intermediárias da fonte sensível são recalculadas sem ele.
 
 ## LGPD
