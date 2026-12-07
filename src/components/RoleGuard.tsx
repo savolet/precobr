@@ -26,7 +26,12 @@ export default function RoleGuard({ minRole, allowedRoles, fallback, children }:
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="flex items-center justify-center p-8"
+      >
         <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );

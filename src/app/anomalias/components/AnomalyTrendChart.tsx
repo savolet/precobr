@@ -117,7 +117,7 @@ export default function AnomalyTrendChart({ timeRange, refreshKey }: AnomalyTren
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={chartData} barSize={14} barGap={2}>
+          <BarChart accessibilityLayer data={chartData} barSize={14} barGap={2}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="label"

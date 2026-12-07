@@ -74,7 +74,12 @@ export default function ChainScanStatus({ refreshKey }: { refreshKey?: number })
 
   if (loading) {
     return (
-      <div className="card p-5 flex flex-col gap-4">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="card p-5 flex flex-col gap-4"
+      >
         <div className="h-5 w-40 bg-muted animate-pulse rounded" />
         <div className="h-24 bg-muted animate-pulse rounded-xl" />
         <div className="flex flex-col gap-2">

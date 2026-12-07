@@ -20,7 +20,12 @@ interface BrandKPIStripProps {
 export default function BrandKPIStrip({ brands, loading }: BrandKPIStripProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         {[...Array(4)].map((_, i) => (
           <div key={i} className="bg-card border border-border rounded-xl p-4 animate-pulse">
             <div className="h-3 bg-muted rounded w-24 mb-3" />

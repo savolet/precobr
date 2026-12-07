@@ -246,7 +246,10 @@ export default function MarcasPage() {
 
             {/* Error */}
             {error && (
-              <div className="mb-5 flex items-center gap-2 bg-danger/10 border border-danger/20 text-danger rounded-xl px-4 py-3 text-sm">
+              <div
+                role="alert"
+                className="mb-5 flex items-center gap-2 bg-danger/10 border border-danger/20 text-danger rounded-xl px-4 py-3 text-sm"
+              >
                 <AlertCircle size={16} />
                 {error}
               </div>

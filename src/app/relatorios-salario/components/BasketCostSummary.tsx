@@ -66,7 +66,12 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
 
   if (loading) {
     return (
-      <div className="card p-5 animate-pulse space-y-3">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="card p-5 animate-pulse space-y-3"
+      >
         <div className="h-5 bg-muted rounded w-2/3" />
         <div className="h-12 bg-muted rounded" />
         <div className="h-4 bg-muted rounded w-full" />
@@ -77,7 +82,7 @@ export default function BasketCostSummary({ basketId, salaryTier, basketType }: 
 
   if (error) {
     return (
-      <div className="card p-5 flex items-center gap-3 text-danger">
+      <div role="alert" className="card p-5 flex items-center gap-3 text-danger">
         <RefreshCw size={16} />
         <span className="text-sm">{error}</span>
       </div>

@@ -350,7 +350,11 @@ export default function InflacaoPorRedePage() {
                 aria-label={`Gráfico do índice de preços da rede ${chainName}`}
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+                  <LineChart
+                    accessibilityLayer
+                    data={chartData}
+                    margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border, #e5e7eb)" />
                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} domain={['auto', 'auto']} width={48} />

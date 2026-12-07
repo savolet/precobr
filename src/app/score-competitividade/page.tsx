@@ -366,7 +366,12 @@ export default function ScoreCompetitividadePage() {
                     <div className="xl:col-span-3 bg-card border border-border rounded-xl p-5">
                       <h2 className="text-sm font-semibold text-foreground mb-4">Score por Rede</h2>
                       <ResponsiveContainer width="100%" height={280}>
-                        <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 24 }}>
+                        <BarChart
+                          accessibilityLayer
+                          data={barData}
+                          layout="vertical"
+                          margin={{ left: 8, right: 24 }}
+                        >
                           <CartesianGrid
                             strokeDasharray="3 3"
                             stroke="var(--border)"
@@ -453,7 +458,7 @@ export default function ScoreCompetitividadePage() {
                       Comparação multidimensional por categoria
                     </p>
                     <ResponsiveContainer width="100%" height={380}>
-                      <RadarChart data={radarData}>
+                      <RadarChart accessibilityLayer data={radarData}>
                         <PolarGrid stroke="var(--border)" />
                         <PolarAngleAxis
                           dataKey="category"

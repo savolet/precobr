@@ -158,7 +158,12 @@ export default function ProductInflationBadges() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mt-5">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="grid grid-cols-2 xl:grid-cols-4 gap-4 mt-5"
+      >
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="rounded-xl border p-4 h-[120px] bg-muted animate-pulse" />
         ))}

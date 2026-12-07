@@ -407,6 +407,7 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
       ) : (
         <ResponsiveContainer width="100%" height={chartHeight}>
           <BarChart
+            accessibilityLayer
             data={data}
             layout="vertical"
             margin={{ top: 0, right: 90, left: 4, bottom: 0 }}

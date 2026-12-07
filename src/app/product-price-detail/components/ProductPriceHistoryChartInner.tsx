@@ -143,7 +143,7 @@ export default function ProductPriceHistoryChartInner() {
 
   if (loading) {
     return (
-      <div className="card p-5">
+      <div role="status" aria-busy="true" aria-label="Carregando" className="card p-5">
         <div className="h-5 w-56 bg-muted animate-pulse rounded mb-4" />
         <div className="animate-pulse bg-muted rounded-xl h-[300px] w-full" />
       </div>
@@ -212,7 +212,11 @@ export default function ProductPriceHistoryChartInner() {
       </div>
 
       <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={data} margin={{ top: 5, right: 10, left: -15, bottom: 0 }}>
+        <LineChart
+          accessibilityLayer
+          data={data}
+          margin={{ top: 5, right: 10, left: -15, bottom: 0 }}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis
             dataKey="date"

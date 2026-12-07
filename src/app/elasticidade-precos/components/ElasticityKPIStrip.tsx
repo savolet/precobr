@@ -136,7 +136,12 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+      >
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="card p-4 animate-pulse h-20 bg-muted/50" />
         ))}

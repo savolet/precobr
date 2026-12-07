@@ -98,7 +98,12 @@ export default function BrandInflationRanking({
 
   if (loading) {
     return (
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="bg-card border border-border rounded-xl p-5"
+      >
         <div className="h-4 bg-muted rounded w-40 mb-4 animate-pulse" />
         <div className="space-y-2">
           {[...Array(6)].map((_, i) => (

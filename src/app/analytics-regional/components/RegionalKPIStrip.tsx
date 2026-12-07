@@ -97,7 +97,12 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="grid grid-cols-2 xl:grid-cols-4 gap-4"
+      >
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="card p-4 animate-pulse h-20 bg-muted rounded-xl" />
         ))}

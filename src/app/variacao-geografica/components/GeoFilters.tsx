@@ -146,7 +146,7 @@ export default function GeoFilters({
         </div>
       </div>
       {loadError && (
-        <p className="text-xs text-danger mt-2">
+        <p role="alert" className="text-xs text-danger mt-2">
           Não foi possível carregar todos os filtros: {loadError}
         </p>
       )}

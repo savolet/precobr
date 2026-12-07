@@ -55,10 +55,13 @@ export default function DataErrorState({
   minHeight = 'min-h-[200px]',
 }: DataErrorStateProps) {
   const msg = message ?? errorMessage(kind ?? 'unknown');
+  // "Vazio" não é erro: anuncia com calma (status); os demais interrompem (alert).
+  const role = kind === 'empty' ? 'status' : 'alert';
 
   if (compact) {
     return (
       <div
+        role={role}
         className={`flex items-center gap-2 px-3 py-2.5 rounded-lg bg-muted/60 border border-border text-sm ${className}`}
       >
         <KindIcon kind={kind} className={`shrink-0 ${iconColor(kind)}`} />
@@ -78,6 +81,7 @@ export default function DataErrorState({
 
   return (
     <div
+      role={role}
       className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 text-center px-6 py-10 ${minHeight} ${className}`}
     >
       <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">

@@ -420,7 +420,12 @@ function AdminGerenciarContent() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-5xl mx-auto flex items-center justify-center min-h-64">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="p-6 max-w-5xl mx-auto flex items-center justify-center min-h-64"
+      >
         <div className="flex items-center gap-3 text-muted-foreground">
           <Loader2 size={18} className="animate-spin text-primary" />
           <span className="text-sm">Carregando painel administrativo...</span>

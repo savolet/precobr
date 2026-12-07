@@ -558,7 +558,10 @@ export default function ApiPlanosPage() {
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-xs">
+              <div
+                role="alert"
+                className="flex items-center gap-2 p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-xs"
+              >
                 <AlertCircle size={14} />
                 {error}
               </div>

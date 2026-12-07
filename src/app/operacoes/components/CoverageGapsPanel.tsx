@@ -197,7 +197,11 @@ export default function CoverageGapsPanel({ timeRange, selectedChain }: Coverage
           {/* Trend chart */}
           <div className="h-32 mb-4">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={trendData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+              <AreaChart
+                accessibilityLayer
+                data={trendData}
+                margin={{ top: 4, right: 8, left: -24, bottom: 0 }}
+              >
                 <defs>
                   <linearGradient id="covGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="var(--color-primary, #3b82f6)" stopOpacity={0.2} />

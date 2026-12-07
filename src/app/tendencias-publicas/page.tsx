@@ -390,7 +390,11 @@ export default function TendenciasPublicasPage() {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                <AreaChart
+                  accessibilityLayer
+                  data={chartData}
+                  margin={{ top: 5, right: 5, left: -20, bottom: 0 }}
+                >
                   <defs>
                     <linearGradient id="pubGradPB" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
@@ -519,6 +523,7 @@ export default function TendenciasPublicasPage() {
               ) : (
                 <ResponsiveContainer width="100%" height={160}>
                   <BarChart
+                    accessibilityLayer
                     data={divergenceData}
                     margin={{ top: 0, right: 0, left: -30, bottom: 0 }}
                     barSize={28}

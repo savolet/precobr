@@ -162,7 +162,7 @@ export default function ProductDetailHeader() {
 
   if (loading) {
     return (
-      <div className="animate-pulse">
+      <div role="status" aria-busy="true" aria-label="Carregando" className="animate-pulse">
         <div className="h-4 w-48 bg-muted rounded mb-4" />
         <div className="flex items-start gap-4">
           <div className="w-16 h-16 rounded-xl bg-muted flex-shrink-0" />

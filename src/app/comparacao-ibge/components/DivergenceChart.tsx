@@ -230,7 +230,11 @@ export default function DivergenceChart({
             )}
           </div>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={barData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+            <BarChart
+              accessibilityLayer
+              data={barData}
+              margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+            >
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
               <YAxis
@@ -262,7 +266,11 @@ export default function DivergenceChart({
             % de diferença do PrecoBR em relação ao IBGE/IPCA em cada classe
           </p>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={barData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+            <BarChart
+              accessibilityLayer
+              data={barData}
+              margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+            >
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
               <YAxis

@@ -529,7 +529,7 @@ export default function ConfiguracoesPage() {
                   </div>
                 </div>
                 {passwordError && (
-                  <p className="text-xs text-red-500 flex items-center gap-1">
+                  <p role="alert" className="text-xs text-red-500 flex items-center gap-1">
                     <AlertCircle size={12} /> {passwordError}
                   </p>
                 )}

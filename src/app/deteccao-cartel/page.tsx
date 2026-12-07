@@ -451,7 +451,7 @@ export default function DeteccaoCartelPage() {
                   Alertas por Severidade
                 </h2>
                 <ResponsiveContainer width="100%" height={160}>
-                  <BarChart data={severityData} margin={{ left: 0, right: 16 }}>
+                  <BarChart accessibilityLayer data={severityData} margin={{ left: 0, right: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                     <XAxis
                       dataKey="name"

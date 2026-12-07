@@ -265,7 +265,12 @@ function ConfiguracaoVarreduraContent() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-6xl mx-auto flex items-center justify-center min-h-64">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="p-6 max-w-6xl mx-auto flex items-center justify-center min-h-64"
+      >
         <div className="flex items-center gap-3 text-muted-foreground">
           <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           <span className="text-sm">Carregando configurações de varredura...</span>
@@ -276,7 +281,7 @@ function ConfiguracaoVarreduraContent() {
 
   if (loadError) {
     return (
-      <div className="p-6 max-w-6xl mx-auto">
+      <div role="alert" className="p-6 max-w-6xl mx-auto">
         <div className="card p-6 flex items-center gap-3 text-danger">
           <AlertTriangle size={18} />
           <span className="text-sm">{loadError}</span>
@@ -317,7 +322,10 @@ function ConfiguracaoVarreduraContent() {
       </div>
 
       {saveError && (
-        <div className="flex items-center gap-2 text-sm text-danger bg-danger/10 border border-danger/20 rounded-lg px-4 py-3">
+        <div
+          role="alert"
+          className="flex items-center gap-2 text-sm text-danger bg-danger/10 border border-danger/20 rounded-lg px-4 py-3"
+        >
           <AlertTriangle size={16} />
           <span>{saveError}</span>
         </div>

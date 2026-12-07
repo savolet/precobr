@@ -324,7 +324,10 @@ export default function SystemBackupPage() {
             </div>
           )}
           {error && (
-            <div className="flex items-center gap-2 px-4 py-2.5 bg-danger/10 border border-danger/20 rounded-lg text-danger text-sm font-medium mb-4">
+            <div
+              role="alert"
+              className="flex items-center gap-2 px-4 py-2.5 bg-danger/10 border border-danger/20 rounded-lg text-danger text-sm font-medium mb-4"
+            >
               <AlertCircle size={15} />
               {error}
             </div>

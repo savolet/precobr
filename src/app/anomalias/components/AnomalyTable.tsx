@@ -152,7 +152,12 @@ export default function AnomalyTable({
 
   if (loading) {
     return (
-      <div className="card p-8 flex items-center justify-center gap-2 text-muted-foreground">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="card p-8 flex items-center justify-center gap-2 text-muted-foreground"
+      >
         <Loader2 size={18} className="animate-spin" />
         <span className="text-sm">Carregando anomalias…</span>
       </div>
@@ -161,7 +166,7 @@ export default function AnomalyTable({
 
   if (error) {
     return (
-      <div className="card p-6 flex items-center gap-2 text-danger text-sm">
+      <div role="alert" className="card p-6 flex items-center gap-2 text-danger text-sm">
         <AlertCircle size={16} />
         <span>{error}</span>
       </div>

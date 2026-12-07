@@ -213,7 +213,11 @@ export default function MeusGastosPage() {
                   aria-label="Gráfico de barras do gasto mensal por rede"
                 >
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+                    <BarChart
+                      accessibilityLayer
+                      data={chartData}
+                      margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border, #e5e7eb)" />
                       <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} width={56} />

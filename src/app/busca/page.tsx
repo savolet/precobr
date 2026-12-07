@@ -621,7 +621,10 @@ function BuscaContent() {
             )}
 
             {externalError && (
-              <div className="mt-6 flex items-center gap-2 text-sm text-danger bg-danger/5 border border-danger/20 rounded-xl px-5 py-3">
+              <div
+                role="alert"
+                className="mt-6 flex items-center gap-2 text-sm text-danger bg-danger/5 border border-danger/20 rounded-xl px-5 py-3"
+              >
                 <AlertCircle size={16} />
                 {externalError}
               </div>

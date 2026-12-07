@@ -77,7 +77,7 @@ export default function ChainSavingsBreakdown({ budget }: Props) {
 
   if (error) {
     return (
-      <div className="card p-5 flex items-center gap-3 text-danger">
+      <div role="alert" className="card p-5 flex items-center gap-3 text-danger">
         <AlertTriangle size={16} />
         <span className="text-sm">Erro: {error}</span>
       </div>

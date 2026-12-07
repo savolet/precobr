@@ -153,7 +153,11 @@ export default function StateComparisonChart({
         />
       ) : (
         <ResponsiveContainer width="100%" height={280}>
-          <BarChart data={data} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
+          <BarChart
+            accessibilityLayer
+            data={data}
+            margin={{ top: 4, right: 16, left: 0, bottom: 0 }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="state"

@@ -192,7 +192,7 @@ export default function ElasticityScatterChart({
       ) : (
         <>
           <ResponsiveContainer width="100%" height={280}>
-            <ScatterChart margin={{ top: 10, right: 20, bottom: 20, left: 0 }}>
+            <ScatterChart accessibilityLayer margin={{ top: 10, right: 20, bottom: 20, left: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} />
               <XAxis
                 dataKey="priceChange"

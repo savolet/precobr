@@ -414,7 +414,12 @@ function LojasScrapersContent() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-7xl mx-auto flex items-center justify-center min-h-64">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="p-6 max-w-7xl mx-auto flex items-center justify-center min-h-64"
+      >
         <div className="flex items-center gap-3 text-muted-foreground">
           <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           <span className="text-sm">Carregando lojas e scrapers...</span>
@@ -425,7 +430,7 @@ function LojasScrapersContent() {
 
   if (loadError) {
     return (
-      <div className="p-6 max-w-7xl mx-auto">
+      <div role="alert" className="p-6 max-w-7xl mx-auto">
         <div className="card p-6 flex items-center gap-3 text-danger">
           <AlertTriangle size={18} />
           <span className="text-sm">{loadError}</span>
@@ -496,7 +501,7 @@ function LojasScrapersContent() {
         </div>
       )}
       {saveError && (
-        <div className="card p-3 flex items-center gap-2 text-danger text-sm">
+        <div role="alert" className="card p-3 flex items-center gap-2 text-danger text-sm">
           <AlertTriangle size={16} /> {saveError}
         </div>
       )}

@@ -1229,6 +1229,7 @@ export default function AdminScanMonitorPage() {
                   <div className="h-52">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
+                        accessibilityLayer
                         data={coverageChartData}
                         margin={{ top: 4, right: 4, left: -24, bottom: 0 }}
                       >

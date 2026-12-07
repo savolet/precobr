@@ -133,7 +133,12 @@ export default function LoginPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="min-h-screen flex items-center justify-center bg-background"
+      >
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -419,7 +424,10 @@ export default function LoginPage() {
 
             {/* Error message */}
             {error && (
-              <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-100 text-red-700 text-sm">
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-100 text-red-700 text-sm"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-4 w-4 mt-0.5 shrink-0"

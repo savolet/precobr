@@ -143,7 +143,12 @@ export default function GeoRegionMap({
 
   if (loading) {
     return (
-      <div className="card p-5 h-full flex flex-col">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="card p-5 h-full flex flex-col"
+      >
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="h-4 bg-muted rounded w-40 animate-pulse" />

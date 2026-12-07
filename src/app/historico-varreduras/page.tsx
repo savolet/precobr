@@ -502,7 +502,10 @@ export default function HistoricoVarredurasPage() {
           </div>
 
           {error && (
-            <div className="card p-4 mb-6 border-l-4 border-l-danger text-sm text-danger">
+            <div
+              role="alert"
+              className="card p-4 mb-6 border-l-4 border-l-danger text-sm text-danger"
+            >
               Não foi possível carregar o histórico: {error}
             </div>
           )}
@@ -853,7 +856,7 @@ export default function HistoricoVarredurasPage() {
                 </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={dailySeries}>
+                    <LineChart accessibilityLayer data={dailySeries}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
@@ -878,7 +881,7 @@ export default function HistoricoVarredurasPage() {
                 </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={dailySeries}>
+                    <BarChart accessibilityLayer data={dailySeries}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
@@ -903,7 +906,12 @@ export default function HistoricoVarredurasPage() {
                 </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chainChangeChart} layout="vertical" margin={{ left: 24 }}>
+                    <BarChart
+                      accessibilityLayer
+                      data={chainChangeChart}
+                      layout="vertical"
+                      margin={{ left: 24 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                       <XAxis type="number" tick={{ fontSize: 11 }} />
                       <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11 }} />
@@ -928,7 +936,7 @@ export default function HistoricoVarredurasPage() {
                 </p>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={dailySeries}>
+                    <LineChart accessibilityLayer data={dailySeries}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} unit="s" />
@@ -955,7 +963,7 @@ export default function HistoricoVarredurasPage() {
                 </p>
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chainCoverageSeries.rows}>
+                    <LineChart accessibilityLayer data={chainCoverageSeries.rows}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />

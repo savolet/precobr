@@ -290,7 +290,11 @@ export default function InflacaoDiariaPage() {
                 </h2>
               </div>
               <ResponsiveContainer width="100%" height={160}>
-                <BarChart data={recentMetrics} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+                <BarChart
+                  accessibilityLayer
+                  data={recentMetrics}
+                  margin={{ top: 4, right: 8, left: -20, bottom: 0 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis
                     dataKey="weekLabel"

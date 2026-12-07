@@ -341,7 +341,11 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
           {/* Chart */}
           <div className="px-5 pt-4 pb-2">
             <ResponsiveContainer width="100%" height={300}>
-              <ComposedChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+              <ComposedChart
+                accessibilityLayer
+                data={chartData}
+                margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="label"

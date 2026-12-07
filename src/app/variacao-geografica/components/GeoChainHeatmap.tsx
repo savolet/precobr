@@ -202,6 +202,7 @@ export default function GeoChainHeatmap({ selectedChain, refreshKey }: GeoChainH
         <div className="flex-1 min-h-0" style={{ minHeight: 280 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
+              accessibilityLayer
               data={chartData}
               margin={{ top: 4, right: 8, left: 0, bottom: 4 }}
               barCategoryGap="20%"

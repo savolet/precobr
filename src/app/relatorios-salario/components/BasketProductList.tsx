@@ -95,7 +95,12 @@ export default function BasketProductList({ basketId, salaryTier, basketType }: 
 
   if (loading) {
     return (
-      <div className="card p-6 animate-pulse">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="card p-6 animate-pulse"
+      >
         <div className="h-5 bg-muted rounded w-1/3 mb-4" />
         <div className="space-y-3">
           {Array.from({ length: 8 }).map((_, i) => (
@@ -108,7 +113,7 @@ export default function BasketProductList({ basketId, salaryTier, basketType }: 
 
   if (error) {
     return (
-      <div className="card p-6 flex items-center gap-3 text-danger">
+      <div role="alert" className="card p-6 flex items-center gap-3 text-danger">
         <RefreshCw size={16} />
         <span className="text-sm">Erro ao carregar produtos. {error}</span>
       </div>

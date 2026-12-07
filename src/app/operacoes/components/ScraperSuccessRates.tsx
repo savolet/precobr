@@ -153,7 +153,11 @@ export default function ScraperSuccessRates({
         <>
           <div className="h-52 mb-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+              <BarChart
+                accessibilityLayer
+                data={chartData}
+                margin={{ top: 4, right: 8, left: -20, bottom: 0 }}
+              >
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke="var(--color-border, #e5e7eb)"

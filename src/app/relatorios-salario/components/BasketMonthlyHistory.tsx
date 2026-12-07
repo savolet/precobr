@@ -99,7 +99,12 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
 
   if (loading) {
     return (
-      <div className="card p-6 animate-pulse">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="card p-6 animate-pulse"
+      >
         <div className="h-5 bg-muted rounded w-1/4 mb-4" />
         <div className="h-52 bg-muted rounded" />
       </div>
@@ -108,7 +113,7 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
 
   if (error) {
     return (
-      <div className="card p-6 flex items-center gap-3 text-danger">
+      <div role="alert" className="card p-6 flex items-center gap-3 text-danger">
         <RefreshCw size={16} />
         <span className="text-sm">Erro ao carregar histórico. {error}</span>
       </div>
@@ -195,7 +200,11 @@ export default function BasketMonthlyHistory({ basketId, salaryTier, basketType 
         ) : (
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 4, right: 16, left: -8, bottom: 0 }}>
+              <LineChart
+                accessibilityLayer
+                data={chartData}
+                margin={{ top: 4, right: 16, left: -8, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="month"

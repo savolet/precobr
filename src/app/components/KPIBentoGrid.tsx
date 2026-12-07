@@ -284,7 +284,12 @@ export default function KPIBentoGrid({
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4"
+      >
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}

@@ -124,7 +124,12 @@ export default function OpsKPIStrip({ timeRange }: OpsKPIStripProps) {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"
+      >
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="card p-4 animate-pulse">
             <div className="h-3 bg-muted rounded w-2/3 mb-3" />

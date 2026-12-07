@@ -170,7 +170,11 @@ export default function QuarterlyEvolutionChart({
         </div>
       ) : selectedStrata === 'all' ? (
         <ResponsiveContainer width="100%" height={320}>
-          <LineChart data={chartData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+          <LineChart
+            accessibilityLayer
+            data={chartData}
+            margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis dataKey="quarter" tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} />
             <YAxis
@@ -216,6 +220,7 @@ export default function QuarterlyEvolutionChart({
       ) : singleData && singleData.length > 0 ? (
         <ResponsiveContainer width="100%" height={280}>
           <LineChart
+            accessibilityLayer
             data={singleData.map((p) => ({
               quarter: p.quarter,
               'PrecoBR (R$)': p.precobrTotal,

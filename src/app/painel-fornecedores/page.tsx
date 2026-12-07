@@ -218,7 +218,12 @@ function ChainPricesDetail({ productId }: { productId: string }) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="flex items-center gap-2 text-sm text-muted-foreground py-4"
+      >
         <Loader2 size={14} className="animate-spin" />
         Carregando preços por rede…
       </div>
@@ -286,7 +291,11 @@ function ChainPricesDetail({ productId }: { productId: string }) {
           Comparativo Visual
         </p>
         <ResponsiveContainer width="100%" height={200}>
-          <BarChart data={rows} margin={{ top: 4, right: 8, left: 0, bottom: 4 }}>
+          <BarChart
+            accessibilityLayer
+            data={rows}
+            margin={{ top: 4, right: 8, left: 0, bottom: 4 }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis
               dataKey="chain"
@@ -613,7 +622,10 @@ export default function PainelFornecedoresPage() {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-xs">
+          <div
+            role="alert"
+            className="flex items-center gap-2 p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-xs"
+          >
             <AlertCircle size={14} />
             {error}
           </div>
@@ -696,7 +708,11 @@ export default function PainelFornecedoresPage() {
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={trendData} margin={{ top: 4, right: 16, left: 0, bottom: 4 }}>
+              <LineChart
+                accessibilityLayer
+                data={trendData}
+                margin={{ top: 4, right: 16, left: 0, bottom: 4 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis dataKey="week" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
                 <YAxis

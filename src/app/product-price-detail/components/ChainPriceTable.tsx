@@ -81,7 +81,7 @@ export default function ChainPriceTable() {
 
   if (loading) {
     return (
-      <div className="card p-5">
+      <div role="status" aria-busy="true" aria-label="Carregando" className="card p-5">
         <div className="h-5 w-40 bg-muted animate-pulse rounded mb-4" />
         <div className="flex flex-col gap-3">
           {Array.from({ length: 5 }).map((_, i) => (

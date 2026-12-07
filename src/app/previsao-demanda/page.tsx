@@ -315,7 +315,10 @@ export default function PrevisaoDemandaPage() {
 
           {/* KPI Strip */}
           {loadError && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+            <div
+              role="alert"
+              className="flex items-center gap-3 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm"
+            >
               <AlertTriangle size={16} />
               Erro ao carregar dados: {loadError}
             </div>
@@ -411,7 +414,7 @@ export default function PrevisaoDemandaPage() {
                     Distribuição de Risco
                   </h3>
                   <ResponsiveContainer width="100%" height={140}>
-                    <BarChart data={riskDist} barSize={40}>
+                    <BarChart accessibilityLayer data={riskDist} barSize={40}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                       <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#888' }} />
                       <YAxis tick={{ fontSize: 11, fill: '#888' }} />
@@ -567,7 +570,12 @@ export default function PrevisaoDemandaPage() {
                                   Intervalo de Confiança
                                 </h4>
                                 <ResponsiveContainer width="100%" height={100}>
-                                  <BarChart data={timelineData} layout="vertical" barSize={14}>
+                                  <BarChart
+                                    accessibilityLayer
+                                    data={timelineData}
+                                    layout="vertical"
+                                    barSize={14}
+                                  >
                                     <XAxis
                                       type="number"
                                       tick={{ fontSize: 10, fill: '#888' }}

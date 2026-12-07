@@ -42,7 +42,12 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
 
   if (loading) {
     return (
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando"
+        className="bg-card border border-border rounded-xl p-5"
+      >
         <div className="h-4 bg-muted rounded w-40 mb-4 animate-pulse" />
         <div className="h-52 bg-muted rounded animate-pulse" />
       </div>
@@ -104,6 +109,7 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
       <div className="p-5">
         <ResponsiveContainer width="100%" height={220}>
           <BarChart
+            accessibilityLayer
             data={chartData}
             layout="vertical"
             margin={{ left: 0, right: 20, top: 0, bottom: 0 }}

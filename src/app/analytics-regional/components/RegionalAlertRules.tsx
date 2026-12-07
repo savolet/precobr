@@ -473,7 +473,10 @@ export default function RegionalAlertRules({
           </div>
 
           {formError && (
-            <div className="flex items-center gap-2 text-xs text-destructive bg-destructive/10 px-3 py-2 rounded-lg border border-destructive/20">
+            <div
+              role="alert"
+              className="flex items-center gap-2 text-xs text-destructive bg-destructive/10 px-3 py-2 rounded-lg border border-destructive/20"
+            >
               <AlertTriangle size={12} /> {formError}
             </div>
           )}
