@@ -132,7 +132,7 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
 
 ## Achados "low" do cartographer — lote 1 (2026-12-07)
 Reconferidos contra o código atual; já corrigidos antes: `+-2,1%` em marcas, `select('*')` na API v1 de produto, 404 que mascarava erro, AppLogo sem teclado, `is_active` no middleware, rótulo do orçamento.
-- **LGPD:** `send-weekly-summary` devolvia o e-mail de cada destinatário na resposta HTTP, que o pg_net grava em `net._http_response`. Agora só `sent/failed/total/failure_reasons` (sem endereço). **Deploy da função pendente** (exige confirmação do usuário).
+- **LGPD:** `send-weekly-summary` devolvia o e-mail de cada destinatário na resposta HTTP, que o pg_net grava em `net._http_response`. Agora só `sent/failed/total/failure_reasons` (sem endereço). Deploy feito em 07/12 (v16, pelo usuário com `--yes`).
 - `operacoes` › Taxa de sucesso por rede: `.limit(12)` escondia 8 das 20 redes ativas; removido (consulta seguinte já é paginada).
 - `cesta-basica`: "13 itens DIEESE" vem de `items.length`; ordenar por preço de uma rede manda itens sem preço para o fim (antes contavam como R$ 0 e iam ao topo).
 - `marcas`: botão de fechar do detalhe ganhou `aria-label` e `type="button"`.
