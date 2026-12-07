@@ -129,3 +129,11 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
 - Viewer (só com segredos `E2E_EMAIL`/`E2E_PASSWORD`): 50 telas abrem sem erro JS e sem voltar ao login; 12 telas /admin redirecionam o viewer para /.
 - SEGURANÇA: trace/vídeo/screenshot desligados e nenhum upload de artefato (repo público: o trace guardaria o token de sessão). Sessão salva em `e2e/.auth/` (gitignored).
 - 2026-12-07: conta de teste `e2e-viewer@precobrdb.com` (viewer, sem dado pessoal) criada; segredos `E2E_EMAIL`/`E2E_PASSWORD` no GitHub. Primeira execução completa: **82/82 verdes** (18 públicos + login + 63 do viewer). Senha não existe fora do GitHub: para trocar, gerar outra e regravar o segredo.
+
+## Achados "low" do cartographer — lote 1 (2026-12-07)
+Reconferidos contra o código atual; já corrigidos antes: `+-2,1%` em marcas, `select('*')` na API v1 de produto, 404 que mascarava erro, AppLogo sem teclado, `is_active` no middleware, rótulo do orçamento.
+- **LGPD:** `send-weekly-summary` devolvia o e-mail de cada destinatário na resposta HTTP, que o pg_net grava em `net._http_response`. Agora só `sent/failed/total/failure_reasons` (sem endereço). **Deploy da função pendente** (exige confirmação do usuário).
+- `operacoes` › Taxa de sucesso por rede: `.limit(12)` escondia 8 das 20 redes ativas; removido (consulta seguinte já é paginada).
+- `cesta-basica`: "13 itens DIEESE" vem de `items.length`; ordenar por preço de uma rede manda itens sem preço para o fim (antes contavam como R$ 0 e iam ao topo).
+- `marcas`: botão de fechar do detalhe ganhou `aria-label` e `type="button"`.
+- Removido código morto `weekly-price-scan/priceDataService.ts` (endpoint SEFAZ em `http://` e token de exemplo; nada importava).

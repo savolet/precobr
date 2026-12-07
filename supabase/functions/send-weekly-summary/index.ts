@@ -648,7 +648,10 @@ serve(async (req) => {
     }
 
     // ── Send emails ──
-    const results: Array<{ email: string; success: boolean; id?: string; error?: string }> = [];
+    // LGPD: a resposta NÃO leva e-mails. Chamada pelo cron via pg_net, ela fica gravada em
+    // net._http_response; só contagens e motivos de falha (sem destinatário).
+    let sent = 0;
+    const failures: string[] = [];
 
     for (const user of recipients) {
       const html = buildEmailHtml({
@@ -676,20 +679,18 @@ serve(async (req) => {
 
       const data = await res.json();
       if (res.ok) {
-        results.push({ email: user.email, success: true, id: data.id });
+        sent += 1;
       } else {
-        results.push({ email: user.email, success: false, error: data?.message ?? "Resend error" });
+        failures.push(String(data?.message ?? "Resend error").slice(0, 200));
       }
 
       // Small delay to respect Resend rate limits
       await new Promise((r) => setTimeout(r, 100));
     }
 
-    const sent = results.filter((r) => r.success).length;
-    const failed = results.filter((r) => !r.success).length;
 
     return new Response(
-      JSON.stringify({ success: true, sent, failed, total: recipients.length, results }),
+      JSON.stringify({ success: true, sent, failed: failures.length, total: recipients.length, failure_reasons: [...new Set(failures)] }),
       {
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
       }

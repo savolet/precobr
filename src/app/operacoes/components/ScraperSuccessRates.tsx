@@ -59,8 +59,7 @@ export default function ScraperSuccessRates({
         .from('supermarket_chains')
         .select('id, name, short_name')
         .eq('enabled', true)
-        .order('stores', { ascending: false })
-        .limit(12);
+        .order('stores', { ascending: false });
 
       if (!chains || chains.length === 0) {
         setData([]);

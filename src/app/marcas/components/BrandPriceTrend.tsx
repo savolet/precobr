@@ -109,6 +109,8 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
           </p>
         </div>
         <button
+          type="button"
+          aria-label="Fechar detalhes da marca"
           onClick={onClose}
           className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
         >

@@ -46,8 +46,12 @@ export default function CestaBasicaTable() {
           ? a.category.localeCompare(b.category)
           : b.category.localeCompare(a.category);
       // sort by chain price
-      const pa = chainPrices.find((p) => p.item_id === a.id && p.chain_id === sortKey)?.price ?? 0;
-      const pb = chainPrices.find((p) => p.item_id === b.id && p.chain_id === sortKey)?.price ?? 0;
+      // Item sem preço nessa rede vai sempre para o fim (antes contava como R$ 0 e subia ao topo).
+      const pa = chainPrices.find((p) => p.item_id === a.id && p.chain_id === sortKey)?.price;
+      const pb = chainPrices.find((p) => p.item_id === b.id && p.chain_id === sortKey)?.price;
+      if (pa == null && pb == null) return 0;
+      if (pa == null) return 1;
+      if (pb == null) return -1;
       return sortAsc ? pa - pb : pb - pa;
     });
   }, [items, chainPrices, sortKey, sortAsc, selectedCategory]);

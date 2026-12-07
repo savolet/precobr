@@ -163,7 +163,8 @@ export default function CestaBasicaHeader() {
           <div>
             <h1 className="page-title">Cesta Básica</h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              13 itens DIEESE · Comparativo por rede · Impacto salarial
+              {items.length > 0 ? `${items.length} itens DIEESE` : 'Itens DIEESE'} · Comparativo por
+              rede · Impacto salarial
             </p>
           </div>
         </div>
