@@ -122,3 +122,9 @@ supabase-js → conta de serviço do cron → `features` por plano → testes de
 - `/analytics-regional`: RegionalChainsTable, RegionalKPIStrip e StateComparisonChart usam `src/lib/chainPriceStats.ts` (uma chamada compartilhada, dedupe de 2 s) em vez de baixar ~2,6 mil linhas cada (9 pedidos paginados → 1). Médias/spread/estado são matematicamente idênticos (média ponderada = Σsoma/Σqtd). Conferido em produção: 11 redes, 2.612 linhas, soma R$ 37.502,40 igual à consulta direta.
 - Não mexido: ExportRegionalReport e RegionalPriceReport (precisam das linhas por produto).
 - Renomeadas 2 migrações com timestamp repetido: `20261207120000_email_crons_http_timeout.sql`, `20261207130000_nfe_rede_map_carrefour.sql` (Carrefour aplicado hoje).
+
+## Testes de interface (E2E, 2026-12-07)
+- Playwright 1.52.0 (`npm run e2e`), pasta `e2e/`, somente leitura contra https://precobr.com.br. Workflow `.github/workflows/e2e.yml`: após deploy da Vercel em main (evento `status`, context "Vercel" = success; a Vercel NÃO cria GitHub Deployments), diário 10:00 UTC e manual. Runner fixo `ubuntu-24.04` (Playwright 1.52 não suporta 26.04).
+- Público (18 testes, verdes no CI): 4 páginas abertas, 4 com "Acesso Restrito", amostra que redireciona p/ /login, contagem das 66 rotas (`e2e/routes.ts` — rota nova = incluir lá), API v1 (products/chains 200; basket/price-trends 403 feature_not_in_plan).
+- Viewer (só com segredos `E2E_EMAIL`/`E2E_PASSWORD`): 50 telas abrem sem erro JS e sem voltar ao login; 12 telas /admin redirecionam o viewer para /.
+- SEGURANÇA: trace/vídeo/screenshot desligados e nenhum upload de artefato (repo público: o trace guardaria o token de sessão). Sessão salva em `e2e/.auth/` (gitignored).
