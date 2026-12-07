@@ -144,3 +144,8 @@ Já corrigidos antes (reconferidos): meses mais antigos no histórico salarial e
 - `cesta-otimizada`: economia por item "-12.50" → "-R$ 12,50" (formatBRL).
 - `cesta-basica`: "Aguardando varredura" girava para sempre se a consulta falhasse ou viesse vazia; agora mostra "Carregando…" e depois "Sem coleta registrada".
 - Não mexido de propósito: prévia HTML do editor de e-mail (`dangerouslySetInnerHTML`) — os templates não são gravados, o HTML é só o que o próprio admin digita; texto fixo de metodologia em comparacao-ibge ("divergência ~7–15%") é conteúdo, decidir com o usuário.
+
+## Mapa de hosts das redes numa fonte só (2026-12-07)
+- `supabase/functions/_shared/storeHosts.ts` exporta `STORE_CATALOGS` (27 redes) e `DISCOVERY_CHAINS` (13). Importado por daily-price-scan, weekly-price-scan, catalog-discovery e price-scan-by-category (estas duas como `STORE_CATALOGS as STORE_HOSTS`; só fazem consulta por id, então o mapa maior não muda o que é varrido). Removido `weekly-price-scan/storeCatalogs.ts` (sem uso).
+- Conferido: as 3 cópias completas eram idênticas; as 2 menores eram subconjunto com os mesmos hosts; o arquivo novo bate com o original (27 e 13). `deno check` dá os MESMOS 14 erros antes e depois (tipagem antiga do SupabaseClient, pendência separada).
+- Situação das redes no banco: 20 habilitadas, 4 desabilitadas (cencosud, super-muffato-mt/pe, super-nosso-es), 3 ids do mapa não existem na tabela.

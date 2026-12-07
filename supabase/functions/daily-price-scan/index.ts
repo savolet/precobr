@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { STORE_CATALOGS } from '../_shared/storeHosts.ts';
 
 declare const Deno: {
   serve: (handler: (req: Request) => Promise<Response>) => void;
@@ -41,40 +42,6 @@ interface ChainFetchResult {
 }
 
 // chain id (supermarket_chains.id) -> store catalog host
-const STORE_CATALOGS: Record<string, string> = {
-  // South
-  'chain-zaffari': 'www.zaffari.com.br',
-  'chain-giassi': 'www.giassi.com.br',
-  'chain-bistek': 'www.bistek.com.br',
-  'chain-muffato': 'www.supermuffato.com.br',
-  'chain-super-muffato-mt': 'www.supermuffato.com.br',
-  'chain-super-muffato-pe': 'www.supermuffato.com.br',
-  'chain-savegnago': 'www.savegnago.com.br',
-  // Southeast
-  'chain-supernosso-df': 'www.supernosso.com',
-  'chain-super-nosso-es': 'www.supernosso.com',
-  'chain-prezunic': 'www.prezunic.com.br',
-  'chain-oba': 'www.hortifruti.com.br',
-  'chain-hortifruti': 'www.hortifruti.com.br',
-  // Center-West / Northeast
-  'chain-bretas-go': 'www.bretas.com.br',
-  'chain-gbarbosa-ba': 'www.gbarbosa.com.br',
-  'chain-cencosud': 'www.gbarbosa.com.br',
-  // Others with VTEX storefronts
-  'chain-mambo': 'www.mambo.com.br',
-  'chain-superprix': 'www.superprix.com.br',
-  // Large groups (stricter bot protection – tried with browser-like headers)
-  'chain-carrefour': 'mercado.carrefour.com.br',
-  'chain-assai': 'www.assai.com.br',
-  'chain-atacadao': 'www.atacadao.com.br',
-  'chain-gpa': 'www.paodeacucar.com',
-  'chain-pao-de-acucar-pr': 'www.paodeacucar.com',
-  'chain-comper-go': 'www.comper.com.br',
-  'chain-comper-ms': 'www.comper.com.br',
-  'chain-fort-atacadista': 'www.fortatacadista.com.br',
-  'chain-fort-atacadista-ms': 'www.fortatacadista.com.br',
-  'chain-tenda': 'www.tendaatacado.com.br',
-};
 
 const BROWSER_HEADERS: Record<string, string> = {
   'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
