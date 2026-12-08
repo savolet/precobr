@@ -885,4 +885,46 @@ BEGIN
     format('origem usuario informada e mantida (obtido: %s/%s)', v_seg2, v_ori2));
 END $$;
 
+-- ----- T3 fix 1 (20261208121000): regex invalido em segment_name_rules nao bloqueia importacao ----------------
+
+-- 3.11 regra com padrao '(' e rejeitada na escrita (INSERT e UPDATE)
+DO $$
+DECLARE v_ins text := ''; v_upd text := '';
+BEGIN
+  BEGIN
+    INSERT INTO public.segment_name_rules (segmento, pattern, prioridade) VALUES ('outros', '(', 1);
+  EXCEPTION WHEN OTHERS THEN v_ins := SQLERRM;
+  END;
+  BEGIN
+    UPDATE public.segment_name_rules SET pattern = '(' WHERE segmento = 'supermercado';
+  EXCEPTION WHEN OTHERS THEN v_upd := SQLERRM;
+  END;
+  PERFORM pg_temp.assert(v_ins LIKE 'padrão de regex inválido%', '3.11a',
+    format('INSERT com padrao invalido rejeitado (obtido: %s)', v_ins));
+  PERFORM pg_temp.assert(v_upd LIKE 'padrão de regex inválido%', '3.11b',
+    format('UPDATE para padrao invalido rejeitado (obtido: %s)', v_upd));
+END $$;
+
+-- 3.12 padrao invalido que escapou da validacao (trigger desligado so nesta transacao) nao bloqueia o INSERT da nota
+ALTER TABLE public.segment_name_rules DISABLE TRIGGER segment_name_rules_validate;
+INSERT INTO public.segment_name_rules (segmento, pattern, prioridade) VALUES ('supermercado', '(', 1);
+ALTER TABLE public.segment_name_rules ENABLE TRIGGER segment_name_rules_validate;
+DO $$
+DECLARE v_seg text; v_ori text; v_seg2 text; v_ori2 text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES ('00000000-0000-0000-0000-0000000002a1', '00000007000000', 'TEST Loja U')
+    RETURNING segmento, segmento_origem INTO v_seg, v_ori;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, emitente_fantasia)
+    VALUES ('00000000-0000-0000-0000-0000000002a1', '00000008000000', 'TEST Comercio', 'TEST Drogaria T')
+    RETURNING segmento, segmento_origem INTO v_seg2, v_ori2;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_seg = 'outros' AND v_ori = 'padrao', '3.12a',
+    format('regex invalido e ignorado: nota cai em outros/padrao (obtido: %s/%s)', v_seg, v_ori));
+  PERFORM pg_temp.assert(v_seg2 = 'farmacia' AND v_ori2 = 'nome', '3.12b',
+    format('regras validas seguintes continuam valendo (obtido: %s/%s)', v_seg2, v_ori2));
+END $$;
+
 ROLLBACK;
