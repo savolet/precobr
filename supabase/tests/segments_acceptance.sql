@@ -497,22 +497,26 @@ END $$;
 
 -- 2.17 criador nao vincula conta em pessoa sem conta nem muda household_id de outra pessoa
 DO $$
-DECLARE v_bind boolean := false; v_hop boolean := false; v_hc uuid;
+DECLARE v_bind boolean := false; v_hop boolean := false; v_hc uuid; v_avo uuid; v_msg text := '';
 BEGIN
   SELECT id INTO v_hc FROM public.households WHERE nome = 'TEST Casa C';
   PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
   SET LOCAL ROLE authenticated;
+  -- pessoa adulta sem conta (nao menor): isola a regra do user_id
+  INSERT INTO public.household_people (household_id, apelido)
+    VALUES (current_setting('test.ha')::uuid, 'TEST Avo') RETURNING id INTO v_avo;
   BEGIN
-    UPDATE public.household_people SET user_id = '00000000-0000-0000-0000-0000000002c1'
-     WHERE id = current_setting('test.filho')::uuid;
-  EXCEPTION WHEN raise_exception THEN v_bind := true;
+    UPDATE public.household_people SET user_id = '00000000-0000-0000-0000-0000000002c1' WHERE id = v_avo;
+  EXCEPTION WHEN raise_exception THEN v_msg := SQLERRM;
   END;
+  v_bind := v_msg LIKE 'user_id da pessoa%';
   BEGIN
     UPDATE public.household_people SET household_id = v_hc WHERE id = current_setting('test.pb2')::uuid;
   EXCEPTION WHEN raise_exception THEN v_hop := true;
   END;
   RESET ROLE;
-  PERFORM pg_temp.assert(v_bind, '2.17a', 'criador nao vincula conta em pessoa sem conta (TEST Filho)');
+  PERFORM pg_temp.assert(v_bind, '2.17a',
+    format('criador nao vincula conta em adulto sem conta (TEST Avo) pela regra do user_id (obtido: %s)', v_msg));
   PERFORM pg_temp.assert(v_hop, '2.17b', 'criador nao muda household_id de outra pessoa');
 END $$;
 
@@ -604,6 +608,23 @@ BEGIN
   PERFORM pg_temp.assert(v_upd = 1, '2.21b', 'ex-membro alcanca o consentimento para revogar (UPDATE revogado_em)');
 END $$;
 
+-- 2.21c nota nao pode ser atribuida a pessoa que saiu
+DO $$
+DECLARE v_msg text := '';
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, person_id)
+    VALUES ('00000000-0000-0000-0000-0000000002a1', '00000000000000', 'TEST Emitente',
+            current_setting('test.pb2')::uuid);
+  EXCEPTION WHEN raise_exception THEN v_msg := SQLERRM;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_msg LIKE '%person_id fora do domicílio%', '2.21c',
+    format('nota para pessoa saiu e rejeitada (obtido: %s)', v_msg));
+END $$;
+
 -- 2.22 so o criador apaga a linha 'saiu'
 DO $$
 DECLARE v_del int;
@@ -614,6 +635,64 @@ BEGIN
   GET DIAGNOSTICS v_del = ROW_COUNT;
   RESET ROLE;
   PERFORM pg_temp.assert(v_del = 1, '2.22', 'criador apaga a linha saiu');
+END $$;
+
+-- ----- T2 fix 3 (20261208113000): responsavel sai; importador precisa estar ativo ---------------------
+-- Casa C: C (criador, ativo), B convidado -> ativo, 'TEST Filho C' (menor sem conta, responsavel = B).
+DO $$
+DECLARE
+  v_b  uuid := '00000000-0000-0000-0000-0000000002b1';
+  v_c  uuid := '00000000-0000-0000-0000-0000000002c1';
+  v_hc uuid; v_pc uuid; v_pbc uuid; v_fc uuid; v_cons bigint;
+  v_msg text := ''; v_rev timestamptz; v_resp uuid; v_ap int; v_apelido text;
+BEGIN
+  SELECT id INTO v_hc FROM public.households WHERE nome = 'TEST Casa C';
+  PERFORM pg_temp.as_user(v_c::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_people (household_id, user_id, apelido)
+    VALUES (v_hc, v_c, 'TEST Adulto C') RETURNING id INTO v_pc;
+  INSERT INTO public.household_people (household_id, user_id, apelido, status)
+    VALUES (v_hc, v_b, 'TEST Adulto B', 'convidado') RETURNING id INTO v_pbc;
+  RESET ROLE;
+
+  -- 2.23 convidado (ainda nao ativo) nao atribui nota a pessoa do domicilio
+  PERFORM pg_temp.as_user(v_b::text);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, person_id)
+    VALUES (v_b, '00000000000000', 'TEST Emitente', v_pc);
+  EXCEPTION WHEN raise_exception THEN v_msg := SQLERRM;
+  END;
+  UPDATE public.household_people SET status = 'ativo' WHERE id = v_pbc;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_msg LIKE '%person_id fora do domicílio%', '2.23',
+    format('importador convidado (nao ativo) e rejeitado (obtido: %s)', v_msg));
+
+  PERFORM pg_temp.as_user(v_c::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_people (household_id, apelido, menor, responsavel_person_id)
+    VALUES (v_hc, 'TEST Filho C', true, v_pbc) RETURNING id INTO v_fc;
+  RESET ROLE;
+
+  -- 2.24 B (responsavel) consente pelo Filho C e sai: consentimento revogado, ponteiro limpo, criador volta a editar
+  PERFORM pg_temp.as_user(v_b::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.user_consents (person_id, concedido_por_user_id, finalidade, segmento, versao_texto)
+    VALUES (v_fc, v_b, 'indices_precos', 'supermercado', 'TEST v1') RETURNING id INTO v_cons;
+  UPDATE public.household_people SET user_id = NULL WHERE id = v_pbc;
+  RESET ROLE;
+
+  PERFORM pg_temp.as_user(v_c::text);
+  SET LOCAL ROLE authenticated;
+  UPDATE public.household_people SET apelido = 'TEST Filho C2' WHERE id = v_fc;
+  GET DIAGNOSTICS v_ap = ROW_COUNT;
+  RESET ROLE;
+
+  SELECT revogado_em INTO v_rev FROM public.user_consents WHERE id = v_cons;
+  SELECT responsavel_person_id, apelido INTO v_resp, v_apelido FROM public.household_people WHERE id = v_fc;
+  PERFORM pg_temp.assert(v_rev IS NOT NULL, '2.24a', 'responsavel sai: consentimento que concedeu pelo menor e revogado');
+  PERFORM pg_temp.assert(v_resp IS NULL, '2.24b', 'responsavel sai: responsavel_person_id do menor fica NULL');
+  PERFORM pg_temp.assert(v_ap = 1 AND v_apelido = 'TEST Filho C2', '2.24c', 'criador volta a editar a linha do menor');
 END $$;
 
 ROLLBACK;
