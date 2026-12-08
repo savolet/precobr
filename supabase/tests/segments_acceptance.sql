@@ -35,13 +35,13 @@ BEGIN
     '1.2', 'toda nota legado e supermercado');
 END $$;
 
--- 1.3 FK rejects unknown segment
+-- 1.3 FK rejects unknown segment (origem 'usuario': desde a T3 e o unico caminho em que o segmento informado e mantido)
 DO $$
 DECLARE v_failed boolean := false;
 BEGIN
   BEGIN
-    INSERT INTO public.nfe_imports (emitente_cnpj, emitente_nome, segmento)
-    VALUES ('00000000000000', 'TEST Emitente', 'inexistente');
+    INSERT INTO public.nfe_imports (emitente_cnpj, emitente_nome, segmento, segmento_origem)
+    VALUES ('00000000000000', 'TEST Emitente', 'inexistente', 'usuario');
   EXCEPTION WHEN foreign_key_violation THEN
     v_failed := true;
   END;
@@ -693,6 +693,196 @@ BEGIN
   PERFORM pg_temp.assert(v_rev IS NOT NULL, '2.24a', 'responsavel sai: consentimento que concedeu pelo menor e revogado');
   PERFORM pg_temp.assert(v_resp IS NULL, '2.24b', 'responsavel sai: responsavel_person_id do menor fica NULL');
   PERFORM pg_temp.assert(v_ap = 1 AND v_apelido = 'TEST Filho C2', '2.24c', 'criador volta a editar a linha do menor');
+END $$;
+
+-- ===== T3 =====================================================================================
+-- Classificacao automatica (regras 0-3) e correcao pelo usuario. Usuarios FICTICIOS A e C da secao T2.
+-- CNPJs ficticios com raizes 0000000x (nenhuma em nfe_rede_map); ids trafegam via set_config('test.*').
+
+-- 3.1 fantasia TEST DROGARIA X -> farmacia/nome (trigger BEFORE INSERT, regra 2)
+DO $$
+DECLARE v_id uuid; v_seg text; v_ori text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, emitente_fantasia)
+    VALUES ('00000000-0000-0000-0000-0000000002a1', '00000001000000', 'TEST Comercio Ltda', 'TEST DROGARIA X')
+    RETURNING id, segmento, segmento_origem INTO v_id, v_seg, v_ori;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_seg = 'farmacia' AND v_ori = 'nome', '3.1',
+    format('fantasia TEST DROGARIA X nasce farmacia/nome (obtido: %s/%s)', v_seg, v_ori));
+END $$;
+
+-- 3.2 loja sem regra, 60% do valor em NCM 30049099 (decisivo) -> classify_nfe_segment = farmacia/itens
+DO $$
+DECLARE v_a uuid := '00000000-0000-0000-0000-0000000002a1'; v_id uuid; v_ret text; v_seg0 text; v_ori0 text;
+        v_seg text; v_ori text;
+BEGIN
+  PERFORM pg_temp.as_user(v_a::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_a, '00000002000000', 'TEST Loja Y') RETURNING id, segmento, segmento_origem INTO v_id, v_seg0, v_ori0;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm)
+    VALUES (v_id, v_a, 'TEST Remedio', 60.00, 60.00, '3004.90.99'),
+           (v_id, v_a, 'TEST Pote', 40.00, 40.00, '39241000');
+  v_ret := public.classify_nfe_segment(v_id);
+  SELECT segmento, segmento_origem INTO v_seg, v_ori FROM public.nfe_imports WHERE id = v_id;
+  RESET ROLE;
+  PERFORM set_config('test.n32', v_id::text, TRUE);
+  PERFORM pg_temp.assert(v_seg0 = 'outros' AND v_ori0 = 'padrao', '3.2a',
+    format('loja sem regra nasce outros/padrao (obtido: %s/%s)', v_seg0, v_ori0));
+  PERFORM pg_temp.assert(v_ret = 'farmacia' AND v_seg = 'farmacia' AND v_ori = 'itens', '3.2b',
+    format('60%% NCM 3004 -> farmacia/itens (obtido: %s, %s/%s)', v_ret, v_seg, v_ori));
+END $$;
+
+-- 3.3 loja sem regra, 70% em NCM 33061000 + 96190000 (nao decisivos) -> continua outros
+DO $$
+DECLARE v_a uuid := '00000000-0000-0000-0000-0000000002a1'; v_id uuid; v_ret text; v_seg text; v_ori text;
+BEGIN
+  PERFORM pg_temp.as_user(v_a::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_a, '00000003000000', 'TEST Loja W') RETURNING id INTO v_id;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm)
+    VALUES (v_id, v_a, 'TEST Creme dental', 40.00, 40.00, '33061000'),
+           (v_id, v_a, 'TEST Fralda', 30.00, 30.00, '96190000'),
+           (v_id, v_a, 'TEST Pote', 30.00, 30.00, '39241000');
+  v_ret := public.classify_nfe_segment(v_id);
+  SELECT segmento, segmento_origem INTO v_seg, v_ori FROM public.nfe_imports WHERE id = v_id;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_ret = 'outros' AND v_seg = 'outros' AND v_ori = 'padrao', '3.3',
+    format('NCMs nao decisivos nao decidem segmento (obtido: %s, %s/%s)', v_ret, v_seg, v_ori));
+END $$;
+
+-- 3.4 nota sem NCM em nenhum item -> classify_nfe_segment devolve outros sem erro
+DO $$
+DECLARE v_a uuid := '00000000-0000-0000-0000-0000000002a1'; v_id uuid; v_ret text;
+BEGIN
+  PERFORM pg_temp.as_user(v_a::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_a, '00.000.004/0001-00', 'TEST Loja V') RETURNING id INTO v_id;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm)
+    VALUES (v_id, v_a, 'TEST Item sem NCM', 5.00, 5.00, NULL),
+           (v_id, v_a, 'TEST Item NCM vazio', 5.00, 5.00, '');
+  v_ret := public.classify_nfe_segment(v_id);
+  RESET ROLE;
+  PERFORM set_config('test.n34', v_id::text, TRUE);
+  PERFORM pg_temp.assert(v_ret = 'outros', '3.4', format('sem NCM -> outros sem erro (obtido: %s)', v_ret));
+END $$;
+
+-- 3.5 set_my_nfe_segment -> supermercado/usuario; classify_nfe_segment de novo nao desfaz
+DO $$
+DECLARE v_id uuid := current_setting('test.n34')::uuid; v_seg text; v_ori text; v_ret text; v_seg2 text; v_ori2 text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  PERFORM public.set_my_nfe_segment(v_id, 'supermercado');
+  SELECT segmento, segmento_origem INTO v_seg, v_ori FROM public.nfe_imports WHERE id = v_id;
+  v_ret := public.classify_nfe_segment(v_id);
+  SELECT segmento, segmento_origem INTO v_seg2, v_ori2 FROM public.nfe_imports WHERE id = v_id;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_seg = 'supermercado' AND v_ori = 'usuario', '3.5a',
+    format('correcao grava supermercado/usuario (obtido: %s/%s)', v_seg, v_ori));
+  PERFORM pg_temp.assert(v_ret = 'supermercado' AND v_seg2 = 'supermercado' AND v_ori2 = 'usuario', '3.5b',
+    format('classify nao desfaz a correcao (obtido: %s, %s/%s)', v_ret, v_seg2, v_ori2));
+END $$;
+
+-- 3.6 nova nota do mesmo CNPJ raiz, mesmo usuario -> nasce supermercado/usuario (regra 0)
+DO $$
+DECLARE v_seg text; v_ori text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES ('00000000-0000-0000-0000-0000000002a1', '00000004000299', 'TEST Loja V filial')
+    RETURNING segmento, segmento_origem INTO v_seg, v_ori;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_seg = 'supermercado' AND v_ori = 'usuario', '3.6',
+    format('regra pessoal da loja vale para a nova nota (obtido: %s/%s)', v_seg, v_ori));
+END $$;
+
+-- 3.7 C (terceiro) nao corrige nem classifica nota de A; nao ve a regra pessoal de A; nota de C nao herda a regra de A
+DO $$
+DECLARE v_set boolean := false; v_cls boolean := false; v_rules int; v_seg text; v_ori text; v_seg_a text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002c1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM public.set_my_nfe_segment(current_setting('test.n32')::uuid, 'supermercado');
+  EXCEPTION WHEN OTHERS THEN v_set := true;
+  END;
+  BEGIN
+    PERFORM public.classify_nfe_segment(current_setting('test.n32')::uuid);
+  EXCEPTION WHEN OTHERS THEN v_cls := true;
+  END;
+  SELECT count(*) INTO v_rules FROM public.user_store_segments;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES ('00000000-0000-0000-0000-0000000002c1', '00000004000399', 'TEST Loja V outra')
+    RETURNING segmento, segmento_origem INTO v_seg, v_ori;
+  RESET ROLE;
+  SELECT segmento INTO v_seg_a FROM public.nfe_imports WHERE id = current_setting('test.n32')::uuid;
+  PERFORM pg_temp.assert(v_set AND v_seg_a = 'farmacia', '3.7a', 'C nao corrige o segmento da nota de A');
+  PERFORM pg_temp.assert(v_cls, '3.7b', 'C nao classifica nota de A');
+  PERFORM pg_temp.assert(v_rules = 0, '3.7c', 'C nao ve user_store_segments de A');
+  PERFORM pg_temp.assert(v_seg = 'outros' AND v_ori = 'padrao', '3.7d',
+    format('regra pessoal de A nao vale para C (obtido: %s/%s)', v_seg, v_ori));
+END $$;
+
+-- 3.8 segmento inexistente -> excecao
+DO $$
+DECLARE v_failed boolean := false;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM public.set_my_nfe_segment(current_setting('test.n34')::uuid, 'inexistente');
+  EXCEPTION WHEN OTHERS THEN v_failed := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_failed, '3.8', 'segmento inexistente e rejeitado');
+END $$;
+
+-- 3.9 relatorio de divergencias: so admin; anon nao executa as RPCs
+DO $$
+DECLARE v_user boolean := false; v_anon boolean := false;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM count(*) FROM public.segment_divergence_report();
+  EXCEPTION WHEN OTHERS THEN v_user := true;
+  END;
+  RESET ROLE;
+  SET LOCAL ROLE anon;
+  BEGIN
+    PERFORM public.set_my_nfe_segment(current_setting('test.n34')::uuid, 'supermercado');
+  EXCEPTION WHEN insufficient_privilege THEN v_anon := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_user, '3.9a', 'usuario comum nao roda segment_divergence_report');
+  PERFORM pg_temp.assert(v_anon, '3.9b', 'anon nao executa set_my_nfe_segment');
+END $$;
+
+-- 3.10 origem forjada no INSERT (ex.: 'legado'/'itens') e reclassificada pelo trigger; 'usuario' explicito e mantido
+DO $$
+DECLARE v_seg text; v_ori text; v_seg2 text; v_ori2 text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, emitente_fantasia, segmento, segmento_origem)
+    VALUES ('00000000-0000-0000-0000-0000000002a1', '00000005000000', 'TEST Comercio', 'TEST Drogaria Z',
+            'supermercado', 'legado')
+    RETURNING segmento, segmento_origem INTO v_seg, v_ori;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, emitente_fantasia, segmento, segmento_origem)
+    VALUES ('00000000-0000-0000-0000-0000000002a1', '00000006000000', 'TEST Comercio', 'TEST Drogaria Q',
+            'outros', 'usuario')
+    RETURNING segmento, segmento_origem INTO v_seg2, v_ori2;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_seg = 'farmacia' AND v_ori = 'nome', '3.10a',
+    format('origem legado forjada e reclassificada (obtido: %s/%s)', v_seg, v_ori));
+  PERFORM pg_temp.assert(v_seg2 = 'outros' AND v_ori2 = 'usuario', '3.10b',
+    format('origem usuario informada e mantida (obtido: %s/%s)', v_seg2, v_ori2));
 END $$;
 
 ROLLBACK;
