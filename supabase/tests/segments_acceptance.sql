@@ -296,4 +296,201 @@ BEGIN
   PERFORM pg_temp.assert(v_negado, '2.8', 'anon sem privilegio em household_people');
 END $$;
 
+-- ----- T2 hardening (20261208111000): abuso por quem esta dentro do domicilio -----------------------
+-- Estado aqui: Casa A = TEST Adulto A (A, ativo), TEST Filho (menor sem conta), TEST Adulto B (B, ativo); nota de A p/ B.
+
+-- 2.9 criador nao revincula/desvincula/rebaixa a conta de outra pessoa
+DO $$
+DECLARE v_rebind boolean := false; v_clear boolean := false; v_demote boolean := false; v_uid uuid; v_st text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.household_people SET user_id = '00000000-0000-0000-0000-0000000002c1'
+     WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_rebind := true;
+  END;
+  BEGIN
+    UPDATE public.household_people SET user_id = NULL WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_clear := true;
+  END;
+  BEGIN
+    UPDATE public.household_people SET status = 'convidado' WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_demote := true;
+  END;
+  RESET ROLE;
+  SELECT user_id, status INTO v_uid, v_st FROM public.household_people WHERE id = current_setting('test.pb2')::uuid;
+  PERFORM pg_temp.assert(v_rebind, '2.9a', 'criador nao troca o user_id da pessoa de B');
+  PERFORM pg_temp.assert(v_clear, '2.9b', 'criador nao desvincula a conta de B');
+  PERFORM pg_temp.assert(v_demote, '2.9c', 'criador nao rebaixa B para convidado');
+  PERFORM pg_temp.assert(v_uid = '00000000-0000-0000-0000-0000000002b1' AND v_st = 'ativo', '2.9d',
+    'linha de B intacta');
+END $$;
+
+-- 2.10 criador nao marca adulto com conta como menor nem consente por ele
+DO $$
+DECLARE v_menor boolean := false; v_cons boolean := false;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.household_people SET menor = true, responsavel_person_id = current_setting('test.pa')::uuid
+     WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_menor := true;
+  END;
+  BEGIN
+    INSERT INTO public.user_consents (person_id, concedido_por_user_id, finalidade, segmento, versao_texto)
+    VALUES (current_setting('test.pb2')::uuid, '00000000-0000-0000-0000-0000000002a1',
+            'indices_precos', 'farmacia', 'TEST v1');
+  EXCEPTION WHEN insufficient_privilege THEN v_cons := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_menor, '2.10a', 'menor/responsavel bloqueado em pessoa com conta');
+  PERFORM pg_temp.assert(v_cons, '2.10b', 'criador nao grava consentimento de adulto com conta');
+END $$;
+
+-- 2.11 membro nao muda de domicilio nem edita a propria linha alem de aceitar/sair
+DO $$
+DECLARE v_hc uuid; v_hop boolean := false; v_ap boolean := false; v_hh uuid;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002c1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.households (nome, created_by) VALUES ('TEST Casa C', '00000000-0000-0000-0000-0000000002c1')
+    RETURNING id INTO v_hc;
+  RESET ROLE;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002b1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.household_people SET household_id = v_hc WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_hop := true;
+  END;
+  BEGIN
+    UPDATE public.household_people SET apelido = 'TEST Outro' WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_ap := true;
+  END;
+  RESET ROLE;
+  SELECT household_id INTO v_hh FROM public.household_people WHERE id = current_setting('test.pb2')::uuid;
+  PERFORM pg_temp.assert(v_hop AND v_hh = current_setting('test.ha')::uuid, '2.11a', 'membro nao troca household_id');
+  PERFORM pg_temp.assert(v_ap, '2.11b', 'membro so aceita o convite ou sai (nao edita a linha)');
+END $$;
+
+-- 2.12 item em nota alheia e troca de chave do item
+DO $$
+DECLARE v_c boolean := false; v_b boolean := false; v_key boolean := false;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002c1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario)
+    VALUES (current_setting('test.nota')::uuid, '00000000-0000-0000-0000-0000000002c1', 'TEST Intruso', 1.00);
+  EXCEPTION WHEN insufficient_privilege THEN v_c := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002b1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario)
+    VALUES (current_setting('test.nota')::uuid, '00000000-0000-0000-0000-0000000002b1', 'TEST Intruso', 1.00);
+  EXCEPTION WHEN insufficient_privilege THEN v_b := true;
+  END;
+  BEGIN
+    UPDATE public.nfe_product_prices SET user_id = '00000000-0000-0000-0000-0000000002b1'
+     WHERE nfe_import_id = current_setting('test.nota')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_key := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_c, '2.12a', 'terceiro nao insere item em nota alheia');
+  PERFORM pg_temp.assert(v_b, '2.12b', 'membro que ve a nota nao insere item nela');
+  PERFORM pg_temp.assert(v_key, '2.12c', 'user_id do item e imutavel');
+END $$;
+
+-- 2.13 consentimento: so revogado_em muda, e revogacao nao se desfaz
+DO $$
+DECLARE v_col boolean := false; v_rev int; v_unrev boolean := false; v_seg text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.user_consents SET segmento = 'farmacia' WHERE person_id = current_setting('test.filho')::uuid;
+  EXCEPTION WHEN insufficient_privilege THEN v_col := true;
+  END;
+  UPDATE public.user_consents SET revogado_em = now() WHERE person_id = current_setting('test.filho')::uuid;
+  GET DIAGNOSTICS v_rev = ROW_COUNT;
+  BEGIN
+    UPDATE public.user_consents SET revogado_em = NULL WHERE person_id = current_setting('test.filho')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_unrev := true;
+  END;
+  RESET ROLE;
+  SELECT segmento INTO v_seg FROM public.user_consents WHERE person_id = current_setting('test.filho')::uuid;
+  PERFORM pg_temp.assert(v_col AND v_seg = 'supermercado', '2.13a', 'colunas do consentimento nao sao reescritas');
+  PERFORM pg_temp.assert(v_rev = 1, '2.13b', 'responsavel revoga (revogado_em)');
+  PERFORM pg_temp.assert(v_unrev, '2.13c', 'revogacao nao pode ser desfeita');
+END $$;
+
+-- 2.14 convidado recusa o convite (DELETE) e nao edita nada alem de aceitar
+DO $$
+DECLARE v_pc uuid; v_edit boolean := false; v_del int; v_left int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_people (household_id, user_id, apelido, status)
+    VALUES (current_setting('test.ha')::uuid, '00000000-0000-0000-0000-0000000002c1', 'TEST Adulto C', 'convidado')
+    RETURNING id INTO v_pc;
+  RESET ROLE;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002c1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.household_people SET status = 'ativo', apelido = 'TEST Mudado' WHERE id = v_pc;
+  EXCEPTION WHEN raise_exception THEN v_edit := true;
+  END;
+  DELETE FROM public.household_people WHERE id = v_pc;
+  GET DIAGNOSTICS v_del = ROW_COUNT;
+  RESET ROLE;
+  SELECT count(*) INTO v_left FROM public.household_people WHERE id = v_pc;
+  PERFORM pg_temp.assert(v_edit, '2.14a', 'convidado nao altera apelido ao aceitar');
+  PERFORM pg_temp.assert(v_del = 1 AND v_left = 0, '2.14b', 'convidado recusa o convite (DELETE da propria linha)');
+END $$;
+
+-- 2.15 nota que o membro importa para si mesmo e invisivel ao criador do domicilio
+DO $$
+DECLARE v_nb uuid; v_a int; v_b int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002b1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, person_id)
+    VALUES ('00000000-0000-0000-0000-0000000002b1', '00000000000000', 'TEST Emitente',
+            current_setting('test.pb2')::uuid) RETURNING id INTO v_nb;
+  SELECT count(*) INTO v_b FROM public.nfe_imports WHERE id = v_nb;
+  RESET ROLE;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  SELECT count(*) INTO v_a FROM public.nfe_imports WHERE id = v_nb;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_b = 1 AND v_a = 0, '2.15', 'nota propria de B nao aparece para o criador A');
+END $$;
+
+-- 2.16 household_share: criador decide pela pessoa sem conta, nao pela pessoa com conta; terceiro nao ve
+DO $$
+DECLARE v_ok int; v_blocked boolean := false; v_c int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_share (person_id, segmento, compartilha)
+    VALUES (current_setting('test.filho')::uuid, 'supermercado', true);
+  GET DIAGNOSTICS v_ok = ROW_COUNT;
+  BEGIN
+    INSERT INTO public.household_share (person_id, segmento, compartilha)
+      VALUES (current_setting('test.pb2')::uuid, 'farmacia', true);
+  EXCEPTION WHEN insufficient_privilege THEN v_blocked := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002c1');
+  SET LOCAL ROLE authenticated;
+  SELECT count(*) INTO v_c FROM public.household_share WHERE person_id = current_setting('test.filho')::uuid;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_ok = 1, '2.16a', 'criador grava compartilhamento da pessoa sem conta');
+  PERFORM pg_temp.assert(v_blocked, '2.16b', 'criador nao decide compartilhamento de adulto com conta');
+  PERFORM pg_temp.assert(v_c = 0, '2.16c', 'terceiro nao ve o compartilhamento');
+END $$;
+
 ROLLBACK;
