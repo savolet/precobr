@@ -493,4 +493,127 @@ BEGIN
   PERFORM pg_temp.assert(v_c = 0, '2.16c', 'terceiro nao ve o compartilhamento');
 END $$;
 
+-- ----- T2 fix 2 (20261208112000): sair do domicilio, consentimento forjado no INSERT ------------------
+
+-- 2.17 criador nao vincula conta em pessoa sem conta nem muda household_id de outra pessoa
+DO $$
+DECLARE v_bind boolean := false; v_hop boolean := false; v_hc uuid;
+BEGIN
+  SELECT id INTO v_hc FROM public.households WHERE nome = 'TEST Casa C';
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.household_people SET user_id = '00000000-0000-0000-0000-0000000002c1'
+     WHERE id = current_setting('test.filho')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_bind := true;
+  END;
+  BEGIN
+    UPDATE public.household_people SET household_id = v_hc WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_hop := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_bind, '2.17a', 'criador nao vincula conta em pessoa sem conta (TEST Filho)');
+  PERFORM pg_temp.assert(v_hop, '2.17b', 'criador nao muda household_id de outra pessoa');
+END $$;
+
+-- 2.18 consentimento INSERT: concedido_em e revogado_em sao forcados (nao da para retroagir)
+DO $$
+DECLARE v_id bigint; v_em timestamptz; v_rev timestamptz;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002b1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.user_consents (person_id, concedido_por_user_id, finalidade, segmento, versao_texto,
+                                    concedido_em, revogado_em)
+  VALUES (current_setting('test.pb2')::uuid, '00000000-0000-0000-0000-0000000002b1',
+          'indices_precos', 'supermercado', 'TEST v1', '2000-01-01', '2000-01-02')
+  RETURNING id, concedido_em, revogado_em INTO v_id, v_em, v_rev;
+  RESET ROLE;
+  PERFORM set_config('test.cons_b', v_id::text, TRUE);
+  PERFORM pg_temp.assert(v_em = now() AND v_rev IS NULL, '2.18',
+    'INSERT forca concedido_em = now() e revogado_em = NULL');
+END $$;
+
+-- 2.19 B sai do domicilio: status 'saiu', consentimentos revogados, compartilhamentos apagados
+DO $$
+DECLARE v_n int; v_st text; v_uid uuid; v_rev timestamptz; v_sh int; v_hh int; v_nota int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002b1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_share (person_id, segmento, compartilha)
+    VALUES (current_setting('test.pb2')::uuid, 'supermercado', true);
+  UPDATE public.household_people SET user_id = NULL WHERE id = current_setting('test.pb2')::uuid;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  SELECT count(*) INTO v_hh FROM public.household_people WHERE household_id = current_setting('test.ha')::uuid;
+  SELECT count(*) INTO v_nota FROM public.nfe_imports WHERE id = current_setting('test.nota')::uuid;
+  RESET ROLE;
+  SELECT status, user_id INTO v_st, v_uid FROM public.household_people WHERE id = current_setting('test.pb2')::uuid;
+  SELECT revogado_em INTO v_rev FROM public.user_consents WHERE id = current_setting('test.cons_b')::bigint;
+  SELECT count(*) INTO v_sh FROM public.household_share WHERE person_id = current_setting('test.pb2')::uuid;
+  PERFORM pg_temp.assert(v_n = 1 AND v_st = 'saiu' AND v_uid IS NULL, '2.19a', 'sair: user_id NULL e status saiu');
+  PERFORM pg_temp.assert(v_rev IS NOT NULL, '2.19b', 'sair revoga os consentimentos ativos da pessoa');
+  PERFORM pg_temp.assert(v_sh = 0, '2.19c', 'sair apaga os compartilhamentos da pessoa');
+  PERFORM pg_temp.assert(v_hh = 0 AND v_nota = 0, '2.19d', 'ex-membro nao ve mais o domicilio nem a nota de A');
+END $$;
+
+-- 2.20 linha 'saiu' congelada: criador nao assume a pessoa (menor/responsavel/apelido/consentimento/compartilhamento)
+DO $$
+DECLARE v_menor boolean := false; v_ap boolean := false; v_cons boolean := false; v_sh boolean := false;
+        v_del int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.household_people SET menor = true, responsavel_person_id = current_setting('test.pa')::uuid
+     WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_menor := true;
+  END;
+  BEGIN
+    UPDATE public.household_people SET apelido = 'TEST Outro' WHERE id = current_setting('test.pb2')::uuid;
+  EXCEPTION WHEN raise_exception THEN v_ap := true;
+  END;
+  BEGIN
+    INSERT INTO public.user_consents (person_id, concedido_por_user_id, finalidade, segmento, versao_texto)
+    VALUES (current_setting('test.pb2')::uuid, '00000000-0000-0000-0000-0000000002a1',
+            'indices_precos', 'farmacia', 'TEST v1');
+  EXCEPTION WHEN insufficient_privilege THEN v_cons := true;
+  END;
+  BEGIN
+    INSERT INTO public.household_share (person_id, segmento, compartilha)
+      VALUES (current_setting('test.pb2')::uuid, 'farmacia', true);
+  EXCEPTION WHEN insufficient_privilege THEN v_sh := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_menor, '2.20a', 'criador nao marca menor/responsavel em linha saiu');
+  PERFORM pg_temp.assert(v_ap, '2.20b', 'criador nao edita apelido de linha saiu');
+  PERFORM pg_temp.assert(v_cons, '2.20c', 'criador nao consente por linha saiu');
+  PERFORM pg_temp.assert(v_sh, '2.20d', 'criador nao grava compartilhamento de linha saiu');
+END $$;
+
+-- 2.21 ex-membro ainda le o consentimento que concedeu e ve a revogacao
+DO $$
+DECLARE v_n int; v_rev timestamptz; v_upd int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002b1');
+  SET LOCAL ROLE authenticated;
+  SELECT count(*), max(revogado_em) INTO v_n, v_rev FROM public.user_consents
+   WHERE id = current_setting('test.cons_b')::bigint;
+  UPDATE public.user_consents SET revogado_em = revogado_em WHERE id = current_setting('test.cons_b')::bigint;
+  GET DIAGNOSTICS v_upd = ROW_COUNT;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_n = 1 AND v_rev IS NOT NULL, '2.21a', 'ex-membro le o proprio consentimento revogado');
+  PERFORM pg_temp.assert(v_upd = 1, '2.21b', 'ex-membro alcanca o consentimento para revogar (UPDATE revogado_em)');
+END $$;
+
+-- 2.22 so o criador apaga a linha 'saiu'
+DO $$
+DECLARE v_del int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002a1');
+  SET LOCAL ROLE authenticated;
+  DELETE FROM public.household_people WHERE id = current_setting('test.pb2')::uuid;
+  GET DIAGNOSTICS v_del = ROW_COUNT;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_del = 1, '2.22', 'criador apaga a linha saiu');
+END $$;
+
 ROLLBACK;
