@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import AppLayout from '@/components/AppLayout';
 import {
@@ -67,6 +67,8 @@ function MeusGastosContent() {
   const [pairs, setPairs] = useState<PairRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const segReq = useRef(0);
+  const loadReq = useRef(0);
 
   const segmento = useMemo(
     () =>
@@ -79,10 +81,13 @@ function MeusGastosContent() {
   const noSegments = segmentsLoaded && segments.length === 0;
 
   const loadSegments = useCallback(async () => {
+    const id = ++segReq.current;
     setSegmentsLoaded(false);
+    setError(null);
     try {
       const supabase = createClient();
       const { data, error: err } = await supabase.rpc('my_segments', { p_year: year });
+      if (id !== segReq.current) return;
       if (err) throw new Error(err.message);
       const rows = (data ?? []) as SegmentRow[];
       setSegments(
@@ -91,11 +96,11 @@ function MeusGastosContent() {
         )
       );
     } catch (e) {
+      if (id !== segReq.current) return;
       setSegments([]);
       setError(e instanceof Error ? e.message : 'Falha ao carregar os segmentos');
-    } finally {
-      setSegmentsLoaded(true);
     }
+    if (id === segReq.current) setSegmentsLoaded(true);
   }, [year]);
 
   useEffect(() => {
@@ -103,10 +108,12 @@ function MeusGastosContent() {
   }, [loadSegments]);
 
   const load = useCallback(async () => {
+    const id = ++loadReq.current;
     if (!segmentsLoaded || noSegments) {
       setMonthly([]);
       setCats([]);
       setPairs([]);
+      setLoading(false);
       return;
     }
     setLoading(true);
@@ -119,18 +126,19 @@ function MeusGastosContent() {
         supabase.rpc('my_price_pairs', { p_year: year, p_segmento: segmento }),
       ]);
       const err = a.error ?? b.error ?? c.error;
+      if (id !== loadReq.current) return;
       if (err) throw new Error(err.message);
       setMonthly((a.data ?? []) as MonthlyRow[]);
       setCats((b.data ?? []) as CategoryRow[]);
       setPairs((c.data ?? []) as PairRow[]);
     } catch (e) {
+      if (id !== loadReq.current) return;
       setMonthly([]);
       setCats([]);
       setPairs([]);
       setError(e instanceof Error ? e.message : 'Falha ao carregar os gastos');
-    } finally {
-      setLoading(false);
     }
+    if (id === loadReq.current) setLoading(false);
   }, [year, segmento, segmentsLoaded, noSegments]);
 
   useEffect(() => {
@@ -169,7 +177,8 @@ function MeusGastosContent() {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground">
-                  Meus Gastos{segments.length > 0 ? ` — ${label}` : ''}
+                  Meus Gastos
+                  {segmentsLoaded ? ` — ${segments.length > 0 ? label : 'Supermercado'}` : ''}
                 </h1>
                 <p className="text-sm text-muted-foreground mt-0.5">
                   Quanto você gastou em cada rede, com que frequência e em quais categorias, a
@@ -206,7 +215,10 @@ function MeusGastosContent() {
                 <select
                   id="gastos-ano"
                   value={year}
-                  onChange={(e) => setYear(Number(e.target.value))}
+                  onChange={(e) => {
+                    setSegmentsLoaded(false);
+                    setYear(Number(e.target.value));
+                  }}
                   className="input-base"
                 >
                   {years.map((y) => (
@@ -255,7 +267,7 @@ function MeusGastosContent() {
             </div>
           )}
 
-          {!empty && (
+          {segmentsLoaded && !empty && (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="card p-4">
