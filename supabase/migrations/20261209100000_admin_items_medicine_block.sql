@@ -1,3 +1,4 @@
+-- NAO reaplicar sozinha: substituida por 20261209110000_admin_items_default_deny.sql (esta NAO cobria item sem NCM/PDF).
 -- Admin nao le item de medicamento (NCM 3003-3006) de terceiros, em qualquer segmento (revisao final da Etapa 1).
 -- Contexto: o bloqueio de 20261208150000 dependia so do segmento da nota. Nota de farmacia que escapa da regra de nome
 -- (manipulacao, "Botica", hospital, clinica) e cujos itens 3003-3006 ficam abaixo de 50% do valor cai em outros/padrao;

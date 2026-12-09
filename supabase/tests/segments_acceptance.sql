@@ -1119,11 +1119,14 @@ BEGIN
   PERFORM pg_temp.assert(v_c, '6.8b', 'C nao corrige a nota de farmacia de A');
 END $$;
 
--- 6.9 nota de A que escapou da classificacao (outros/padrao; raiz FICTICIA 00000011 sem regra) com item NCM 3004:
---     admin X nao le o item de medicamento, mas le o item comum da mesma nota; X continua lendo os PROPRIOS itens 3004
+-- 6.9 nota de A que escapou da classificacao (outros/padrao; raiz FICTICIA 00000011 sem regra), com item NCM 3004,
+--     item comum e item SEM NCM (caso PDF). Regra (20261209110000, negar por padrao): admin le itens de terceiros SO
+--     em segmento compartilhavel e sem NCM de medicamento. X continua lendo os PROPRIOS itens 3004.
+--     Nota de supermercado de A (raiz FICTICIA 00000012, nome casa 'supermerc'): admin le o item comum, nao o remedio.
 DO $$
 DECLARE v_a uuid := '00000000-0000-0000-0000-0000000002a1'; v_id uuid; v_seg text; v_ori text;
-        v_med int; v_ban int; v_own int;
+        v_sup uuid; v_sseg text;
+        v_med int; v_ban int; v_own int; v_pdf int; v_supc int; v_supm int;
 BEGIN
   PERFORM pg_temp.as_user(v_a::text);
   SET LOCAL ROLE authenticated;
@@ -1132,7 +1135,14 @@ BEGIN
   INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, ncm, codigo_produto,
                                          unidade, data_emissao, emitente_cnpj)
     VALUES (v_id, v_a, 'TEST Remedio Outros', 10.00, '3004.90.99', 'TEST-T6-REM-OUT', 'UN', now(), '00000011000100'),
-           (v_id, v_a, 'TEST BANANA OUTROS',  20.00, '08039000',   'TEST-T6-BAN-OUT', 'KG', now(), '00000011000100');
+           (v_id, v_a, 'TEST BANANA OUTROS',  20.00, '08039000',   'TEST-T6-BAN-OUT', 'KG', now(), '00000011000100'),
+           (v_id, v_a, 'TEST Item PDF',        5.00, NULL,         'TEST-T6-PDF-OUT', 'UN', now(), '00000011000100');
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_a, '00000012000100', 'TEST SUPERMERCADO FICTICIO') RETURNING id, segmento INTO v_sup, v_sseg;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, ncm, codigo_produto,
+                                         unidade, data_emissao, emitente_cnpj)
+    VALUES (v_sup, v_a, 'TEST ARROZ SUP',     7.00, '10063021',   'TEST-T6-ARR-SUP2', 'KG', now(), '00000012000100'),
+           (v_sup, v_a, 'TEST Remedio Sup2',  9.00, '30049099',   'TEST-T6-REM-SUP2', 'UN', now(), '00000012000100');
   RESET ROLE;
   PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000006a1');
   SET LOCAL ROLE authenticated;
@@ -1140,17 +1150,31 @@ BEGIN
    WHERE nfe_import_id = v_id AND codigo_produto = 'TEST-T6-REM-OUT';
   SELECT count(*) INTO v_ban FROM public.nfe_product_prices
    WHERE nfe_import_id = v_id AND codigo_produto = 'TEST-T6-BAN-OUT';
+  SELECT count(*) INTO v_pdf FROM public.nfe_product_prices
+   WHERE nfe_import_id = v_id AND codigo_produto = 'TEST-T6-PDF-OUT';
   SELECT count(*) INTO v_own FROM public.nfe_product_prices
    WHERE nfe_import_id = current_setting('test.n6sup')::uuid AND codigo_produto = 'TEST-T6-REM-SUP';
+  SELECT count(*) INTO v_supc FROM public.nfe_product_prices
+   WHERE nfe_import_id = v_sup AND codigo_produto = 'TEST-T6-ARR-SUP2';
+  SELECT count(*) INTO v_supm FROM public.nfe_product_prices
+   WHERE nfe_import_id = v_sup AND codigo_produto = 'TEST-T6-REM-SUP2';
   RESET ROLE;
   PERFORM pg_temp.assert(v_seg = 'outros' AND v_ori = 'padrao', '6.9a',
     format('fixture: nota de A cai em outros/padrao (obtido: %s/%s)', v_seg, v_ori));
   PERFORM pg_temp.assert(v_med = 0, '6.9b',
     format('admin nao le item NCM 3004 de nota de terceiro em outros (obtido: %s)', v_med));
-  PERFORM pg_temp.assert(v_ban = 1, '6.9c',
-    format('admin le o item comum da mesma nota (obtido: %s)', v_ban));
+  PERFORM pg_temp.assert(v_ban = 0, '6.9c',
+    format('admin nao le item comum de nota de terceiro em segmento nao compartilhavel (obtido: %s)', v_ban));
   PERFORM pg_temp.assert(v_own = 1, '6.9d',
     format('admin le o proprio item NCM 3004 (obtido: %s)', v_own));
+  PERFORM pg_temp.assert(v_pdf = 0, '6.9e',
+    format('admin nao le item SEM NCM (PDF) de nota de terceiro em outros (obtido: %s)', v_pdf));
+  PERFORM pg_temp.assert(v_sseg = 'supermercado', '6.9f',
+    format('fixture: nota TEST SUPERMERCADO cai em supermercado (obtido: %s)', v_sseg));
+  PERFORM pg_temp.assert(v_supc = 1, '6.9g',
+    format('admin le item comum de nota de supermercado de terceiro (obtido: %s)', v_supc));
+  PERFORM pg_temp.assert(v_supm = 0, '6.9h',
+    format('admin nao le remedio em nota de supermercado de terceiro (obtido: %s)', v_supm));
 END $$;
 
 -- ===== T4 =====
