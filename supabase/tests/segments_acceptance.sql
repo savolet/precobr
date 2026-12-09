@@ -35,13 +35,15 @@ BEGIN
     '1.2', 'toda nota legado e supermercado');
 END $$;
 
--- 1.3 FK rejects unknown segment (origem 'usuario': desde a T3 e o unico caminho em que o segmento informado e mantido)
+-- 1.3 FK rejects unknown segment. Desde a T6 o INSERT sempre reclassifica (o cliente nao escolhe o segmento) e o
+--     authenticated nao tem UPDATE na coluna; a FK e exercida pelo dono (postgres) num UPDATE direto.
 DO $$
-DECLARE v_failed boolean := false;
+DECLARE v_failed boolean := false; v_id uuid;
 BEGIN
+  INSERT INTO public.nfe_imports (emitente_cnpj, emitente_nome)
+  VALUES ('00000000000000', 'TEST Emitente') RETURNING id INTO v_id;
   BEGIN
-    INSERT INTO public.nfe_imports (emitente_cnpj, emitente_nome, segmento, segmento_origem)
-    VALUES ('00000000000000', 'TEST Emitente', 'inexistente', 'usuario');
+    UPDATE public.nfe_imports SET segmento = 'inexistente' WHERE id = v_id;
   EXCEPTION WHEN foreign_key_violation THEN
     v_failed := true;
   END;
@@ -864,7 +866,8 @@ BEGIN
   PERFORM pg_temp.assert(v_anon, '3.9b', 'anon nao executa set_my_nfe_segment');
 END $$;
 
--- 3.10 origem forjada no INSERT (ex.: 'legado'/'itens') e reclassificada pelo trigger; 'usuario' explicito e mantido
+-- 3.10 origem forjada no INSERT (ex.: 'legado'/'itens') e reclassificada pelo trigger; desde a T6 'usuario' informado
+--      pelo cliente tambem e ignorado (o cliente nao escolhe o segmento ao nascer; correcao so via set_my_nfe_segment)
 DO $$
 DECLARE v_seg text; v_ori text; v_seg2 text; v_ori2 text;
 BEGIN
@@ -881,8 +884,8 @@ BEGIN
   RESET ROLE;
   PERFORM pg_temp.assert(v_seg = 'farmacia' AND v_ori = 'nome', '3.10a',
     format('origem legado forjada e reclassificada (obtido: %s/%s)', v_seg, v_ori));
-  PERFORM pg_temp.assert(v_seg2 = 'outros' AND v_ori2 = 'usuario', '3.10b',
-    format('origem usuario informada e mantida (obtido: %s/%s)', v_seg2, v_ori2));
+  PERFORM pg_temp.assert(v_seg2 = 'farmacia' AND v_ori2 = 'nome', '3.10b',
+    format('origem usuario informada pelo cliente e ignorada (obtido: %s/%s)', v_seg2, v_ori2));
 END $$;
 
 -- ----- T3 fix 1 (20261208121000): regex invalido em segment_name_rules nao bloqueia importacao ----------------
@@ -925,6 +928,195 @@ BEGIN
     format('regex invalido e ignorado: nota cai em outros/padrao (obtido: %s/%s)', v_seg, v_ori));
   PERFORM pg_temp.assert(v_seg2 = 'farmacia' AND v_ori2 = 'nome', '3.12b',
     format('regras validas seguintes continuam valendo (obtido: %s/%s)', v_seg2, v_ori2));
+END $$;
+
+-- ===== T6 =====================================================================================
+-- Agregados so com segmentos compartilhaveis; admin sem itens sensiveis de terceiros; segmento so muda pela RPC.
+-- Admin X FICTICIO (user_profiles.role = 'admin'); redes FICTICIAS em nfe_rede_map: raiz 00000009 (segmento farmacia)
+-- e 00000010 (segmento supermercado), so dentro desta transacao. product_key dos itens = 'cod:TEST-T6-*'.
+DO $$
+BEGIN
+  INSERT INTO auth.users (id, email, aud, role, instance_id) VALUES
+    ('00000000-0000-0000-0000-0000000006a1', 'test-t6-x@example.invalid', 'authenticated', 'authenticated',
+     '00000000-0000-0000-0000-000000000000')
+  ON CONFLICT (id) DO NOTHING;
+  -- sem JWT: o gatilho de protecao de papel trata como contexto de servico
+  PERFORM set_config('request.jwt.claims', '', TRUE);
+  PERFORM set_config('request.jwt.claim.sub', '', TRUE);
+  INSERT INTO public.user_profiles (id, email, full_name, role)
+    VALUES ('00000000-0000-0000-0000-0000000006a1', 'test-t6-x@example.invalid', 'TEST Admin X', 'viewer')
+  ON CONFLICT (id) DO NOTHING;
+  UPDATE public.user_profiles SET role = 'admin', is_active = true WHERE id = '00000000-0000-0000-0000-0000000006a1';
+  INSERT INTO public.nfe_rede_map (cnpj_root, rede_nome, chain_id, segmento) VALUES
+    ('00000009', 'TEST Rede Farmacia', NULL, 'farmacia'),
+    ('00000010', 'TEST Rede Mercado', NULL, 'supermercado');
+END $$;
+
+-- 6.1 admin X nao ve os itens da nota de farmacia de A, mas ve o cabecalho
+DO $$
+DECLARE v_a uuid := '00000000-0000-0000-0000-0000000002a1'; v_id uuid; v_itens int; v_cab int;
+BEGIN
+  PERFORM pg_temp.as_user(v_a::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_a, '00000009000100', 'TEST Comercio') RETURNING id INTO v_id;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, ncm, codigo_produto,
+                                         unidade, data_emissao, emitente_cnpj)
+    VALUES (v_id, v_a, 'TEST Remedio A', 10.00, '30049099', 'TEST-T6-REM-A', 'UN', now(), '00000009000100');
+  RESET ROLE;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000006a1');
+  SET LOCAL ROLE authenticated;
+  SELECT count(*) INTO v_itens FROM public.nfe_product_prices WHERE nfe_import_id = v_id;
+  SELECT count(*) INTO v_cab FROM public.nfe_imports WHERE id = v_id;
+  RESET ROLE;
+  PERFORM set_config('test.n61', v_id::text, TRUE);
+  PERFORM pg_temp.assert(v_itens = 0, '6.1a', format('admin nao ve itens da farmacia de A (obtido: %s)', v_itens));
+  PERFORM pg_temp.assert(v_cab = 1, '6.1b', format('admin ve o cabecalho (suporte) (obtido: %s)', v_cab));
+END $$;
+
+-- 6.2 admin X ve os itens da PROPRIA nota de farmacia; X tambem importa uma nota de supermercado
+DO $$
+DECLARE v_x uuid := '00000000-0000-0000-0000-0000000006a1'; v_far uuid; v_sup uuid; v_n int;
+        v_seg_far text; v_seg_sup text;
+BEGIN
+  PERFORM pg_temp.as_user(v_x::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_x, '00000009000200', 'TEST Comercio') RETURNING id, segmento INTO v_far, v_seg_far;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, ncm, codigo_produto,
+                                         unidade, data_emissao, emitente_cnpj)
+    VALUES (v_far, v_x, 'TEST BANANA PRATA', 6.00, '08039000', 'TEST-T6-BAN-FAR', 'KG', now(), '00000009000200'),
+           (v_far, v_x, 'TEST Remedio X',     20.00, '30049099', 'TEST-T6-REM-FAR', 'UN', now(), '00000009000200');
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_x, '00000010000100', 'TEST Comercio') RETURNING id, segmento INTO v_sup, v_seg_sup;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, ncm, codigo_produto,
+                                         unidade, data_emissao, emitente_cnpj)
+    VALUES (v_sup, v_x, 'TEST BANANA NANICA', 5.00, '08039000', 'TEST-T6-BAN-SUP', 'KG', now(), '00000010000100'),
+           (v_sup, v_x, 'TEST Dipirona',      8.00, '3004.90.99', 'TEST-T6-REM-SUP', 'UN', now(), '00000010000100');
+  SELECT count(*) INTO v_n FROM public.nfe_product_prices WHERE nfe_import_id = v_far;
+  RESET ROLE;
+  PERFORM set_config('test.n6far', v_far::text, TRUE);
+  PERFORM set_config('test.n6sup', v_sup::text, TRUE);
+  PERFORM pg_temp.assert(v_seg_far = 'farmacia' AND v_seg_sup = 'supermercado', '6.2a',
+    format('fixtures: notas de X nascem farmacia e supermercado (obtido: %s, %s)', v_seg_far, v_seg_sup));
+  PERFORM pg_temp.assert(v_n = 2, '6.2b', format('admin ve os itens da propria nota de farmacia (obtido: %s)', v_n));
+END $$;
+
+-- 6.3 refresh_price_observations (como admin X): nada de farmacia nem de NCM 3004 em nota de supermercado
+DO $$
+DECLARE v_bad int; v_ok int; v_res jsonb;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000006a1');
+  SET LOCAL ROLE authenticated;
+  v_res := public.refresh_price_observations();
+  RESET ROLE;
+  SELECT count(*) INTO v_bad FROM public.price_observations
+   WHERE source = 'nfe' AND product_key IN ('cod:TEST-T6-BAN-FAR', 'cod:TEST-T6-REM-FAR', 'cod:TEST-T6-REM-SUP');
+  SELECT count(*) INTO v_ok FROM public.price_observations
+   WHERE source = 'nfe' AND product_key = 'cod:TEST-T6-BAN-SUP';
+  PERFORM pg_temp.assert(v_bad = 0, '6.3a',
+    format('nenhuma observacao nfe de item de farmacia ou NCM 3004 (obtido: %s)', v_bad));
+  PERFORM pg_temp.assert(v_ok = 1, '6.3b', format('item compartilhavel de supermercado entra (obtido: %s)', v_ok));
+END $$;
+
+-- 6.4 nota de supermercado movida para outros (RPC) -> itens herdam o segmento e as linhas nfe dela somem no refresh
+DO $$
+DECLARE v_sup uuid := current_setting('test.n6sup')::uuid; v_seg_it int; v_n int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000006a1');
+  SET LOCAL ROLE authenticated;
+  PERFORM public.set_my_nfe_segment(v_sup, 'outros');
+  PERFORM public.refresh_price_observations();
+  RESET ROLE;
+  SELECT count(*) INTO v_seg_it FROM public.nfe_product_prices WHERE nfe_import_id = v_sup AND segmento = 'outros';
+  SELECT count(*) INTO v_n FROM public.price_observations
+   WHERE source = 'nfe' AND product_key = 'cod:TEST-T6-BAN-SUP';
+  PERFORM pg_temp.assert(v_seg_it = 2, '6.4a', format('itens herdam o segmento da nota (obtido: %s de 2)', v_seg_it));
+  PERFORM pg_temp.assert(v_n = 0, '6.4b', format('linhas nfe da nota movida somem (obtido: %s)', v_n));
+END $$;
+
+-- 6.5 refresh_cesta_nfe_prices ignora banana de farmacia; banana de supermercado volta quando a nota volta
+DO $$
+DECLARE v_far int; v_sup0 int; v_sup1 int;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000006a1');
+  SET LOCAL ROLE authenticated;
+  PERFORM public.refresh_cesta_nfe_prices();
+  RESET ROLE;
+  SELECT count(*) INTO v_far FROM public.cesta_basica_nfe_prices WHERE cnpj_root = '00000009';
+  SELECT count(*) INTO v_sup0 FROM public.cesta_basica_nfe_prices WHERE cnpj_root = '00000010';
+  -- a tabela temporaria do refresh so cai no COMMIT; segunda chamada na mesma transacao precisa remove-la
+  DROP TABLE IF EXISTS tmp_nfe_cesta;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000006a1');
+  SET LOCAL ROLE authenticated;
+  PERFORM public.set_my_nfe_segment(current_setting('test.n6sup')::uuid, 'supermercado');
+  PERFORM public.refresh_cesta_nfe_prices();
+  RESET ROLE;
+  SELECT count(*) INTO v_sup1 FROM public.cesta_basica_nfe_prices WHERE cnpj_root = '00000010' AND item_id = 'cb-banana';
+  PERFORM pg_temp.assert(v_far = 0, '6.5a', format('cesta ignora item de farmacia (obtido: %s)', v_far));
+  PERFORM pg_temp.assert(v_sup0 = 0, '6.5b', format('cesta ignora nota movida para outros (obtido: %s)', v_sup0));
+  PERFORM pg_temp.assert(v_sup1 = 1, '6.5c', format('banana de supermercado entra na cesta (obtido: %s)', v_sup1));
+END $$;
+
+-- 6.6 cliente nao muda o segmento por UPDATE direto (nota nem item); nao escolhe o segmento do item no INSERT
+DO $$
+DECLARE v_a uuid := '00000000-0000-0000-0000-0000000002a1'; v_nota boolean := false; v_ori boolean := false;
+        v_item boolean := false; v_seg text; v_iseg text;
+BEGIN
+  PERFORM pg_temp.as_user(v_a::text);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.nfe_imports SET segmento = 'supermercado' WHERE id = current_setting('test.n61')::uuid;
+  EXCEPTION WHEN insufficient_privilege THEN v_nota := true;
+  END;
+  BEGIN
+    UPDATE public.nfe_imports SET segmento_origem = 'usuario' WHERE id = current_setting('test.n61')::uuid;
+  EXCEPTION WHEN insufficient_privilege THEN v_ori := true;
+  END;
+  BEGIN
+    UPDATE public.nfe_product_prices SET segmento = 'supermercado' WHERE nfe_import_id = current_setting('test.n61')::uuid;
+  EXCEPTION WHEN insufficient_privilege THEN v_item := true;
+  END;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, segmento)
+    VALUES (current_setting('test.n61')::uuid, v_a, 'TEST Forjado', 1.00, 'supermercado')
+    RETURNING segmento INTO v_iseg;
+  RESET ROLE;
+  SELECT segmento INTO v_seg FROM public.nfe_imports WHERE id = current_setting('test.n61')::uuid;
+  PERFORM pg_temp.assert(v_nota AND v_ori AND v_seg = 'farmacia', '6.6a',
+    'UPDATE direto de segmento/segmento_origem da nota e negado');
+  PERFORM pg_temp.assert(v_item, '6.6b', 'UPDATE direto do segmento do item e negado');
+  PERFORM pg_temp.assert(v_iseg = 'farmacia', '6.6c',
+    format('segmento do item vem da nota, nao do cliente (obtido: %s)', v_iseg));
+END $$;
+
+-- 6.7 is_shareable_item: flag do segmento + NCM 3003-3006 (so digitos)
+DO $$
+BEGIN
+  PERFORM pg_temp.assert(public.is_shareable_item('supermercado', '08039000'), '6.7a', 'supermercado + NCM comum');
+  PERFORM pg_temp.assert(NOT public.is_shareable_item('supermercado', '3004.90.99'), '6.7b', 'NCM 3004 com pontos');
+  PERFORM pg_temp.assert(NOT public.is_shareable_item('supermercado', '30061000'), '6.7c', 'NCM 3006');
+  PERFORM pg_temp.assert(NOT public.is_shareable_item('farmacia', '08039000'), '6.7d', 'segmento nao compartilhavel');
+  PERFORM pg_temp.assert(NOT public.is_shareable_item('outros', NULL), '6.7e', 'outros nao e compartilhavel');
+  PERFORM pg_temp.assert(NOT coalesce(public.is_shareable_item(NULL, '08039000'), true), '6.7f', 'segmento nulo');
+  PERFORM pg_temp.assert(public.is_shareable_item('supermercado', NULL), '6.7g', 'supermercado sem NCM');
+END $$;
+
+-- 6.8 RPCs de segmento sao SECURITY DEFINER (unico caminho de escrita) e continuam negando nota alheia
+DO $$
+DECLARE v_def int; v_c boolean := false;
+BEGIN
+  SELECT count(*) INTO v_def FROM pg_proc
+   WHERE pronamespace = 'public'::regnamespace AND prosecdef
+     AND proname IN ('set_my_nfe_segment', 'classify_nfe_segment');
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000002c1');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM public.set_my_nfe_segment(current_setting('test.n61')::uuid, 'supermercado');
+  EXCEPTION WHEN insufficient_privilege THEN v_c := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_def = 2, '6.8a', format('set_my/classify SECURITY DEFINER (obtido: %s de 2)', v_def));
+  PERFORM pg_temp.assert(v_c, '6.8b', 'C nao corrige a nota de farmacia de A');
 END $$;
 
 ROLLBACK;

@@ -72,3 +72,11 @@ select 'api_counters_exposed' violacao, g.grantee || ' ' || g.privilege_type det
 from information_schema.role_table_grants g
 where g.table_schema = 'public' and g.table_name = 'api_rate_counters'
   and g.grantee in ('anon','authenticated');
+
+-- 12) admin nao le itens de nota de segmento sensivel de terceiros (LGPD art. 11): toda politica SELECT de
+--     nfe_product_prices que libera por papel admin precisa excluir os segmentos com market_segments.sensivel
+select 'admin_reads_sensitive_items' as violacao, policyname
+from pg_policies
+where schemaname = 'public' and tablename = 'nfe_product_prices' and cmd in ('SELECT','ALL')
+  and coalesce(qual,'') ~* 'has_min_role|user_profiles'
+  and coalesce(qual,'') !~* 'sensivel';
