@@ -20,6 +20,13 @@ test.describe('viewer logado', () => {
     });
   }
 
+  test('meus-gastos aceita ?segmento=farmacia', async ({ page }) => {
+    const errors = await openPage(page, '/meus-gastos?segmento=farmacia');
+    await expect(page.getByRole('heading', { name: /Meus Gastos/ })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Segmento' })).toBeVisible();
+    expect(errors, 'erros JS').toEqual([]);
+  });
+
   test('menu lateral aparece na página inicial', async ({ page }) => {
     await openPage(page, '/');
     await expect(page.getByRole('navigation').first()).toBeVisible();

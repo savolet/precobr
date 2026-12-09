@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import AppLayout from '@/components/AppLayout';
 import {
   Bar,
@@ -21,6 +22,14 @@ import {
   type CategoryRow,
   type MonthlyRow,
 } from '@/lib/inflation/spendingView';
+import { parseSegmentParam, segmentLabel, sortSegments, type Segment } from '@/lib/segments';
+
+interface SegmentRow {
+  segmento: string;
+  nome: string;
+  ordem: number;
+  n_notas: number;
+}
 
 interface PairRow {
   category: string;
@@ -44,24 +53,70 @@ const mesLabel = (iso: string) => MESES[Number(iso.slice(5, 7)) - 1] ?? iso.slic
 const fmtPct = (v: number | null) =>
   v === null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')}%`;
 
-export default function MeusGastosPage() {
+function MeusGastosContent() {
   const thisYear = new Date().getFullYear();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const segParam = searchParams.get('segmento');
   const [year, setYear] = useState(thisYear);
+  const [segments, setSegments] = useState<Segment[]>([]);
+  const [segmentsLoaded, setSegmentsLoaded] = useState(false);
   const [monthly, setMonthly] = useState<MonthlyRow[]>([]);
   const [cats, setCats] = useState<CategoryRow[]>([]);
   const [pairs, setPairs] = useState<PairRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const segmento = useMemo(
+    () =>
+      parseSegmentParam(
+        segParam,
+        segments.map((s) => s.id)
+      ),
+    [segParam, segments]
+  );
+  const noSegments = segmentsLoaded && segments.length === 0;
+
+  const loadSegments = useCallback(async () => {
+    setSegmentsLoaded(false);
+    try {
+      const supabase = createClient();
+      const { data, error: err } = await supabase.rpc('my_segments', { p_year: year });
+      if (err) throw new Error(err.message);
+      const rows = (data ?? []) as SegmentRow[];
+      setSegments(
+        sortSegments(
+          rows.map((r) => ({ id: r.segmento, nome: r.nome, ordem: r.ordem, sensivel: false }))
+        )
+      );
+    } catch (e) {
+      setSegments([]);
+      setError(e instanceof Error ? e.message : 'Falha ao carregar os segmentos');
+    } finally {
+      setSegmentsLoaded(true);
+    }
+  }, [year]);
+
+  useEffect(() => {
+    void loadSegments();
+  }, [loadSegments]);
+
   const load = useCallback(async () => {
+    if (!segmentsLoaded || noSegments) {
+      setMonthly([]);
+      setCats([]);
+      setPairs([]);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       const supabase = createClient();
       const [a, b, c] = await Promise.all([
-        supabase.rpc('my_spending_monthly', { p_year: year }),
-        supabase.rpc('my_spending_by_category', { p_year: year }),
-        supabase.rpc('my_price_pairs', { p_year: year }),
+        supabase.rpc('my_spending_monthly', { p_year: year, p_segmento: segmento }),
+        supabase.rpc('my_spending_by_category', { p_year: year, p_segmento: segmento }),
+        supabase.rpc('my_price_pairs', { p_year: year, p_segmento: segmento }),
       ]);
       const err = a.error ?? b.error ?? c.error;
       if (err) throw new Error(err.message);
@@ -76,7 +131,7 @@ export default function MeusGastosPage() {
     } finally {
       setLoading(false);
     }
-  }, [year]);
+  }, [year, segmento, segmentsLoaded, noSegments]);
 
   useEffect(() => {
     void load();
@@ -95,7 +150,13 @@ export default function MeusGastosPage() {
   );
   const totalExtra = inflation.reduce((s, c) => s + (c.extraReais ?? 0), 0);
   const years = [thisYear, thisYear - 1, thisYear - 2];
-  const empty = !loading && monthly.length === 0;
+  const empty = segmentsLoaded && !loading && monthly.length === 0;
+  const label = segmentLabel(segmento, segments);
+  const onSegmentChange = (id: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('segmento', id);
+    router.replace(`${pathname}?${params.toString()}`);
+  };
 
   return (
     <AppLayout>
@@ -107,7 +168,9 @@ export default function MeusGastosPage() {
                 <ShoppingBasket size={20} aria-hidden="true" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Meus Gastos em Supermercado</h1>
+                <h1 className="text-xl font-bold text-foreground">
+                  Meus Gastos{segments.length > 0 ? ` — ${label}` : ''}
+                </h1>
                 <p className="text-sm text-muted-foreground mt-0.5">
                   Quanto você gastou em cada rede, com que frequência e em quais categorias, a
                   partir das notas que você importou.
@@ -115,6 +178,27 @@ export default function MeusGastosPage() {
               </div>
             </div>
             <div className="flex items-end gap-2">
+              {segmentsLoaded && (
+                <div>
+                  <label htmlFor="gastos-segmento" className="metric-label mb-1 block">
+                    Segmento
+                  </label>
+                  <select
+                    id="gastos-segmento"
+                    aria-label="Segmento"
+                    value={segments.length > 0 ? segmento : ''}
+                    disabled={segments.length === 0}
+                    onChange={(e) => onSegmentChange(e.target.value)}
+                    className="input-base"
+                  >
+                    {segments.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nome}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label htmlFor="gastos-ano" className="metric-label mb-1 block">
                   Ano
@@ -134,7 +218,7 @@ export default function MeusGastosPage() {
               </div>
               <button
                 type="button"
-                onClick={() => void load()}
+                onClick={() => void loadSegments()}
                 disabled={loading}
                 className="btn-secondary inline-flex items-center gap-2 text-sm"
               >
@@ -166,8 +250,8 @@ export default function MeusGastosPage() {
 
           {empty && !error && (
             <div className="card p-8 text-center text-sm text-muted-foreground">
-              Nenhuma nota importada em {year}. Importe suas notas em <strong>Importar NF-e</strong>{' '}
-              para ver seus gastos.
+              {noSegments ? 'Nenhuma nota neste ano. ' : `Nenhuma nota importada em ${year}. `}
+              Importe suas notas em <strong>Importar NF-e</strong> para ver seus gastos.
             </div>
           )}
 
@@ -366,5 +450,13 @@ export default function MeusGastosPage() {
         </div>
       </div>
     </AppLayout>
+  );
+}
+
+export default function MeusGastosPage() {
+  return (
+    <Suspense fallback={null}>
+      <MeusGastosContent />
+    </Suspense>
   );
 }
