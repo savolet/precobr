@@ -444,6 +444,59 @@ const FEATURES: BacklogFeature[] = [
     href: '/meus-gastos',
     icon: <ShoppingBasket size={18} />,
   },
+  {
+    id: 'segments-pharmacy-stage1',
+    title: 'Segmentos de mercado e Farmácia (etapa 1)',
+    description:
+      'Notas classificadas por segmento (supermercado, farmácia, outros) com regras em dados; gastos por segmento em /meus-gastos; farmácia sensível e isolada dos agregados compartilhados; base de casas, pessoas e consentimentos.',
+    evidence:
+      'ENTREGUE em 09/12/2026: 12 migrações 20261208*, aplicadas em produção; segments_acceptance.sql e bloco 12 do rls_guardrails verdes; E2E 83 testes. Vazamento de 70 linhas de farmácia em price_observations achado e limpo. Em aberto para o dono: nota sem person_id segue o importador (mudança de casa altera a soma da nova casa); 8 notas legadas sugeridas como outros.',
+    category: 'Ferramentas',
+    priority: 'medium',
+    status: 'done',
+    effort: '—',
+    href: '/meus-gastos',
+    icon: <ShoppingBasket size={18} />,
+  },
+  {
+    id: 'segments-households-ui',
+    title: 'Telas da casa (Segmentos, etapa 1b)',
+    description:
+      'Telas para convidar pessoas, listar membros, gerir consentimentos e alternar a soma da casa em /meus-gastos. O banco e as RPCs já existem.',
+    evidence:
+      'Não iniciada. Depende apenas de interface; RPC my_spending_* já aceita p_scope = casa.',
+    category: 'Ferramentas',
+    priority: 'medium',
+    status: 'pending',
+    effort: '5d',
+    icon: <ShoppingBasket size={18} />,
+  },
+  {
+    id: 'pharmacy-cmed-savings',
+    title: 'Farmácia: economia genérica via CMED (etapa 2)',
+    description:
+      'Comparar medicamentos de marca com genéricos usando a tabela CMED e estimar economia.',
+    evidence:
+      'Não iniciada. Depende da etapa 1 (segmento farmácia e itens NCM 3003 a 3006 já classificados).',
+    category: 'Ferramentas',
+    priority: 'medium',
+    status: 'pending',
+    effort: '5d',
+    icon: <ShoppingBasket size={18} />,
+  },
+  {
+    id: 'pharmacy-pmc-ceiling',
+    title: 'Farmácia: preço teto PMC (etapa 3)',
+    description:
+      'Mostrar o preço máximo ao consumidor (PMC) e sinalizar compras acima do teto. Índice de preços de farmácia só com consentimento e anonimização (mensal, mínimo de 5 pessoas distintas).',
+    evidence:
+      'Não iniciada. Exige consentimento por pessoa e agregação anônima antes de qualquer índice compartilhado.',
+    category: 'Ferramentas',
+    priority: 'medium',
+    status: 'pending',
+    effort: '5d',
+    icon: <ShoppingBasket size={18} />,
+  },
 ];
 
 const STATUS_ORDER: FeatureStatus[] = [

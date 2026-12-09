@@ -122,3 +122,11 @@ lendo os pares de uma consulta agregada (sem expor linhas de preço). Coleta (s�
   (6 testes; 94 no total).
 - Limites: PDF não traz NCM (categoria por nome, heurística); gasto por categoria soma itens e pode exceder o pago quando há desconto no total; poucas notas por categoria
   geram "dados insuficientes"; cadeia de produtos depende de repetição entre meses.
+
+
+## Isolamento por segmento (2026-12-08/09) — farmácia nunca entra no índice
+
+- Migrações `20261208100000` a `150000` (segmentos, casas, classificação, gastos por segmento, isolamento). `price_observations` (fonte `nfe`, reconstruída do zero toda noite) e `cesta_basica_nfe_prices` leem só segmentos compartilháveis (supermercado) e nunca NCM 3003 a 3006.
+- Vazamento real encontrado e limpo em 08/09-12-2026: 70 linhas de `price_observations` vindas de 20 notas de farmácia importadas em 08/12 (mais 18 linhas obsoletas) foram removidas pela reconstrução noturna. Guardrail: bloco 12 de `supabase/tests/rls_guardrails.sql` e `supabase/tests/segments_acceptance.sql`.
+- Consequência para o índice: só notas de supermercado alimentam o índice por rede; as 50 notas antigas ficam supermercado/`legado` (o relatório de divergência sugere 8 como outros, revisão do dono).
+- Próximo: índice de preços de farmácia só com consentimento e anonimização (mensal, mínimo de 5 pessoas distintas).

@@ -3880,6 +3880,178 @@ select has_function_privilege('authenticated','public.claim_due_scheduled_export
           </div>
         </section>
 
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            39. ★ NOVO — Segmentos de mercado e Farmácia (etapa 1)
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Segmentos são dados, não código. Migrações (todas aplicadas em produção, prefixo{' '}
+            <code>20261208</code>): <code>100000_market_segments</code>,{' '}
+            <code>110000_households_people</code>, <code>111000_households_hardening</code>,{' '}
+            <code>112000_households_leave_consent</code>,{' '}
+            <code>113000_households_leave_responsavel</code>,{' '}
+            <code>120000_classify_nfe_segment</code>, <code>121000_segment_rules_hardening</code>,{' '}
+            <code>130000_segment_categories</code>, <code>131000_ncm_category_map_freeze</code>,{' '}
+            <code>140000_spending_by_segment</code>, <code>141000_spending_owner_fallback</code>,{' '}
+            <code>150000_segment_isolation</code>.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Tabelas</h3>
+          <div className="overflow-x-auto mb-6">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-muted">
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Tabela
+                  </th>
+                  <th scope="col" className="text-left p-3 font-semibold border border-border">
+                    Papel
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    market_segments
+                  </td>
+                  <td className="p-3 border border-border">
+                    Segmentos: supermercado (compartilhável), farmácia (sensível), outros.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    segment_name_rules
+                  </td>
+                  <td className="p-3 border border-border">
+                    Regex sobre o nome da loja. Padrão inválido é rejeitado ao salvar e ignorado na
+                    importação.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    segment_item_rules
+                  </td>
+                  <td className="p-3 border border-border">
+                    NCMs decisivos por segmento (farmácia: só 3003 a 3006).
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    segment_category_map
+                  </td>
+                  <td className="p-3 border border-border">
+                    Prefixo de NCM (2 a 8 dígitos) para categoria; vence o prefixo mais longo.
+                    Supermercado copiado de ncm_category_map.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    ncm_category_map
+                  </td>
+                  <td className="p-3 border border-border">
+                    DEPRECADA e congelada (131000); a fonte agora é segment_category_map.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    households / household_people
+                  </td>
+                  <td className="p-3 border border-border">
+                    Casa e pessoas (com ou sem conta; só apelido). status: convidado, ativo, saiu.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    household_share
+                  </td>
+                  <td className="p-3 border border-border">
+                    Compartilhamento por pessoa e segmento; segmentos sensíveis desligados por
+                    padrão.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    user_consents
+                  </td>
+                  <td className="p-3 border border-border">
+                    Consentimento por pessoa. Titular com conta consente por si; responsável só por
+                    menor sem conta. INSERT força now(); só revogado_em pode mudar.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3 border border-border font-mono text-xs text-primary">
+                    nfe_imports
+                  </td>
+                  <td className="p-3 border border-border">
+                    Novas colunas: segmento e person_id (de quem é a compra). user_id continua sendo
+                    quem importou e é imutável. Sem person_id, a nota é do importador.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 className="text-base font-semibold mb-3">Classificação na importação</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Trigger + <code>classify_nfe_segment</code>, em ordem: (0) correção do próprio usuário
+            para aquela loja; (1) <code>nfe_rede_map</code> pela raiz do CNPJ; (2) nome da loja; (3)
+            itens decisivos com 50% ou mais; senão <code>outros</code>. A correção só passa por{' '}
+            <code>set_my_nfe_segment</code> (UPDATE direto em <code>segmento</code> é negado por
+            column grants) e também vale para notas futuras da mesma loja daquele usuário.{' '}
+            <code>segment_divergence_report()</code> é só para admin.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Visibilidade e saída da casa</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              Enxerga a nota quem importou ou o dono da compra. Admin vê o cabeçalho das notas de
+              outros, mas nunca os itens de segmentos sensíveis.
+            </li>
+            <li>
+              Sair: status <code>saiu</code>, consentimentos próprios e os concedidos por ele a
+              outros são revogados, shares apagados e o responsável de menores é limpo.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">RPCs de gastos</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            <code>my_spending_monthly</code>, <code>my_spending_by_category</code> e{' '}
+            <code>my_price_pairs</code> recebem <code>p_year</code>, <code>p_segmento</code> (padrão{' '}
+            <code>supermercado</code>) e <code>p_scope</code> (<code>eu</code> ou <code>casa</code>
+            ); <code>my_segments</code> lista os segmentos com notas. O escopo <code>casa</code>{' '}
+            soma só o que cada membro compartilha e nunca identifica o membro.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Isolamento dos agregados compartilhados</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            <code>price_observations</code> (fonte <code>nfe</code>, reconstruída do zero toda
+            noite) e <code>cesta_basica_nfe_prices</code> leem só segmentos compartilháveis e nunca
+            NCM 3003 a 3006. Um vazamento real foi encontrado e limpo em 08/09-12-2026: 70 linhas de{' '}
+            <code>price_observations</code> vindas de 20 notas de farmácia importadas em 08/12 (mais
+            18 linhas obsoletas) foram removidas pela reconstrução.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Testes e verificação</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <code>supabase/tests/segments_acceptance.sql</code> (BEGIN...ROLLBACK, dados
+              fictícios); bloco 12 de <code>supabase/tests/rls_guardrails.sql</code>; E2E: 83
+              testes.
+            </li>
+            <li>
+              Legado: as 50 notas antigas ficam supermercado/&apos;legado&apos;; o relatório de
+              divergência sugere 8 delas como outros (revisão do dono).
+            </li>
+            <li>
+              <strong>Item em aberto (dono):</strong> nota sem <code>person_id</code> segue o
+              importador; se ele mudar de casa, notas antigas não sensíveis passam a contar na soma
+              da nova casa.
+            </li>
+            <li>
+              Próximas etapas: 1b telas da casa (convite, membros, alternância da soma); 2 economia
+              genérica CMED; 3 preço teto PMC; índice de preços de farmácia só com consentimento e
+              anonimização (mensal, mínimo de 5 pessoas distintas).
+            </li>
+          </ul>
+        </section>
+
         {/* Footer */}
         <div className="border-t-2 border-border pt-8 mt-16 text-center text-xs text-muted-foreground">
           <p className="font-bold text-foreground mb-1">PrecoBR — Manual Técnico do Sistema v2.1</p>

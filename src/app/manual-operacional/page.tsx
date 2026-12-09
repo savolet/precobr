@@ -2485,6 +2485,46 @@ export default function ManualOperacionalPage() {
             acima do pago quando a nota tem desconto no total. O efeito em R$ da inflação é uma
             estimativa.
           </div>
+          <h3 className="text-base font-semibold mt-6 mb-3">
+            Segmentos: supermercado, farmácia e outros
+          </h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Cada nota importada recebe um <strong>segmento</strong> automaticamente (supermercado,
+            farmácia ou outros), a partir da loja e dos produtos. A tela de Meus Gastos tem um
+            seletor de <strong>Segmento</strong> e só lista os segmentos em que você tem notas no
+            ano. Farmácia é tratada como dado <strong>sensível</strong>: só você vê, e esses gastos
+            nunca entram nos preços e índices compartilhados do PreçoBR.
+          </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Corrigir o segmento:</strong> em <code>/importar-nfe</code> cada nota mostra o
+              segmento detectado e você pode trocá-lo. A correção vale também para as próximas notas
+              da mesma loja, para você.
+            </li>
+            <li>
+              <strong>De quem é a compra:</strong> se você participa de uma casa (grupo de pessoas),
+              a importação pergunta de quem foi a compra. Sem casa, a pergunta não aparece. Nota sem
+              essa informação conta como sua.
+            </li>
+            <li>
+              <strong>Soma da casa:</strong> quando existir, soma só o que cada pessoa escolheu
+              compartilhar e nunca mostra quem gastou quanto. Segmentos sensíveis vêm desligados por
+              padrão.
+            </li>
+            <li>
+              <strong>Sair da casa:</strong> seus compartilhamentos e consentimentos são encerrados
+              e deixam de valer na hora.
+            </li>
+            <li>
+              <strong>Ainda não disponível:</strong> as telas para convidar pessoas e gerenciar a
+              casa (etapa 1b). Hoje a casa só é preparada nos bastidores.
+            </li>
+          </ul>
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm text-amber-700">
+            <strong>⚠️ Atenção:</strong> a classificação é automática e pode errar em lojas de nome
+            ambíguo; confira a primeira nota de cada loja. Notas antigas (anteriores ao recurso)
+            ficam como supermercado.
+          </div>
         </section>
 
         <section className="mb-12">
