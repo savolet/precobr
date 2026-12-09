@@ -473,7 +473,7 @@ function NFeCard({
               <div className="flex items-center gap-3 flex-wrap justify-end">
                 {people.length > 0 && (
                   <select
-                    aria-label="De quem é esta compra"
+                    aria-label="De quem é a compra"
                     value={personId}
                     onChange={(e) => onPersonChange(e.target.value)}
                     className="rounded-lg border border-white/10 bg-background px-2 py-1.5 text-xs text-foreground"
@@ -700,6 +700,7 @@ export default function ImportarNFePage() {
         }
       }
 
+      setPersonId('');
       setResults((prev) => [...prev, ...newResults]);
       setSelectedMap((prev) => {
         const next = new Map(prev);
@@ -841,6 +842,7 @@ export default function ImportarNFePage() {
       });
       if (!segErr && typeof segData === 'string') segmento = segData;
 
+      setPersonId('');
       setExistingChaves((prev) => new Set(prev).add(doc.chave));
       setResults((prev) =>
         prev.map((r, i) =>
