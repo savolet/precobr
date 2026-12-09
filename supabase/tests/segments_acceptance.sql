@@ -1399,4 +1399,97 @@ BEGIN
     'versao antiga (integer) removida');
 END $$;
 
+-- ----- T5 fix 1 (20261208141000): dona da nota sem person_id = pessoa 'ativo' do importador ------------------------
+-- Ano 2002. E5 = convidado (nao aceitou) da Casa T5; F5 = ativo em outro domicilio (TEST Casa F5). Raiz 00000053 sem regra
+-- (segmento outros, nao sensivel). Os compartilhamentos de B5 da secao anterior sao apagados (como dono) para partir do padrao.
+DO $$
+DECLARE
+  v_b uuid := '00000000-0000-0000-0000-0000000005b1';
+  v_e uuid := '00000000-0000-0000-0000-0000000005e1';
+  v_f uuid := '00000000-0000-0000-0000-0000000005f1';
+  v_h uuid; v_hf uuid; v_pf uuid; v_s text; v_segs text[] := '{}';
+BEGIN
+  INSERT INTO auth.users (id, email, aud, role, instance_id) VALUES
+    (v_e, 'test-t5-e@example.invalid', 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000'),
+    (v_f, 'test-t5-f@example.invalid', 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000')
+  ON CONFLICT (id) DO NOTHING;
+  DELETE FROM public.household_share WHERE person_id = current_setting('test.t5_pb')::uuid;
+  SELECT id INTO v_h FROM public.households WHERE nome = 'TEST Casa T5';
+
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005a1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_people (household_id, user_id, apelido, status) VALUES (v_h, v_e, 'TEST E5', 'convidado');
+  RESET ROLE;
+
+  -- B5 (ativo na Casa T5) importa sem person_id: outros 25.00 e farmacia 12.00
+  PERFORM pg_temp.as_user(v_b::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_b, '00000053000100', 'TEST Loja T5', '2002-03-10 12:00-03', 25.00, 'imported') RETURNING segmento INTO v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_b, '00000052000400', 'TEST Comercio', '2002-03-11 12:00-03', 12.00, 'imported') RETURNING segmento INTO v_s;
+  v_segs := v_segs || v_s;
+  RESET ROLE;
+
+  -- E5 (convidado) importa outros 7.00
+  PERFORM pg_temp.as_user(v_e::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_e, '00000053000200', 'TEST Loja T5', '2002-03-12 12:00-03', 7.00, 'imported') RETURNING segmento INTO v_s;
+  v_segs := v_segs || v_s;
+  RESET ROLE;
+
+  -- F5 (outro domicilio) compartilha farmacia e importa farmacia 9.00 e outros 3.00
+  PERFORM pg_temp.as_user(v_f::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.households (nome, created_by) VALUES ('TEST Casa F5', v_f) RETURNING id INTO v_hf;
+  INSERT INTO public.household_people (household_id, user_id, apelido) VALUES (v_hf, v_f, 'TEST F5') RETURNING id INTO v_pf;
+  INSERT INTO public.household_share (person_id, segmento, compartilha) VALUES (v_pf, 'farmacia', true);
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_f, '00000052000500', 'TEST Comercio', '2002-03-13 12:00-03', 9.00, 'imported') RETURNING segmento INTO v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_f, '00000053000300', 'TEST Loja T5', '2002-03-14 12:00-03', 3.00, 'imported') RETURNING segmento INTO v_s;
+  v_segs := v_segs || v_s;
+  RESET ROLE;
+
+  PERFORM pg_temp.assert(v_segs = ARRAY['outros', 'farmacia', 'outros', 'farmacia', 'outros'], '5.9.0',
+    format('fixtures do fix nascem nos segmentos esperados (obtido: %s)', v_segs));
+END $$;
+
+-- 5.9-5.11 visao de A5 (ativo na Casa T5) no ano 2002
+DO $$
+DECLARE v_out numeric; v_eu int; v_far0 int; v_far1 numeric;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005a1');
+  SET LOCAL ROLE authenticated;
+  SELECT sum(gasto) INTO v_out FROM public.my_spending_monthly(2002, 'outros', 'casa');
+  SELECT count(*) INTO v_eu FROM public.my_spending_monthly(2002, 'outros', 'eu');
+  SELECT count(*) INTO v_far0 FROM public.my_spending_monthly(2002, 'farmacia', 'casa');
+  RESET ROLE;
+
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005b1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_share (person_id, segmento, compartilha)
+    VALUES (current_setting('test.t5_pb')::uuid, 'farmacia', true);
+  RESET ROLE;
+
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005a1');
+  SET LOCAL ROLE authenticated;
+  SELECT sum(gasto) INTO v_far1 FROM public.my_spending_monthly(2002, 'farmacia', 'casa');
+  RESET ROLE;
+
+  PERFORM pg_temp.assert(v_out = 25.00 AND v_eu = 0, '5.9a',
+    format('nota de B5 sem person_id em segmento nao sensivel entra na casa de A5, nao no eu (obtido: %s, eu %s linhas)', v_out, v_eu));
+  PERFORM pg_temp.assert(v_far0 = 0, '5.9b',
+    format('nota de farmacia de B5 sem person_id fica fora ate B5 compartilhar (obtido: %s linhas)', v_far0));
+  PERFORM pg_temp.assert(v_far1 = 12.00, '5.9c',
+    format('com household_share(B5, farmacia) a nota sem person_id entra (obtido: %s)', v_far1));
+  PERFORM pg_temp.assert(v_out = 25.00, '5.10',
+    'nota de E5 (convidado, nao ativo) fica fora da casa de A5');
+  PERFORM pg_temp.assert(v_far1 = 12.00 AND v_out = 25.00, '5.11',
+    'notas de F5 (ativo em outro domicilio, compartilha farmacia) ficam fora da casa de A5');
+END $$;
+
 ROLLBACK;
