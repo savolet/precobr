@@ -1151,4 +1151,252 @@ BEGIN
   PERFORM pg_temp.assert(has_table_privilege('authenticated', 'public.ncm_category_map', 'SELECT'), '4.8c', 'SELECT continua');
 END $$;
 
+-- ===== T5 =====
+-- Gastos por segmento e por escopo ('eu' | 'casa'). Usuarios FICTICIOS novos: A5 e B5 (mesmo domicilio), C5 (fora),
+-- D5 (so farmacia, sem domicilio). Ano 2001 (nenhum outro dado do teste nem real cai nele). Redes FICTICIAS em
+-- nfe_rede_map: raiz 00000051 (supermercado) e 00000052 (farmacia); segmento inativo FICTICIO test_t5_off.
+DO $$
+BEGIN
+  INSERT INTO auth.users (id, email, aud, role, instance_id) VALUES
+    ('00000000-0000-0000-0000-0000000005a1', 'test-t5-a@example.invalid', 'authenticated', 'authenticated',
+     '00000000-0000-0000-0000-000000000000'),
+    ('00000000-0000-0000-0000-0000000005b1', 'test-t5-b@example.invalid', 'authenticated', 'authenticated',
+     '00000000-0000-0000-0000-000000000000'),
+    ('00000000-0000-0000-0000-0000000005c1', 'test-t5-c@example.invalid', 'authenticated', 'authenticated',
+     '00000000-0000-0000-0000-000000000000'),
+    ('00000000-0000-0000-0000-0000000005d1', 'test-t5-d@example.invalid', 'authenticated', 'authenticated',
+     '00000000-0000-0000-0000-000000000000')
+  ON CONFLICT (id) DO NOTHING;
+  INSERT INTO public.nfe_rede_map (cnpj_root, rede_nome, chain_id, segmento) VALUES
+    ('00000051', 'TEST Rede Mercado T5', NULL, 'supermercado'),
+    ('00000052', 'TEST Rede Farmacia T5', NULL, 'farmacia');
+  INSERT INTO public.market_segments (id, nome, ativo) VALUES ('test_t5_off', 'TEST Inativo', false);
+END $$;
+
+-- Fixtures: Casa T5 (A5 criador, B5 aceita o convite); notas de 2001
+DO $$
+DECLARE
+  v_a uuid := '00000000-0000-0000-0000-0000000005a1';
+  v_b uuid := '00000000-0000-0000-0000-0000000005b1';
+  v_d uuid := '00000000-0000-0000-0000-0000000005d1';
+  v_h uuid; v_pa uuid; v_pb uuid; v_n uuid;
+  v_segs text[] := '{}'; v_s text;
+BEGIN
+  PERFORM pg_temp.as_user(v_a::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.households (nome, created_by) VALUES ('TEST Casa T5', v_a) RETURNING id INTO v_h;
+  INSERT INTO public.household_people (household_id, user_id, apelido) VALUES (v_h, v_a, 'TEST A5') RETURNING id INTO v_pa;
+  INSERT INTO public.household_people (household_id, user_id, apelido, status)
+    VALUES (v_h, v_b, 'TEST B5', 'convidado') RETURNING id INTO v_pb;
+  -- A5: 2 notas de supermercado (mar, abr) e 1 de farmacia (mar)
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_a, '00000051000100', 'TEST Comercio', '2001-03-10 12:00-03', 100.00, 'imported')
+    RETURNING id, segmento INTO v_n, v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm,
+                                         codigo_produto, unidade, data_emissao, emitente_cnpj)
+    VALUES (v_n, v_a, 'TEST Arroz', 100.00, 100.00, '10063021', 'TEST-T5-ARROZ', 'UN', '2001-03-10 12:00-03', '00000051000100');
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_a, '00000051000200', 'TEST Comercio', '2001-04-10 12:00-03', 50.00, 'imported')
+    RETURNING id, segmento INTO v_n, v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm,
+                                         codigo_produto, unidade, data_emissao, emitente_cnpj)
+    VALUES (v_n, v_a, 'TEST Feijao', 50.00, 50.00, '07133399', 'TEST-T5-FEIJAO', 'UN', '2001-04-10 12:00-03', '00000051000200');
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_a, '00000052000100', 'TEST Comercio', '2001-03-12 12:00-03', 30.00, 'imported')
+    RETURNING id, segmento INTO v_n, v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm,
+                                         ean_gtin, unidade, data_emissao, emitente_cnpj)
+    VALUES (v_n, v_a, 'TEST Remedio T5', 30.00, 30.00, '30049099', '7890000000017', 'UN', '2001-03-12 12:00-03', '00000052000100');
+  RESET ROLE;
+
+  -- B5 aceita e importa para si (person_id = pessoa B5): 1 farmacia (abr, mesmo EAN) e 1 supermercado (abr)
+  PERFORM pg_temp.as_user(v_b::text);
+  SET LOCAL ROLE authenticated;
+  UPDATE public.household_people SET status = 'ativo' WHERE id = v_pb;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status, person_id)
+    VALUES (v_b, '00000052000200', 'TEST Comercio', '2001-04-15 12:00-03', 40.00, 'imported', v_pb)
+    RETURNING id, segmento INTO v_n, v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm,
+                                         ean_gtin, unidade, data_emissao, emitente_cnpj)
+    VALUES (v_n, v_b, 'TEST Remedio T5', 40.00, 40.00, '30049099', '7890000000017', 'UN', '2001-04-15 12:00-03', '00000052000200');
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status, person_id)
+    VALUES (v_b, '00000051000300', 'TEST Comercio', '2001-04-20 12:00-03', 20.00, 'imported', v_pb)
+    RETURNING id, segmento INTO v_n, v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm,
+                                         codigo_produto, unidade, data_emissao, emitente_cnpj)
+    VALUES (v_n, v_b, 'TEST Leite', 20.00, 20.00, '04012010', 'TEST-T5-LEITE', 'UN', '2001-04-20 12:00-03', '00000051000300');
+  RESET ROLE;
+
+  -- D5 (sem domicilio): so farmacia
+  PERFORM pg_temp.as_user(v_d::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome, data_emissao, valor_total, status)
+    VALUES (v_d, '00000052000300', 'TEST Comercio', '2001-05-01 12:00-03', 15.00, 'imported')
+    RETURNING id, segmento INTO v_n, v_s;
+  v_segs := v_segs || v_s;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, valor_total_item, ncm,
+                                         ean_gtin, unidade, data_emissao, emitente_cnpj)
+    VALUES (v_n, v_d, 'TEST Remedio T5', 15.00, 15.00, '30049099', '7890000000017', 'UN', '2001-05-01 12:00-03', '00000052000300');
+  RESET ROLE;
+
+  PERFORM set_config('test.t5_pb', v_pb::text, TRUE);
+  PERFORM pg_temp.assert(v_segs = ARRAY['supermercado', 'supermercado', 'farmacia', 'farmacia', 'supermercado', 'farmacia'],
+    '5.0', format('fixtures T5 nascem nos segmentos esperados (obtido: %s)', v_segs));
+END $$;
+
+-- 5.1-5.3 A5 em 'eu': default = supermercado (comportamento antigo); farmacia separada; my_segments com contagens
+DO $$
+DECLARE v_sum numeric; v_n int; v_rows int; v_fsum numeric; v_fn int; v_segs text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005a1');
+  SET LOCAL ROLE authenticated;
+  SELECT sum(gasto), sum(n_notas), count(*) INTO v_sum, v_n, v_rows FROM public.my_spending_monthly(2001);
+  SELECT sum(gasto), sum(n_notas) INTO v_fsum, v_fn FROM public.my_spending_monthly(2001, 'farmacia');
+  SELECT string_agg(segmento || ':' || n_notas, ',' ORDER BY ordem) INTO v_segs FROM public.my_segments(2001);
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_sum = 150.00 AND v_n = 2 AND v_rows = 2, '5.1',
+    format('my_spending_monthly(ano) soma so supermercado (obtido: %s em %s notas, %s linhas)', v_sum, v_n, v_rows));
+  PERFORM pg_temp.assert(v_fsum = 30.00 AND v_fn = 1, '5.2',
+    format('com farmacia soma so a nota de farmacia (obtido: %s em %s notas)', v_fsum, v_fn));
+  PERFORM pg_temp.assert(v_segs = 'supermercado:2,farmacia:1', '5.3',
+    format('my_segments = supermercado 2, farmacia 1 (obtido: %s)', v_segs));
+END $$;
+
+-- 5.4 D5 so com farmacia: monthly default devolve 0 linhas sem erro; my_segments so farmacia
+DO $$
+DECLARE v_rows int; v_segs text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005d1');
+  SET LOCAL ROLE authenticated;
+  SELECT count(*) INTO v_rows FROM public.my_spending_monthly(2001);
+  SELECT string_agg(segmento || ':' || n_notas, ',' ORDER BY ordem) INTO v_segs FROM public.my_segments(2001);
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_rows = 0, '5.4a', format('so farmacia: monthly default sem linhas (obtido: %s)', v_rows));
+  PERFORM pg_temp.assert(v_segs = 'farmacia:1', '5.4b', format('my_segments so farmacia (obtido: %s)', v_segs));
+END $$;
+
+-- 5.5 soma da casa: farmacia de B5 (sensivel) so entra se B5 compartilhar; supermercado entra por padrao
+DO $$
+DECLARE
+  v_cat0 numeric; v_eu0 numeric; v_pp0 int; v_sup0 numeric;
+  v_cat1 numeric; v_eu1 numeric; v_pp1 int; v_ppeu int; v_seg1 int; v_sup2 numeric;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005a1');
+  SET LOCAL ROLE authenticated;
+  SELECT sum(gasto) INTO v_cat0 FROM public.my_spending_by_category(2001, 'farmacia', 'casa');
+  SELECT sum(gasto) INTO v_eu0 FROM public.my_spending_by_category(2001, 'farmacia', 'eu');
+  SELECT count(*) INTO v_pp0 FROM public.my_price_pairs(2001, 'farmacia', 'casa');
+  SELECT sum(gasto) INTO v_sup0 FROM public.my_spending_monthly(2001, 'supermercado', 'casa');
+  RESET ROLE;
+
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005b1');
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.household_share (person_id, segmento, compartilha)
+    VALUES (current_setting('test.t5_pb')::uuid, 'farmacia', true),
+           (current_setting('test.t5_pb')::uuid, 'supermercado', false);
+  RESET ROLE;
+
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005a1');
+  SET LOCAL ROLE authenticated;
+  SELECT sum(gasto) INTO v_cat1 FROM public.my_spending_by_category(2001, 'farmacia', 'casa');
+  SELECT sum(gasto) INTO v_eu1 FROM public.my_spending_by_category(2001, 'farmacia', 'eu');
+  SELECT count(*) INTO v_pp1 FROM public.my_price_pairs(2001, 'farmacia', 'casa');
+  SELECT count(*) INTO v_ppeu FROM public.my_price_pairs(2001, 'farmacia', 'eu');
+  SELECT n_notas INTO v_seg1 FROM public.my_segments(2001, 'casa') WHERE segmento = 'farmacia';
+  SELECT sum(gasto) INTO v_sup2 FROM public.my_spending_monthly(2001, 'supermercado', 'casa');
+  RESET ROLE;
+
+  PERFORM pg_temp.assert(v_cat0 = 30.00 AND v_eu0 = 30.00 AND v_pp0 = 0, '5.5a',
+    format('sem compartilhar, casa/farmacia de A5 nao inclui B5 (obtido: casa %s, eu %s, pares %s)', v_cat0, v_eu0, v_pp0));
+  PERFORM pg_temp.assert(v_sup0 = 170.00, '5.5b',
+    format('supermercado (nao sensivel) entra na casa por padrao (obtido: %s)', v_sup0));
+  PERFORM pg_temp.assert(v_cat1 = 70.00 AND v_pp1 = 1 AND v_seg1 = 2, '5.5c',
+    format('com household_share(B5, farmacia, true) a casa inclui B5 (obtido: %s, pares %s, notas %s)', v_cat1, v_pp1, v_seg1));
+  PERFORM pg_temp.assert(v_eu1 = 30.00 AND v_ppeu = 0, '5.5d',
+    format('escopo eu continua so com as notas de A5 (obtido: %s, pares %s)', v_eu1, v_ppeu));
+  PERFORM pg_temp.assert(v_sup2 = 150.00, '5.5e',
+    format('B5 desliga supermercado: some da casa (obtido: %s)', v_sup2));
+END $$;
+
+-- 5.6 C5 (fora do domicilio, sem notas) recebe 0 linhas em qualquer escopo
+DO $$
+DECLARE v_n int := 0; v_k int; v_scope text; v_seg text;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005c1');
+  SET LOCAL ROLE authenticated;
+  FOREACH v_scope IN ARRAY ARRAY['eu', 'casa'] LOOP
+    FOREACH v_seg IN ARRAY ARRAY['supermercado', 'farmacia'] LOOP
+      SELECT count(*) INTO v_k FROM public.my_spending_monthly(2001, v_seg, v_scope); v_n := v_n + v_k;
+      SELECT count(*) INTO v_k FROM public.my_spending_by_category(2001, v_seg, v_scope); v_n := v_n + v_k;
+      SELECT count(*) INTO v_k FROM public.my_price_pairs(2001, v_seg, v_scope); v_n := v_n + v_k;
+    END LOOP;
+    SELECT count(*) INTO v_k FROM public.my_segments(2001, v_scope); v_n := v_n + v_k;
+  END LOOP;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_n = 0, '5.6', format('C5 fora recebe 0 linhas (obtido: %s)', v_n));
+END $$;
+
+-- 5.7 escopo invalido, segmento inexistente/inativo/nulo e chamada sem login -> excecao
+DO $$
+DECLARE v_scope boolean := false; v_seg boolean := false; v_off boolean := false; v_null boolean := false;
+        v_segs boolean := false; v_anon boolean := false;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000005a1');
+  SET LOCAL ROLE authenticated;
+  BEGIN PERFORM count(*) FROM public.my_spending_monthly(2001, 'supermercado', 'todos');
+  EXCEPTION WHEN OTHERS THEN v_scope := true; END;
+  BEGIN PERFORM count(*) FROM public.my_spending_by_category(2001, 'inexistente', 'eu');
+  EXCEPTION WHEN OTHERS THEN v_seg := true; END;
+  BEGIN PERFORM count(*) FROM public.my_price_pairs(2001, 'test_t5_off', 'eu');
+  EXCEPTION WHEN OTHERS THEN v_off := true; END;
+  BEGIN PERFORM count(*) FROM public.my_spending_monthly(2001, NULL, 'eu');
+  EXCEPTION WHEN OTHERS THEN v_null := true; END;
+  BEGIN PERFORM count(*) FROM public.my_segments(2001, 'todos');
+  EXCEPTION WHEN OTHERS THEN v_segs := true; END;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', '', TRUE);
+  PERFORM set_config('request.jwt.claim.sub', '', TRUE);
+  BEGIN PERFORM count(*) FROM public.my_spending_monthly(2001);
+  EXCEPTION WHEN OTHERS THEN v_anon := true; END;
+  PERFORM pg_temp.assert(v_scope, '5.7a', 'p_scope = todos -> excecao');
+  PERFORM pg_temp.assert(v_seg AND v_off AND v_null, '5.7b', 'segmento inexistente, inativo ou nulo -> excecao');
+  PERFORM pg_temp.assert(v_segs, '5.7c', 'my_segments com escopo invalido -> excecao');
+  PERFORM pg_temp.assert(v_anon, '5.7d', 'sem auth.uid() -> excecao');
+END $$;
+
+-- 5.8 seguranca: 4 RPCs SECURITY DEFINER sem coluna que identifique pessoa; anon nao executa; helpers fechados
+DO $$
+DECLARE v_def int; v_cols int; v_anon int; v_help int;
+BEGIN
+  SELECT count(*) INTO v_def FROM pg_proc
+   WHERE oid IN ('public.my_spending_monthly(integer,text,text)'::regprocedure,
+                 'public.my_spending_by_category(integer,text,text)'::regprocedure,
+                 'public.my_price_pairs(integer,text,text)'::regprocedure,
+                 'public.my_segments(integer,text)'::regprocedure)
+     AND prosecdef AND proconfig @> ARRAY['search_path=public'];
+  SELECT count(*) INTO v_cols FROM pg_proc p, unnest(p.proargnames) a(n)
+   WHERE p.pronamespace = 'public'::regnamespace
+     AND p.proname IN ('my_spending_monthly', 'my_spending_by_category', 'my_price_pairs', 'my_segments')
+     AND a.n IN ('person_id', 'apelido', 'user_id', 'household_id');
+  SELECT count(*) INTO v_anon FROM pg_proc p
+   WHERE p.pronamespace = 'public'::regnamespace
+     AND p.proname IN ('my_spending_monthly', 'my_spending_by_category', 'my_price_pairs', 'my_segments',
+                       'spending_scope_guard', 'spending_visible_nfe')
+     AND has_function_privilege('anon', p.oid, 'EXECUTE');
+  SELECT count(*) INTO v_help FROM pg_proc p
+   WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('spending_scope_guard', 'spending_visible_nfe')
+     AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE');
+  PERFORM pg_temp.assert(v_def = 4, '5.8a', format('4 RPCs SECURITY DEFINER com search_path = public (obtido: %s)', v_def));
+  PERFORM pg_temp.assert(v_cols = 0, '5.8b', format('nenhuma coluna identifica a pessoa (obtido: %s)', v_cols));
+  PERFORM pg_temp.assert(v_anon = 0, '5.8c', format('anon nao executa as RPCs nem os helpers (obtido: %s)', v_anon));
+  PERFORM pg_temp.assert(v_help = 2, '5.8d', format('helpers internos fechados para authenticated (obtido: %s de 2)', v_help));
+  PERFORM pg_temp.assert(to_regprocedure('public.my_spending_monthly(integer)') IS NULL, '5.8e',
+    'versao antiga (integer) removida');
+END $$;
+
 ROLLBACK;
