@@ -464,7 +464,7 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Telas para convidar pessoas, listar membros, gerir consentimentos e alternar a soma da casa em /meus-gastos. O banco e as RPCs já existem.',
     evidence:
-      'Não iniciada. Depende apenas de interface; RPC my_spending_* já aceita p_scope = casa.',
+      'Não iniciada. RPC my_spending_* já aceita p_scope = casa, mas há decisões e correções pendentes antes de liberar: ver docs/superpowers/specs/2026-12-09-etapa-1b-checklist.md.',
     category: 'Ferramentas',
     priority: 'medium',
     status: 'pending',
