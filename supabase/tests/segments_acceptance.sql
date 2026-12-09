@@ -1119,4 +1119,18 @@ BEGIN
   PERFORM pg_temp.assert(v_c, '6.8b', 'C nao corrige a nota de farmacia de A');
 END $$;
 
+-- ===== T4 =====
+-- 4.1-4.5 categorias por segmento (prefixo NCM mais longo; fallback generico; heuristica por nome; Outros)
+DO $$
+BEGIN
+  PERFORM pg_temp.assert(public.segment_category('farmacia', '30049099', NULL) = 'Medicamentos', '4.1', 'farmacia 30049099 = Medicamentos');
+  PERFORM pg_temp.assert(public.segment_category('farmacia', '30051010', NULL) = 'Curativos e primeiros socorros', '4.2', 'farmacia 30051010 = Curativos');
+  PERFORM pg_temp.assert(public.segment_category('farmacia', '04011010', NULL) = 'Laticínios e ovos', '4.3', 'farmacia cai no mapa generico (cap. 04)');
+  PERFORM pg_temp.assert(public.segment_category('outros', '22021000', NULL) = 'Bebidas', '4.4', 'outros usa o mapa generico');
+  PERFORM pg_temp.assert(public.segment_category('farmacia', NULL, 'TEST XAROPE') = 'Outros', '4.5', 'sem NCM e sem palavra-chave = Outros');
+  PERFORM pg_temp.assert(public.segment_category('supermercado', '3004.90.99', NULL) = public.spending_category('3004.90.99', NULL), '4.7a', 'spending_category = segment_category(supermercado)');
+  PERFORM pg_temp.assert(public.segment_category('farmacia', NULL, 'TEST BANANA') = 'Hortifrúti', '4.7b', 'heuristica por nome preservada');
+  PERFORM pg_temp.assert(NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.segment_category(text,text,text)'::regprocedure), '4.7c', 'segment_category nao e SECURITY DEFINER');
+END $$;
+
 ROLLBACK;
