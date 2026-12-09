@@ -1133,4 +1133,22 @@ BEGIN
   PERFORM pg_temp.assert(NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.segment_category(text,text,text)'::regprocedure), '4.7c', 'segment_category nao e SECURITY DEFINER');
 END $$;
 
+-- 4.8 ncm_category_map congelada: ninguem (nem admin) escreve; leitura publica continua
+DO $$
+DECLARE v_failed boolean := false;
+BEGIN
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-00000000bb01');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.ncm_category_map (chapter, category) VALUES ('99', 'TEST Categoria');
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_failed := true;
+  END;
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_failed, '4.8a', 'INSERT em ncm_category_map negado (sem privilegio, vale tambem para admin)');
+  PERFORM pg_temp.assert(NOT has_table_privilege('authenticated', 'public.ncm_category_map', 'INSERT, UPDATE, DELETE, TRUNCATE')
+    AND NOT has_table_privilege('anon', 'public.ncm_category_map', 'INSERT, UPDATE, DELETE, TRUNCATE'), '4.8b', 'authenticated/anon sem escrita');
+  PERFORM pg_temp.assert(has_table_privilege('authenticated', 'public.ncm_category_map', 'SELECT'), '4.8c', 'SELECT continua');
+END $$;
+
 ROLLBACK;
