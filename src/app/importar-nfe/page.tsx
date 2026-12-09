@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 
 import { clickOnKey } from '@/lib/a11y';
+import { segmentLabel, sortSegments, type Segment } from '@/lib/segments';
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface ImportResult {
   fileName: string;
@@ -42,6 +43,14 @@ interface ImportResult {
   alreadyImported?: boolean;
   importedCount?: number;
   errorMessage?: string;
+  /** id of the saved note and its final segment (set after a successful import) */
+  importId?: string;
+  segmento?: string;
+}
+
+interface HouseholdPerson {
+  id: string;
+  apelido: string;
 }
 
 interface SavedImport {
@@ -63,6 +72,7 @@ interface SavedImport {
   total_cbs?: number | null;
   total_ibs?: number | null;
   total_is?: number | null;
+  segmento?: string | null;
 }
 
 const MODEL_LABEL: Record<string, string> = { '55': 'NF-e', '65': 'NFC-e', '59': 'CF-e SAT' };
@@ -225,6 +235,11 @@ function NFeCard({
   onSelectAll,
   onImport,
   importing,
+  segments,
+  onChangeSegment,
+  people,
+  personId,
+  onPersonChange,
 }: {
   result: ImportResult;
   selectedProducts: Set<number>;
@@ -232,6 +247,11 @@ function NFeCard({
   onSelectAll: () => void;
   onImport: () => void;
   importing: boolean;
+  segments: Segment[];
+  onChangeSegment: (segmento: string) => void;
+  people: HouseholdPerson[];
+  personId: string;
+  onPersonChange: (id: string) => void;
 }) {
   const [expanded, setExpanded] = useState(true);
 
@@ -426,23 +446,59 @@ function NFeCard({
               {selectedProducts.size} de {doc.itens.length} produto(s) selecionado(s)
             </p>
             {result.status === 'success' ? (
-              <div className="flex items-center gap-2 text-emerald-400 text-sm">
-                <CheckCircle2 size={16} />
-                <span>{result.importedCount} produto(s) importado(s)</span>
+              <div className="flex items-center gap-3 flex-wrap justify-end">
+                <div className="flex items-center gap-2 text-emerald-400 text-sm">
+                  <CheckCircle2 size={16} />
+                  <span>{result.importedCount} produto(s) importado(s)</span>
+                </div>
+                {result.importId && result.segmento && (
+                  <select
+                    aria-label="Segmento da nota"
+                    value={result.segmento}
+                    onChange={(e) => onChangeSegment(e.target.value)}
+                    className="rounded-lg border border-white/10 bg-background px-2 py-1.5 text-xs text-foreground"
+                  >
+                    {!segments.some((s) => s.id === result.segmento) && (
+                      <option value={result.segmento}>{result.segmento}</option>
+                    )}
+                    {segments.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nome}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             ) : (
-              <button
-                onClick={onImport}
-                disabled={importing || selectedProducts.size === 0 || result.alreadyImported}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
-              >
-                {importing ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Download size={14} />
+              <div className="flex items-center gap-3 flex-wrap justify-end">
+                {people.length > 0 && (
+                  <select
+                    aria-label="De quem é esta compra"
+                    value={personId}
+                    onChange={(e) => onPersonChange(e.target.value)}
+                    className="rounded-lg border border-white/10 bg-background px-2 py-1.5 text-xs text-foreground"
+                  >
+                    <option value="">Compra minha</option>
+                    {people.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.apelido}
+                      </option>
+                    ))}
+                  </select>
                 )}
-                {doc.origem === 'pdf' ? 'Confirmar e Importar' : 'Importar Preços'}
-              </button>
+                <button
+                  onClick={onImport}
+                  disabled={importing || selectedProducts.size === 0 || result.alreadyImported}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
+                >
+                  {importing ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Download size={14} />
+                  )}
+                  {doc.origem === 'pdf' ? 'Confirmar e Importar' : 'Importar Preços'}
+                </button>
+              </div>
             )}
           </div>
         </>
@@ -452,7 +508,15 @@ function NFeCard({
 }
 
 // ── History Row ──────────────────────────────────────────────────────────────
-function HistoryRow({ imp }: { imp: SavedImport }) {
+function HistoryRow({
+  imp,
+  segments,
+  onChangeSegment,
+}: {
+  imp: SavedImport;
+  segments: Segment[];
+  onChangeSegment: (id: string, segmento: string) => void;
+}) {
   const reformaTotal =
     imp.reforma_vigente && (imp.total_cbs != null || imp.total_ibs != null || imp.total_is != null)
       ? (imp.total_cbs ?? 0) + (imp.total_ibs ?? 0) + (imp.total_is ?? 0)
@@ -466,6 +530,27 @@ function HistoryRow({ imp }: { imp: SavedImport }) {
       <td className="py-3 px-4 text-sm text-foreground">{imp.emitente_nome}</td>
       <td className="py-3 px-4 text-xs font-mono text-muted-foreground">
         {formatCNPJ(imp.emitente_cnpj)}
+      </td>
+      <td className="py-3 px-4 text-sm text-muted-foreground">
+        {imp.segmento ? (
+          <select
+            aria-label={`Segmento da nota de ${imp.emitente_nome}`}
+            value={imp.segmento}
+            onChange={(e) => onChangeSegment(imp.id, e.target.value)}
+            className="rounded-lg border border-white/10 bg-background px-2 py-1 text-xs text-foreground"
+          >
+            {!segments.some((s) => s.id === imp.segmento) && (
+              <option value={imp.segmento}>{segmentLabel(imp.segmento, segments)}</option>
+            )}
+            {segments.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nome}
+              </option>
+            ))}
+          </select>
+        ) : (
+          '—'
+        )}
       </td>
       <td className="py-3 px-4 text-sm text-muted-foreground">
         {imp.emitente_municipio}/{imp.emitente_uf}
@@ -500,16 +585,24 @@ export default function ImportarNFePage() {
 
   const [rates, setRates] = useState<RateEntry[]>([]);
   const [existingChaves, setExistingChaves] = useState<Set<string>>(new Set());
+  const [segments, setSegments] = useState<Segment[]>([]);
+  const [people, setPeople] = useState<HouseholdPerson[]>([]);
+  const [personId, setPersonId] = useState('');
 
   // Registered tax-reform rates (public read) and the access keys this user already imported. Both are best-effort:
   // before the migration exists they simply stay empty and the page keeps working.
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const [ratesRes, chavesRes] = await Promise.all([
+      const [ratesRes, chavesRes, segRes, peopleRes] = await Promise.all([
         supabase.from('tax_reform_rates').select('tax, rate_pct, valid_from, valid_to'),
         supabase.from('nfe_imports').select('chave_nfe').eq('user_id', user.id).limit(5000),
+        supabase.from('market_segments').select('id, nome, ordem, sensivel').eq('ativo', true),
+        supabase.from('household_people').select('id, apelido').eq('status', 'ativo'),
       ]);
+      if (!segRes.error) setSegments(sortSegments((segRes.data ?? []) as Segment[]));
+      // no household (the normal case) → no rows → the person select is not rendered
+      if (!peopleRes.error) setPeople((peopleRes.data ?? []) as HouseholdPerson[]);
       if (!ratesRes.error) {
         setRates(
           (ratesRes.data ?? []).map(
@@ -693,6 +786,7 @@ export default function ImportarNFePage() {
           total_ibs: hasTotals ? totals.vIbs : null,
           total_is: hasTotals ? totals.vIs : null,
           status: 'imported',
+          ...(people.length > 0 && personId ? { person_id: personId } : {}),
         })
         .select('id')
         .single();
@@ -740,19 +834,56 @@ export default function ImportarNFePage() {
         throw pricesErr;
       }
 
+      // classify the note (best-effort: the insert trigger already set a segment)
+      let segmento: string | undefined;
+      const { data: segData, error: segErr } = await supabase.rpc('classify_nfe_segment', {
+        p_import_id: importRecord.id,
+      });
+      if (!segErr && typeof segData === 'string') segmento = segData;
+
       setExistingChaves((prev) => new Set(prev).add(doc.chave));
       setResults((prev) =>
         prev.map((r, i) =>
-          i === resultIdx ? { ...r, status: 'success', importedCount: picked.length } : r
+          i === resultIdx
+            ? {
+                ...r,
+                status: 'success',
+                importedCount: picked.length,
+                importId: importRecord.id,
+                segmento,
+              }
+            : r
         )
       );
-      showToast('success', `${picked.length} produto(s) importado(s) com sucesso!`);
+      showToast(
+        'success',
+        `${picked.length} produto(s) importado(s)${segmento ? ` em ${segmentLabel(segmento, segments)}` : ''}.`
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro ao importar a nota';
       showToast('error', msg);
     } finally {
       setImporting(null);
     }
+  };
+
+  const applySegment = async (importId: string, segmento: string): Promise<boolean> => {
+    const { error } = await supabase.rpc('set_my_nfe_segment', {
+      p_import_id: importId,
+      p_segmento: segmento,
+    });
+    if (error) {
+      showToast('error', 'Não foi possível alterar o segmento da nota.');
+      return false;
+    }
+    showToast('success', `Segmento alterado para ${segmentLabel(segmento, segments)}.`);
+    return true;
+  };
+
+  const changeSegment = async (importId: string, segmento: string) => {
+    if (!(await applySegment(importId, segmento))) return;
+    setHistory((prev) => prev.map((h) => (h.id === importId ? { ...h, segmento } : h)));
+    setResults((prev) => prev.map((r) => (r.importId === importId ? { ...r, segmento } : r)));
   };
 
   const loadHistory = async () => {
@@ -929,6 +1060,11 @@ export default function ImportarNFePage() {
                   onSelectAll={() => toggleSelectAll(idx)}
                   onImport={() => handleImport(idx)}
                   importing={importing === idx}
+                  segments={segments}
+                  onChangeSegment={(seg) => result.importId && changeSegment(result.importId, seg)}
+                  people={people}
+                  personId={personId}
+                  onPersonChange={setPersonId}
                 />
               ))}
             </div>
@@ -959,6 +1095,7 @@ export default function ImportarNFePage() {
                           'Tipo',
                           'Emitente',
                           'CNPJ',
+                          'Segmento',
                           'Município/UF',
                           'Data Emissão',
                           'Valor Total',
@@ -978,7 +1115,12 @@ export default function ImportarNFePage() {
                     </thead>
                     <tbody>
                       {history.map((imp) => (
-                        <HistoryRow key={imp.id} imp={imp} />
+                        <HistoryRow
+                          key={imp.id}
+                          imp={imp}
+                          segments={segments}
+                          onChangeSegment={changeSegment}
+                        />
                       ))}
                     </tbody>
                   </table>
