@@ -1,3 +1,4 @@
+-- NÃO reaplicar sozinha: substituída em parte por 20261208121000_segment_rules_hardening.sql e 20261208150000_segment_isolation.sql (reaplicar esta regride proteções posteriores).
 -- Classificacao automatica do segmento da nota (regras 0-3) e correcao pelo usuario.
 -- Ordem: 0 regra pessoal do usuario para a loja (user_store_segments, origem 'usuario'); 1 raiz do CNPJ em nfe_rede_map
 -- ('rede'); 2 primeira segment_name_rules que casar por prioridade ('nome'); sem casar -> ('outros','padrao').

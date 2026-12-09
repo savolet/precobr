@@ -1,3 +1,4 @@
+-- NÃO reaplicar sozinha: substituída em parte por 20261208112000_households_leave_consent.sql e 20261208113000_households_leave_responsavel.sql (reaplicar esta regride proteções posteriores).
 -- Endurecimento da autorizacao do domicilio (correcoes da revisao de seguranca da T2: S1-S6, R-C1, R-I1, R-I2).
 -- household_people: household_id imutavel; user_id so e gravado no INSERT (criador convida como 'convidado', ou a si mesmo)
 --   e depois so pode virar NULL pelo proprio usuario (sair); so o convidado aceita ('convidado' -> 'ativo') e, como membro,

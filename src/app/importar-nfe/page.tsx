@@ -889,11 +889,14 @@ export default function ImportarNFePage() {
   };
 
   const loadHistory = async () => {
+    if (!user) return;
     setLoadingHistory(true);
     try {
+      // Só as notas do próprio usuário: para admin, a política de leitura de cabeçalhos devolveria as de todos.
       const { data, error } = await supabase
         .from('nfe_imports')
         .select('*')
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(50);
 

@@ -1119,6 +1119,40 @@ BEGIN
   PERFORM pg_temp.assert(v_c, '6.8b', 'C nao corrige a nota de farmacia de A');
 END $$;
 
+-- 6.9 nota de A que escapou da classificacao (outros/padrao; raiz FICTICIA 00000011 sem regra) com item NCM 3004:
+--     admin X nao le o item de medicamento, mas le o item comum da mesma nota; X continua lendo os PROPRIOS itens 3004
+DO $$
+DECLARE v_a uuid := '00000000-0000-0000-0000-0000000002a1'; v_id uuid; v_seg text; v_ori text;
+        v_med int; v_ban int; v_own int;
+BEGIN
+  PERFORM pg_temp.as_user(v_a::text);
+  SET LOCAL ROLE authenticated;
+  INSERT INTO public.nfe_imports (user_id, emitente_cnpj, emitente_nome)
+    VALUES (v_a, '00000011000100', 'TEST Comercio') RETURNING id, segmento, segmento_origem INTO v_id, v_seg, v_ori;
+  INSERT INTO public.nfe_product_prices (nfe_import_id, user_id, nome_produto, preco_unitario, ncm, codigo_produto,
+                                         unidade, data_emissao, emitente_cnpj)
+    VALUES (v_id, v_a, 'TEST Remedio Outros', 10.00, '3004.90.99', 'TEST-T6-REM-OUT', 'UN', now(), '00000011000100'),
+           (v_id, v_a, 'TEST BANANA OUTROS',  20.00, '08039000',   'TEST-T6-BAN-OUT', 'KG', now(), '00000011000100');
+  RESET ROLE;
+  PERFORM pg_temp.as_user('00000000-0000-0000-0000-0000000006a1');
+  SET LOCAL ROLE authenticated;
+  SELECT count(*) INTO v_med FROM public.nfe_product_prices
+   WHERE nfe_import_id = v_id AND codigo_produto = 'TEST-T6-REM-OUT';
+  SELECT count(*) INTO v_ban FROM public.nfe_product_prices
+   WHERE nfe_import_id = v_id AND codigo_produto = 'TEST-T6-BAN-OUT';
+  SELECT count(*) INTO v_own FROM public.nfe_product_prices
+   WHERE nfe_import_id = current_setting('test.n6sup')::uuid AND codigo_produto = 'TEST-T6-REM-SUP';
+  RESET ROLE;
+  PERFORM pg_temp.assert(v_seg = 'outros' AND v_ori = 'padrao', '6.9a',
+    format('fixture: nota de A cai em outros/padrao (obtido: %s/%s)', v_seg, v_ori));
+  PERFORM pg_temp.assert(v_med = 0, '6.9b',
+    format('admin nao le item NCM 3004 de nota de terceiro em outros (obtido: %s)', v_med));
+  PERFORM pg_temp.assert(v_ban = 1, '6.9c',
+    format('admin le o item comum da mesma nota (obtido: %s)', v_ban));
+  PERFORM pg_temp.assert(v_own = 1, '6.9d',
+    format('admin le o proprio item NCM 3004 (obtido: %s)', v_own));
+END $$;
+
 -- ===== T4 =====
 -- 4.1-4.5 categorias por segmento (prefixo NCM mais longo; fallback generico; heuristica por nome; Outros)
 DO $$

@@ -1,3 +1,4 @@
+-- NÃO reaplicar sozinha: substituída em parte por 20261208113000_households_leave_responsavel.sql (reaplicar esta regride proteções posteriores).
 -- Sair do domicilio e consentimento (correcoes S7-S10 da revisao de seguranca da T2, rodada 2).
 -- Sair (user_id -> NULL pelo proprio usuario, ou ON DELETE SET NULL de auth.users): a linha vira status 'saiu' e fica
 --   congelada; os consentimentos ativos da pessoa sao revogados e os compartilhamentos apagados. Linha 'saiu' fica fora de

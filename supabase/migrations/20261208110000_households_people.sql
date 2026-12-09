@@ -1,3 +1,4 @@
+-- NÃO reaplicar sozinha: substituída em parte por 20261208111000_households_hardening.sql, 20261208112000_households_leave_consent.sql e 20261208113000_households_leave_responsavel.sql (reaplicar esta regride proteções posteriores).
 -- Domicilio, pessoas da casa (com ou sem conta), consentimento por pessoa e visibilidade da nota fiscal importada.
 -- A nota (e seus itens) e visivel para quem importou e para a pessoa ATIVA da casa a quem a compra pertence (person_id).
 -- Dado de saude (farmacia) -> LGPD: pessoa da casa so tem apelido; nenhum acesso anon; importador imutavel.

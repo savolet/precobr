@@ -1,3 +1,4 @@
+-- NÃO reaplicar sozinha: substituída em parte por 20261208141000_spending_owner_fallback.sql (reaplicar esta regride proteções posteriores).
 -- Gastos por segmento de mercado e por escopo (T5): 'eu' = notas do usuario; 'casa' = as proprias + as das pessoas do domicilio
 -- que compartilham o segmento. Farmacia e dado de saude (LGPD art. 11): membro da casa nunca ve nota sensivel de outro membro
 -- sem que o titular tenha ligado o compartilhamento do segmento.

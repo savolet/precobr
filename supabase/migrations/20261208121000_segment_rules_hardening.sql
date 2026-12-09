@@ -1,3 +1,4 @@
+-- NÃO reaplicar sozinha: substituída em parte por 20261208150000_segment_isolation.sql (reaplicar esta regride proteções posteriores).
 -- Endurece a classificacao por nome (T3 fix 1): um regex invalido em segment_name_rules nunca bloqueia a importacao.
 -- (a) Validacao na escrita: trigger rejeita padrao invalido com mensagem clara (admin ve o erro na hora).
 -- (b) Fail-soft na leitura: segment_by_header vira plpgsql e ignora um padrao invalido que tenha escapado da validacao
