@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { PDFDocument, StandardFonts, rgb } from "https://esm.sh/pdf-lib@1.17.1";
+import { summarizeBasketByChain, type BasketChainPrice, type BasketItemRef } from "../_shared/basketSummary.ts";
 
 declare const Deno: { env: { get(k: string): string | undefined } };
 
@@ -135,22 +136,22 @@ async function buildReport(sb: ReturnType<typeof createClient>, type: string, us
       sb.from("supermarket_chains").select("id, name, short_name"),
     ]);
     if (items.error || prices.error || chains.error) throw new Error((items.error ?? prices.error ?? chains.error)!.message);
-    const qty = new Map((items.data ?? []).map((i) => [i.id as string, Number(i.quantity ?? 1)]));
     const chainName = new Map((chains.data ?? []).map((c) => [c.id as string, (c.short_name || c.name) as string]));
-    const agg = new Map<string, { total: number; n: number }>();
-    for (const p of prices.data ?? []) {
-      const a = agg.get(p.chain_id as string) ?? { total: 0, n: 0 };
-      a.total += Number(p.price) * (qty.get(p.item_id as string) ?? 1);
-      a.n += 1;
-      agg.set(p.chain_id as string, a);
-    }
     const nItems = (items.data ?? []).length;
+    // Soma igual à do site: preço da embalagem, sem multiplicar pela quantidade da cesta.
+    const totals = summarizeBasketByChain(
+      (items.data ?? []) as BasketItemRef[],
+      (prices.data ?? []) as BasketChainPrice[],
+    );
     return {
       title: "Resumo da Cesta Básica",
       headers: ["Rede", "Itens com preço", "Itens da cesta", "Custo dos itens com preço (R$)"],
-      rows: [...agg.entries()]
-        .map(([id, a]) => ({ Rede: chainName.get(id) ?? "Rede", "Itens com preço": a.n, "Itens da cesta": nItems, "Custo dos itens com preço (R$)": num(a.total) }))
-        .sort((x, y) => Number(x["Custo dos itens com preço (R$)"]) - Number(y["Custo dos itens com preço (R$)"])),
+      rows: totals.map((t) => ({
+        Rede: chainName.get(t.chainId) ?? "Rede",
+        "Itens com preço": t.covered,
+        "Itens da cesta": nItems,
+        "Custo dos itens com preço (R$)": num(t.total),
+      })),
     };
   }
   if (type === "top_movers") {
