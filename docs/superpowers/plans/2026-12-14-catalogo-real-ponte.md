@@ -10,6 +10,6 @@ Cada tarefa: migração + teste `supabase/tests/catalog_bridge_acceptance.sql` (
 5. **T5 Arquivamento** — produtos sem item real e fora da cesta → `archived`; apaga seus `chain_prices`; política de leitura (só admin vê arquivados); filtro `<> 'archived'` nas funções SECURITY DEFINER listadas no spec.
 6. **T6 Coleta antiga** — daily/weekly-price-scan gravam só produtos da cesta (deploy pelo usuário).
 7. **T7 Monitoramento e painel** — FEITA 15/12 (guardrails no verify:db; card "Custo da Cesta" no lugar de "Média Nacional"; "Novos Produtos" já conta discovered_at da semana e a ponte o alimenta; FALTA aviso em /admin/backlog e e-mail de falha) — aviso se ponte >30 h ou 0 preços; "Novos produtos" real; guardrail no verify:db.
-8. **T8 Inflação** — método robusto, camadas rede/estado/nacional, cobertura visível, mapa só com redes regionais confirmadas, página de metodologia.
+8. **T8 Inflação** — PASSO 1 FEITO 15/12 (migração 20261216120000: histórico real de catalog_price_history copiado p/ chain_price_history, 52.881 leituras; amostra semanal 538→5.535 pares; a ponte repete isso todo dia). Faltam: método robusto, camadas, mapa, metodologia — — método robusto, camadas rede/estado/nacional, cobertura visível, mapa só com redes regionais confirmadas, página de metodologia.
 
 **Conferir na T4/T5:** `refresh_cesta_basica_prices` casa produtos por REGEX no nome (rx/excl); após a ponte criar ~1.850 produtos reais a cesta passará a enxergá-los, e os 39 produtos renomeados mudaram de nome. Comparar a cesta antes/depois e ajustar as regras.
