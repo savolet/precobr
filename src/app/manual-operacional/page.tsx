@@ -257,6 +257,8 @@ export default function ManualOperacionalPage() {
               ['55', '★ NOVO — Backlog e Avisos de Qualidade dos Dados'],
               ['56', '★ NOVO — API com Chaves e Limites de Uso'],
               ['57', '★ NOVO — Rotinas Automáticas Diárias e Verificação'],
+              ['58', '★ NOVO — Exportação Agendada por E-mail'],
+              ['59', '★ NOVO — Catálogo real, preços do dia e como ler a inflação'],
             ]?.map(([n, t]) => (
               <li key={n} className="flex gap-3">
                 <span
@@ -4131,12 +4133,85 @@ export default function ManualOperacionalPage() {
           </ol>
         </section>
 
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            59. ★ NOVO — Catálogo real, preços do dia e como ler a inflação
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            A partir de 15/12/2026 as telas mostram os produtos do <strong>catálogo real</strong>{' '}
+            (cerca de 1.850 itens com código de barras verdadeiro, em 10 redes com preço recente).
+            Todo dia às 14:45 (horário de Brasília) uma rotina copia os preços novos para as telas.
+            Os 382 produtos antigos que não tinham correspondência foram arquivados e não aparecem
+            mais para os usuários; o histórico deles foi guardado.
+          </p>
+          <h3 className="text-base font-semibold mb-3">O que mudou nas telas</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Painel:</strong> o card “Média Nacional” virou <strong>Custo da Cesta</strong>
+              : média do custo da cesta básica entre as redes comparáveis, nos itens que todas elas
+              têm. Sem dados suficientes, mostra “—”.
+            </li>
+            <li>
+              <strong>Variação Geográfica:</strong> novo quadro com a variação por estado. Só
+              aparece estado com preço de rede própria da região; os demais ficam como “sem
+              cobertura”. O “Índice de Preço por Rede” compara o mesmo produto entre redes (1,00 é a
+              mediana); rede com menos de 30 itens comparáveis fica sem índice.
+            </li>
+            <li>
+              <strong>/metodologia (pública):</strong> explica o método e mostra lado a lado o
+              cálculo atual e o robusto (7, 14 e 30 dias), com aviso quando uma rede sozinha move o
+              índice nacional.
+            </li>
+            <li>
+              <strong>Cesta básica:</strong> continua com a coleta por nome; só 109 produtos são
+              varridos para ela.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Rotina de conferência</h3>
+          <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
+            <li>
+              Abra <strong>Admin → Backlog</strong>. No topo aparece “Ponte do catálogo em dia”
+              (verde) ou um aviso (amarelo/vermelho): ponte parada há mais de 30 horas, última
+              execução sem nenhum preço copiado, ou catálogo sem leitura nova.
+            </li>
+            <li>
+              Ponte parada: confira o agendamento <code>catalog-bridge</code> e o registro{' '}
+              <code>catalog_bridge</code> no histórico de rotinas. Catálogo velho: a coleta por
+              categoria (12:30–17:15 UTC) parou.
+            </li>
+            <li>
+              Rode <code>npm run verify:db</code>: os avisos <code>ponte_catalogo_parada</code> e{' '}
+              <code>ponte_catalogo_zero_precos</code> aparecem na lista quando houver problema.
+            </li>
+          </ol>
+          <h3 className="text-base font-semibold mb-3">Como ler os números de inflação</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              A série passou por <strong>quebra de amostra em 15/12/2026</strong> (antes, cerca de
+              540 pares por semana; depois, mais de 5.000). Não compare diretamente com semanas
+              anteriores.
+            </li>
+            <li>
+              Uma queda forte numa só rede (como a campanha do Muffato em 10 e 13/12, com cortes de
+              cerca de 20%) move o índice. A tela avisa quando isso acontece. O número publicado
+              ainda é o método antigo; o robusto está em comparação por algumas semanas.
+            </li>
+            <li>
+              Isto não é o IPCA: ainda não há pesos de consumo por categoria (POF/IBGE) e os preços
+              vêm de lojas online.
+            </li>
+          </ul>
+        </section>
+
         {/* Footer */}
         <div className="border-t-2 border-border pt-8 mt-16 text-center text-xs text-muted-foreground">
           <p className="font-bold text-foreground mb-1">
             PrecoBR — Manual Operacional Completo v2.1
           </p>
-          <p>Documento atualizado em 05/12/2026 · Para uso interno e treinamento de operadores</p>
+          <p>Documento atualizado em 15/12/2026 · Para uso interno e treinamento de operadores</p>
           <p className="mt-1">Atualizado automaticamente a cada 3 novas funcionalidades</p>
           <p className="mt-1">https://precobr1178.builtwithrocket.new</p>
         </div>

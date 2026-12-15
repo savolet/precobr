@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
+import OperationalWarnings from './OperationalWarnings';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -617,6 +618,8 @@ export default function BacklogPage() {
     <RoleGuard minRole="master_admin">
       <AppLayout>
         <div className="p-6 max-w-5xl mx-auto space-y-6">
+          <OperationalWarnings />
+
           {/* Header */}
           <div className="flex items-start justify-between gap-4">
             <div>

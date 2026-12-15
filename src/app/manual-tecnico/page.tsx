@@ -242,6 +242,9 @@ export default function ManualTecnicoPage() {
               ['35', '★ NOVO — Trava de Chaves e Limites da API (api_gate)'],
               ['36', '★ NOVO — Rotinas de Recálculo (pg_cron) e Dados Derivados'],
               ['37', '★ NOVO — Verificação, CI e Procedimento de Entrega'],
+              ['38', '★ NOVO — Exportação Agendada (Edge Function send-scheduled-exports)'],
+              ['39', '★ NOVO — Segmentos de mercado e Farmácia (etapa 1)'],
+              ['40', '★ NOVO — Catálogo real (ponte), arquivamento e índice robusto'],
             ]?.map(([n, t]) => (
               <li key={n} className="flex gap-3">
                 <span
@@ -4050,6 +4053,100 @@ select has_function_privilege('authenticated','public.claim_due_scheduled_export
               anonimização (mensal, mínimo de 5 pessoas distintas).
             </li>
           </ul>
+        </section>
+
+        <section className="mb-12">
+          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
+            Novo — Dezembro 2026
+          </div>
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            40. ★ NOVO — Catálogo real nas telas (ponte), arquivamento e índice robusto
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Desde 15/12/2026 as telas leem o catálogo real (<code>catalog_items</code>/
+            <code>catalog_prices</code>, cerca de 1.850 itens com EAN verdadeiro) por uma{' '}
+            <strong>ponte</strong> que espelha os preços em <code>products</code>/
+            <code>chain_prices</code>. Plano e spec em <code>docs/superpowers/</code>. Migrações
+            (prefixos <code>20261214</code> a <code>20261216</code>) aplicadas em produção.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Peças</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Alcance das redes:</strong> <code>supermarket_chains.reach</code>{' '}
+              (national/regional), <code>reach_states</code>, <code>reach_confirmed</code>.
+              Nacionais: Assaí, Atacadão, Carrefour, GPA.
+            </li>
+            <li>
+              <strong>Vínculo e categorias:</strong> índice único{' '}
+              <code>uq_catalog_items_legacy_product</code>, <code>catalog_category_rules</code> +{' '}
+              <code>catalog_item_category()</code>, fusão por EAN em{' '}
+              <code>catalog_link_legacy()</code> (39 produtos, backup em{' '}
+              <code>catalog_link_backup</code>, relatório em <code>catalog_link_report</code>). O
+              EAN de <code>products</code> antigo era inventado; o real vem das leituras.
+            </li>
+            <li>
+              <strong>Ponte:</strong> <code>bridge_catalog_to_products()</code> (SECURITY DEFINER,
+              sem acesso de anon/authenticated), cron <code>catalog-bridge</code> às{' '}
+              <strong>17:45 UTC</strong>. Cria produtos <code>cat-&lt;id&gt;</code>, faz upsert em{' '}
+              <code>chain_prices</code> só quando o <code>scanned_at</code> é mais novo, copia
+              leituras intermediárias para <code>chain_price_history</code> (
+              <code>bridge_backfill_history</code>, últimos 3 dias), arquiva/reativa produtos
+              conforme o item, atualiza a saúde das redes e grava em <code>scan_runs</code>,{' '}
+              <code>scan_chain_results</code> e <code>cron_job_log</code> (job{' '}
+              <code>catalog_bridge</code>).
+            </li>
+            <li>
+              <strong>Arquivamento:</strong> 382 produtos antigos sem item real e fora da cesta
+              ficaram <code>archived</code> (backup em <code>products_archive_backup</code>). A
+              política de leitura <code>public_read_products</code> só mostra não arquivados; admin
+              vê tudo.
+            </li>
+            <li>
+              <strong>Cesta básica:</strong> continua pelo método antigo (por nome).{' '}
+              <code>refresh_cesta_basica_prices</code> ignora produtos <code>cat-%</code>;{' '}
+              <code>products.scan_legacy</code> marca os 109 produtos varridos por{' '}
+              <code>daily-price-scan</code> e <code>weekly-price-scan</code> (as duas funções
+              filtram <code>scan_legacy = true</code>).
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">
+            Inflação: método robusto (em comparação, ainda não publicado)
+          </h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <code>inflation_robust_by_chain</code> e <code>inflation_robust_national</code>: pares
+              do mesmo item na mesma rede, média geométrica aparada (10% em cada ponta), saltos
+              acima de 50% descartados, nacional com peso igual por rede e mínimo de 100 pares por
+              rede. Produtos arquivados não entram.
+            </li>
+            <li>
+              <code>get_inflation_comparison</code> (método atual × robusto, com o nacional sem cada
+              rede e aviso de concentração a partir de 0,3 ponto),{' '}
+              <code>get_inflation_by_state</code> (só rede regional confirmada de um estado, mínimo
+              de 100 pares, sem interpolação) e <code>get_chain_price_level</code> (índice de preço
+              por rede: razão preço/mediana do mesmo EAN, mínimo de 30 itens). Todas devolvem só
+              agregados e estão na lista de exceções do guardrail{' '}
+              <code>anon_definer_unchecked</code>.
+            </li>
+            <li>
+              <code>get_operational_warnings</code> (somente admin): ponte parada há mais de 30 h,
+              última execução com 0 preços e catálogo sem leitura nova; exibida no topo de{' '}
+              <code>/admin/backlog</code>. O mesmo teste roda como aviso em{' '}
+              <code>npm run verify:db</code> (<code>ponte_catalogo_parada</code>,{' '}
+              <code>ponte_catalogo_zero_precos</code>).
+            </li>
+            <li>
+              Pesos de consumo por categoria (POF/IBGE) <strong>ainda não existem</strong> no índice
+              nacional.
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Reversão</h3>
+          <p className="text-sm text-muted-foreground">
+            Desligar o cron (<code>select cron.unschedule(&apos;catalog-bridge&apos;)</code>),
+            recriar <code>public_read_products</code> com <code>using (true)</code> e restaurar o
+            status a partir de <code>products_archive_backup</code>. Cada migração traz o rollback
+            no cabeçalho. Produtos <code>cat-…</code> criados pela ponte podem ficar.
+          </p>
         </section>
 
         {/* Footer */}
