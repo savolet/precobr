@@ -60,8 +60,10 @@ begin
     c as (select s.product_id, s.ean, sum(s.n) n from s group by 1,2)
     select ci.id cid, p.id pid, c.n,
            (public.catalog_size_key(ci.size_value, ci.size_unit) = public.catalog_text_size_key(p.unit)) size_ok,
-           (public.catalog_norm(p.brand) <> '' and (public.catalog_norm(ci.brand) like '%'||public.catalog_norm(p.brand)||'%'
-              or public.catalog_norm(p.brand) like '%'||public.catalog_norm(ci.brand)||'%'
+           (length(public.catalog_norm(p.brand)) >= 3 and (
+              (length(public.catalog_norm(ci.brand)) >= 3 and (
+                  public.catalog_norm(ci.brand) like '%'||public.catalog_norm(p.brand)||'%'
+               or public.catalog_norm(p.brand)  like '%'||public.catalog_norm(ci.brand)||'%'))
               or public.catalog_norm(ci.name) like '%'||public.catalog_norm(p.brand)||'%')) brand_ok
       from c join catalog_items ci on ci.ean = c.ean and ci.active and ci.legacy_product_id is null
              join products p on p.id = c.product_id

@@ -39,8 +39,8 @@ END $$;
 DO $$
 DECLARE p1 TEXT; p2 TEXT; failed BOOLEAN := false;
 BEGIN
-  SELECT id INTO p1 FROM products ORDER BY id LIMIT 1;
-  SELECT id INTO p2 FROM products ORDER BY id OFFSET 1 LIMIT 1;
+  SELECT id INTO p1 FROM products WHERE id NOT IN (SELECT legacy_product_id FROM catalog_items WHERE legacy_product_id IS NOT NULL) ORDER BY id LIMIT 1;
+  SELECT id INTO p2 FROM products WHERE id NOT IN (SELECT legacy_product_id FROM catalog_items WHERE legacy_product_id IS NOT NULL) ORDER BY id OFFSET 1 LIMIT 1;
   INSERT INTO catalog_items (ean, name, active, legacy_product_id) VALUES (pg_temp.ean(900000001),'TESTE A',false,p1);
   INSERT INTO catalog_items (ean, name, active, legacy_product_id) VALUES (pg_temp.ean(900000002),'TESTE B',false,p2);
   PERFORM pg_temp.assert(true,'2.3a','dois itens com produtos diferentes são aceitos');
@@ -134,6 +134,16 @@ INSERT INTO catalog_items (id, ean, name, brand, size_value, size_unit, category
  (990007, pg_temp.ean(910000007),'Leite Condensado Gama 400g','Gama',400,'g','mercearia',true);
 DO $$ BEGIN
   PERFORM pg_temp.assert((SELECT decision FROM catalog_link_legacy(false) WHERE product_id='TESTE-P6')='recusado','3.2n','coincidência de EAN inventado com marca diferente é recusada');
+END $$;
+
+-- 3.2o item SEM marca não pode anular a checagem de marca (substring vazia casava com tudo)
+INSERT INTO products (id, name, brand, unit) VALUES ('TESTE-P7','Sal 1kg','Marca Delta','1kg');
+INSERT INTO catalog_items (id, ean, name, brand, size_value, size_unit, category_group, active) VALUES
+ (990008, pg_temp.ean(910000008),'Sal Refinado Epsilon 1kg',NULL,1,'kg','mercearia',true);
+INSERT INTO chain_price_history (chain_id, product_id, price, ean, scanned_at)
+SELECT 'chain-zaffari','TESTE-P7',3,pg_temp.ean(910000008), now() - (g||' hours')::interval FROM generate_series(1,5) g;
+DO $$ BEGIN
+  PERFORM pg_temp.assert((SELECT decision FROM catalog_link_legacy(false) WHERE product_id='TESTE-P7')='recusado','3.2o','marca nula no item + poucas leituras = recusado');
 END $$;
 
 -- 3.3 criação de produtos para itens sem vínculo
