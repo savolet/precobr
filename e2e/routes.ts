@@ -1,7 +1,7 @@
 /** Rotas do app (sem rotas dinâmicas). Conferido contra produção em 2026-12-07. */
 
 /** Abrem para visitante sem login. */
-export const PUBLIC_PAGES = ['/login', '/recuperar-senha', '/curso', '/tendencias-publicas'];
+export const PUBLIC_PAGES = ['/login', '/recuperar-senha', '/curso', '/tendencias-publicas', '/metodologia'];
 
 /** Visitante vê o cartão "Acesso Restrito" (sem redirecionar). */
 export const RESTRICTED_CARD_PAGES = [

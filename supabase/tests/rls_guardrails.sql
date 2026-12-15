@@ -37,7 +37,9 @@ where p.pronamespace = 'public'::regnamespace and p.prosecdef
   and has_function_privilege('anon', p.oid, 'execute')
   and p.proname not in ('get_my_profile','get_user_role','has_min_role','scan_progress_is_admin','scan_progress_is_master',
                         'get_supplier_panel_products','get_supplier_product_chain_prices','get_supplier_product_trend',
-                        'sync_my_role_from_metadata','api_gate');
+                        'sync_my_role_from_metadata','api_gate',
+                        -- leitura publica so de AGREGADOS (sem dado pessoal), janela limitada a 7/14/30 dias: pagina /metodologia
+                        'get_inflation_comparison');
 
 -- 6) a trigger que protege role/is_active existe
 select 'missing_role_trigger' as violacao
