@@ -1397,6 +1397,7 @@ Deno.serve(async (req: Request) => {
         .from('products')
         .select('id, name, brand, ean, category, avg_price')
         .neq('product_status', 'archived')
+        .eq('scan_legacy', true) // T6: só a cesta, o resto vem da ponte do catálogo real
         .order('id')
         .range(from, from + 999);
       allProducts.push(...((page ?? []) as ProductRow[]));

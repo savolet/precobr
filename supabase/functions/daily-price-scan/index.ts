@@ -1272,6 +1272,7 @@ Deno.serve(async (req: Request) => {
         .from('products')
         .select('id, name, brand, ean, avg_price')
         .neq('product_status', 'archived')
+        .eq('scan_legacy', true) // T6: só a cesta, o resto vem da ponte do catálogo real
         .order('id')
         .range(from, from + 999);
       if (pageError) throw new Error(`Falha ao carregar produtos: ${pageError.message}`);
