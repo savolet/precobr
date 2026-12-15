@@ -1,8 +1,6 @@
 'use client';
 
-import type { GeoPriceRow, GeoChainRef } from '../types';
 import React, { useEffect, useState } from 'react';
-import { fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -12,14 +10,22 @@ interface GeoRegionMapProps {
   refreshKey: number;
 }
 
+interface RpcRow {
+  chain_id: string;
+  nome: string;
+  cor: string | null;
+  itens: number;
+  indice: number | null;
+  variacao_7d: number | null;
+}
+
 interface ChainData {
   id: string;
   name: string;
   shortName: string;
-  avgPrice: number;
-  priceIndex: number;
-  productsCount: number;
-  weeklyChange: number;
+  itemsCompared: number;
+  priceIndex: number | null;
+  weeklyChange: number | null;
   color: string;
 }
 
@@ -44,88 +50,32 @@ export default function GeoRegionMap({
 }: GeoRegionMapProps) {
   const [chains, setChains] = useState<ChainData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     async function load() {
       setLoading(true);
+      setFailed(false);
       const supabase = createClient();
-
-      // Paginated: a single PostgREST response is capped at ~1000 rows (chain_prices has thousands).
-      const { data: chainPrices, error } = await fetchAllRowsResult<GeoPriceRow>((from, to) =>
-        supabase
-          .from('chain_prices')
-          .select(
-            'chain_id, price, price_change, supermarket_chains(id, name, short_name, color, stores)'
-          )
-          .eq('in_stock', true)
-          .order('id', { ascending: true })
-          .range(from, to)
-      );
-
+      // Nível de preço relativo: razão preço / mediana entre redes do MESMO item (EAN), média geométrica por rede.
+      const { data, error } = await supabase.rpc('get_chain_price_level', { p_max_age_days: 3 });
       if (error) {
         console.info('GeoRegionMap error:', error.message);
+        setFailed(true);
         setLoading(false);
         return;
       }
-
-      // Aggregate by chain
-      const chainMap: Record<
-        string,
-        {
-          name: string;
-          shortName: string;
-          color: string;
-          stores: number;
-          prices: number[];
-          changes: number[];
-        }
-      > = {};
-
-      for (const cp of chainPrices ?? []) {
-        const sc = cp.supermarket_chains as GeoChainRef | null;
-        if (!sc) continue;
-        const cid = cp.chain_id;
-        if (!chainMap[cid]) {
-          chainMap[cid] = {
-            name: sc.name,
-            shortName: sc.short_name || sc.name,
-            color: sc.color || '#6B7280',
-            stores: sc.stores || 0,
-            prices: [],
-            changes: [],
-          };
-        }
-        chainMap[cid].prices.push(Number(cp.price));
-        if (cp.price_change != null) chainMap[cid].changes.push(Number(cp.price_change));
-      }
-
-      const allAvgs = Object.values(chainMap).map((c) =>
-        c.prices.length > 0 ? c.prices.reduce((a, b) => a + b, 0) / c.prices.length : 0
-      );
-      const globalAvg =
-        allAvgs.length > 0 ? allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length : 1;
-
-      const result: ChainData[] = Object.entries(chainMap)
-        .map(([id, c]) => {
-          const avg =
-            c.prices.length > 0 ? c.prices.reduce((a, b) => a + b, 0) / c.prices.length : 0;
-          const weeklyChange =
-            c.changes.length > 0 ? c.changes.reduce((a, b) => a + b, 0) / c.changes.length : 0;
-          return {
-            id,
-            name: c.name,
-            shortName: c.shortName,
-            avgPrice: avg,
-            priceIndex: globalAvg > 0 ? avg / globalAvg : 1,
-            productsCount: c.prices.length,
-            weeklyChange,
-            color: c.color,
-          };
-        })
-        .filter((c) => c.avgPrice > 0)
-        .sort((a, b) => b.priceIndex - a.priceIndex);
-
-      setChains(result);
+      const rows = ((data as { redes?: RpcRow[] } | null)?.redes ?? []).map((r) => ({
+        id: r.chain_id,
+        name: r.nome,
+        shortName: r.nome,
+        color: r.cor || '#6B7280',
+        itemsCompared: Number(r.itens ?? 0),
+        priceIndex: r.indice === null || r.indice === undefined ? null : Number(r.indice),
+        weeklyChange:
+          r.variacao_7d === null || r.variacao_7d === undefined ? null : Number(r.variacao_7d),
+      }));
+      setChains(rows);
       setLoading(false);
     }
     load();
@@ -170,14 +120,18 @@ export default function GeoRegionMap({
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="section-header">Índice de Preço por Rede</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Base 1,00 = média entre redes</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Mesmos produtos em várias redes · base 1,00 = mediana entre redes
+          </p>
         </div>
       </div>
 
       <div className="flex-1 space-y-2 overflow-y-auto scrollbar-thin pr-1">
         {displayed.map((chain) => {
           const isSelected = selectedState === chain.id;
-          const barWidth = Math.min(100, Math.max(10, ((chain.priceIndex - 0.7) / 0.7) * 100));
+          const idx = chain.priceIndex;
+          const barWidth =
+            idx === null ? 0 : Math.min(100, Math.max(10, ((idx - 0.7) / 0.7) * 100));
           return (
             <button
               key={chain.id}
@@ -200,35 +154,42 @@ export default function GeoRegionMap({
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span
-                    className={`text-sm font-bold tabular-nums ${getIndexColor(chain.priceIndex)}`}
+                    className={`text-sm font-bold tabular-nums ${idx === null ? 'text-muted-foreground' : getIndexColor(idx)}`}
                   >
-                    {chain.priceIndex.toFixed(2)}
+                    {idx === null ? '—' : idx.toFixed(2).replace('.', ',')}
                   </span>
                   <ChevronRight size={13} className="text-muted-foreground" />
                 </div>
               </div>
               <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${getIndexBar(chain.priceIndex)}`}
+                  className={`h-full rounded-full ${idx === null ? 'bg-muted' : getIndexBar(idx)}`}
                   style={{ width: `${barWidth}%` }}
                 />
               </div>
               <div className="flex items-center justify-between mt-1.5">
                 <span className="text-xs text-muted-foreground">
-                  {chain.productsCount} preços · R$ {chain.avgPrice.toFixed(2)} médio
+                  {idx === null
+                    ? `${chain.itemsCompared} itens comparáveis (mínimo 30)`
+                    : `${chain.itemsCompared} itens comparados`}
                 </span>
                 <span
-                  className={`text-xs font-medium tabular-nums ${chain.weeklyChange >= 0 ? 'text-danger' : 'text-success'}`}
+                  className={`text-xs font-medium tabular-nums ${chain.weeklyChange === null ? 'text-muted-foreground' : chain.weeklyChange >= 0 ? 'text-danger' : 'text-success'}`}
                 >
-                  {chain.weeklyChange >= 0 ? '+' : ''}
-                  {chain.weeklyChange.toFixed(2)}% sem.
+                  {chain.weeklyChange === null
+                    ? 'sem variação'
+                    : `${chain.weeklyChange >= 0 ? '+' : ''}${chain.weeklyChange.toFixed(2).replace('.', ',')}% sem.`}
                 </span>
               </div>
             </button>
           );
         })}
         {displayed.length === 0 && (
-          <p className="text-sm text-muted-foreground text-center py-8">Nenhuma rede encontrada.</p>
+          <p className="text-sm text-muted-foreground text-center py-8">
+            {failed
+              ? 'Não foi possível carregar o índice agora.'
+              : 'Sem dados próprios para este filtro.'}
+          </p>
         )}
       </div>
 
