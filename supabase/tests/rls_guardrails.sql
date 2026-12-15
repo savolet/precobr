@@ -82,3 +82,15 @@ where schemaname = 'public' and tablename = 'nfe_product_prices' and cmd in ('SE
   and coalesce(qual,'') ~* 'has_min_role|user_profiles'
   and (coalesce(qual,'') !~* 'compartilhavel' or coalesce(qual,'') !~* 'sensivel'
        or coalesce(qual,'') !~ '3003');
+
+-- 13) ponte do catalogo real: sem execucao nas ultimas 30 h, ou ultima execucao com 0 precos copiados
+--     (aviso: a coleta pode ter parado ou o catalogo nao recebeu leituras novas; rodar e conferir cron_job_log)
+select 'ponte_catalogo_parada' as aviso,
+       coalesce('ultima execucao ' || to_char(max(ran_at), 'YYYY-MM-DD HH24:MI') || ' UTC', 'nunca executou') as detalhe
+  from public.cron_job_log
+ where job = 'catalog_bridge'
+having max(ran_at) is null or max(ran_at) < now() - interval '30 hours';
+
+select 'ponte_catalogo_zero_precos' as aviso, 'ultima execucao copiou 0 precos (' || to_char(ran_at, 'YYYY-MM-DD HH24:MI') || ' UTC)' as detalhe
+  from (select ran_at, result from public.cron_job_log where job = 'catalog_bridge' order by ran_at desc limit 1) u
+ where coalesce((result->>'precos_gravados')::int, 0) = 0;

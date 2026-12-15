@@ -8,7 +8,7 @@ import {
 } from '@/lib/services/dashboardLayoutService';
 
 const KPI_OPTIONS = [
-  { id: 'kpi-media', label: 'Média Nacional' },
+  { id: 'kpi-media', label: 'Custo da Cesta' },
   { id: 'kpi-semanal', label: 'Inflação Semanal' },
   { id: 'kpi-mensal', label: 'Inflação Mensal' },
   { id: 'kpi-anual', label: 'Inflação Anual' },

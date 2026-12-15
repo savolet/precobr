@@ -116,6 +116,8 @@ export default function DashboardHeader({
 
     const kpis = kpisRaw ?? {
       avgPrice: 0,
+      cestaChains: 0,
+      cestaItems: 0,
       weeklyInflation: null,
       weeklyInflationDelta: null,
       weeklySamples: 0,

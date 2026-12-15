@@ -37,9 +37,9 @@ function buildKpiData(kpis: DashboardKPIs) {
   return [
     {
       id: 'kpi-media',
-      label: 'Média Nacional',
-      sublabel: 'Média de todos os produtos',
-      value: `R$ ${kpis.avgPrice.toFixed(2).replace('.', ',')}`,
+      label: 'Custo da Cesta',
+      sublabel: kpis.avgPrice > 0 ? 'Cesta básica, média entre redes comparáveis' : 'Sem dados suficientes para comparar',
+      value: kpis.avgPrice > 0 ? `R$ ${kpis.avgPrice.toFixed(2).replace('.', ',')}` : '—',
       rawValue: kpis.avgPrice,
       change: fmtDelta(kpis.weeklyInflation),
       changePeriod: 'esta semana',
@@ -47,7 +47,9 @@ function buildKpiData(kpis: DashboardKPIs) {
       severity: sev(kpis.weeklyInflation, 2, 0),
       hero: true,
       icon: 'price',
-      footnote: `${kpis.totalProducts.toLocaleString('pt-BR')} produtos monitorados`,
+      footnote: kpis.avgPrice > 0
+        ? `${kpis.cestaItems} itens em ${kpis.cestaChains} redes · ${kpis.totalProducts.toLocaleString('pt-BR')} produtos monitorados`
+        : `${kpis.totalProducts.toLocaleString('pt-BR')} produtos monitorados`,
     },
     {
       id: 'kpi-semanal',
@@ -133,6 +135,8 @@ function buildKpiData(kpis: DashboardKPIs) {
 
 const FALLBACK_KPIS: DashboardKPIs = {
   avgPrice: 0,
+  cestaChains: 0,
+  cestaItems: 0,
   weeklyInflation: null,
   weeklyInflationDelta: null,
   weeklySamples: 0,
@@ -236,7 +240,7 @@ export default function KPIBentoGrid({
         '',
         '',
       ],
-      ['Preço Médio Nacional', `R$ ${data.avgPrice.toFixed(2)}`, '', '', '', '', '', ''],
+      ['Custo da Cesta Básica (média entre redes)', data.avgPrice > 0 ? `R$ ${data.avgPrice.toFixed(2)}` : '—', '', '', '', '', '', ''],
       [
         'Inflação Semanal (%)',
         pct(data.weeklyInflation),

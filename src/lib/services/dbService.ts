@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllRows, fetchAllRowsResult } from '@/lib/fetchAllRows';
+import { buildComparison, type PriceRow } from '@/lib/cestaComparison';
 
 function isSchemaError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -1325,7 +1326,10 @@ export async function fetchProducts(limit = 200) {
 // Inflation figures are null when there is not enough real price history (never 0).
 // *Partial: the real history span is below 70% of the nominal window (7d/30d/365d).
 export interface DashboardKPIs {
+  /** custo médio da cesta básica entre as redes comparáveis (0 = sem dados suficientes) */
   avgPrice: number;
+  cestaChains: number;
+  cestaItems: number;
   weeklyInflation: number | null;
   weeklyInflationDelta: number | null;
   weeklySamples: number;
@@ -1401,33 +1405,41 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
 
     const regionParam = region && region !== 'Nacional' ? region : null;
 
-    // Product counts use exact head counts (no 1000-row cap); the average price pages through the table.
-    const fetchAvgPrice = async (): Promise<number> => {
-      let sum = 0;
-      let n = 0;
-      const PAGE = 1000;
-      for (let from = 0; from < 50000; from += PAGE) {
-        const { data: page, error: pErr } = await supabase
-          .from('products')
-          .select('avg_price')
-          .gt('avg_price', 0)
-          .order('id')
-          .range(from, from + PAGE - 1);
-        if (pErr) {
-          if (isSchemaError(pErr)) throw pErr;
-          console.info('fetchDashboardKPIs avg price error:', pErr.message);
-          break;
-        }
-        for (const p of page ?? []) {
-          sum += Number((p as { avg_price: number }).avg_price);
-          n += 1;
-        }
-        if (!page || page.length < PAGE) break;
+    // "Média Nacional" = custo médio da cesta básica entre as redes comparáveis, nos itens que TODAS elas têm
+    // (mesma regra de cobertura da página /cesta-basica, via buildComparison). A média simples de avg_price de
+    // todos os produtos misturava arroz com perfume e deixou de fazer sentido com o catálogo real.
+    const fetchAvgPrice = async (): Promise<{ cost: number; chains: number; items: number }> => {
+      const [pricesRes, chainsRes2] = await Promise.all([
+        supabase.from('cesta_basica_chain_prices').select('item_id, chain_id, price, in_stock'),
+        (() => {
+          let q = supabase.from('supermarket_chains').select('id, stores').eq('enabled', true);
+          if (region && region !== 'Nacional') q = q.eq('coverage_region', region);
+          return q;
+        })(),
+      ]);
+      if (pricesRes.error || chainsRes2.error) {
+        const err = pricesRes.error ?? chainsRes2.error;
+        if (err && isSchemaError(err)) throw err;
+        console.info('fetchDashboardKPIs cesta cost error:', err?.message);
+        return { cost: 0, chains: 0, items: 0 };
       }
-      return n > 0 ? sum / n : 0;
+      const chainRows = chainsRes2.data ?? [];
+      const allowed = new Set(chainRows.map((c) => c.id as string));
+      const stores = Object.fromEntries(chainRows.map((c) => [c.id as string, Number(c.stores ?? 0)]));
+      const rows = ((pricesRes.data ?? []) as PriceRow[]).filter((r) => allowed.has(r.chain_id));
+      const cmp = buildComparison(rows, stores);
+      if (!cmp.chainIds.length || !cmp.commonItemIds.length) return { cost: 0, chains: 0, items: 0 };
+      const common = new Set(cmp.commonItemIds);
+      let sum = 0;
+      for (const chainId of cmp.chainIds) {
+        for (const r of rows) {
+          if (r.chain_id === chainId && r.in_stock && r.price > 0 && common.has(r.item_id)) sum += Number(r.price);
+        }
+      }
+      return { cost: sum / cmp.chainIds.length, chains: cmp.chainIds.length, items: common.size };
     };
 
-    const [totalRes, newRes, avgPrice, chainsResult, kpiRes] = await Promise.all([
+    const [totalRes, newRes, cestaCost, chainsResult, kpiRes] = await Promise.all([
       supabase.from('products').select('id', { count: 'exact', head: true }),
       supabase
         .from('products')
@@ -1501,7 +1513,9 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
     const failedChain = enabledChains.find((c) => c.scan_status === 'error')?.name ?? null;
 
     return {
-      avgPrice: Math.round(avgPrice * 100) / 100,
+      avgPrice: Math.round(cestaCost.cost * 100) / 100,
+      cestaChains: cestaCost.chains,
+      cestaItems: cestaCost.items,
       weeklyInflation,
       weeklyInflationDelta: round2(kpiRow?.weekly_delta),
       weeklySamples,
