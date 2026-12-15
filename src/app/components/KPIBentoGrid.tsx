@@ -38,7 +38,10 @@ function buildKpiData(kpis: DashboardKPIs) {
     {
       id: 'kpi-media',
       label: 'Custo da Cesta',
-      sublabel: kpis.avgPrice > 0 ? 'Cesta básica, média entre redes comparáveis' : 'Sem dados suficientes para comparar',
+      sublabel:
+        kpis.avgPrice > 0
+          ? 'Cesta básica, média entre redes comparáveis'
+          : 'Sem dados suficientes para comparar',
       value: kpis.avgPrice > 0 ? `R$ ${kpis.avgPrice.toFixed(2).replace('.', ',')}` : '—',
       rawValue: kpis.avgPrice,
       change: fmtDelta(kpis.weeklyInflation),
@@ -47,9 +50,10 @@ function buildKpiData(kpis: DashboardKPIs) {
       severity: sev(kpis.weeklyInflation, 2, 0),
       hero: true,
       icon: 'price',
-      footnote: kpis.avgPrice > 0
-        ? `${kpis.cestaItems} itens em ${kpis.cestaChains} redes · ${kpis.totalProducts.toLocaleString('pt-BR')} produtos monitorados`
-        : `${kpis.totalProducts.toLocaleString('pt-BR')} produtos monitorados`,
+      footnote:
+        kpis.avgPrice > 0
+          ? `${kpis.cestaItems} itens em ${kpis.cestaChains} redes · ${kpis.totalProducts.toLocaleString('pt-BR')} produtos monitorados`
+          : `${kpis.totalProducts.toLocaleString('pt-BR')} produtos monitorados`,
     },
     {
       id: 'kpi-semanal',
@@ -240,7 +244,16 @@ export default function KPIBentoGrid({
         '',
         '',
       ],
-      ['Custo da Cesta Básica (média entre redes)', data.avgPrice > 0 ? `R$ ${data.avgPrice.toFixed(2)}` : '—', '', '', '', '', '', ''],
+      [
+        'Custo da Cesta Básica (média entre redes)',
+        data.avgPrice > 0 ? `R$ ${data.avgPrice.toFixed(2)}` : '—',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ],
       [
         'Inflação Semanal (%)',
         pct(data.weeklyInflation),

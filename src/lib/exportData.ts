@@ -260,7 +260,9 @@ export function exportDashboardCSV(
   // Section 1: KPIs
   lines.push('"=== KPIs DO PAINEL ==="');
   lines.push('"Indicador";"Valor";"Status";"Dias de histórico";"Pares"');
-  lines.push(`"Custo da Cesta Básica (R$)";${csvCell(kpis.avgPrice > 0 ? kpis.avgPrice.toFixed(2) : '—')};"";"";""`);
+  lines.push(
+    `"Custo da Cesta Básica (R$)";${csvCell(kpis.avgPrice > 0 ? kpis.avgPrice.toFixed(2) : '—')};"";"";""`
+  );
   const csvPct = (v: number | null) => (v === null ? 'Sem dados suficientes' : v.toFixed(2));
   const csvStatus = (v: number | null, partial: boolean, insufficient = false) =>
     insufficient

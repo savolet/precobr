@@ -1425,15 +1425,19 @@ export async function fetchDashboardKPIs(region?: string | null): Promise<Dashbo
       }
       const chainRows = chainsRes2.data ?? [];
       const allowed = new Set(chainRows.map((c) => c.id as string));
-      const stores = Object.fromEntries(chainRows.map((c) => [c.id as string, Number(c.stores ?? 0)]));
+      const stores = Object.fromEntries(
+        chainRows.map((c) => [c.id as string, Number(c.stores ?? 0)])
+      );
       const rows = ((pricesRes.data ?? []) as PriceRow[]).filter((r) => allowed.has(r.chain_id));
       const cmp = buildComparison(rows, stores);
-      if (!cmp.chainIds.length || !cmp.commonItemIds.length) return { cost: 0, chains: 0, items: 0 };
+      if (!cmp.chainIds.length || !cmp.commonItemIds.length)
+        return { cost: 0, chains: 0, items: 0 };
       const common = new Set(cmp.commonItemIds);
       let sum = 0;
       for (const chainId of cmp.chainIds) {
         for (const r of rows) {
-          if (r.chain_id === chainId && r.in_stock && r.price > 0 && common.has(r.item_id)) sum += Number(r.price);
+          if (r.chain_id === chainId && r.in_stock && r.price > 0 && common.has(r.item_id))
+            sum += Number(r.price);
         }
       }
       return { cost: sum / cmp.chainIds.length, chains: cmp.chainIds.length, items: common.size };

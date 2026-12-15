@@ -31,8 +31,33 @@ interface Payload {
 }
 
 const ALL_UFS = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
-  'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+  'AC',
+  'AL',
+  'AP',
+  'AM',
+  'BA',
+  'CE',
+  'DF',
+  'ES',
+  'GO',
+  'MA',
+  'MT',
+  'MS',
+  'MG',
+  'PA',
+  'PB',
+  'PR',
+  'PE',
+  'PI',
+  'RJ',
+  'RN',
+  'RS',
+  'RO',
+  'RR',
+  'SC',
+  'SP',
+  'SE',
+  'TO',
 ];
 
 function fmtPct(v: number | null): string {
@@ -76,8 +101,8 @@ export default function GeoStateInflation({ refreshKey }: { refreshKey: number }
       <div>
         <h2 className="section-header">Variação de preços por estado (7 dias)</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Só aparece estado com preços coletados de rede própria da região. Sem interpolação e sem média nacional
-          emprestada.
+          Só aparece estado com preços coletados de rede própria da região. Sem interpolação e sem
+          média nacional emprestada.
         </p>
       </div>
 
@@ -93,7 +118,10 @@ export default function GeoStateInflation({ refreshKey }: { refreshKey: number }
                 ? 'Poucos pares para publicar'
                 : `${e.redes_validas} ${e.redes_validas === 1 ? 'rede' : 'redes'} · ${e.pares} preços comparados`}
             </p>
-            <p className="text-xs text-muted-foreground truncate" title={e.redes.map((r) => r.nome).join(', ')}>
+            <p
+              className="text-xs text-muted-foreground truncate"
+              title={e.redes.map((r) => r.nome).join(', ')}
+            >
               {e.redes.map((r) => r.nome).join(', ')}
             </p>
           </div>
@@ -101,12 +129,13 @@ export default function GeoStateInflation({ refreshKey }: { refreshKey: number }
       </div>
 
       <p className="text-xs text-muted-foreground">
-        <strong>Sem cobertura própria ({semCobertura.length} estados):</strong> {semCobertura.join(', ')}.
+        <strong>Sem cobertura própria ({semCobertura.length} estados):</strong>{' '}
+        {semCobertura.join(', ')}.
       </p>
       {data.redes_sem_estado.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          Redes que entram no índice nacional mas não são atribuídas a um estado (a região do preço não é conhecida):{' '}
-          {data.redes_sem_estado.map((r) => r.nome).join(', ')}.
+          Redes que entram no índice nacional mas não são atribuídas a um estado (a região do preço
+          não é conhecida): {data.redes_sem_estado.map((r) => r.nome).join(', ')}.
         </p>
       )}
     </div>
