@@ -73,3 +73,78 @@ DO $$ BEGIN
   PERFORM pg_temp.assert(catalog_item_category('Achocolatado em Pó Fictício 400g','mercearia')='Café e Chá','2c.1','achocolatado não vira Doces');
   PERFORM pg_temp.assert(catalog_item_category('Chocolate Meio Amargo Fictício 80g','mercearia')='Doces e Chocolates','2c.2','chocolate continua Doces');
 END $$;
+
+-- ===== T3 (fusão por EAN e criação de produtos) =====
+-- 3.1 funções de tamanho/rótulo
+DO $$ BEGIN
+  PERFORM pg_temp.assert(catalog_size_key(1,'kg')=catalog_text_size_key('1000g'),'3.1a','1kg = 1000g');
+  PERFORM pg_temp.assert(catalog_size_key(900,'ml')=catalog_text_size_key('900ml'),'3.1b','900ml = 900ml');
+  PERFORM pg_temp.assert(catalog_text_size_key('1L')=catalog_size_key(1000,'ml'),'3.1c','1L = 1000ml');
+  PERFORM pg_temp.assert(catalog_size_key(85,'g')<>catalog_size_key(75,'g'),'3.1d','85g <> 75g');
+  PERFORM pg_temp.assert(catalog_unit_label(1000,'g')='1kg' AND catalog_unit_label(900,'ml')='900ml' AND catalog_unit_label(2000,'ml')='2L' AND catalog_unit_label(12,'un')='12un' AND catalog_unit_label(1.5,'kg')='1.5kg','3.1e','rótulos 1kg/900ml/2L/12un/1.5kg');
+  PERFORM pg_temp.assert(catalog_norm('Hellmann''s ÇÃO')='hellmannscao','3.1f','marca normalizada');
+END $$;
+
+-- 3.2 fusão: cenário fictício
+INSERT INTO products (id, name, brand, unit) VALUES
+ ('TESTE-P1','Ketchup 397g','Heinz','397g'),        -- vence o empate (mais leituras)
+ ('TESTE-P2','Maionese 500g','Hellmanns','500g'),   -- marca com apóstrofo no item: deve ligar
+ ('TESTE-P3','Macarrão 85g','Nissin','85g'),        -- item de 75g: tamanho diferente → recusa
+ ('TESTE-P4','Açúcar 1kg','Caravelas','1kg'),       -- item de outra marca com poucas leituras → recusa
+ ('TESTE-P5','Leite 1L','Marca Alfa','1L');         -- item sem leituras: não liga
+INSERT INTO catalog_items (id, ean, name, brand, size_value, size_unit, category_group, active) VALUES
+ (990001, pg_temp.ean(910000001),'Ketchup Tradicional Heinz 397g','Heinz',397,'g','mercearia',true),
+ (990002, pg_temp.ean(910000002),'Ketchup Picante Heinz 397g','Heinz',397,'g','mercearia',true),
+ (990003, pg_temp.ean(910000003),'Maionese Tradicional Hellmann''s 500g','Hellmann''s',500,'g','mercearia',true),
+ (990004, pg_temp.ean(910000004),'Macarrão Instantâneo Nissin 75g','Nissin',75,'g','mercearia',true),
+ (990005, pg_temp.ean(910000005),'Açúcar Cristal Colombo 1kg','Colombo',1,'kg','mercearia',true),
+ (990006, pg_temp.ean(910000006),'Leite Integral Alfa 1l','Alfa',1,'l','laticinios_frios',true);
+-- leituras: P1 viu o item 990001 100x e o 990002 30x; P2→990003 50x; P3→990004 40x; P4→990005 5x
+INSERT INTO chain_price_history (chain_id, product_id, price, ean, scanned_at)
+SELECT 'chain-zaffari', x.p, 5, x.e, now() - ((g * 10 + x.i) || ' minutes')::interval
+  FROM (VALUES ('TESTE-P1',pg_temp.ean(910000001),100,1),('TESTE-P1',pg_temp.ean(910000002),30,2),('TESTE-P2',pg_temp.ean(910000003),50,3),
+               ('TESTE-P3',pg_temp.ean(910000004),40,4),('TESTE-P4',pg_temp.ean(910000005),5,5)) x(p,e,k,i),
+       generate_series(1, x.k) g;
+
+DO $$
+DECLARE n_lig int; BEGIN
+  -- dry-run não grava
+  PERFORM * FROM catalog_link_legacy(false);
+  PERFORM pg_temp.assert((SELECT count(*) FROM catalog_items WHERE legacy_product_id LIKE 'TESTE-%')=0,'3.2a','dry-run não grava vínculos');
+  PERFORM pg_temp.assert((SELECT name FROM products WHERE id='TESTE-P1')='Ketchup 397g','3.2b','dry-run não altera produto');
+  PERFORM pg_temp.assert((SELECT decision FROM catalog_link_legacy(false) WHERE product_id='TESTE-P1' AND item_id=990001)='ligado','3.2c','P1 ↔ item com mais leituras');
+  PERFORM pg_temp.assert((SELECT decision FROM catalog_link_legacy(false) WHERE product_id='TESTE-P1' AND item_id=990002)='perdeu_empate','3.2d','P1 ↔ item com menos leituras perde o empate');
+  PERFORM pg_temp.assert((SELECT decision FROM catalog_link_legacy(false) WHERE product_id='TESTE-P2')='ligado','3.2e','marca com apóstrofo liga');
+  PERFORM pg_temp.assert((SELECT reason FROM catalog_link_legacy(false) WHERE product_id='TESTE-P3')='tamanho diferente','3.2f','85g x 75g recusado');
+  PERFORM pg_temp.assert((SELECT reason FROM catalog_link_legacy(false) WHERE product_id='TESTE-P4')='marca incoerente com poucas leituras','3.2g','marca trocada com 5 leituras recusada');
+  PERFORM pg_temp.assert(NOT EXISTS(SELECT 1 FROM catalog_link_legacy(false) WHERE product_id='TESTE-P5'),'3.2h','produto sem leituras não aparece');
+  -- aplica
+  PERFORM * FROM catalog_link_legacy(true);
+  PERFORM pg_temp.assert((SELECT legacy_product_id FROM catalog_items WHERE id=990001)='TESTE-P1' AND (SELECT legacy_product_id FROM catalog_items WHERE id=990002) IS NULL,'3.2i','vínculo gravado só no vencedor');
+  PERFORM pg_temp.assert((SELECT name||'|'||ean||'|'||unit||'|'||category FROM products WHERE id='TESTE-P1')='Ketchup Tradicional Heinz 397g|'||pg_temp.ean(910000001)||'|397g|Molhos e Temperos','3.2j','produto passa a ter dados do item real');
+  PERFORM pg_temp.assert((SELECT name FROM products WHERE id='TESTE-P3')='Macarrão 85g','3.2k','produto recusado não muda');
+  PERFORM pg_temp.assert((SELECT count(*) FROM catalog_link_report WHERE product_id LIKE 'TESTE-%')>=5,'3.2l','relatório gravado');
+  -- idempotência: 2ª execução não liga nada de novo nem muda o vencedor
+  PERFORM pg_temp.assert((SELECT count(*) FROM catalog_link_legacy(true) WHERE decision='ligado' AND product_id LIKE 'TESTE-%')=0,'3.2m','reexecução não liga de novo');
+END $$;
+
+-- 3.2n EAN inventado do produto antigo igual ao EAN real de OUTRA marca (mesmo tamanho): não pode ligar
+INSERT INTO products (id, name, brand, unit, ean) VALUES ('TESTE-P6','Achocolatado 400g','Marca Beta','400g', pg_temp.ean(910000007));
+INSERT INTO catalog_items (id, ean, name, brand, size_value, size_unit, category_group, active) VALUES
+ (990007, pg_temp.ean(910000007),'Leite Condensado Gama 400g','Gama',400,'g','mercearia',true);
+DO $$ BEGIN
+  PERFORM pg_temp.assert((SELECT decision FROM catalog_link_legacy(false) WHERE product_id='TESTE-P6')='recusado','3.2n','coincidência de EAN inventado com marca diferente é recusada');
+END $$;
+
+-- 3.3 criação de produtos para itens sem vínculo
+DO $$
+DECLARE n1 int; n2 int; BEGIN
+  n1 := catalog_create_products();
+  PERFORM pg_temp.assert((SELECT product_status::text FROM products WHERE id='cat-990006')='tracked','3.3a','item novo ganha produto tracked');
+  PERFORM pg_temp.assert((SELECT unit||'|'||category FROM products WHERE id='cat-990006')='1L|Laticínios','3.3b','unidade 1L e categoria do item');
+  PERFORM pg_temp.assert((SELECT legacy_product_id FROM catalog_items WHERE id=990006)='cat-990006','3.3c','vínculo gravado');
+  PERFORM pg_temp.assert((SELECT legacy_product_id FROM catalog_items WHERE id=990004)='cat-990004','3.3d','item cuja fusão foi recusada também ganha produto novo');
+  n2 := catalog_create_products();
+  PERFORM pg_temp.assert(n2=0,'3.3e','2ª execução não cria nada');
+  PERFORM pg_temp.assert((SELECT count(*) FROM catalog_items WHERE active AND legacy_product_id IS NULL)=0,'3.3f','nenhum item ativo fica sem produto');
+END $$;
