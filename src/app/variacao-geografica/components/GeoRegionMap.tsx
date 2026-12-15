@@ -139,7 +139,8 @@ export default function GeoRegionMap({
             c.id === selectedState || c.name.toLowerCase().includes(selectedState.toLowerCase())
         );
 
-  const displayed = filtered.length > 0 ? filtered : chains;
+  // sem fallback: estado/rede sem dado próprio mostra vazio, nunca a lista geral emprestada
+  const displayed = filtered;
 
   if (loading) {
     return (

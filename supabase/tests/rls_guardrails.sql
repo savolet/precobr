@@ -39,7 +39,7 @@ where p.pronamespace = 'public'::regnamespace and p.prosecdef
                         'get_supplier_panel_products','get_supplier_product_chain_prices','get_supplier_product_trend',
                         'sync_my_role_from_metadata','api_gate',
                         -- leitura publica so de AGREGADOS (sem dado pessoal), janela limitada a 7/14/30 dias: pagina /metodologia
-                        'get_inflation_comparison');
+                        'get_inflation_comparison','get_inflation_by_state');
 
 -- 6) a trigger que protege role/is_active existe
 select 'missing_role_trigger' as violacao

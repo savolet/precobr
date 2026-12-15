@@ -93,7 +93,7 @@ export default function MetodologiaPage() {
             <li>Variações acima de 50% são descartadas como suspeitas de erro de coleta.</li>
             <li>Dentro de cada rede, tiramos 10% das maiores altas e 10% das maiores quedas (média aparada) e fazemos
               a média geométrica das variações.</li>
-            <li>O índice nacional é a média das redes com pelo menos 10 pares, com peso igual por rede.</li>
+            <li>O índice nacional é a média das redes com pelo menos 100 pares, com peso igual por rede.</li>
           </ol>
         </section>
 
@@ -171,7 +171,7 @@ export default function MetodologiaPage() {
                 </table>
               </div>
               <p className="text-xs text-muted-foreground">
-                Dados até {new Date(data.ate).toLocaleString('pt-BR')}. Número com menos de 10 pares por rede não é
+                Dados até {new Date(data.ate).toLocaleString('pt-BR')}. Rede com menos de 100 pares não entra no índice nacional (aparece na tabela) e número com menos de 10 pares não é
                 publicado como índice.
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function MetodologiaPage() {
               comparado diretamente.
             </li>
             <li>O histórico ainda é curto (semanas). Variações mensais e anuais têm cobertura parcial e são marcadas como tal.</li>
-            <li>Redes com poucos itens (menos de 100 pares) pesam igual às grandes no índice nacional; por isso mostramos a
+            <li>Redes com menos de 100 pares ficam fora do índice nacional; mostramos a
               cobertura de cada uma.</li>
             <li>Ainda não há pesos de consumo por categoria (POF/IBGE) neste índice.</li>
           </ul>

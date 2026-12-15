@@ -7,6 +7,7 @@ import GeoHeader from './components/GeoHeader';
 import GeoKPIStrip from './components/GeoKPIStrip';
 import GeoFilters from './components/GeoFilters';
 import GeoRegionMap from './components/GeoRegionMap';
+import GeoStateInflation from './components/GeoStateInflation';
 import GeoCityTable from './components/GeoCityTable';
 import GeoChainHeatmap from './components/GeoChainHeatmap';
 
@@ -25,6 +26,7 @@ export default function VariacaoGeograficaPage() {
           <div className="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto space-y-5">
             <GeoHeader onRefresh={handleRefresh} />
             <GeoKPIStrip refreshKey={refreshKey} />
+            <GeoStateInflation refreshKey={refreshKey} />
 
             <GeoFilters
               selectedState={selectedState}
