@@ -414,7 +414,7 @@ export default function TendenciasPublicasPage() {
                     tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                     tickLine={false}
                     axisLine={false}
-                    interval={3}
+                    interval={chartData.length <= 12 ? 0 : 3}
                   />
                   <YAxis
                     tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}

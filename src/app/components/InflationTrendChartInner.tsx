@@ -249,7 +249,7 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
               }}
               tickLine={false}
               axisLine={false}
-              interval={periodCount <= 12 ? 1 : periodCount <= 26 ? 3 : 6}
+              interval={data.length <= 12 ? 0 : data.length <= 26 ? 3 : 6}
             />
             <YAxis
               tick={{
