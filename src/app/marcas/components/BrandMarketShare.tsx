@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   BarChart,
   Bar,
@@ -38,7 +38,8 @@ const PALETTE = [
 ];
 
 export default function BrandMarketShare({ brands, loading }: BrandMarketShareProps) {
-  const [metric, setMetric] = useState<'products' | 'price'>('products');
+  // Só participação por nº de produtos: "parte da soma de preços médios" não tem significado econômico.
+  const metric: 'products' | 'price' = 'products';
 
   if (loading) {
     return (
@@ -88,22 +89,6 @@ export default function BrandMarketShare({ brands, loading }: BrandMarketSharePr
           <p className="text-xs text-muted-foreground mt-0.5">
             Top 10 marcas (parte dos produtos rastreados; não é participação de vendas)
           </p>
-        </div>
-        <div className="flex gap-1 bg-muted rounded-lg p-0.5">
-          {(['products', 'price'] as const).map((m) => (
-            <button
-              aria-pressed={metric === m}
-              key={m}
-              onClick={() => setMetric(m)}
-              className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                metric === m
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {m === 'products' ? 'Nº de produtos' : 'Preço médio relativo'}
-            </button>
-          ))}
         </div>
       </div>
       <div className="p-5">

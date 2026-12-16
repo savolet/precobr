@@ -9,12 +9,12 @@ interface BrandDetail {
   brand: string;
   product_count: number;
   avg_price: number;
-  avg_weekly_change: number;
+  avg_weekly_change: number | null;
   avg_monthly_change: number | null;
   avg_yearly_change: number | null;
   product_names: string[];
   product_prices: number[];
-  product_weekly_changes: number[];
+  product_weekly_changes: (number | null)[];
   categories: string[];
 }
 
@@ -120,7 +120,7 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
 
       {/* Trend summary */}
       <div className="px-5 py-3 border-b border-border flex gap-2">
-        <TrendBadge value={brand.avg_weekly_change ?? 0} label="7 dias" />
+        <TrendBadge value={brand.avg_weekly_change ?? null} label="7 dias" />
         <TrendBadge value={brand.avg_monthly_change ?? null} label="30 dias" />
         <TrendBadge value={brand.avg_yearly_change ?? null} label="12 meses" />
         <div className="flex flex-col items-center px-3 py-2 rounded-lg bg-muted">
@@ -135,7 +135,7 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
       <div className="p-4 space-y-2 max-h-72 overflow-y-auto scrollbar-thin">
         {(brand.product_names ?? []).map((name, i) => {
           const price = brand.product_prices?.[i] ?? 0;
-          const change = brand.product_weekly_changes?.[i] ?? 0;
+          const change = brand.product_weekly_changes?.[i] ?? null;
           const barWidth = maxPrice > 0 ? (price / maxPrice) * 100 : 0;
           const fullName = buildFullProductName({ name, brand: brand.brand });
           // Brand avg context: same brand, 1 product price (avg across chains)
@@ -152,15 +152,16 @@ export default function BrandPriceTrend({ brand, allBrands, onClose }: BrandPric
                   </span>
                   <span
                     className={`text-xs font-semibold ${
-                      change > 1
-                        ? 'text-danger'
-                        : change < -0.5
-                          ? 'text-success'
-                          : 'text-muted-foreground'
+                      change === null
+                        ? 'text-muted-foreground'
+                        : change > 1
+                          ? 'text-danger'
+                          : change < -0.5
+                            ? 'text-success'
+                            : 'text-muted-foreground'
                     }`}
                   >
-                    {change >= 0 ? '+' : ''}
-                    {change.toFixed(1)}%
+                    {change === null ? '—' : `${change >= 0 ? '+' : ''}${change.toFixed(1)}%`}
                   </span>
                 </div>
               </div>

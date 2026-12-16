@@ -6,7 +6,7 @@ import { Tag, TrendingUp, TrendingDown, Award, Package } from 'lucide-react';
 interface BrandStat {
   brand: string;
   product_count: number;
-  avg_weekly_change: number;
+  avg_weekly_change: number | null;
   avg_monthly_change: number | null;
   avg_yearly_change: number | null;
   avg_price: number;
@@ -38,10 +38,14 @@ export default function BrandKPIStrip({ brands, loading }: BrandKPIStripProps) {
   }
 
   const totalBrands = brands.length;
-  const avgInflation =
-    brands.length > 0
-      ? brands.reduce((s, b) => s + (b.avg_weekly_change ?? 0), 0) / brands.length
-      : 0;
+  // só marcas com variação semanal MEDIDA entram; marca sem medição não vira 0% (diluiria a média)
+  const measured = brands.filter(
+    (b) => b.avg_weekly_change !== null && b.avg_weekly_change !== undefined
+  );
+  const avgInflation: number | null =
+    measured.length > 0
+      ? measured.reduce((s, b) => s + Number(b.avg_weekly_change), 0) / measured.length
+      : null;
 
   // only brands whose 30-day change is actually measured (NULL = no comparable history)
   const topInflating = [...brands]
@@ -61,13 +65,28 @@ export default function BrandKPIStrip({ brands, loading }: BrandKPIStripProps) {
     },
     {
       label: 'Inflação Semanal Média',
-      value: `${avgInflation >= 0 ? '+' : ''}${avgInflation.toFixed(2)}%`,
-      sub: 'média entre marcas',
-      icon: avgInflation >= 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />,
+      value:
+        avgInflation === null
+          ? 'Dados insuficientes'
+          : `${avgInflation >= 0 ? '+' : ''}${avgInflation.toFixed(2)}%`,
+      sub: `média simples de ${measured.length} de ${brands.length} marcas com variação medida`,
+      icon: (avgInflation ?? 0) >= 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />,
       color:
-        avgInflation >= 2 ? 'text-danger' : avgInflation >= 0 ? 'text-warning' : 'text-success',
+        avgInflation === null
+          ? 'text-muted-foreground'
+          : avgInflation >= 2
+            ? 'text-danger'
+            : avgInflation >= 0
+              ? 'text-warning'
+              : 'text-success',
       bg:
-        avgInflation >= 2 ? 'bg-danger/10' : avgInflation >= 0 ? 'bg-warning/10' : 'bg-success/10',
+        avgInflation === null
+          ? 'bg-muted'
+          : avgInflation >= 2
+            ? 'bg-danger/10'
+            : avgInflation >= 0
+              ? 'bg-warning/10'
+              : 'bg-success/10',
     },
     {
       label: 'Maior Variação em 30 Dias',

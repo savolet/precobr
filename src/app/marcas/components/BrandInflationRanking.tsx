@@ -8,7 +8,7 @@ interface BrandRow {
   brand: string;
   product_count: number;
   avg_price: number;
-  avg_weekly_change: number;
+  avg_weekly_change: number | null;
   avg_monthly_change: number | null;
   avg_yearly_change: number | null;
   avg_price_spread: number;
@@ -219,7 +219,7 @@ export default function BrandInflationRanking({
                     <ChangeCell value={brand.avg_monthly_change ?? null} />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <ChangeCell value={brand.avg_weekly_change ?? 0} />
+                    <ChangeCell value={brand.avg_weekly_change ?? null} />
                   </td>
                   <td className="px-4 py-3 text-right text-xs font-mono text-foreground">
                     R$ {(brand.avg_price ?? 0).toFixed(2)}

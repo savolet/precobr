@@ -32,7 +32,7 @@ interface BrandAnalytics {
   brand: string;
   product_count: number;
   avg_price: number;
-  avg_weekly_change: number;
+  avg_weekly_change: number | null;
   avg_monthly_change: number | null;
   avg_yearly_change: number | null;
   min_price: number;
@@ -44,7 +44,7 @@ interface BrandAnalytics {
   product_ids: string[];
   product_names: string[];
   product_prices: number[];
-  product_weekly_changes: number[];
+  product_weekly_changes: (number | null)[];
   last_updated: string | null;
 }
 
@@ -129,7 +129,7 @@ export default function MarcasPage() {
           brand,
           product_count: prods.length,
           avg_price: Math.round(avg(prods.map((p) => p.avg_price)) * 100) / 100,
-          avg_weekly_change: Math.round(avg(prods.map((p) => p.weekly_change)) * 100) / 100,
+          avg_weekly_change: avgOrNull(prods.map((p) => p.weekly_change)),
           avg_monthly_change: avgOrNull(prods.map((p) => p.monthly_change)),
           avg_yearly_change: avgOrNull(prods.map((p) => p.yearly_change)),
           min_price: Math.min(...prods.map((p) => p.avg_price ?? 0)),
@@ -141,7 +141,7 @@ export default function MarcasPage() {
           product_ids: sorted.map((p) => p.id),
           product_names: sorted.map((p) => p.name),
           product_prices: sorted.map((p) => p.avg_price ?? 0),
-          product_weekly_changes: sorted.map((p) => p.weekly_change ?? 0),
+          product_weekly_changes: sorted.map((p) => p.weekly_change ?? null),
           last_updated: prods.reduce(
             (latest, p) => {
               if (!p.last_updated) return latest;
@@ -155,7 +155,7 @@ export default function MarcasPage() {
       aggregated.sort(
         (a, b) =>
           compareDescNullsLast(a.avg_monthly_change, b.avg_monthly_change) ||
-          (b.avg_weekly_change ?? 0) - (a.avg_weekly_change ?? 0)
+          compareDescNullsLast(a.avg_weekly_change, b.avg_weekly_change)
       );
       setBrands(aggregated);
       setLastRefresh(new Date());
