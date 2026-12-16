@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { ariaSort } from '@/lib/a11y';
 import { createClient } from '@/lib/supabase/client';
-import { fetchChainPriceStats } from '@/lib/chainPriceStats';
+import { fetchChainPriceIndex } from '@/lib/services/dbService';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { ArrowUp, ArrowDown, MapPin } from 'lucide-react';
 
@@ -49,22 +49,23 @@ export default function RegionalChainsTable({
           .select('id, name, short_name, state, stores, color')
           .eq('enabled', true)
           .in('state', selectedStates),
-        fetchChainPriceStats(),
+        fetchChainPriceIndex(null, selectedStates),
       ]);
       if (chainsRes.error) throw new Error(chainsRes.error.message);
 
       const chains = chainsRes.data ?? [];
+      const levels = new Map((stats ?? []).map((l) => [l.chainId, l]));
       const result: ChainStat[] = chains.map((c) => {
-        const s = stats.get(c.id);
-        const count = s?.count ?? 0;
+        const lv = levels.get(c.id);
         return {
           id: c.id,
           name: c.name,
           shortName: c.short_name ?? c.name,
           state: c.state ?? '—',
           stores: c.stores ?? 0,
-          avgPrice: count > 0 ? (s?.sum ?? 0) / count : 0,
-          priceCount: count,
+          // nível de preço relativo (mesmos itens entre redes; 1,00 = mediana). 0 = sem itens comparáveis suficientes
+          avgPrice: lv ? lv.index / 100 : 0,
+          priceCount: lv?.itemsCompared ?? 0,
           color: c.color ?? '#6366f1',
         };
       });
@@ -96,10 +97,6 @@ export default function RegionalChainsTable({
     if (sortField === 'stores') return mul * (a.stores - b.stores);
     return mul * a.state.localeCompare(b.state);
   });
-
-  const allPrices = rows.map((r) => r.avgPrice).filter((v) => v > 0);
-  const globalAvg =
-    allPrices.length > 0 ? allPrices.reduce((a, b) => a + b, 0) / allPrices.length : 0;
 
   function SortIcon({ field }: { field: typeof sortField }) {
     if (sortField !== field) return null;
@@ -187,29 +184,26 @@ export default function RegionalChainsTable({
                     onClick={() => toggleSort('avgPrice')}
                     className="inline-flex items-center gap-1 hover:text-foreground"
                   >
-                    Preço Médio <SortIcon field="avgPrice" />
+                    Nível de Preço <SortIcon field="avgPrice" />
                   </button>
                 </th>
                 <th
                   scope="col"
                   className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
                 >
-                  vs Média Regional
+                  vs mediana entre redes
                 </th>
                 <th
                   scope="col"
                   className="text-right px-5 py-3 text-xs font-medium text-muted-foreground tracking-wide"
                 >
-                  Registros
+                  Itens comparados
                 </th>
               </tr>
             </thead>
             <tbody>
               {sorted.map((row) => {
-                const vsAvg =
-                  globalAvg > 0 && row.avgPrice > 0
-                    ? ((row.avgPrice - globalAvg) / globalAvg) * 100
-                    : null;
+                const vsAvg = row.avgPrice > 0 ? (row.avgPrice - 1) * 100 : null;
                 return (
                   <tr key={row.id} className="table-row-hover border-b border-border last:border-0">
                     <td className="px-5 py-3">
@@ -236,7 +230,7 @@ export default function RegionalChainsTable({
                     </td>
                     <td className="px-5 py-3 text-right">
                       <span className="text-sm font-bold tabular-nums text-foreground">
-                        {row.avgPrice > 0 ? `R$ ${row.avgPrice.toFixed(2)}` : '—'}
+                        {row.avgPrice > 0 ? row.avgPrice.toFixed(2) : '—'}
                       </span>
                     </td>
                     <td className="px-5 py-3 text-right">

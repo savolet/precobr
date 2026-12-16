@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { MapPin, Store, TrendingUp, BarChart2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { fetchChainPriceStats } from '@/lib/chainPriceStats';
+import { fetchChainPriceIndex } from '@/lib/services/dbService';
 
 interface KPI {
   label: string;
@@ -37,21 +37,16 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
           .select('id, name, state, stores')
           .eq('enabled', true)
           .in('state', selectedStates),
-        fetchChainPriceStats(),
+        fetchChainPriceIndex(null, selectedStates),
       ]);
 
       const chains = chainsRes.data ?? [];
-      const chainStats = chains
-        .map((c) => stats.get(c.id))
-        .filter((s): s is NonNullable<typeof s> => !!s && s.count > 0);
-      const priceCount = chainStats.reduce((n, s) => n + s.count, 0);
-
+      const levels = stats ?? [];
       const totalStores = chains.reduce((s, c) => s + (c.stores ?? 0), 0);
-      const avgPrice = priceCount > 0 ? chainStats.reduce((t, s) => t + s.sum, 0) / priceCount : 0;
-
-      // Price spread: max avg - min avg per chain
-      const chainAvgs = chainStats.map((s) => s.sum / s.count);
-      const spread = chainAvgs.length > 1 ? Math.max(...chainAvgs) - Math.min(...chainAvgs) : 0;
+      // Diferença entre a rede mais cara e a mais barata no MESMO conjunto de itens (índice relativo), nunca média de cestas diferentes.
+      const idx = levels.map((l) => l.index);
+      const gap = idx.length > 1 ? (Math.max(...idx) / Math.min(...idx) - 1) * 100 : null;
+      const maxItems = levels.length > 0 ? Math.max(...levels.map((l) => l.itemsCompared)) : 0;
 
       setKpis([
         {
@@ -69,16 +64,16 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
           color: 'text-info',
         },
         {
-          label: 'Preço Médio Regional',
-          value: avgPrice > 0 ? `R$ ${avgPrice.toFixed(2)}` : '—',
-          sub: `${priceCount.toLocaleString('pt-BR')} registros`,
+          label: 'Itens Comparados',
+          value: maxItems > 0 ? maxItems.toLocaleString('pt-BR') : '—',
+          sub: `maior base de itens iguais entre redes (${levels.length} com índice)`,
           icon: <TrendingUp size={18} />,
           color: 'text-success',
         },
         {
-          label: 'Spread entre Redes',
-          value: spread > 0 ? `R$ ${spread.toFixed(2)}` : '—',
-          sub: 'diferença máx. vs mín.',
+          label: 'Diferença entre Redes',
+          value: gap !== null ? `+${gap.toFixed(1)}%` : 'Dados insuficientes',
+          sub: 'mais cara vs mais barata, mesmos itens',
           icon: <BarChart2 size={18} />,
           color: 'text-warning',
         },
