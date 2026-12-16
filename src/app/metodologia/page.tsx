@@ -138,7 +138,7 @@ export default function MetodologiaPage() {
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="rounded-lg border border-border bg-card p-4">
                   <p className="text-xs text-muted-foreground">
-                    Método atual (média simples dos pares)
+                    Método anterior (média simples dos pares)
                   </p>
                   <p className="text-2xl font-bold tabular-nums">{fmtPct(data.atual.pct)}</p>
                   <p className="text-xs text-muted-foreground">
@@ -148,7 +148,7 @@ export default function MetodologiaPage() {
                 </div>
                 <div className="rounded-lg border border-border bg-card p-4">
                   <p className="text-xs text-muted-foreground">
-                    Método robusto (aparado, peso igual por rede)
+                    Método robusto (aparado, peso igual por rede) — o publicado
                   </p>
                   <p className="text-2xl font-bold tabular-nums">{fmtPct(data.robusto.pct)}</p>
                   <p className="text-xs text-muted-foreground">
@@ -224,6 +224,13 @@ export default function MetodologiaPage() {
               cada uma.
             </li>
             <li>Ainda não há pesos de consumo por categoria (POF/IBGE) neste índice.</li>
+            <li>
+              Desde <strong>16/12/2026</strong> a série semanal e os indicadores do painel (semanal,
+              mensal e anual) usam o método robusto. O método anterior (média simples) fica nesta
+              página só para comparação. As semanas de 02/11 a 23/11 foram retiradas: o histórico
+              delas tinha cerca de 520 itens e os valores publicados não eram reproduzíveis. Elas
+              aparecem como dados insuficientes.
+            </li>
           </ul>
         </section>
       </main>

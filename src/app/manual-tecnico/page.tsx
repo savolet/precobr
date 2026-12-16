@@ -618,14 +618,15 @@ export default function ManualTecnicoPage() {
             },
             {
               name: 'inflation_metrics',
-              desc: 'Métricas semanais de inflação calculadas',
+              desc: 'Métricas semanais de inflação (método robusto robust_v1 desde 16/12/2026: mesmo item na mesma rede, saltos acima de 50% descartados, aparo de 10%, mínimo de 100 pares por rede; semana sem pares suficientes não tem linha)',
               cols: [
                 ['id', 'UUID PK', 'Auto-gerado'],
                 ['week_date', 'DATE UNIQUE', 'Data da semana de referência'],
                 ['week_label', 'TEXT', 'Rótulo para exibição (ex: 05/09)'],
                 ['inflacao', 'NUMERIC(6,3)', 'Inflação PrecoBR calculada (%)'],
                 ['ipca', 'NUMERIC(6,3)', 'IPCA oficial IBGE para comparação (%)'],
-                ['produtos', 'INTEGER', 'Número de produtos na amostra'],
+                ['produtos', 'INTEGER', 'Número de pares (mesmo item, mesma rede) na amostra'],
+                ['computed_by', 'TEXT', 'Método que calculou a linha (robust_v1)'],
               ],
             },
             {
