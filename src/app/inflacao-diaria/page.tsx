@@ -98,6 +98,7 @@ export default function InflacaoDiariaPage() {
         .select(
           'id, name, brand, category, avg_price, min_price, max_price, weekly_change, cheapest_chain'
         )
+        .neq('product_status', 'archived')
         .not('weekly_change', 'is', null)
         .order('weekly_change', { ascending: false })
         .limit(100),

@@ -144,6 +144,7 @@ export default function TendenciasPublicasPage() {
         const { data: movers } = await supabase
           .from('products')
           .select('id, name, brand, category, avg_price, weekly_change, monthly_change')
+          .neq('product_status', 'archived')
           .not('weekly_change', 'is', null)
           .order('weekly_change', { ascending: false })
           .limit(8);

@@ -324,6 +324,7 @@ export default function ExportarRelatoriosPage() {
         .select(
           'id, name, brand, category, ean, avg_price, min_price, max_price, weekly_change, monthly_change, yearly_change, price_spread, product_status'
         )
+        .neq('product_status', 'archived')
         .not('weekly_change', 'is', null)
         .order('weekly_change', { ascending: false })
         .limit(50);

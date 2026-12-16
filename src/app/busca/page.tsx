@@ -282,6 +282,8 @@ function BuscaContent() {
         )
         .limit(200);
 
+      // arquivado = fora do catálogo (admin enxerga por RLS, a busca não deve listar)
+      q = q.neq('product_status', 'archived');
       if (nameQuery.trim()) q = q.ilike('name', `%${nameQuery.trim()}%`);
       if (ean.trim()) q = q.ilike('ean', `%${ean.trim()}%`);
       if (category) q = q.eq('category', category);
