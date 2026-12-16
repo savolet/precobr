@@ -77,7 +77,7 @@ export function buildExportRowsFromLive(
     row['Inflação Anual (%)'] = num(product.yearly_change, 1);
     row['Rede Mais Barata'] = product.cheapest_chain ?? '';
     row['Rede Mais Cara'] = product.most_expensive_chain ?? '';
-    row['Spread de Preço (%)'] = num(product.price_spread, 1);
+    row['Spread de Preço (R$)'] = num(product.price_spread, 1);
     row['Última Varredura'] = lastUpdated;
     row['Descoberto Em'] = discoveredAt;
     row['Nº Varreduras'] = product.scan_count == null ? '' : String(product.scan_count);
