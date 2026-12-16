@@ -1,9 +1,7 @@
 'use client';
 
-import type { ChainPriceJoinRow, ProductCategoryRow } from '../types';
+import { fetchVolatility } from '../volatility';
 import React, { useEffect, useState } from 'react';
-import { fetchAllRows } from '@/lib/fetchAllRows';
-import { createClient } from '@/lib/supabase/client';
 import { Loader2 } from 'lucide-react';
 
 interface Props {
@@ -29,7 +27,6 @@ function coverageColor(pct: number): string {
 }
 
 export default function AvailabilityHeatmap({ selectedCategory, timeRange, refreshKey }: Props) {
-  const supabase = createClient();
   const [cells, setCells] = useState<HeatCell[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalProducts, setTotalProducts] = useState(0);
@@ -38,82 +35,19 @@ export default function AvailabilityHeatmap({ selectedCategory, timeRange, refre
     async function load() {
       setLoading(true);
       const days = DAYS[timeRange];
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-      const _halfWay = new Date(Date.now() - (days / 2) * 24 * 60 * 60 * 1000).toISOString();
-
-      const [chainsRes, pricesRes, productsRes] = await Promise.all([
-        supabase.from('supermarket_chains').select('id, name').eq('enabled', true).order('name'),
-        fetchAllRows<ChainPriceJoinRow>(
-          (from, to) =>
-            supabase
-              .from('chain_prices')
-              .select('price, scanned_at, product_id, chain_id, products(category)')
-              .gte('scanned_at', since)
-              .order('id', { ascending: true })
-              .range(from, to),
-          20_000
-        )
-          .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as ChainPriceJoinRow[], error: null })),
-        fetchAllRows<ProductCategoryRow>((from, to) =>
-          supabase
-            .from('products')
-            .select('id, category')
-            .order('id', { ascending: true })
-            .range(from, to)
-        )
-          .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as ProductCategoryRow[], error: null })),
-      ]);
-
-      const chains = chainsRes.data ?? [];
-      const allPrices = pricesRes.data ?? [];
-      const allProducts = productsRes.data ?? [];
-
-      const filteredProducts =
-        selectedCategory === 'all'
-          ? allProducts
-          : allProducts.filter((p) => p.category === selectedCategory);
-      const productIds = new Set(filteredProducts.map((p) => p.id));
-      setTotalProducts(productIds.size);
-
-      const filteredPrices = allPrices.filter((r) => {
-        if (selectedCategory === 'all') return true;
-        const prod = Array.isArray(r.products) ? r.products[0] : r.products;
-        return prod?.category === selectedCategory;
-      });
-
-      const result: HeatCell[] = chains.map((chain) => {
-        const chainPrices = filteredPrices.filter((r) => r.chain_id === chain.id);
-        const uniqueProducts = new Set(chainPrices.map((r) => r.product_id));
-        const coverage = productIds.size > 0 ? (uniqueProducts.size / productIds.size) * 100 : 0;
-
-        // Avg price change
-        const byProduct = new Map<string, number[]>();
-        for (const row of chainPrices) {
-          if (!byProduct.has(row.product_id)) byProduct.set(row.product_id, []);
-          byProduct.get(row.product_id)!.push(row.price);
-        }
-        let totalChange = 0;
-        let countChange = 0;
-        for (const [, priceList] of byProduct) {
-          if (priceList.length < 2) continue;
-          const first = priceList[0];
-          const last = priceList[priceList.length - 1];
-          if (first === 0) continue;
-          totalChange += ((last - first) / first) * 100;
-          countChange++;
-        }
-        const avgPriceChange = countChange > 0 ? totalChange / countChange : 0;
-
-        return { chainName: chain.name, chainId: chain.id, coverage, avgPriceChange };
-      });
-
+      const vol = await fetchVolatility(days, 'all', selectedCategory);
+      setTotalProducts(vol?.totais.produtos_total ?? 0);
+      const result: HeatCell[] = (vol?.cobertura_por_rede ?? []).map((c) => ({
+        chainName: c.rede,
+        chainId: c.chain_id,
+        coverage: c.cobertura,
+        avgPriceChange: c.variacao_media ?? 0,
+      }));
       setCells(result.filter((c) => c.coverage > 0).sort((a, b) => b.coverage - a.coverage));
       setLoading(false);
     }
     load();
-  }, [selectedCategory, timeRange, refreshKey, supabase]);
+  }, [selectedCategory, timeRange, refreshKey]);
 
   return (
     <div className="card p-5">

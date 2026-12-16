@@ -21,10 +21,11 @@ export default function ElasticityHeader({ timeRange, onTimeRangeChange, onRefre
       <div>
         <div className="flex items-center gap-2 mb-1">
           <BarChart2 size={22} className="text-primary" />
-          <h1 className="page-title">Elasticidade de Preços</h1>
+          <h1 className="page-title">Volatilidade de Preços</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Correlação entre variações de preço e disponibilidade de produtos por rede
+          Amplitude do preço do mesmo item na mesma rede ao longo do período, e disponibilidade
+          (dias com preço coletado)
         </p>
       </div>
       <div className="flex items-center gap-2">

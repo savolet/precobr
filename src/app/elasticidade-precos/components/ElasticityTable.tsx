@@ -1,11 +1,9 @@
 'use client';
 
-import type { ChainPriceJoinRow } from '../types';
 import { ariaSort } from '@/lib/a11y';
+import { fetchVolatility } from '../volatility';
 import React, { useEffect, useState } from 'react';
 import { csvCell } from '@/lib/csv';
-import { fetchAllRows } from '@/lib/fetchAllRows';
-import { createClient } from '@/lib/supabase/client';
 import { Loader2, TrendingUp, TrendingDown, Minus, Download } from 'lucide-react';
 
 interface Props {
@@ -56,7 +54,6 @@ export default function ElasticityTable({
   timeRange,
   refreshKey,
 }: Props) {
-  const supabase = createClient();
   const [rows, setRows] = useState<ElasticityRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortKey, setSortKey] = useState<keyof ElasticityRow>('elasticityScore');
@@ -66,98 +63,28 @@ export default function ElasticityTable({
     async function load() {
       setLoading(true);
       const days = DAYS[timeRange];
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-
-      // Paginated (PostgREST caps one response at ~1000 rows; the old .limit(4000) silently truncated).
-      let rawData: ChainPriceJoinRow[] = [];
-      try {
-        rawData = await fetchAllRows<ChainPriceJoinRow>((from, to) => {
-          let q = supabase
-            .from('chain_prices')
-            .select(
-              'price, scanned_at, product_id, chain_id, products(name, category), supermarket_chains(name)'
-            )
-            .gte('scanned_at', since)
-            .order('scanned_at', { ascending: true })
-            .order('id', { ascending: true })
-            .range(from, to);
-          if (selectedChain !== 'all') q = q.eq('chain_id', selectedChain);
-          return q;
-        }, 20_000);
-      } catch (err) {
-        console.error('[ElasticityTable] failed to load prices:', err);
-      }
-      const filtered = (rawData ?? []).filter((r) => {
-        if (selectedCategory === 'all') return true;
-        const prod = Array.isArray(r.products) ? r.products[0] : r.products;
-        return prod?.category === selectedCategory;
-      });
-
-      const groups = new Map<
-        string,
-        {
-          prices: number[];
-          productName: string;
-          category: string;
-          chainName: string;
-          scanCount: number;
-        }
-      >();
-
-      for (const row of filtered) {
-        const prod = Array.isArray(row.products) ? row.products[0] : row.products;
-        const chain = Array.isArray(row.supermarket_chains)
-          ? row.supermarket_chains[0]
-          : row.supermarket_chains;
-        const key = `${row.product_id}||${row.chain_id}`;
-        if (!groups.has(key)) {
-          groups.set(key, {
-            prices: [],
-            productName: prod?.name ?? 'Produto',
-            category: prod?.category ?? '—',
-            chainName: chain?.name ?? 'Rede',
-            scanCount: 0,
-          });
-        }
-        const g = groups.get(key)!;
-        g.prices.push(row.price);
-        g.scanCount++;
-      }
-
-      const result: ElasticityRow[] = [];
-      const expectedScans = Math.max(1, Math.floor(days / 7));
-
-      for (const [, g] of groups) {
-        if (g.prices.length < 2) continue;
-        const minPrice = Math.min(...g.prices);
-        const maxPrice = Math.max(...g.prices);
-        const avgPrice = g.prices.reduce((a, b) => a + b, 0) / g.prices.length;
-        const first = g.prices[0];
-        const last = g.prices[g.prices.length - 1];
-        const priceChange = first === 0 ? 0 : ((last - first) / first) * 100;
-        const availability = Math.min(100, (g.scanCount / expectedScans) * 100);
-        const spread = minPrice === 0 ? 0 : ((maxPrice - minPrice) / minPrice) * 100;
-        // Elasticity score: spread weighted by availability
-        const elasticityScore = spread * (availability / 100);
-
-        result.push({
-          productName: g.productName,
-          category: g.category,
-          chainName: g.chainName,
-          minPrice,
-          maxPrice,
-          avgPrice,
-          priceChange,
+      const vol = await fetchVolatility(days, selectedChain, selectedCategory);
+      const result: ElasticityRow[] = (vol?.itens ?? []).map((i) => {
+        const availability = Math.min(100, (i.dias / days) * 100);
+        return {
+          productName: i.produto,
+          category: i.categoria,
+          chainName: i.rede,
+          minPrice: i.min,
+          maxPrice: i.max,
+          avgPrice: i.media,
+          priceChange: i.primeiro === 0 ? 0 : ((i.ultimo - i.primeiro) / i.primeiro) * 100,
           availability,
-          elasticityScore,
-        });
-      }
-
+          // Score de volatilidade (NÃO é elasticidade-preço da demanda: não há quantidades vendidas): amplitude do preço do
+          // mesmo item na mesma rede, ponderada pela disponibilidade (dias com preço / dias do período)
+          elasticityScore: i.amplitude * (availability / 100),
+        };
+      });
       setRows(result);
       setLoading(false);
     }
     load();
-  }, [selectedCategory, selectedChain, timeRange, refreshKey, supabase]);
+  }, [selectedCategory, selectedChain, timeRange, refreshKey]);
 
   const sorted = [...rows].sort((a, b) => {
     const av = a[sortKey] as number | string;
@@ -181,7 +108,7 @@ export default function ElasticityTable({
   const exportCSV = () => {
     const BOM = '\uFEFF';
     const header =
-      'Produto,Categoria,Rede,Preço Mín,Preço Máx,Preço Médio,Variação %,Disponibilidade %,Score Elasticidade\n';
+      'Produto,Categoria,Rede,Preço Mín,Preço Máx,Preço Médio,Variação %,Disponibilidade %,Score Volatilidade\n';
     const body = sorted
       .map(
         (r) =>
@@ -209,7 +136,9 @@ export default function ElasticityTable({
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between px-5 py-4 border-b border-border">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Tabela de Elasticidade</h3>
+          <h3 className="text-sm font-semibold text-foreground">
+            Tabela de Volatilidade de Preços
+          </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             {sorted.length} combinações produto × rede
           </p>
@@ -350,7 +279,7 @@ export default function ElasticityTable({
                     onClick={() => handleSort('elasticityScore')}
                     className="inline-flex items-center gap-1 hover:text-foreground"
                   >
-                    Elasticidade <SortIcon col="elasticityScore" />
+                    Volatilidade <SortIcon col="elasticityScore" />
                   </button>
                 </th>
               </tr>

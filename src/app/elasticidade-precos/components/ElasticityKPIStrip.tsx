@@ -1,10 +1,8 @@
 'use client';
 
-import type { ChainPriceSlimRow, ProductNameRow } from '../types';
+import { fetchVolatility } from '../volatility';
 import React, { useEffect, useState } from 'react';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { TrendingUp, TrendingDown, Activity, ShoppingCart, Layers } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 
 interface Props {
   timeRange: '30d' | '60d' | '90d';
@@ -22,7 +20,6 @@ interface KPI {
 const DAYS: Record<string, number> = { '30d': 30, '60d': 60, '90d': 90 };
 
 export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
-  const supabase = createClient();
   const [kpis, setKpis] = useState<KPI[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,65 +27,16 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
     async function load() {
       setLoading(true);
       const days = DAYS[timeRange];
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-
-      const [pricesRes, chainsRes, productsRes] = await Promise.all([
-        fetchAllRows<ChainPriceSlimRow>(
-          (from, to) =>
-            supabase
-              .from('chain_prices')
-              .select('price, product_id, chain_id')
-              .gte('scanned_at', since)
-              .order('id', { ascending: true })
-              .range(from, to),
-          20_000
-        )
-          .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as ChainPriceSlimRow[], error: null })),
-        supabase.from('supermarket_chains').select('id, name').eq('enabled', true),
-        fetchAllRows<ProductNameRow>((from, to) =>
-          supabase
-            .from('products')
-            .select('id, name')
-            .order('id', { ascending: true })
-            .range(from, to)
-        )
-          .then((data) => ({ data, error: null }))
-          .catch(() => ({ data: [] as ProductNameRow[], error: null })),
-      ]);
-
-      const prices = pricesRes.data ?? [];
-      const chains = chainsRes.data ?? [];
-      const products = productsRes.data ?? [];
-
-      // Unique products with prices
-      const productSet = new Set(prices.map((p) => p.product_id));
-      const chainSet = new Set(prices.map((p) => p.chain_id));
-
-      // Compute avg price change per product
-      const byProduct = new Map<string, number[]>();
-      for (const row of prices) {
-        if (!byProduct.has(row.product_id)) byProduct.set(row.product_id, []);
-        byProduct.get(row.product_id)!.push(row.price);
-      }
-
-      let totalVariation = 0;
-      let countVariation = 0;
-      let highElasticityCount = 0;
-
-      for (const [, priceList] of byProduct) {
-        if (priceList.length < 2) continue;
-        const min = Math.min(...priceList);
-        const max = Math.max(...priceList);
-        if (min === 0) continue;
-        const spread = ((max - min) / min) * 100;
-        totalVariation += spread;
-        countVariation++;
-        if (spread > 10) highElasticityCount++;
-      }
-
-      const avgVariation = countVariation > 0 ? totalVariation / countVariation : 0;
-      const coverageRate = products.length > 0 ? (productSet.size / products.length) * 100 : 0;
+      const vol = await fetchVolatility(days, 'all', 'all');
+      const t = vol?.totais;
+      const avgVariation = t?.amplitude_media ?? 0;
+      const highElasticityCount = t?.alta_volatilidade ?? 0;
+      const coverageRate =
+        t && t.produtos_total > 0 ? (t.produtos_com_preco / t.produtos_total) * 100 : 0;
+      const productSet = { size: t?.produtos ?? 0 };
+      const chainSet = { size: t?.redes ?? 0 };
+      const products = { length: t?.produtos_total ?? 0 };
+      const chains = { length: vol?.cobertura_por_rede.length ?? 0 };
 
       setKpis([
         {
@@ -110,14 +58,14 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
           // i.e. the spread across chains AND dates. Labelled as such to avoid being read as inflation.
           label: 'Amplitude Média de Preço',
           value: `${avgVariation.toFixed(1)}%`,
-          sub: `máx. vs mín. por produto (redes e datas) em ${timeRange}`,
+          sub: `máx. vs mín. do mesmo item na mesma rede em ${timeRange}`,
           icon: <Activity size={18} />,
           trend: avgVariation > 5 ? 'up' : 'down',
         },
         {
-          label: 'Alta Elasticidade',
+          label: 'Alta Volatilidade',
           value: highElasticityCount.toLocaleString('pt-BR'),
-          sub: 'produtos com spread > 10%',
+          sub: 'itens (produto + rede) com amplitude > 10%',
           icon: <TrendingUp size={18} />,
           trend: highElasticityCount > 10 ? 'up' : 'neutral',
         },
@@ -132,7 +80,7 @@ export default function ElasticityKPIStrip({ timeRange, refreshKey }: Props) {
       setLoading(false);
     }
     load();
-  }, [timeRange, refreshKey, supabase]);
+  }, [timeRange, refreshKey]);
 
   if (loading) {
     return (

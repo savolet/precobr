@@ -1,9 +1,7 @@
 'use client';
 
-import type { ChainPriceJoinRow } from '../types';
+import { fetchVolatility } from '../volatility';
 import React, { useEffect, useState } from 'react';
-import { fetchAllRows } from '@/lib/fetchAllRows';
-import { createClient } from '@/lib/supabase/client';
 import {
   ScatterChart,
   Scatter,
@@ -68,7 +66,6 @@ export default function ElasticityScatterChart({
   timeRange,
   refreshKey,
 }: Props) {
-  const supabase = createClient();
   const [data, setData] = useState<ScatterPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -79,84 +76,27 @@ export default function ElasticityScatterChart({
       setError(null);
       try {
         const days = DAYS[timeRange];
-        const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-        const halfWay = new Date(Date.now() - (days / 2) * 24 * 60 * 60 * 1000).toISOString();
-
-        // Paginated (PostgREST caps one response at ~1000 rows; the old .limit(3000) silently truncated).
-        const rows = await fetchAllRows<ChainPriceJoinRow>((from, to) => {
-          let q = supabase
-            .from('chain_prices')
-            .select(
-              'price, scanned_at, product_id, chain_id, products(name, category), supermarket_chains(name)'
-            )
-            .gte('scanned_at', since)
-            .order('scanned_at', { ascending: true })
-            .order('id', { ascending: true })
-            .range(from, to);
-          if (selectedChain !== 'all') q = q.eq('chain_id', selectedChain);
-          return q;
-        }, 20_000);
-
-        const filtered = (rows ?? []).filter((r) => {
-          if (selectedCategory === 'all') return true;
-          const prod = Array.isArray(r.products) ? r.products[0] : r.products;
-          return prod?.category === selectedCategory;
-        });
-
-        // Group by product+chain, compute price change and availability
-        const groups = new Map<
-          string,
-          { prices: { price: number; date: string }[]; productName: string; chainName: string }
-        >();
-        for (const row of filtered) {
-          const prod = Array.isArray(row.products) ? row.products[0] : row.products;
-          const chain = Array.isArray(row.supermarket_chains)
-            ? row.supermarket_chains[0]
-            : row.supermarket_chains;
-          const key = `${row.product_id}||${row.chain_id}`;
-          if (!groups.has(key)) {
-            groups.set(key, {
-              prices: [],
-              productName: prod?.name ?? 'Produto',
-              chainName: chain?.name ?? 'Rede',
-            });
-          }
-          groups.get(key)!.prices.push({ price: row.price, date: row.scanned_at });
-        }
-
-        // Total unique product+chain combos (for availability denominator)
-        const _totalCombos = groups.size;
-
+        const vol = await fetchVolatility(days, selectedChain, selectedCategory);
+        if (!vol) throw new Error('falha');
         const points: ScatterPoint[] = [];
-        for (const [, g] of groups) {
-          if (g.prices.length < 2) continue;
-          const sorted = g.prices.sort((a, b) => a.date.localeCompare(b.date));
-          const firstHalf = sorted.filter((p) => p.date < halfWay);
-          const secondHalf = sorted.filter((p) => p.date >= halfWay);
-          if (firstHalf.length === 0 || secondHalf.length === 0) continue;
-          const avgFirst = firstHalf.reduce((s, p) => s + p.price, 0) / firstHalf.length;
-          const avgSecond = secondHalf.reduce((s, p) => s + p.price, 0) / secondHalf.length;
-          if (avgFirst === 0) continue;
-          const priceChange = ((avgSecond - avgFirst) / avgFirst) * 100;
-          // Availability: ratio of actual data points vs expected (days/7 weekly scans)
-          const expectedScans = Math.max(1, Math.floor(days / 7));
-          const availability = Math.min(100, (sorted.length / expectedScans) * 100);
+        for (const i of vol.itens) {
+          // variação = média da 2ª metade do período vs média da 1ª metade (mesmo item, mesma rede)
+          if (!i.metade1 || i.metade2 === null) continue;
           points.push({
-            priceChange,
-            availability,
-            productName: g.productName,
-            chainName: g.chainName,
+            priceChange: ((i.metade2 - i.metade1) / i.metade1) * 100,
+            availability: Math.min(100, (i.dias / days) * 100),
+            productName: i.produto,
+            chainName: i.rede,
           });
         }
-
         setData(points.slice(0, 200));
       } catch {
-        setError('Erro ao carregar dados de elasticidade.');
+        setError('Erro ao carregar dados de volatilidade.');
       }
       setLoading(false);
     }
     load();
-  }, [selectedCategory, selectedChain, timeRange, refreshKey, supabase]);
+  }, [selectedCategory, selectedChain, timeRange, refreshKey]);
 
   // Split into quadrants for coloring
   const risingLow = data.filter((d) => d.priceChange > 0 && d.availability < 60);
