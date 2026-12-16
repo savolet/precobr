@@ -51,6 +51,8 @@ interface BasketItem {
   quantity: number;
   unit: string;
   product: Product;
+  /** produto arquivado/descontinuado: a leitura pública não o devolve mais */
+  discontinued?: boolean;
 }
 
 interface CustomBasket {
@@ -164,7 +166,16 @@ export default function MinhaCestaPage() {
           product_id: row.product_id,
           quantity: Number(row.quantity),
           unit: row.unit,
-          product: row.products as Product,
+          product: (row.products as Product | null) ?? {
+            id: row.product_id,
+            name: 'Produto descontinuado',
+            brand: null,
+            category: null,
+            unit: row.unit,
+            avg_price: null,
+            weekly_change: null,
+          },
+          discontinued: !row.products,
         }));
         setItems(mapped);
 
@@ -593,7 +604,9 @@ export default function MinhaCestaPage() {
                           {item.product.name}
                         </p>
                         <p className="text-xs text-gray-400">
-                          {item.product.brand ?? '—'} · {item.product.category ?? '—'}
+                          {item.discontinued
+                            ? 'Saiu do catálogo, fora do cálculo do custo da cesta'
+                            : `${item.product.brand ?? '—'} · ${item.product.category ?? '—'}`}
                         </p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">

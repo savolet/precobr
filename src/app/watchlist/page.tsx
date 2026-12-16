@@ -51,6 +51,8 @@ interface AlertEditState {
 export default function WatchlistPage() {
   const [items, setItems] = useState<WatchlistItem[]>([]);
   const [priceSummaries, setPriceSummaries] = useState<Record<string, ProductPriceSummary>>({});
+  // produtos que a leitura pública não devolve mais (arquivados/descontinuados)
+  const [discontinued, setDiscontinued] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [removing, setRemoving] = useState<string | null>(null);
   const [alertEdit, setAlertEdit] = useState<AlertEditState | null>(null);
@@ -77,6 +79,8 @@ export default function WatchlistPage() {
         .select('product_id, price, supermarket_chains(name, color)')
         .in('product_id', productIds)
         .order('price', { ascending: true });
+
+      setDiscontinued(new Set(productIds.filter((id) => !products?.some((p) => p.id === id))));
 
       for (const pid of productIds) {
         const prod = products?.find((p) => p.id === pid);
@@ -367,6 +371,11 @@ export default function WatchlistPage() {
                               {buildFullProductName({ name: item.product_name })}
                             </h3>
                             <ChangeIndicator change={summary?.weekly_change ?? null} />
+                            {discontinued.has(item.product_id) && (
+                              <span className="text-xs rounded-full px-2 py-0.5 bg-muted text-muted-foreground">
+                                Produto descontinuado
+                              </span>
+                            )}
                           </div>
                           {item.product_category && (
                             <p className="text-xs text-muted-foreground mt-0.5">
