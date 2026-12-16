@@ -26,6 +26,7 @@ interface ChainRow {
   maxPrice: number;
   priceIndex: number;
   weeklyChange: number;
+  hasLevel: boolean;
   productsTracked: number;
   lastScan: string;
 }
@@ -128,6 +129,17 @@ export default function GeoCityTable({
         return;
       }
 
+      // Índice e variação são da REDE (mesmos itens/EAN entre redes), não média de cestas diferentes por categoria.
+      const levelRes = await supabase.rpc('get_chain_price_level', { p_max_age_days: 3 });
+      const levels: Record<string, { indice: number | null; variacao_7d: number | null }> = {};
+      for (const r of (
+        levelRes.data as {
+          redes?: { chain_id: string; indice: number | null; variacao_7d: number | null }[];
+        } | null
+      )?.redes ?? []) {
+        levels[r.chain_id] = { indice: r.indice, variacao_7d: r.variacao_7d };
+      }
+
       // Aggregate by chain + category
       const aggMap: Record<
         string,
@@ -169,18 +181,12 @@ export default function GeoCityTable({
         }
       }
 
-      const allAvgs = Object.values(aggMap).map((v) =>
-        v.prices.length > 0 ? v.prices.reduce((a, b) => a + b, 0) / v.prices.length : 0
-      );
-      const globalAvg =
-        allAvgs.length > 0 ? allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length : 1;
-
       const result: ChainRow[] = Object.values(aggMap).map((v) => {
         const avg = v.prices.length > 0 ? v.prices.reduce((a, b) => a + b, 0) / v.prices.length : 0;
         const min = v.prices.length > 0 ? Math.min(...v.prices) : 0;
         const max = v.prices.length > 0 ? Math.max(...v.prices) : 0;
-        const weeklyChange =
-          v.changes.length > 0 ? v.changes.reduce((a, b) => a + b, 0) / v.changes.length : 0;
+        const lv = levels[v.chainId];
+        const hasLevel = lv?.indice != null;
         return {
           chainId: v.chainId,
           chainName: v.chainName,
@@ -189,8 +195,9 @@ export default function GeoCityTable({
           avgPrice: avg,
           minPrice: min,
           maxPrice: max,
-          priceIndex: globalAvg > 0 ? avg / globalAvg : 1,
-          weeklyChange,
+          priceIndex: hasLevel ? Number(lv.indice) : 0,
+          weeklyChange: lv?.variacao_7d != null ? Number(lv.variacao_7d) : 0,
+          hasLevel,
           productsTracked: v.prices.length,
           lastScan: timeAgo(v.lastScan),
         };
@@ -309,14 +316,14 @@ export default function GeoCityTable({
                   aria-sort={ariaSort(sortKey === 'priceIndex', sortDir === 'asc')}
                   className="text-center py-2.5 px-3 metric-label font-medium"
                 >
-                  <SortBtn col="priceIndex" label="Índice" />
+                  <SortBtn col="priceIndex" label="Índice (rede)" />
                 </th>
                 <th
                   scope="col"
                   aria-sort={ariaSort(sortKey === 'weeklyChange', sortDir === 'asc')}
                   className="text-right py-2.5 px-3 metric-label font-medium"
                 >
-                  <SortBtn col="weeklyChange" label="Variação" />
+                  <SortBtn col="weeklyChange" label="Variação 7d (rede)" />
                 </th>
                 <th
                   scope="col"
@@ -350,6 +357,14 @@ export default function GeoCityTable({
                     <span className="font-semibold tabular-nums text-foreground">
                       R$ {row.avgPrice.toFixed(2)}
                     </span>
+                    {row.productsTracked < 10 && (
+                      <span
+                        className="ml-2 text-xs text-warning"
+                        title="Menos de 10 itens nesta categoria"
+                      >
+                        amostra pequena
+                      </span>
+                    )}
                   </td>
                   <td className="py-3 px-3 text-right hidden md:table-cell">
                     <span className="text-xs text-muted-foreground tabular-nums">
@@ -357,10 +372,23 @@ export default function GeoCityTable({
                     </span>
                   </td>
                   <td className="py-3 px-3 text-center">
-                    <IndexBadge index={row.priceIndex} />
+                    {row.hasLevel ? (
+                      <IndexBadge index={row.priceIndex} />
+                    ) : (
+                      <span
+                        className="text-muted-foreground"
+                        title="Itens comparáveis insuficientes"
+                      >
+                        —
+                      </span>
+                    )}
                   </td>
                   <td className="py-3 px-3 text-right">
-                    <ChangeCell value={row.weeklyChange} />
+                    {row.hasLevel ? (
+                      <ChangeCell value={row.weeklyChange} />
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
                   </td>
                   <td className="py-3 px-3 text-right hidden xl:table-cell">
                     <span className="tabular-nums text-muted-foreground">
