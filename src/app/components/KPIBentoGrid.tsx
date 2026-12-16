@@ -24,7 +24,7 @@ function buildKpiData(kpis: DashboardKPIs) {
     });
   const partialBadge = (partial: boolean, span: number | null) =>
     partial ? `Parcial · ${span ?? 0} dias de histórico` : undefined;
-  const fmtDelta = (v: number | null) => (v === null ? 0 : Math.round(v * 100) / 100);
+  const fmtDelta = (v: number | null) => (v === null ? null : Math.round(v * 100) / 100);
   const sev = (
     v: number | null,
     danger: number,

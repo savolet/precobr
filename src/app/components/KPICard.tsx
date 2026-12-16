@@ -19,7 +19,7 @@ interface KPICardProps {
   sublabel: string;
   value: string;
   rawValue: number;
-  change: number;
+  change: number | null;
   changePeriod: string;
   trend: Trend;
   severity: Severity;
@@ -82,7 +82,6 @@ export default function KPICard({
   badge,
 }: KPICardProps) {
   const styles = severityStyles[severity];
-  const absChange = Math.abs(change);
 
   return (
     <div
@@ -128,9 +127,7 @@ export default function KPICard({
           <TrendingDown size={13} className={styles.change} />
         )}
         <span className={`text-xs font-semibold tabular-nums ${styles.change}`}>
-          {trend === 'up' ? '+' : ''}
-          {absChange > 0 ? (change > 0 ? '+' : '') : ''}
-          {change}
+          {change === null ? '—' : `${change > 0 ? '+' : ''}${change}`}
         </span>
         <span className="text-xs text-muted-foreground truncate">{changePeriod}</span>
       </div>
