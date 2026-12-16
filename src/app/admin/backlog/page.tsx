@@ -109,7 +109,7 @@ const FEATURES: BacklogFeature[] = [
   },
   {
     id: 'price-elasticity',
-    title: 'Elasticidade de Preços',
+    title: 'Volatilidade de Preços',
     description: 'Correlacionar variações de preço com disponibilidade de produtos entre redes.',
     evidence:
       'Mede amplitude de preço × disponibilidade, não elasticidade de demanda (não há dados de quantidade vendida).',

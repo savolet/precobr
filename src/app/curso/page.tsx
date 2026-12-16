@@ -314,15 +314,15 @@ const tracks: Track[] = [
       {
         id: 'adv-1',
         title: 'Análises Estatísticas Avançadas',
-        description: 'Elasticidade, anomalias, marcas e detecção de padrões.',
+        description: 'Volatilidade de preços, anomalias, marcas e detecção de padrões.',
         icon: <BarChart2 size={20} />,
         color: 'bg-orange-100 text-orange-700',
         lessons: [
           {
             id: 'adv-1-1',
-            title: 'Elasticidade de Preços: conceito e leitura',
+            title: 'Volatilidade de Preços: conceito e leitura',
             duration: '10 min',
-            description: 'Entenda o scatter chart de elasticidade e o heatmap de disponibilidade.',
+            description: 'Entenda o gráfico de dispersão de volatilidade e o heatmap de disponibilidade.',
             free: false,
           },
           {
@@ -336,7 +336,7 @@ const tracks: Track[] = [
             id: 'adv-1-3',
             title: 'Analytics de Marcas',
             duration: '8 min',
-            description: 'Market share, ranking de inflação por marca e tendências de preço.',
+            description: 'Presença no catálogo, ranking de inflação por marca e tendências de preço.',
             free: false,
           },
           {

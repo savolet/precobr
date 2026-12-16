@@ -225,7 +225,7 @@ export default function ManualOperacionalPage() {
               ['23', 'Procedimentos de Emergência'],
               ['24', 'Glossário'],
               ['25', '★ NOVO — Variação Geográfica de Preços'],
-              ['26', '★ NOVO — Elasticidade de Preços'],
+              ['26', '★ NOVO — Volatilidade de Preços'],
               ['27', '★ NOVO — Previsão de Preços'],
               ['28', '★ NOVO — Watchlist (Lista de Acompanhamento)'],
               ['29', '★ NOVO — Relatórios de Salário'],
@@ -291,7 +291,7 @@ export default function ManualOperacionalPage() {
             <li>Calcular e comparar inflação real de mercado com índices oficiais (IPCA/IBGE)</li>
             <li>Alertar automaticamente quando preços ultrapassam limiares configurados</li>
             <li>Fornecer análises por marca, categoria, rede varejista e região geográfica</li>
-            <li>Prever tendências de preços com modelos de elasticidade e forecasting</li>
+            <li>Prever tendências de preços com modelos de forecasting</li>
             <li>Otimizar cestas de compras para maximizar economia do consumidor</li>
             <li>Exportar dados para análises externas e disponibilizar API pública</li>
             <li>Manter trilha de auditoria de todas as ações do sistema</li>
@@ -522,7 +522,7 @@ export default function ManualOperacionalPage() {
                   'Visualizar Comparação IBGE',
                   'Visualizar análise por Marcas',
                   'Visualizar Variação Geográfica de Preços',
-                  'Visualizar Elasticidade de Preços',
+                  'Visualizar Volatilidade de Preços',
                   'Visualizar Previsão de Preços',
                   'Visualizar Inflação Diária',
                   'Visualizar Tendências Públicas',
@@ -632,7 +632,7 @@ export default function ManualOperacionalPage() {
                   ['Análise', 'Comparação IBGE', '/comparacao-ibge', 'Viewer'],
                   ['Análise', 'Marcas', '/marcas', 'Viewer'],
                   ['Análise', 'Variação Geográfica', '/variacao-geografica', 'Viewer'],
-                  ['Análise', 'Elasticidade de Preços', '/elasticidade-precos', 'Viewer'],
+                  ['Análise', 'Volatilidade de Preços', '/elasticidade-precos', 'Viewer'],
                   ['Análise', 'Previsão de Preços', '/previsao-precos', 'Viewer'],
                   ['Análise', 'Inflação Diária', '/inflacao-diaria', 'Viewer'],
                   ['Análise', 'Inflação por Rede', '/inflacao-por-rede', 'Viewer'],
@@ -1812,86 +1812,50 @@ export default function ManualOperacionalPage() {
             Novo na v2.0
           </div>
           <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
-            26. Elasticidade de Preços
+            26. Volatilidade de Preços
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
             <strong>Rota:</strong> <code>/elasticidade-precos</code> | <strong>Role mínimo:</strong>{' '}
             Viewer
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Análise de elasticidade-preço da demanda por produto e categoria. Identifica quais
-            produtos são mais sensíveis a variações de preço e como os consumidores reagem.
+            Mede a <strong>amplitude do preço do mesmo item na mesma rede</strong> ao longo do
+            período (30, 60 ou 90 dias) e a disponibilidade (dias com preço coletado).{' '}
+            <strong>Não é</strong> elasticidade-preço da demanda: o sistema não tem quantidades
+            vendidas, então não existe coeficiente de elasticidade. Item = mesmo produto, mesma rede
+            e mesma chave de item da loja; a série usa o último preço de cada dia e só entram itens
+            com pelo menos 2 dias de preço. O cálculo é feito no servidor (
+            <code>get_price_volatility</code>).
           </p>
           <h3 className="text-base font-semibold mb-3">Componentes</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
             <li>
-              <strong>ElasticityHeader:</strong> Título e resumo da análise de elasticidade.
+              <strong>ElasticityKPIStrip:</strong> produtos e redes analisados, amplitude média
+              (máx. vs mín. do mesmo item na mesma rede), nº de itens com amplitude acima de 10% e
+              cobertura de dados.
             </li>
             <li>
-              <strong>ElasticityKPIStrip:</strong> KPIs: produto mais elástico, produto mais
-              inelástico, elasticidade média do portfólio.
+              <strong>ElasticityFilters:</strong> categoria, rede e período.
             </li>
             <li>
-              <strong>ElasticityFilters:</strong> Filtros por categoria, período e tipo de
-              elasticidade.
+              <strong>ElasticityScatterChart:</strong> eixo X = variação do preço (média da 2ª
+              metade do período contra a 1ª), eixo Y = disponibilidade (dias com preço ÷ dias do
+              período).
             </li>
             <li>
-              <strong>ElasticityScatterChart:</strong> Gráfico de dispersão: eixo X = variação de
-              preço, eixo Y = variação de disponibilidade/demanda.
+              <strong>ElasticityTable:</strong> um item por linha com mín., máx., média, variação
+              primeiro→último dia, disponibilidade e score de volatilidade (amplitude ×
+              disponibilidade). Mostra até 1.000 itens, os de maior amplitude.
             </li>
             <li>
-              <strong>ElasticityTable:</strong> Tabela com coeficiente de elasticidade por produto,
-              classificação (elástico/inelástico) e tendência.
-            </li>
-            <li>
-              <strong>AvailabilityHeatmap:</strong> Heatmap de disponibilidade de produtos por rede
-              ao longo do tempo.
+              <strong>AvailabilityHeatmap:</strong> por rede, a parte do catálogo com preço no
+              período e a variação média dos itens.
             </li>
           </ul>
-          <h3 className="text-base font-semibold mb-3">Interpretação dos Resultados</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-muted">
-                  <th scope="col" className="text-left p-3 font-semibold border border-border">
-                    Coeficiente
-                  </th>
-                  <th scope="col" className="text-left p-3 font-semibold border border-border">
-                    Classificação
-                  </th>
-                  <th scope="col" className="text-left p-3 font-semibold border border-border">
-                    Interpretação
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="text-muted-foreground">
-                <tr>
-                  <td className="p-3 border border-border">&gt; 1</td>
-                  <td className="p-3 border border-border text-red-500 font-semibold">Elástico</td>
-                  <td className="p-3 border border-border">
-                    Consumidores mudam de produto/rede facilmente
-                  </td>
-                </tr>
-                <tr className="bg-muted/20">
-                  <td className="p-3 border border-border">= 1</td>
-                  <td className="p-3 border border-border text-amber-500 font-semibold">
-                    Unitário
-                  </td>
-                  <td className="p-3 border border-border">
-                    Variação proporcional entre preço e demanda
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3 border border-border">&lt; 1</td>
-                  <td className="p-3 border border-border text-green-500 font-semibold">
-                    Inelástico
-                  </td>
-                  <td className="p-3 border border-border">
-                    Consumidores mantêm compra mesmo com alta de preço
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm text-amber-700">
+            <strong>⚠️ Leitura:</strong> amplitude alta pode ser promoção real ou erro de coleta; a
+            tela não descarta nenhum preço. Para inflação use o índice de mesmos itens em{' '}
+            <code>/metodologia</code>.
           </div>
         </section>
 

@@ -209,7 +209,7 @@ const navItems: NavItem[] = [
   },
   {
     id: 'nav-elasticidade-precos',
-    label: 'Elasticidade de Preços',
+    label: 'Volatilidade de Preços',
     href: '/elasticidade-precos',
     icon: <BarChart3 size={18} />,
     group: 'analise',
