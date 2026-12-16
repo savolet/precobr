@@ -322,7 +322,8 @@ const tracks: Track[] = [
             id: 'adv-1-1',
             title: 'Volatilidade de Preços: conceito e leitura',
             duration: '10 min',
-            description: 'Entenda o gráfico de dispersão de volatilidade e o heatmap de disponibilidade.',
+            description:
+              'Entenda o gráfico de dispersão de volatilidade e o heatmap de disponibilidade.',
             free: false,
           },
           {
@@ -336,7 +337,8 @@ const tracks: Track[] = [
             id: 'adv-1-3',
             title: 'Analytics de Marcas',
             duration: '8 min',
-            description: 'Presença no catálogo, ranking de inflação por marca e tendências de preço.',
+            description:
+              'Presença no catálogo, ranking de inflação por marca e tendências de preço.',
             free: false,
           },
           {
