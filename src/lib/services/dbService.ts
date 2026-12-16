@@ -87,6 +87,7 @@ export async function fetchTopMovers(limit = 10) {
     const { data, error } = await supabase
       .from('products')
       .select('*')
+      .not('weekly_change', 'is', null)
       .order('weekly_change', { ascending: false })
       .limit(limit);
     if (error) {

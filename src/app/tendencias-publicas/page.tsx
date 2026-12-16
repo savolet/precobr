@@ -144,6 +144,7 @@ export default function TendenciasPublicasPage() {
         const { data: movers } = await supabase
           .from('products')
           .select('id, name, brand, category, avg_price, weekly_change, monthly_change')
+          .not('weekly_change', 'is', null)
           .order('weekly_change', { ascending: false })
           .limit(8);
         if (movers) setTopMovers(movers as TopMover[]);
@@ -486,7 +487,7 @@ export default function TendenciasPublicasPage() {
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-sm font-bold tabular-nums text-foreground">
-                        R$ {(p.avg_price ?? 0).toFixed(2)}
+                        {p.avg_price != null ? `R$ ${p.avg_price.toFixed(2)}` : '—'}
                       </p>
                       <ChangeChip value={p.weekly_change} />
                     </div>
