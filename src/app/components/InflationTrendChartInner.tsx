@@ -171,8 +171,8 @@ export default function InflationTrendChartInner({ refreshKey }: { refreshKey?: 
           <div className="relative group/info">
             <Info size={14} className="text-muted-foreground cursor-help" />
             <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1.5 bg-foreground text-primary-foreground text-xs rounded-lg whitespace-nowrap opacity-0 group-hover/info:opacity-100 transition-opacity duration-150 pointer-events-none z-10 max-w-[220px]">
-              Variação média de preços vs semana anterior em todas as redes — dados reais de SEFAZ e
-              VTEX
+              Variação de preços do mesmo item na mesma rede (método robusto: saltos acima de 50%
+              descartados, aparo de 10%). Semanas antes de 30/11: dados insuficientes.
             </div>
           </div>
         </div>

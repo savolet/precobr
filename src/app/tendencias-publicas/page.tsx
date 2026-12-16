@@ -369,7 +369,8 @@ export default function TendenciasPublicasPage() {
             <div>
               <h2 className="text-xl font-bold text-foreground">Tendência de Inflação Semanal</h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Variação média de preços nos supermercados vs. IPCA oficial (últimas 26 semanas)
+                Variação de preços do mesmo item na mesma rede vs. IPCA oficial (últimas 26
+                semanas). Semanas antes de 30/11/2026 não têm dados suficientes para o cálculo.
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs text-muted-foreground shrink-0">
