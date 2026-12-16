@@ -13,7 +13,7 @@ import {
   Cell,
   LabelList,
 } from 'recharts';
-import { createClient } from '@/lib/supabase/client';
+import { fetchChainPriceIndex, type ChainPriceIndexRow } from '@/lib/services/dbService';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 
@@ -73,16 +73,7 @@ const REGIONS: { label: string; states: { code: string; name: string }[] }[] = [
   },
 ];
 
-interface ChainRow {
-  chainId: string;
-  chainName: string;
-  shortName: string;
-  state: string;
-  index: number;
-  avgPrice: number;
-  totalSum: number;
-  productsTracked: number;
-}
+type ChainRow = ChainPriceIndexRow;
 
 interface TooltipPayloadItem {
   value: number;
@@ -113,15 +104,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
         </span>
       </div>
       <div className="flex items-center justify-between gap-4 mt-1">
-        <span className="text-muted-foreground">Somatória</span>
+        <span className="text-muted-foreground">Itens comparados</span>
         <span className="font-bold tabular-nums text-foreground">
-          R$ {d.payload.totalSum.toFixed(2)}
-        </span>
-      </div>
-      <div className="flex items-center justify-between gap-4 mt-1">
-        <span className="text-muted-foreground">Produtos</span>
-        <span className="font-semibold tabular-nums text-foreground">
-          {d.payload.productsTracked.toLocaleString('pt-BR')}
+          {d.payload.itemsCompared.toLocaleString('pt-BR')}
         </span>
       </div>
     </div>
@@ -260,102 +245,9 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
     setLoading(true);
     setError(null);
     try {
-      const supabase = createClient();
-
-      const [chainsRes, cestaRes, extraRes] = await Promise.all([
-        supabase
-          .from('supermarket_chains')
-          .select('id, name, short_name, color, state')
-          .eq('enabled', true)
-          .in('state', selectedStates),
-        supabase
-          .from('cesta_basica_chain_prices')
-          .select('chain_id, price, item_id')
-          .eq('in_stock', true),
-        supabase
-          .from('chain_prices')
-          .select('chain_id, price, product_id')
-          .eq('in_stock', true)
-          .limit(30 * 50),
-      ]);
-
-      if (chainsRes.error) throw new Error(chainsRes.error.message);
-
-      const chains = chainsRes.data ?? [];
-      if (!chains.length) {
-        setData([]);
-        setLoading(false);
-        return;
-      }
-
-      const chainIds = new Set(chains.map((c) => c.id));
-
-      // Build price rows filtered to selected chains
-      const cestaRows: { chain_id: string; price: number }[] = [];
-      if (!cestaRes.error && cestaRes.data) {
-        for (const r of cestaRes.data) {
-          if (chainIds.has(r.chain_id))
-            cestaRows.push({ chain_id: r.chain_id, price: Number(r.price) });
-        }
-      }
-
-      const extraRows: { chain_id: string; price: number }[] = [];
-      let distinctExtraCount = 0;
-      if (!extraRes.error && extraRes.data) {
-        const seenProducts = new Set<string>();
-        for (const r of extraRes.data) {
-          if (!seenProducts.has(r.product_id)) seenProducts.add(r.product_id);
-          if (seenProducts.size > 30) break;
-        }
-        const top30 = new Set(Array.from(seenProducts).slice(0, 30));
-        distinctExtraCount = top30.size;
-        for (const r of extraRes.data) {
-          if (top30.has(r.product_id) && chainIds.has(r.chain_id)) {
-            extraRows.push({ chain_id: r.chain_id, price: Number(r.price) });
-          }
-        }
-      }
-
-      const allPrices = [...cestaRows, ...extraRows];
-      if (!allPrices.length) {
-        setData([]);
-        setLoading(false);
-        return;
-      }
-
-      const cestaItemCount = cestaRes.data ? new Set(cestaRes.data.map((r) => r.item_id)).size : 0;
-      const totalDistinctProducts = cestaItemCount + distinctExtraCount;
-
-      const globalAvg = allPrices.reduce((s, p) => s + p.price, 0) / allPrices.length;
-
-      const byChain: Record<string, number[]> = {};
-      for (const p of allPrices) {
-        if (!byChain[p.chain_id]) byChain[p.chain_id] = [];
-        byChain[p.chain_id].push(p.price);
-      }
-
-      const stateMap: Record<string, string> = {};
-      for (const c of chains) stateMap[c.id] = c.state ?? '';
-
-      const result: ChainRow[] = chains
-        .filter((c) => byChain[c.id] && byChain[c.id].length > 0)
-        .map((c) => {
-          const prices = byChain[c.id];
-          const avgPrice = prices.reduce((s, v) => s + v, 0) / prices.length;
-          const totalSum = prices.reduce((s, v) => s + v, 0);
-          const index = globalAvg > 0 ? Math.round((avgPrice / globalAvg) * 1000) / 10 : 100;
-          return {
-            chainId: c.id,
-            chainName: c.name,
-            shortName: c.short_name ?? c.name,
-            state: stateMap[c.id] ?? '',
-            index,
-            avgPrice: Math.round(avgPrice * 100) / 100,
-            totalSum: Math.round(totalSum * 100) / 100,
-            productsTracked: totalDistinctProducts,
-          };
-        })
-        .sort((a, b) => b.index - a.index);
+      const rows = await fetchChainPriceIndex(null, selectedStates);
+      if (rows === null) throw new Error('Não foi possível calcular o índice por rede');
+      const result: ChainRow[] = rows;
 
       setData(result);
     } catch (e: unknown) {
@@ -382,7 +274,8 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
         <div>
           <h2 className="section-header">Índice de Preços por Rede — Regional</h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Base 100 = média dos estados selecionados · acima de 100 = mais caro
+            Base 100 = mediana entre redes · mesmos itens (EAN) comparados · acima de 100 = mais
+            caro
           </p>
         </div>
         <StateSelector selectedStates={selectedStates} onChange={setSelectedStates} />
@@ -447,9 +340,9 @@ export default function RegionalChainPriceIndexChart({ refreshKey }: { refreshKe
                 />
               ))}
               <LabelList
-                dataKey="totalSum"
+                dataKey="itemsCompared"
                 position="right"
-                formatter={(value: number) => `R$ ${value.toFixed(2)}`}
+                formatter={(value: number) => `${value} itens`}
                 style={{
                   fontSize: 10,
                   fill: 'var(--muted-foreground)',

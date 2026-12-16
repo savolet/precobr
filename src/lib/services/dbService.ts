@@ -1572,39 +1572,39 @@ export interface ChainPriceIndexRow {
   chainId: string;
   chainName: string;
   shortName: string;
+  state: string;
+  /** Base 100 = mediana entre redes, comparando o MESMO item (EAN) em >= 3 redes. */
   index: number;
-  avgPrice: number;
-  totalSum: number;
-  productsTracked: number;
+  /** Itens iguais comparados (a rede só aparece com >= 30). */
+  itemsCompared: number;
   color: string;
 }
 
+/**
+ * Nível de preço relativo por rede (RPC get_chain_price_level): razão preço/mediana do mesmo item entre redes,
+ * média geométrica por rede. Nunca média de preços de cestas diferentes. Redes sem itens comparáveis suficientes
+ * não aparecem (a tela mostra "dados insuficientes").
+ */
 export async function fetchChainPriceIndex(
-  region?: string | null
+  region?: string | null,
+  states?: string[] | null
 ): Promise<ChainPriceIndexRow[] | null> {
   const supabase = createClient();
   try {
     let chainsQuery = supabase
       .from('supermarket_chains')
-      .select('id, name, short_name, color')
+      .select('id, name, short_name, color, state')
       .eq('enabled', true);
     if (region && region !== 'Nacional') {
       chainsQuery = chainsQuery.eq('coverage_region', region);
     }
+    if (states && states.length > 0) {
+      chainsQuery = chainsQuery.in('state', states);
+    }
 
-    const [chainsRes, cestaRes, extraProductsRes] = await Promise.all([
+    const [chainsRes, levelRes] = await Promise.all([
       chainsQuery,
-      supabase
-        .from('cesta_basica_chain_prices')
-        .select('chain_id, price, item_id')
-        .eq('in_stock', true),
-      supabase
-        .from('chain_prices')
-        .select('chain_id, price, product_id')
-        .eq('in_stock', true)
-        .order('product_id', { ascending: true }) // deterministic sample (was unordered)
-        .order('chain_id', { ascending: true })
-        .limit(30 * 50), // fetch enough rows to get 30 distinct products across chains
+      supabase.rpc('get_chain_price_level', { p_max_age_days: 3 }),
     ]);
 
     if (chainsRes.error) {
@@ -1612,82 +1612,41 @@ export async function fetchChainPriceIndex(
       console.info('fetchChainPriceIndex chains error:', chainsRes.error.message);
       return null;
     }
+    if (levelRes.error) {
+      console.info('fetchChainPriceIndex level error:', levelRes.error.message);
+      return null;
+    }
 
     const chains = chainsRes.data ?? [];
-    if (!chains.length) return [];
+    const byId = new Map(chains.map((c) => [c.id, c]));
+    const levels =
+      (
+        levelRes.data as {
+          redes?: {
+            chain_id: string;
+            nome: string;
+            cor: string | null;
+            itens: number;
+            indice: number | null;
+          }[];
+        } | null
+      )?.redes ?? [];
 
-    const chainIds = new Set(chains.map((c) => c.id));
-
-    // ── Build cesta básica price entries ──────────────────────────────────────
-    const cestaRows: { chain_id: string; price: number }[] = [];
-    if (!cestaRes.error && cestaRes.data) {
-      for (const r of cestaRes.data) {
-        if (chainIds.has(r.chain_id)) {
-          cestaRows.push({ chain_id: r.chain_id, price: Number(r.price) });
-        }
-      }
-    }
-
-    // ── Pick 30 distinct products from chain_prices ───────────────────────────
-    const extraRows: { chain_id: string; price: number }[] = [];
-    let distinctExtraProductCount = 0;
-    if (!extraProductsRes.error && extraProductsRes.data) {
-      const seenProducts = new Set<string>();
-      for (const r of extraProductsRes.data) {
-        if (!seenProducts.has(r.product_id)) {
-          seenProducts.add(r.product_id);
-          if (seenProducts.size > 30) break;
-        }
-      }
-      const top30ProductIds = new Set(Array.from(seenProducts).slice(0, 30));
-      distinctExtraProductCount = top30ProductIds.size;
-      for (const r of extraProductsRes.data) {
-        if (top30ProductIds.has(r.product_id) && chainIds.has(r.chain_id)) {
-          extraRows.push({ chain_id: r.chain_id, price: Number(r.price) });
-        }
-      }
-    }
-
-    // ── Combine cesta básica + 30 extra products ──────────────────────────────
-    const allPrices = [...cestaRows, ...extraRows];
-
-    if (!allPrices.length) return [];
-
-    // Total distinct products used in the index (cesta básica items + extra)
-    const cestaItemCount = cestaRes.data ? new Set(cestaRes.data.map((r) => r.item_id)).size : 0;
-    const totalDistinctProducts = cestaItemCount + distinctExtraProductCount;
-
-    // Compute global average price across the combined basket
-    const globalAvg = allPrices.reduce((sum, p) => sum + p.price, 0) / allPrices.length;
-
-    // Group prices by chain
-    const byChain: Record<string, number[]> = {};
-    for (const p of allPrices) {
-      if (!byChain[p.chain_id]) byChain[p.chain_id] = [];
-      byChain[p.chain_id].push(p.price);
-    }
-
-    const result: ChainPriceIndexRow[] = chains
-      .filter((c) => byChain[c.id] && byChain[c.id].length > 0)
-      .map((c) => {
-        const chainPrices = byChain[c.id];
-        const avgPrice = chainPrices.reduce((s, v) => s + v, 0) / chainPrices.length;
-        const totalSum = chainPrices.reduce((s, v) => s + v, 0);
-        const index = globalAvg > 0 ? Math.round((avgPrice / globalAvg) * 1000) / 10 : 100;
+    return levels
+      .filter((r) => r.indice !== null && r.indice !== undefined && byId.has(r.chain_id))
+      .map((r) => {
+        const c = byId.get(r.chain_id)!;
         return {
-          chainId: c.id,
+          chainId: r.chain_id,
           chainName: c.name,
           shortName: c.short_name ?? c.name,
-          index,
-          avgPrice: Math.round(avgPrice * 100) / 100,
-          totalSum: Math.round(totalSum * 100) / 100,
-          productsTracked: totalDistinctProducts,
-          color: '#6B7280',
+          state: c.state ?? '',
+          index: Math.round(Number(r.indice) * 1000) / 10,
+          itemsCompared: Number(r.itens ?? 0),
+          color: r.cor ?? c.color ?? '#6B7280',
         };
       })
       .sort((a, b) => b.index - a.index);
-
-    return result;
   } catch (e: unknown) {
     console.info('fetchChainPriceIndex error:', (e as Error).message);
     return null;

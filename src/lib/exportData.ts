@@ -8,50 +8,10 @@ import { csvChange, fmtChange } from '@/lib/formatChange';
 
 export type ExportFormat = 'csv' | 'excel';
 
-interface ExportRow {
-  Produto: string;
-  Marca: string;
-  Categoria: string;
-  EAN: string;
-  Unidade: string;
-  Status: string;
-  'Preço Médio (R$)': string;
-  'Preço Mín (R$)': string;
-  'Preço Máx (R$)': string;
-  'Carrefour (R$)': string;
-  'Assaí (R$)': string;
-  'Mateus (R$)': string;
-  'Sup. BH (R$)': string;
-  'GPA (R$)': string;
-  'Muffato (R$)': string;
-  'Pereira (R$)': string;
-  'Mart Minas (R$)': string;
-  'Cencosud (R$)': string;
-  'Koch (R$)': string;
-  'Inflação Semanal (%)': string;
-  'Inflação Mensal (%)': string;
-  'Inflação Anual (%)': string;
-  'Rede Mais Barata': string;
-  'Rede Mais Cara': string;
-  'Spread de Preço (%)': string;
-  'Última Varredura': string;
-  'Descoberto Em': string;
-  'Nº Varreduras': string;
-}
-
-// Chain price lookup by product — using live chain price index to scale product avg price
-function deriveChainPriceFromIndex(
-  avgPrice: number,
-  minPrice: number,
-  maxPrice: number,
-  chainIndex: number
-): string {
-  const scaled = (avgPrice * chainIndex) / 100;
-  const clamped = Math.min(maxPrice, Math.max(minPrice, scaled));
-  return clamped.toFixed(2);
-}
+type ExportRow = Record<string, string>;
 
 export interface LiveProductRow {
+  id?: string;
   name: string;
   brand?: string | null;
   category?: string | null;
@@ -72,43 +32,27 @@ export interface LiveProductRow {
   scan_count?: number | null;
 }
 
-export interface LiveChainIndexRow {
-  shortName: string;
-  index: number;
+/** Preços REAIS por rede: byProduct[productId][nomeDaRede] = preço. Rede sem preço fica em branco (nunca derivado). */
+export interface LiveChainPrices {
+  chains: string[];
+  byProduct: Record<string, Record<string, number>>;
 }
+
+const num = (v: number | null | undefined, digits: number) =>
+  v === null || v === undefined || !Number.isFinite(Number(v)) ? '' : Number(v).toFixed(digits);
 
 export function buildExportRowsFromLive(
   products: LiveProductRow[],
-  chainIndex: LiveChainIndexRow[]
+  chainPrices: LiveChainPrices
 ): ExportRow[] {
-  const CHAIN_NAMES = [
-    'Carrefour',
-    'Assaí',
-    'Mateus',
-    'Sup. BH',
-    'GPA',
-    'Muffato',
-    'Pereira',
-    'Mart Minas',
-    'Cencosud',
-    'Koch',
-  ];
   return products.map((product) => {
-    const avg = product.avg_price ?? 0;
-    const min = product.min_price ?? 0;
-    const max = product.max_price ?? 0;
-    const chainCols: Record<string, string> = {};
-    for (const cn of CHAIN_NAMES) {
-      const ci = chainIndex.find((c) => c.shortName === cn);
-      chainCols[`${cn} (R$)`] = ci ? deriveChainPriceFromIndex(avg, min, max, ci.index) : '-';
-    }
     const lastUpdated = product.last_updated
       ? new Date(product.last_updated).toLocaleDateString('pt-BR')
-      : '—';
+      : '';
     const discoveredAt = product.discovered_at
       ? new Date(product.discovered_at).toLocaleDateString('pt-BR')
-      : '—';
-    return {
+      : '';
+    const row: ExportRow = {
       Produto: product.name,
       Marca: product.brand ?? '',
       Categoria: product.category ?? '',
@@ -122,29 +66,22 @@ export function buildExportRowsFromLive(
             : product.product_status === 'archived'
               ? 'Arquivado'
               : 'Monitorado',
-      'Preço Médio (R$)': avg.toFixed(2),
-      'Preço Mín (R$)': min.toFixed(2),
-      'Preço Máx (R$)': max.toFixed(2),
-      'Carrefour (R$)': chainCols['Carrefour (R$)'],
-      'Assaí (R$)': chainCols['Assaí (R$)'],
-      'Mateus (R$)': chainCols['Mateus (R$)'],
-      'Sup. BH (R$)': chainCols['Sup. BH (R$)'],
-      'GPA (R$)': chainCols['GPA (R$)'],
-      'Muffato (R$)': chainCols['Muffato (R$)'],
-      'Pereira (R$)': chainCols['Pereira (R$)'],
-      'Mart Minas (R$)': chainCols['Mart Minas (R$)'],
-      'Cencosud (R$)': chainCols['Cencosud (R$)'],
-      'Koch (R$)': chainCols['Koch (R$)'],
-      'Inflação Semanal (%)': (product.weekly_change ?? 0).toFixed(1),
-      'Inflação Mensal (%)': (product.monthly_change ?? 0).toFixed(1),
-      'Inflação Anual (%)': (product.yearly_change ?? 0).toFixed(1),
-      'Rede Mais Barata': product.cheapest_chain ?? '-',
-      'Rede Mais Cara': product.most_expensive_chain ?? '-',
-      'Spread de Preço (%)': (product.price_spread ?? 0).toFixed(1),
-      'Última Varredura': lastUpdated,
-      'Descoberto Em': discoveredAt,
-      'Nº Varreduras': String(product.scan_count ?? 0),
+      'Preço Médio (R$)': num(product.avg_price, 2),
+      'Preço Mín (R$)': num(product.min_price, 2),
+      'Preço Máx (R$)': num(product.max_price, 2),
     };
+    const own = (product.id && chainPrices.byProduct[product.id]) || {};
+    for (const cn of chainPrices.chains) row[`${cn} (R$)`] = num(own[cn], 2);
+    row['Inflação Semanal (%)'] = num(product.weekly_change, 1);
+    row['Inflação Mensal (%)'] = num(product.monthly_change, 1);
+    row['Inflação Anual (%)'] = num(product.yearly_change, 1);
+    row['Rede Mais Barata'] = product.cheapest_chain ?? '';
+    row['Rede Mais Cara'] = product.most_expensive_chain ?? '';
+    row['Spread de Preço (%)'] = num(product.price_spread, 1);
+    row['Última Varredura'] = lastUpdated;
+    row['Descoberto Em'] = discoveredAt;
+    row['Nº Varreduras'] = product.scan_count == null ? '' : String(product.scan_count);
+    return row;
   });
 }
 
@@ -172,9 +109,12 @@ function downloadFile(content: string, filename: string, mimeType: string) {
 export function exportPriceDataset(
   format: ExportFormat = 'csv',
   products?: LiveProductRow[],
-  chainIndex?: LiveChainIndexRow[]
+  chainPrices?: LiveChainPrices
 ) {
-  const rows = buildExportRowsFromLive(products ?? [], chainIndex ?? []);
+  const rows = buildExportRowsFromLive(
+    products ?? [],
+    chainPrices ?? { chains: [], byProduct: {} }
+  );
   const timestamp = new Date().toISOString().slice(0, 10);
   const filename = `precobr_precos_${timestamp}`;
 

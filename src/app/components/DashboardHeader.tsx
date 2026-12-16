@@ -17,15 +17,15 @@ import {
   type InflationTrendRow,
   type TopMoverExportRow,
   type LiveProductRow,
-  type LiveChainIndexRow,
+  type LiveChainPrices,
 } from '@/lib/exportData';
 import {
   fetchDashboardKPIs,
   fetchInflationMetrics,
   fetchTopMovers,
-  fetchChainPriceIndex,
 } from '@/lib/services/dbService';
 import { useAuth } from '@/contexts/AuthContext';
+import { createClient } from '@/lib/supabase/client';
 
 interface DashboardHeaderProps {
   subtitle?: React.ReactNode;
@@ -92,16 +92,37 @@ export default function DashboardHeader({
     setShowExportMenu(false);
     setIsExporting(true);
     try {
-      const [productsRaw, chainIndexRaw] = await Promise.all([
-        fetchTopMovers(200),
-        fetchChainPriceIndex(),
-      ]);
+      const productsRaw = await fetchTopMovers(200);
       const products: LiveProductRow[] = (productsRaw ?? []) as LiveProductRow[];
-      const chainIndex: LiveChainIndexRow[] = (chainIndexRaw ?? []).map((c) => ({
-        shortName: c.shortName,
-        index: c.index,
-      }));
-      exportPriceDataset(format, products, chainIndex);
+      // Preços reais por rede (nunca derivados de índice): chain_prices dos produtos exportados.
+      const supabase = createClient();
+      const ids = products.map((p) => p.id).filter((id): id is string => Boolean(id));
+      const chainNames = new Map<string, string>();
+      const byProduct: Record<string, Record<string, number>> = {};
+      const { data: chainsData } = await supabase
+        .from('supermarket_chains')
+        .select('id, name, short_name')
+        .eq('enabled', true);
+      for (const c of chainsData ?? []) chainNames.set(c.id, c.short_name ?? c.name);
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data: cp } = await supabase
+          .from('chain_prices')
+          .select('product_id, chain_id, price')
+          .eq('in_stock', true)
+          .in('product_id', ids.slice(i, i + 100));
+        for (const r of cp ?? []) {
+          const cn = chainNames.get(r.chain_id);
+          if (!cn) continue;
+          (byProduct[r.product_id] ??= {})[cn] = Number(r.price);
+        }
+      }
+      const used = new Set<string>();
+      for (const m of Object.values(byProduct)) for (const k of Object.keys(m)) used.add(k);
+      const chainPrices: LiveChainPrices = {
+        chains: [...used].sort((x, y) => x.localeCompare(y, 'pt-BR')),
+        byProduct,
+      };
+      exportPriceDataset(format, products, chainPrices);
     } finally {
       setTimeout(() => setIsExporting(false), 800);
     }

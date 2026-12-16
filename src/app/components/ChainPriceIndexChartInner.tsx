@@ -19,7 +19,7 @@ import { validateSupabaseResponse, type SupabaseErrorKind } from '@/lib/supabase
 
 interface TooltipPayloadItem {
   value: number;
-  payload: { chainName: string; avgPrice: number; totalSum: number; productsTracked: number };
+  payload: { chainName: string; itemsCompared: number };
 }
 
 interface CustomTooltipProps {
@@ -42,15 +42,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
         </span>
       </div>
       <div className="flex items-center justify-between gap-4 mt-1">
-        <span className="text-muted-foreground">Somatória</span>
+        <span className="text-muted-foreground">Itens comparados</span>
         <span className="font-bold tabular-nums text-foreground">
-          R$ {d.payload.totalSum.toFixed(2)}
-        </span>
-      </div>
-      <div className="flex items-center justify-between gap-4 mt-1">
-        <span className="text-muted-foreground">Produtos</span>
-        <span className="font-semibold tabular-nums text-foreground">
-          {d.payload.productsTracked.toLocaleString('pt-BR')}
+          {d.payload.itemsCompared.toLocaleString('pt-BR')}
         </span>
       </div>
     </div>
@@ -110,7 +104,7 @@ export default function ChainPriceIndexChartInner({
       <div className="mb-4">
         <h2 className="section-header">Índice de Preços por Rede</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          Base 100 = média nacional · cesta básica + 30 produtos · acima de 100 = mais caro
+          Base 100 = mediana entre redes · mesmos itens (EAN) comparados · acima de 100 = mais caro
         </p>
       </div>
 
@@ -174,9 +168,9 @@ export default function ChainPriceIndexChartInner({
                 />
               ))}
               <LabelList
-                dataKey="totalSum"
+                dataKey="itemsCompared"
                 position="right"
-                formatter={(value: number) => `R$ ${value.toFixed(2)}`}
+                formatter={(value: number) => `${value} itens`}
                 style={{
                   fontSize: 10,
                   fill: 'var(--muted-foreground)',
