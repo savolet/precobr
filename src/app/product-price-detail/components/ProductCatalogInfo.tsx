@@ -74,8 +74,10 @@ export default function ProductCatalogInfo() {
     {
       id: 'cf-scans',
       icon: <RefreshCw size={14} />,
-      label: 'Total de varreduras',
-      value: `${product.scan_count.toLocaleString('pt-BR')} varreduras`,
+      label: product.id.startsWith('cat-') ? 'Dias com preço coletado' : 'Total de varreduras',
+      value: product.id.startsWith('cat-')
+        ? `${product.scan_count.toLocaleString('pt-BR')} dias`
+        : `${product.scan_count.toLocaleString('pt-BR')} varreduras`,
     },
     {
       id: 'cf-lastscan',
