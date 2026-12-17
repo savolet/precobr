@@ -1309,6 +1309,31 @@ export async function dismissThresholdAlert(id: string) {
 }
 
 // ── Products (for threshold form selector) ────────────────────
+/** Categorias reais do catálogo (não arquivados), com contagem, da maior para a menor. */
+export async function fetchProductCategories(): Promise<string[]> {
+  const supabase = createClient();
+  try {
+    const rows = await fetchAllRows<{ id: string; category: string | null }>((from, to) =>
+      supabase
+        .from('products')
+        .select('id, category')
+        .neq('product_status', 'archived')
+        .order('id')
+        .range(from, to)
+        .then((r) => ({
+          data: r.data as { id: string; category: string | null }[] | null,
+          error: r.error,
+        }))
+    );
+    const count = new Map<string, number>();
+    for (const r of rows) if (r.category) count.set(r.category, (count.get(r.category) ?? 0) + 1);
+    return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  } catch (e: unknown) {
+    console.info('fetchProductCategories error:', (e as Error).message);
+    return [];
+  }
+}
+
 export async function fetchProducts(limit = 200) {
   const supabase = createClient();
   try {

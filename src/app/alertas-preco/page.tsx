@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { formatSignedPct } from '@/lib/formatPct';
 import AppLayout from '@/components/AppLayout';
+import ProductSearchSelect from '@/components/ProductSearchSelect';
 import RoleGuard from '@/components/RoleGuard';
 import {
   Bell,
@@ -27,7 +28,7 @@ import {
   togglePriceThreshold,
   fetchThresholdAlerts,
   dismissThresholdAlert,
-  fetchProducts,
+  fetchProductCategories,
 } from '@/lib/services/dbService';
 
 interface PriceThreshold {
@@ -58,27 +59,6 @@ interface ThresholdAlert {
   triggered_at: string;
 }
 
-interface Product {
-  id: string;
-  name: string;
-  category: string | null;
-}
-
-const CATEGORIES = [
-  'Grãos e Cereais',
-  'Óleos e Gorduras',
-  'Laticínios',
-  'Bebidas',
-  'Farinhas e Misturas',
-  'Açúcar e Adoçantes',
-  'Massas',
-  'Limpeza',
-  'Proteínas',
-  'Hortifruti',
-  'Padaria',
-  'Congelados',
-];
-
 export default function AlertasPrecoPage() {
   return (
     <AppLayout>
@@ -92,7 +72,8 @@ export default function AlertasPrecoPage() {
 function AlertasPrecoContent() {
   const [thresholds, setThresholds] = useState<PriceThreshold[]>([]);
   const [alerts, setAlerts] = useState<ThresholdAlert[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [formProductName, setFormProductName] = useState('');
   const [loading, setLoading] = useState(true);
   const [dbConnected, setDbConnected] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -109,17 +90,17 @@ function AlertasPrecoContent() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [thresholdsData, alertsData, productsData] = await Promise.all([
+    const [thresholdsData, alertsData, categoriesData] = await Promise.all([
       fetchPriceThresholds(),
       fetchThresholdAlerts(),
-      fetchProducts(),
+      fetchProductCategories(),
     ]);
     if (thresholdsData) {
       setThresholds(thresholdsData as PriceThreshold[]);
       setDbConnected(true);
     }
     if (alertsData) setAlerts(alertsData as ThresholdAlert[]);
-    if (productsData) setProducts(productsData as Product[]);
+    setCategories(categoriesData);
     setLoading(false);
   }, []);
 
@@ -134,12 +115,11 @@ function AlertasPrecoContent() {
     if (formTargetType === 'category' && !formCategory) return;
 
     setSaving(true);
-    const selectedProduct = products.find((p) => p.id === formProductId);
     const result = await createPriceThreshold({
       label: formLabel.trim(),
       target_type: formTargetType,
       product_id: formTargetType === 'product' ? formProductId : null,
-      product_name: formTargetType === 'product' ? (selectedProduct?.name ?? null) : null,
+      product_name: formTargetType === 'product' ? formProductName || null : null,
       category: formTargetType === 'category' ? formCategory : null,
       threshold_type: formThresholdType,
       threshold_value: value,
@@ -148,6 +128,7 @@ function AlertasPrecoContent() {
       setThresholds((prev) => [result as PriceThreshold, ...prev]);
       setFormLabel('');
       setFormProductId('');
+      setFormProductName('');
       setFormCategory('');
       setFormThresholdValue('5');
       setShowForm(false);
@@ -331,19 +312,17 @@ function AlertasPrecoContent() {
                   {formTargetType === 'product' ? 'Produto' : 'Categoria'}
                 </label>
                 {formTargetType === 'product' ? (
-                  <select
-                    aria-label="Produto do alerta"
-                    value={formProductId}
-                    onChange={(e) => setFormProductId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-                  >
-                    <option value="">Selecione um produto...</option>
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                  <ProductSearchSelect
+                    value={
+                      formProductId
+                        ? { id: formProductId, name: formProductName || formProductId }
+                        : null
+                    }
+                    onChange={(p) => {
+                      setFormProductId(p?.id ?? '');
+                      setFormProductName(p?.name ?? '');
+                    }}
+                  />
                 ) : (
                   <select
                     aria-label="Categoria do alerta"
@@ -352,7 +331,7 @@ function AlertasPrecoContent() {
                     className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   >
                     <option value="">Selecione uma categoria...</option>
-                    {CATEGORIES.map((c) => (
+                    {categories.map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>

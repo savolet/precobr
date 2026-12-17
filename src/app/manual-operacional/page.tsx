@@ -981,46 +981,38 @@ export default function ManualOperacionalPage() {
             Analyst
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Gerenciamento de alertas simples de preço. Configure alertas para ser notificado quando
-            um produto atingir uma variação específica.
+            Cria os <strong>limites de alerta</strong> (a mesma lista de Configurar Alertas, seção
+            12) e mostra o histórico dos alertas que dispararam. Não há envio por SMS nem por
+            e-mail: os alertas aparecem nas telas Central de Alertas e Alertas Disparados.
           </p>
-          <h3 className="text-base font-semibold mb-3">Como Criar um Alerta de Preço</h3>
+          <h3 className="text-base font-semibold mb-3">Como criar um limite</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>
-              Acesse <strong>Alertas de Preço</strong> na sidebar (grupo Sistema)
+              Acesse <strong>Alertas de Preço</strong> na sidebar (grupo Sistema) e crie um novo
+              limite
             </li>
             <li>
-              Clique em <strong>&quot;Novo Alerta&quot;</strong>
+              Escolha <strong>Produto</strong> (busque pelo nome em todo o catálogo) ou{' '}
+              <strong>Categoria</strong> (lista das categorias que existem no catálogo)
             </li>
             <li>
-              Selecione o <strong>produto</strong> a monitorar
-            </li>
-            <li>
-              Opcionalmente, selecione uma <strong>rede específica</strong> (ou deixe em branco para
-              todas)
-            </li>
-            <li>
-              Defina o <strong>limiar de variação (%)</strong> — ex: 5% significa alertar quando o
-              preço subir 5%
-            </li>
-            <li>
-              Insira um <strong>número de telefone</strong> para notificação SMS (opcional)
-            </li>
-            <li>
-              Clique em <strong>&quot;Criar Alerta&quot;</strong>
+              Defina o limite em <strong>%</strong> ou em <strong>R$</strong>: o alerta dispara
+              quando o preço <em>sobe</em> pelo menos esse valor
             </li>
           </ol>
-          <h3 className="text-base font-semibold mb-3">Gerenciar Alertas Existentes</h3>
+          <h3 className="text-base font-semibold mb-3">Como o alerta dispara</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
-            <li>A lista exibe todos os alertas ativos com produto, rede, limiar e status</li>
             <li>
-              Clique no ícone de <strong>lixeira</strong> para excluir um alerta
+              Todo dia às 18:40 (UTC) o sistema compara, para cada produto e rede, a leitura mais
+              recente (últimas 36 horas, em estoque) com a leitura anterior do{' '}
+              <strong>mesmo item</strong> feita pelo menos 20 horas antes
             </li>
             <li>
-              Status possíveis: <span className="text-green-500 font-semibold">active</span>,{' '}
-              <span className="text-amber-500 font-semibold">triggered</span>,{' '}
-              <span className="text-muted-foreground font-semibold">dismissed</span>
+              Só altas contam; variações acima de 2x ou abaixo de 0,5x são descartadas como erro de
+              leitura. O alerta mostra o preço anterior e o novo para você julgar (promoções
+              terminando também aparecem como alta)
             </li>
+            <li>Um mesmo limite não dispara duas vezes para o mesmo produto e rede no mesmo dia</li>
           </ul>
         </section>
 
@@ -1034,7 +1026,8 @@ export default function ManualOperacionalPage() {
             Analyst
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Histórico de todos os alertas de limiar que foram disparados pelo sistema.
+            Histórico dos alertas de limite disparados pela verificação diária (seção 10). Ações de
+            dispensar ou reconhecer que falharem mostram uma mensagem de erro e não alteram a lista.
           </p>
           <h3 className="text-base font-semibold mb-3">Informações Exibidas</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
@@ -1059,6 +1052,14 @@ export default function ManualOperacionalPage() {
               <strong>Filtrar por status:</strong> Exibir apenas não dispensados ou todos
             </li>
           </ul>
+          <h3 className="text-base font-semibold mt-6 mb-3">
+            Central de Alertas (<code>/alertas</code>, Analyst)
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Mesma lista de alertas, com filtros por status (pendentes, reconhecidos, arquivados),
+            rede e produto, ações em lote e exportação CSV. Atualiza sozinha quando um alerta novo
+            entra. Mostra até os 500 mais recentes.
+          </p>
         </section>
 
         {/* Section 12 */}

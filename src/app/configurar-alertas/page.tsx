@@ -30,8 +30,9 @@ import {
   createPriceThreshold,
   deletePriceThreshold,
   togglePriceThreshold,
-  fetchProducts,
+  fetchProductCategories,
 } from '@/lib/services/dbService';
+import ProductSearchSelect from '@/components/ProductSearchSelect';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 
@@ -48,27 +49,6 @@ interface PriceThreshold {
   created_at: string;
   updated_at?: string;
 }
-
-interface Product {
-  id: string;
-  name: string;
-  category: string | null;
-}
-
-const CATEGORIES = [
-  'Grãos e Cereais',
-  'Óleos e Gorduras',
-  'Laticínios',
-  'Bebidas',
-  'Farinhas e Misturas',
-  'Açúcar e Adoçantes',
-  'Massas',
-  'Limpeza',
-  'Proteínas',
-  'Hortifruti',
-  'Padaria',
-  'Congelados',
-];
 
 const SECTION_TYPES = [
   {
@@ -88,7 +68,8 @@ const SECTION_TYPES = [
   {
     key: 'inflation',
     label: 'Inflação Geral',
-    description: 'Alerta quando a inflação semanal/mensal ultrapassa o limite',
+    description:
+      'Alerta quando a mediana das variações de todos os produtos comparados (mínimo de 30) atinge o limite',
     icon: <TrendingUp size={16} />,
     color: 'text-warning bg-warning/10',
   },
@@ -135,7 +116,8 @@ function emptyForm() {
 
 function ConfigurarAlertasContent() {
   const [thresholds, setThresholds] = useState<PriceThreshold[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [productName, setProductName] = useState('');
   const [loading, setLoading] = useState(true);
   const [dbConnected, setDbConnected] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -151,15 +133,15 @@ function ConfigurarAlertasContent() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [thresholdsData, productsData] = await Promise.all([
+    const [thresholdsData, categoriesData] = await Promise.all([
       fetchPriceThresholds(),
-      fetchProducts(),
+      fetchProductCategories(),
     ]);
     if (thresholdsData) {
       setThresholds(thresholdsData as PriceThreshold[]);
       setDbConnected(true);
     }
-    if (productsData) setProducts(productsData as Product[]);
+    setCategories(categoriesData);
     setLoading(false);
   }, []);
 
@@ -176,6 +158,7 @@ function ConfigurarAlertasContent() {
 
   function openEditForm(t: PriceThreshold) {
     setEditingId(t.id);
+    setProductName(t.product_name ?? '');
     setForm({
       label: t.label,
       target_type: t.target_type,
@@ -214,13 +197,12 @@ function ConfigurarAlertasContent() {
     setFormError('');
 
     const value = parseFloat(form.threshold_value);
-    const selectedProduct = products.find((p) => p.id === form.product_id);
 
     const payload = {
       label: form.label.trim(),
       target_type: form.target_type,
       product_id: form.target_type === 'product' ? form.product_id : null,
-      product_name: form.target_type === 'product' ? (selectedProduct?.name ?? null) : null,
+      product_name: form.target_type === 'product' ? productName || null : null,
       category: form.target_type === 'category' ? form.category : null,
       threshold_type: form.threshold_type,
       threshold_value: value,
@@ -345,7 +327,9 @@ function ConfigurarAlertasContent() {
           </div>
           <p className="text-sm text-muted-foreground">
             Defina limites de pico de preço, alertas de inflação e notificações por produto. Os
-            alertas são disparados automaticamente durante as varreduras semanais.
+            alertas são conferidos todos os dias às 18:40 (UTC) sobre as leituras de preço da
+            coleta; só contam altas entre leituras do mesmo item, com pelo menos 20 horas de
+            intervalo.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -514,19 +498,18 @@ function ConfigurarAlertasContent() {
                 >
                   Produto <span className="text-danger">*</span>
                 </label>
-                <select
+                <ProductSearchSelect
                   id="configurar-alertas-produto"
-                  value={form.product_id}
-                  onChange={(e) => setForm((f) => ({ ...f, product_id: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-                >
-                  <option value="">Selecione um produto...</option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
+                  value={
+                    form.product_id
+                      ? { id: form.product_id, name: productName || form.product_id }
+                      : null
+                  }
+                  onChange={(p) => {
+                    setProductName(p?.name ?? '');
+                    setForm((f) => ({ ...f, product_id: p?.id ?? '' }));
+                  }}
+                />
               </div>
             )}
 
@@ -546,7 +529,7 @@ function ConfigurarAlertasContent() {
                   className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                 >
                   <option value="">Selecione uma categoria...</option>
-                  {CATEGORIES.map((c) => (
+                  {categories.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -625,7 +608,7 @@ function ConfigurarAlertasContent() {
               </div>
               <p className="text-xs text-muted-foreground mt-1">
                 {form.threshold_type === 'pct'
-                  ? 'Alerta quando o preço subir mais que este % em relação ao scan anterior'
+                  ? 'Alerta quando o preço subir mais que este % em relação à leitura anterior do mesmo item (pelo menos 20 horas antes)'
                   : 'Alerta quando o preço subir mais que este valor em R$'}
               </p>
             </div>
@@ -666,7 +649,7 @@ function ConfigurarAlertasContent() {
           <p className="text-sm font-semibold text-foreground mb-1">Nenhum alerta configurado</p>
           <p className="text-xs text-muted-foreground mb-5 max-w-sm mx-auto">
             Configure limites de pico de preço, alertas de inflação e notificações por produto para
-            receber alertas automáticos durante as varreduras semanais.
+            receber alertas automáticos, conferidos todos os dias.
           </p>
           <div className="flex items-center justify-center gap-2 flex-wrap">
             {SECTION_TYPES.map((s) => (

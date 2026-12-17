@@ -21,6 +21,7 @@ import {
   Activity,
   Download,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { notifyAdminsOfThresholdBreach } from '@/lib/emailNotifications';
@@ -226,6 +227,7 @@ function AlertasDisparadosContent() {
         },
       });
     }
+    if (error) toast.error('Não foi possível atualizar o alerta. Tente novamente.');
     setProcessingIds((prev) => {
       const next = new Set(prev);
       next.delete(id);
@@ -255,6 +257,7 @@ function AlertasDisparadosContent() {
         },
       });
     }
+    if (error) toast.error('Não foi possível atualizar o alerta. Tente novamente.');
     setProcessingIds((prev) => {
       const next = new Set(prev);
       next.delete(id);
@@ -266,7 +269,14 @@ function AlertasDisparadosContent() {
     const toClear = filteredAlerts.map((a) => a.id);
     if (!toClear.length) return;
     const supabase = createClient();
-    await supabase.from('threshold_alerts').update({ dismissed: true }).in('id', toClear);
+    const { error } = await supabase
+      .from('threshold_alerts')
+      .update({ dismissed: true })
+      .in('id', toClear);
+    if (error) {
+      toast.error('Não foi possível atualizar o alerta. Tente novamente.');
+      return;
+    }
     setAlerts((prev) => prev.map((a) => (toClear.includes(a.id) ? { ...a, dismissed: true } : a)));
     await logAuditEvent({
       action: 'alerts_dismissed_bulk',
@@ -280,7 +290,14 @@ function AlertasDisparadosContent() {
     const toAck = filteredAlerts.filter((a) => !a.acknowledged).map((a) => a.id);
     if (!toAck.length) return;
     const supabase = createClient();
-    await supabase.from('threshold_alerts').update({ acknowledged: true }).in('id', toAck);
+    const { error } = await supabase
+      .from('threshold_alerts')
+      .update({ acknowledged: true })
+      .in('id', toAck);
+    if (error) {
+      toast.error('Não foi possível atualizar o alerta. Tente novamente.');
+      return;
+    }
     setAlerts((prev) => prev.map((a) => (toAck.includes(a.id) ? { ...a, acknowledged: true } : a)));
     await logAuditEvent({
       action: 'alerts_acknowledged_bulk',

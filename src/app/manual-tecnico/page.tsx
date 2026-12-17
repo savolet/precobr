@@ -3718,6 +3718,11 @@ RLS: leitura para authenticated; escrita somente master_admin (has_min_role)`}</
                     '20261217100000: edge function que busca os itens da cesta por texto (ft=) em cada rede VTEX e grava via ingest_cesta_coletas() em cesta_basica_coletas; regras em supabase/functions/_shared/cestaCollect.ts (testadas)',
                   ],
                   [
+                    '18:40',
+                    'evaluate_price_thresholds()',
+                    '20261217500000: confere price_thresholds (produto, categoria, inflação) sobre chain_price_history e grava em threshold_alerts. Preço atual = leitura mais recente em 36 h; anterior = mesma chave de item há 20 h ou mais; só altas entre 0,5x e 2x; inflação = mediana de 30+ pares; sem repetir no mesmo dia. Substitui a conferência que existia só em weekly-price-scan (~50 produtos)',
+                  ],
+                  [
                     '19:20',
                     'refresh_product_changes()',
                     '20261204150000 e 180000: monthly_change do histórico (séries até ±20%); yearly_change NULL; só altera se houver 20 ou mais produtos',

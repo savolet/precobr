@@ -26,6 +26,7 @@ import {
   Activity,
   Database,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
 
@@ -227,7 +228,15 @@ function AlertasContent() {
     if (!ids.length) return;
     setProcessingBulk(true);
     const supabase = createClient();
-    await supabase.from('threshold_alerts').update({ acknowledged: true }).in('id', ids);
+    const { error } = await supabase
+      .from('threshold_alerts')
+      .update({ acknowledged: true })
+      .in('id', ids);
+    if (error) {
+      toast.error('Não foi possível atualizar o alerta. Tente novamente.');
+      setProcessingBulk(false);
+      return;
+    }
     setAlerts((prev) => prev.map((a) => (ids.includes(a.id) ? { ...a, acknowledged: true } : a)));
     setSelectedIds(new Set());
     await logAuditEvent({
@@ -245,7 +254,15 @@ function AlertasContent() {
     if (!ids.length) return;
     setProcessingBulk(true);
     const supabase = createClient();
-    await supabase.from('threshold_alerts').update({ dismissed: true }).in('id', ids);
+    const { error } = await supabase
+      .from('threshold_alerts')
+      .update({ dismissed: true })
+      .in('id', ids);
+    if (error) {
+      toast.error('Não foi possível atualizar o alerta. Tente novamente.');
+      setProcessingBulk(false);
+      return;
+    }
     setAlerts((prev) => prev.map((a) => (ids.includes(a.id) ? { ...a, dismissed: true } : a)));
     setSelectedIds(new Set());
     await logAuditEvent({
@@ -260,7 +277,14 @@ function AlertasContent() {
   // Single acknowledge
   async function handleAcknowledge(id: string) {
     const supabase = createClient();
-    await supabase.from('threshold_alerts').update({ acknowledged: true }).eq('id', id);
+    const { error } = await supabase
+      .from('threshold_alerts')
+      .update({ acknowledged: true })
+      .eq('id', id);
+    if (error) {
+      toast.error('Não foi possível atualizar o alerta. Tente novamente.');
+      return;
+    }
     setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
     const alert = alerts.find((a) => a.id === id);
     await logAuditEvent({
@@ -274,7 +298,14 @@ function AlertasContent() {
   // Single archive
   async function handleArchive(id: string) {
     const supabase = createClient();
-    await supabase.from('threshold_alerts').update({ dismissed: true }).eq('id', id);
+    const { error } = await supabase
+      .from('threshold_alerts')
+      .update({ dismissed: true })
+      .eq('id', id);
+    if (error) {
+      toast.error('Não foi possível atualizar o alerta. Tente novamente.');
+      return;
+    }
     setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, dismissed: true } : a)));
     const alert = alerts.find((a) => a.id === id);
     await logAuditEvent({
