@@ -6,10 +6,12 @@ import BudgetPlannerHeader from './components/BudgetPlannerHeader';
 import BudgetInput from './components/BudgetInput';
 import BasketOptimizationResults from './components/BasketOptimizationResults';
 import ChainSavingsBreakdown from './components/ChainSavingsBreakdown';
+import { useBudgetData } from './components/useBudgetData';
 
 export default function PlanejadorOrcamentoPage() {
   const [budget, setBudget] = useState<number>(0);
   const [submitted, setSubmitted] = useState(false);
+  const data = useBudgetData();
 
   function handleSubmit(value: number) {
     setBudget(value);
@@ -39,10 +41,10 @@ export default function PlanejadorOrcamentoPage() {
           {submitted && budget > 0 && (
             <>
               <div className="mt-5">
-                <BasketOptimizationResults budget={budget} />
+                <BasketOptimizationResults budget={budget} data={data} />
               </div>
               <div className="mt-5">
-                <ChainSavingsBreakdown budget={budget} />
+                <ChainSavingsBreakdown budget={budget} data={data} />
               </div>
             </>
           )}
