@@ -59,7 +59,8 @@ interface SupplierProduct {
   minPrice: number;
   maxPrice: number;
   spread: number;
-  trend: 'up' | 'down' | 'stable';
+  trend: 'up' | 'down' | 'stable' | null;
+  change7d: number | null;
   coverageCount: number;
   totalChains: number;
 }
@@ -76,7 +77,8 @@ interface PanelRow {
   max_price: number | string | null;
   chain_count: number;
   total_chains: number;
-  avg_price_7d_ago: number | string | null;
+  change_7d_pct: number | string | null;
+  chains_compared: number;
   last_scanned_at: string | null;
 }
 
@@ -127,12 +129,11 @@ const fmtShortDate = (iso: string | null): string => {
 
 const mapPanelRow = (r: PanelRow): SupplierProduct => {
   const avg = num(r.avg_price);
-  const prev = r.avg_price_7d_ago === null ? null : num(r.avg_price_7d_ago);
-  let trend: SupplierProduct['trend'] = 'stable';
-  if (prev !== null && prev > 0) {
-    const pct = ((avg - prev) / prev) * 100;
-    if (pct > 1) trend = 'up';
-    else if (pct < -1) trend = 'down';
+  // variação 7d vem do servidor: mesmo item na mesma rede (chain_price_history); sem comparação => null
+  const change7d = r.change_7d_pct === null ? null : num(r.change_7d_pct);
+  let trend: SupplierProduct['trend'] = null;
+  if (change7d !== null) {
+    trend = change7d > 1 ? 'up' : change7d < -1 ? 'down' : 'stable';
   }
   return {
     id: r.product_id,
@@ -146,13 +147,14 @@ const mapPanelRow = (r: PanelRow): SupplierProduct => {
     maxPrice: num(r.max_price),
     spread: num(r.max_price) - num(r.min_price),
     trend,
+    change7d,
     coverageCount: r.chain_count,
     totalChains: Math.max(r.total_chains, r.chain_count, 1),
   };
 };
 
 // ── Sub-components ─────────────────────────────────────────────
-function TrendIcon({ trend }: { trend: 'up' | 'down' | 'stable' }) {
+function TrendIcon({ trend }: { trend: 'up' | 'down' | 'stable' | null }) {
   if (trend === 'up') return <TrendingUp size={14} className="text-danger" />;
   if (trend === 'down') return <TrendingDown size={14} className="text-success" />;
   return <Minus size={14} className="text-muted-foreground" />;
@@ -395,7 +397,15 @@ function ProductRow({
                     : 'text-muted-foreground'
               }`}
             >
-              {product.trend === 'up' ? 'Subindo' : product.trend === 'down' ? 'Caindo' : 'Estável'}
+              {product.trend === null
+                ? 'Sem comparação'
+                : product.trend === 'up'
+                  ? 'Subindo'
+                  : product.trend === 'down'
+                    ? 'Caindo'
+                    : 'Estável'}
+              {product.change7d !== null &&
+                ` (${product.change7d > 0 ? '+' : ''}${product.change7d.toFixed(1)}%)`}
             </span>
           </div>
         </td>
@@ -527,14 +537,13 @@ export default function PainelFornecedoresPage() {
 
   const kpis = useMemo(() => {
     const n = products.length;
-    if (n === 0) return { totalProducts: 0, avgSpread: '0.0', risingCount: 0, avgCoverage: 0 };
-    const spreadSum = products.reduce(
-      (s, p) => s + (p.minPrice > 0 ? p.spread / p.minPrice : 0),
-      0
-    );
+    if (n === 0) return { totalProducts: 0, avgSpread: null, risingCount: 0, avgCoverage: 0 };
+    // spread só existe com >= 2 redes: produto com 1 rede não entra na média (antes entrava como 0%)
+    const multi = products.filter((p) => p.coverageCount >= 2 && p.minPrice > 0);
+    const spreadSum = multi.reduce((sum, p) => sum + p.spread / p.minPrice, 0);
     return {
       totalProducts: n,
-      avgSpread: ((spreadSum / n) * 100).toFixed(1),
+      avgSpread: multi.length > 0 ? ((spreadSum / multi.length) * 100).toFixed(1) : null,
       risingCount: products.filter((p) => p.trend === 'up').length,
       avgCoverage: Math.round(
         (products.reduce((s, p) => s + p.coverageCount / p.totalChains, 0) / n) * 100
@@ -642,21 +651,21 @@ export default function PainelFornecedoresPage() {
             },
             {
               label: 'Spread Médio',
-              value: `${kpis.avgSpread}%`,
+              value: kpis.avgSpread === null ? '—' : `${kpis.avgSpread}%`,
               icon: <ArrowUpDown size={18} className="text-warning" />,
-              sub: 'entre menor e maior preço',
+              sub: 'entre menor e maior preço (produtos em 2+ redes)',
             },
             {
               label: 'Produtos em Alta',
               value: kpis.risingCount,
               icon: <TrendingUp size={18} className="text-danger" />,
-              sub: 'preço médio subindo (7 dias)',
+              sub: 'mais de 1% em 7 dias (mesmo item, mesma rede)',
             },
             {
               label: 'Cobertura Média',
               value: `${kpis.avgCoverage}%`,
               icon: <CheckCircle2 size={18} className="text-success" />,
-              sub: 'das redes ativas',
+              sub: 'das redes com preço coletado',
             },
           ].map((kpi) => (
             <div key={kpi.label} className="card p-4 space-y-2">
