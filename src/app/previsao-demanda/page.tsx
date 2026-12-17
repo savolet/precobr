@@ -286,10 +286,15 @@ export default function PrevisaoDemandaPage() {
     <RoleGuard minRole="viewer">
       <AppLayout>
         <div className="p-6 space-y-6">
-          <DataNotice tone="demo" title="Dados de demonstração">
-            As previsões foram carregadas uma única vez por uma migração (10 produtos, em
-            11/10/2026) e nenhuma rotina as atualiza. A sazonalidade e a correlação entre produtos
-            estão vazias. Use apenas como exemplo da funcionalidade.
+          <DataNotice tone="partial" title="Sem previsões calculadas">
+            Nenhuma rotina calcula previsões de demanda hoje: as previsões de exemplo (números
+            sorteados) foram removidas e a correlação entre produtos está vazia. O que existe de
+            real aqui é o calendário de feriados. Para a previsão de preço de um produto com
+            histórico, use{' '}
+            <a href="/previsao-precos" className="underline">
+              Previsão de Preços
+            </a>
+            .
           </DataNotice>
           {/* Header */}
           <div className="flex items-start justify-between gap-4">
@@ -445,7 +450,7 @@ export default function PrevisaoDemandaPage() {
               ) : filtered.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
                   {forecasts.length === 0
-                    ? 'Ainda não há previsões geradas. Elas aparecem aqui quando houver histórico de preços suficiente.'
+                    ? 'Nenhuma previsão calculada: não há rotina de previsão de demanda em execução (veja o aviso acima).'
                     : 'Nenhuma previsão encontrada para os filtros selecionados.'}
                 </div>
               ) : (

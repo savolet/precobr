@@ -3790,6 +3790,26 @@ export default function ManualOperacionalPage() {
         </section>
 
         <section className="mb-12">
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            52-A. Previsão de Demanda
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/previsao-demanda</code> | <strong>Role mínimo:</strong>{' '}
+            Viewer
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Tela com três abas: <strong>Previsões</strong> (picos de preço previstos por produto),{' '}
+            <strong>Feriados</strong> (calendário regional) e <strong>Correlações</strong> (produtos
+            cujos preços andam juntos). <strong>Hoje só o calendário de feriados é real</strong>: o
+            calendário nacional e regionais de 2026 e 2027 (Páscoa e Carnaval calculados; o campo
+            &quot;impacto&quot; é uma classificação editorial, não medida). Não existe rotina que
+            calcule previsões ou correlações, e as previsões de exemplo (valores sorteados) foram
+            removidas; as abas aparecem vazias, com aviso. Para a previsão de preço de um produto
+            com histórico real, use <strong>Previsão de Preços</strong>.
+          </p>
+        </section>
+
+        <section className="mb-12">
           <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-wide">
             Novo — Dezembro 2026
           </div>
@@ -3981,7 +4001,7 @@ export default function ManualOperacionalPage() {
                 {[
                   [
                     'Dados ilustrativos / de demonstração',
-                    'Valores fixos ou carregados uma vez por migração; nada os atualiza (Cobertura de Atacado, Previsão de Demanda)',
+                    'Valores fixos ou carregados uma vez por migração; nada os atualiza (hoje: a aba de previsões da Previsão de Demanda, que está vazia de propósito)',
                   ],
                   [
                     'Desatualizado',
