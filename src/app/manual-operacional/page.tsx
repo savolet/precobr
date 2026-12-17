@@ -1907,6 +1907,57 @@ export default function ManualOperacionalPage() {
         </section>
 
         <section className="mb-12">
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            27.1 Painel para Fornecedores
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/painel-fornecedores</code> | <strong>Role mínimo:</strong>{' '}
+            Admin (a rota é protegida pelo middleware; o menu só aparece para admin)
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Mostra como cada produto está precificado em cada rede varejista: preço médio, menor e
+            maior preço, quantas redes têm o item e a variação em 7 dias. Serve para o fornecedor
+            ver onde o produto dele está mais caro ou mais barato.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Como os números são calculados</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              Só entra preço <strong>em estoque, lido nos últimos 7 dias e do mesmo EAN</strong> do
+              produto. Preço de item com outro código de barras (ex.: caixa com 24) fica de fora.
+            </li>
+            <li>
+              <strong>Spread</strong> = (maior − menor) ÷ menor, só para produtos em 2 ou mais
+              redes. O card mostra a <strong>mediana</strong>, porque poucos produtos com preço
+              muito diferente puxam a média.
+            </li>
+            <li>
+              <strong>Tendência (7 dias)</strong> = média das variações do mesmo item na mesma rede,
+              entre a leitura de 14 a 7 dias atrás e a atual (saltos acima de 50% descartados). Sem
+              comparação, a tela mostra &ldquo;Sem comparação&rdquo;, nunca &ldquo;Estável&rdquo;.
+            </li>
+            <li>
+              <strong>Cobertura</strong> = redes com preço do item ÷ redes que têm algum preço
+              coletado (hoje 11 de 20 habilitadas).
+            </li>
+            <li>
+              O gráfico &ldquo;Evolução de Preço por Rede&rdquo; mostra a média semanal por rede
+              (até 26 semanas, mesmo EAN).
+            </li>
+          </ul>
+          <h3 className="text-base font-semibold mb-3">Recursos</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>Busca por produto, marca ou EAN e filtro por categoria.</li>
+            <li>
+              &ldquo;Somente meu portfólio&rdquo;: produtos que o usuário cadastrou em{' '}
+              <code>supplier_products</code> (hoje ninguém cadastrou nenhum).
+            </li>
+            <li>
+              Exportar CSV (produto, marca, EAN, categoria, preço médio, mínimo, máximo, cobertura).
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
           <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
             Novo na v2.0
           </div>

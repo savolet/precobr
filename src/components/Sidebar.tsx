@@ -309,7 +309,7 @@ const navItems: NavItem[] = [
     href: '/painel-fornecedores',
     icon: <Building2 size={18} />,
     group: 'analise',
-    minRole: 'viewer',
+    minRole: 'admin',
   },
   {
     id: 'nav-exportacao-agendada',
