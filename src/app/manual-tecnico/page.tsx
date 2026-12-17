@@ -318,8 +318,8 @@ export default function ManualTecnicoPage() {
               tempo real (alertas, scans, exports).
             </li>
             <li>
-              <strong>RBAC:</strong> Controle de acesso baseado em roles (viewer, analyst, admin)
-              aplicado tanto no frontend quanto via RLS no banco.
+              <strong>RBAC:</strong> Controle de acesso baseado em roles (viewer, analyst, admin,
+              master_admin) aplicado tanto no frontend quanto via RLS no banco.
             </li>
             <li>
               <strong>REST API Pública:</strong> Endpoints Next.js API Routes em{' '}
@@ -955,19 +955,15 @@ public.set_updated_at() → TRIGGER (BEFORE UPDATE)`}</pre>
           </div>
           <h3 className="text-base font-semibold mb-3">Hierarquia de Roles</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-4">
-            <pre>{`viewer  ⊂  analyst  ⊂  admin
-  │           │            │
-  │           │            └── Tudo + gestão de usuários,
-  │           │                backup, email templates,
-  │           │                agendamento de scan,
-  │           │                histórico, backlog, deploy
-  │           └── Tudo + alertas, limiares, watchlist,
-  │               exportação, auditoria, anomalias,
-  │               operações, monitor, duplicados
-  └── Leitura: dashboard, produtos, cesta básica,
-      comparação IBGE, marcas, variação geográfica,
-      elasticidade, previsão, inflação diária,
-      tendências públicas, API pública, busca`}</pre>
+            <pre>{`viewer  ⊂  analyst  ⊂  admin  ⊂  master_admin
+Fonte única: src/lib/routeAccess.ts (ROUTE_ACCESS)
+  - menu lateral (Sidebar.canAccess)  - bloqueio por URL (middleware.ts)
+  - tabelas do manual operacional     - teste: tests/routeAccess.test.ts
+Perfil ainda não carregado = só o nível viewer. Rota fora da
+tabela = viewer. Prefixo: a entrada mais específica vence.
+Varredura manual (/api/trigger-scan, trigger-full-scan, stop-scans
+e as 4 edge functions de scan via has_min_role): SÓ master_admin.
+O admin NÃO dispara varredura; o cron usa o usuário de serviço.`}</pre>
           </div>
         </section>
 

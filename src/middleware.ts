@@ -2,17 +2,14 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const ADMIN_ROUTES = ['/admin', '/painel-fornecedores'];
-
-function isAdminRoute(pathname: string): boolean {
-  return ADMIN_ROUTES.some((route) => pathname === route || pathname.startsWith(route + '/'));
-}
+import { ROLE_LEVELS, minRoleFor, type AppRole } from '@/lib/routeAccess';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only guard admin routes
-  if (!isAdminRoute(pathname)) {
+  // Só checa páginas com perfil mínimo acima de viewer (fonte única: src/lib/routeAccess.ts)
+  const required = minRoleFor(pathname);
+  if (required === 'viewer') {
     return NextResponse.next();
   }
 
@@ -87,7 +84,8 @@ export async function middleware(request: NextRequest) {
   const effectiveRole = profileRow ? profileRow.role : (user.app_metadata?.role ?? 'viewer');
   const isActive = profileRow ? profileRow.is_active !== false : true;
 
-  const isAllowed = isActive && (effectiveRole === 'admin' || effectiveRole === 'master_admin');
+  const level = ROLE_LEVELS[(effectiveRole as AppRole) ?? 'viewer'] ?? 0;
+  const isAllowed = isActive && level >= ROLE_LEVELS[required];
 
   if (!isAllowed) {
     // Redirect unauthorized (or deactivated) users to the dashboard
@@ -98,5 +96,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/painel-fornecedores', '/painel-fornecedores/:path*'],
+  // todas as páginas, menos arquivos estáticos e rotas de API (a decisão fina é minRoleFor acima)
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/|.*\\..*).*)'],
 };

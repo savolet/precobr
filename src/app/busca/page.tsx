@@ -278,26 +278,46 @@ function BuscaContent() {
         }
       }
 
-      let q = supabase
-        .from('products')
-        .select(
-          'id, name, brand, category, subcategory, ean, unit, avg_price, min_price, max_price, weekly_change, cheapest_chain, product_status'
-        )
-        .limit(1000);
+      let raw: Product[] = [];
+      if (nameQuery.trim()) {
+        // texto digitado: busca única do servidor (todas as palavras, sem acento, relevância antes do limite);
+        // os demais filtros são aplicados depois, sobre esse resultado
+        const { data, error } = await supabase.rpc('search_products', {
+          p_query: nameQuery.trim(),
+          p_limit: 500,
+          p_with_ean: false,
+        });
+        const eanQ = ean.trim();
+        const min = minPrice ? parseFloat(minPrice) : null;
+        const max = maxPrice ? parseFloat(maxPrice) : null;
+        const idSet = chainProductIds ? new Set(chainProductIds) : null;
+        raw = (!error && data ? (data as Product[]) : []).filter(
+          (p) =>
+            (!eanQ || (p.ean ?? '').includes(eanQ)) &&
+            (!category || p.category === category) &&
+            (min === null || (p.avg_price ?? -Infinity) >= min) &&
+            (max === null || (p.avg_price ?? Infinity) <= max) &&
+            (!idSet || idSet.has(p.id))
+        );
+      } else {
+        let q = supabase
+          .from('products')
+          .select(
+            'id, name, brand, category, subcategory, ean, unit, avg_price, min_price, max_price, weekly_change, cheapest_chain, product_status'
+          )
+          .limit(1000);
 
-      // arquivado = fora do catálogo (admin enxerga por RLS, a busca não deve listar)
-      q = q.neq('product_status', 'archived');
-      // todas as palavras precisam aparecer no nome, em qualquer ordem (antes: frase exata)
-      for (const tk of nameQuery.trim().split(/\s+/).filter(Boolean))
-        q = q.ilike('name', `%${tk.replace(/[%,()]/g, ' ')}%`);
-      if (ean.trim()) q = q.ilike('ean', `%${ean.trim()}%`);
-      if (category) q = q.eq('category', category);
-      if (minPrice) q = q.gte('avg_price', parseFloat(minPrice));
-      if (maxPrice) q = q.lte('avg_price', parseFloat(maxPrice));
-      if (chainProductIds) q = q.in('id', chainProductIds);
+        // arquivado = fora do catálogo (admin enxerga por RLS, a busca não deve listar)
+        q = q.neq('product_status', 'archived');
+        if (ean.trim()) q = q.ilike('ean', `%${ean.trim()}%`);
+        if (category) q = q.eq('category', category);
+        if (minPrice) q = q.gte('avg_price', parseFloat(minPrice));
+        if (maxPrice) q = q.lte('avg_price', parseFloat(maxPrice));
+        if (chainProductIds) q = q.in('id', chainProductIds);
 
-      const { data, error } = await q;
-      const raw = !error && data ? (data as Product[]) : [];
+        const { data, error } = await q;
+        raw = !error && data ? (data as Product[]) : [];
+      }
       setResults(sortResults(raw, sort, nameQuery));
       setLoading(false);
 

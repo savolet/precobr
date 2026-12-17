@@ -2,6 +2,7 @@
 
 import React from 'react';
 import AppLayout from '@/components/AppLayout';
+import { ROUTE_ACCESS, ROLE_LABELS, ROLE_LEVELS, type AppRole } from '@/lib/routeAccess';
 
 export default function ManualOperacionalPage() {
   const handlePrint = () => {
@@ -506,91 +507,80 @@ export default function ManualOperacionalPage() {
             3. Perfis de Usuário e Permissões
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            O sistema possui 3 níveis de acesso (roles). Cada role herda todas as permissões do
-            nível anterior.
+            O sistema tem 4 perfis (roles). Cada perfil herda tudo o que o anterior abre e
+            acrescenta páginas novas.{' '}
+            <strong>A página que o perfil não pode usar não aparece no menu</strong> e, se a pessoa
+            digitar o endereço mesmo assim, o sistema a devolve ao Painel de Preços. As listas
+            abaixo são geradas da mesma tabela que o menu e o bloqueio usam, então não ficam
+            desatualizadas.
           </p>
-          <div className="space-y-4">
-            {[
-              {
-                role: 'Viewer',
-                color: 'bg-muted text-muted-foreground',
-                desc: 'Acesso somente leitura. Ideal para stakeholders e gestores que precisam acompanhar dados sem realizar ações.',
-                perms: [
-                  'Visualizar Dashboard Principal (KPIs, gráficos, top movers)',
-                  'Visualizar lista de Produtos e detalhes de preço',
-                  'Visualizar Cesta Básica DIEESE',
-                  'Visualizar Comparação IBGE',
-                  'Visualizar análise por Marcas',
-                  'Visualizar Variação Geográfica de Preços',
-                  'Visualizar Volatilidade de Preços',
-                  'Visualizar Previsão de Preços',
-                  'Visualizar Inflação Diária',
-                  'Visualizar Tendências Públicas',
-                  'Acessar API Pública',
-                  'Busca Global de produtos e redes',
+          <div className="space-y-4 mb-6">
+            {(
+              [
+                [
+                  'viewer',
+                  'bg-muted text-muted-foreground',
+                  'Leitura e uso pessoal: consulta preços, monta a própria cesta e lista de observação, planeja o orçamento e lê os manuais.',
                 ],
-              },
-              {
-                role: 'Analista',
-                color: 'bg-blue-500/10 text-blue-600',
-                desc: 'Acesso completo de análise e configuração de alertas. Para analistas de preços e equipe de inteligência de mercado.',
-                perms: [
-                  'Tudo do Viewer +',
-                  'Criar, editar e excluir Alertas de Preço',
-                  'Visualizar Alertas Disparados e dispensar alertas',
-                  'Configurar Limiares de preço (por produto ou categoria)',
-                  'Exportar Relatórios (CSV, JSON)',
-                  'Exportar Dashboard como imagem/PDF',
-                  'Visualizar Trilha de Auditoria',
-                  'Salvar e gerenciar Layouts Personalizados do Dashboard',
-                  'Gerenciar Watchlist (lista de acompanhamento)',
-                  'Visualizar Relatórios de Salário',
-                  'Usar Planejador de Orçamento',
-                  'Usar Cesta Otimizada',
-                  'Visualizar Detector de Anomalias',
-                  'Visualizar Painel de Operações',
-                  'Visualizar Monitor de Scan e Timeline',
-                  'Usar Detector de Duplicados',
-                  'Editar Perfil do Usuário',
+                [
+                  'analyst',
+                  'bg-blue-500/10 text-blue-600',
+                  'Análise avançada e operação de alertas: tudo do Viewer, mais análises (cartel, anomalias, volatilidade), alertas, exportações e os painéis de acompanhamento das varreduras (somente leitura).',
                 ],
-              },
-              {
-                role: 'Admin',
-                color: 'bg-red-500/10 text-red-600',
-                desc: 'Acesso total ao sistema. Para administradores técnicos e gestores do sistema.',
-                perms: [
-                  'Tudo do Analista +',
-                  'Gerenciar Usuários (criar, convidar, alterar role, ativar/desativar)',
-                  'Configurar Agendamento de Varredura',
-                  'Gerenciar Templates de Email',
-                  'Gerenciar Backup do Sistema',
-                  'Visualizar Analytics de Engajamento de Features',
-                  'Enviar notificações de email para usuários',
-                  'Acessar Histórico do Sistema',
-                  'Gerenciar Backlog de Funcionalidades',
-                  'Acessar Guia de Deploy',
-                  'Gerenciar configurações avançadas do sistema',
+                [
+                  'admin',
+                  'bg-red-500/10 text-red-600',
+                  'Administração do sistema: tudo do Analista, mais usuários, lojas e scrapers, backup, templates de e-mail, agendamento e painel de fornecedores. NÃO dispara varredura manual.',
                 ],
-              },
-            ]?.map((r) => (
-              <div key={r?.role} className="border border-border rounded-xl p-5">
-                <div className="flex items-center gap-3 mb-3">
-                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${r?.color}`}>
-                    {r?.role}
-                  </span>
+                [
+                  'master_admin',
+                  'bg-purple-500/10 text-purple-600',
+                  'Vê e faz tudo: tudo do Admin, mais as áreas exclusivas abaixo e é o ÚNICO perfil que dispara ou interrompe varreduras manualmente.',
+                ],
+              ] as [AppRole, string, string][]
+            ).map(([role, color, desc]) => {
+              const novas = ROUTE_ACCESS.filter((e) => e.minRole === role);
+              return (
+                <div key={role} className="border border-border rounded-xl p-5">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className={`px-3 py-1 rounded-full text-sm font-bold ${color}`}>
+                      {ROLE_LABELS[role]}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {role === 'viewer'
+                        ? `${novas.length} páginas`
+                        : `+${novas.length} páginas além do perfil anterior`}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3">{desc}</p>
+                  <ul className="text-sm text-muted-foreground grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                    {novas.map((e) => (
+                      <li key={e.path} className="flex items-start gap-2">
+                        <span className="text-green-500 mt-0.5">✓</span>
+                        <span>
+                          {e.label} <code className="text-xs">{e.path}</code>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">{r?.desc}</p>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  {r?.perms?.map((p, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="text-green-500 mt-0.5">✓</span>
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+              );
+            })}
           </div>
+          <h3 className="text-base font-semibold mb-3">Varredura manual: só o Master Admin</h3>
+          <p className="text-sm text-muted-foreground mb-3">
+            Disparar, retomar ou interromper uma varredura à mão é exclusivo do Master Admin. O
+            Admin e o Analista veem o andamento e o histórico, mas os botões de disparo ficam
+            desativados para eles. A regra é imposta em três camadas, não só na tela: nos botões,
+            nas rotas do servidor (<code>/api/trigger-scan</code>,{' '}
+            <code>/api/trigger-full-scan</code>, <code>/api/stop-scans</code>) e nas funções de
+            varredura do banco (recusam início manual de quem não é Master). As varreduras
+            automáticas (agendadas) rodam com o usuário de serviço e não dependem de ninguém clicar.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Dentro de cada página, o que o usuário pode fazer (criar alerta, exportar, editar) segue
+            o perfil mínimo da própria página; a exceção verificada é a varredura manual acima.
+          </p>
         </section>
 
         {/* Section 4 */}
@@ -622,70 +612,22 @@ export default function ManualOperacionalPage() {
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
-                {[
-                  ['Principal', 'Painel de Preços', '/', 'Viewer'],
-                  ['Principal', 'Busca Global', '/busca', 'Viewer'],
-                  ['Principal', 'Produtos', '/product-price-detail', 'Viewer'],
-                  ['Principal', 'Cesta Básica', '/cesta-basica', 'Viewer'],
-                  ['Principal', 'Monitor de Produtos', '/monitorar-produtos', 'Analyst'],
-                  ['Principal', 'Minha Cesta', '/minha-cesta', 'Viewer'],
-                  ['Análise', 'Comparação IBGE', '/comparacao-ibge', 'Viewer'],
-                  ['Análise', 'Marcas', '/marcas', 'Viewer'],
-                  ['Análise', 'Variação Geográfica', '/variacao-geografica', 'Viewer'],
-                  ['Análise', 'Volatilidade de Preços', '/elasticidade-precos', 'Viewer'],
-                  ['Análise', 'Previsão de Preços', '/previsao-precos', 'Viewer'],
-                  ['Análise', 'Inflação Diária', '/inflacao-diaria', 'Viewer'],
-                  ['Análise', 'Inflação por Rede', '/inflacao-por-rede', 'Viewer'],
-                  ['Análise', 'Meus Gastos', '/meus-gastos', 'Viewer'],
-                  ['Análise', 'Score de Competitividade', '/score-competitividade', 'Viewer'],
-                  ['Análise', 'Analytics Regional', '/analytics-regional', 'Analyst'],
-                  ['Análise', 'Anomalias', '/anomalias', 'Analyst'],
-                  ['Análise', 'Detecção de Cartel', '/deteccao-cartel', 'Analyst'],
-                  ['Análise', 'Exportar Relatórios', '/exportar-relatorios', 'Analyst'],
-                  ['Análise', 'Exportar Dashboard', '/exportar-dashboard', 'Analyst'],
-                  ['Pessoal', 'Watchlist', '/watchlist', 'Analyst'],
-                  ['Pessoal', 'Relatórios de Salário', '/relatorios-salario', 'Analyst'],
-                  ['Pessoal', 'Planejador de Orçamento', '/planejador-orcamento', 'Analyst'],
-                  ['Pessoal', 'Cesta Otimizada', '/cesta-otimizada', 'Analyst'],
-                  ['Pessoal', 'Previsão de Demanda', '/previsao-demanda', 'Analyst'],
-                  ['Sistema', 'Alertas de Preço', '/alertas-preco', 'Analyst'],
-                  ['Sistema', 'Alertas Disparados', '/alertas-disparados', 'Analyst'],
-                  ['Sistema', 'Configurar Alertas', '/configurar-alertas', 'Analyst'],
-                  ['Sistema', 'Trilha de Auditoria', '/trilha-auditoria', 'Analyst'],
-                  ['Sistema', 'Monitor de Scan', '/monitor-scan', 'Analyst'],
-                  ['Sistema', 'Timeline de Scan', '/scan-timeline', 'Analyst'],
-                  ['Sistema', 'Operações', '/operacoes', 'Analyst'],
-                  ['Sistema', 'Detector de Duplicados', '/detector-duplicados', 'Analyst'],
-                  ['Sistema', 'Importar NF-e', '/importar-nfe', 'Analyst'],
-                  ['Sistema', 'Crowdsourcing de Preços', '/crowdsourcing-precos', 'Analyst'],
-                  ['Sistema', 'Relatório Mensal', '/relatorio-mensal', 'Analyst'],
-                  ['Sistema', 'Exportação Agendada', '/exportacao-agendada', 'Analyst'],
-                  ['Público', 'API Pública', '/api-publica', 'Viewer'],
-                  ['Público', 'Tendências Públicas', '/tendencias-publicas', 'Viewer'],
-                  ['Público', 'Planos de API', '/api-planos', 'Viewer'],
-                  ['Público', 'Cobertura Atacado', '/cobertura-atacado', 'Viewer'],
-                  ['Público', 'Curso', '/curso', 'Viewer'],
-                  ['Fornecedores', 'Painel Fornecedores', '/painel-fornecedores', 'Admin'],
-                  ['Configurações', 'Agendamento', '/admin-scan-config', 'Admin'],
-                  ['Configurações', 'Usuários', '/admin/users', 'Admin'],
-                  ['Configurações', 'Templates de Email', '/admin/email-templates', 'Admin'],
-                  ['Configurações', 'Backup do Sistema', '/admin/system-backup', 'Admin'],
-                  ['Configurações', 'Engajamento', '/admin/feature-engagement', 'Admin'],
-                  ['Configurações', 'Histórico do Sistema', '/admin/historico-sistema', 'Admin'],
-                  ['Configurações', 'Backlog', '/admin/backlog', 'Master Admin'],
-                  ['Configurações', 'Guia de Deploy', '/admin/deploy-guide', 'Admin'],
-                  ['Configurações', 'Gerenciar', '/admin/gerenciar', 'Admin'],
-                  ['Configurações', 'Scan Monitor (Admin)', '/admin/scan-monitor', 'Admin'],
-                ]?.map(([g, i, r, role], idx) => (
-                  <tr key={idx} className={idx % 2 === 0 ? '' : 'bg-muted/20'}>
-                    <td className="p-3 border border-border font-semibold">{g}</td>
-                    <td className="p-3 border border-border">{i}</td>
-                    <td className="p-3 border border-border font-mono text-xs">{r}</td>
+                {ROUTE_ACCESS.map((e, idx) => (
+                  <tr key={e.path} className={idx % 2 === 0 ? '' : 'bg-muted/20'}>
+                    <td className="p-3 border border-border font-semibold">{e.group}</td>
+                    <td className="p-3 border border-border">{e.label}</td>
+                    <td className="p-3 border border-border font-mono text-xs">{e.path}</td>
                     <td className="p-3 border border-border">
                       <span
-                        className={`px-2 py-0.5 rounded text-xs font-semibold ${role === 'Admin' ? 'bg-red-500/10 text-red-600' : role === 'Analyst' ? 'bg-blue-500/10 text-blue-600' : 'bg-muted text-muted-foreground'}`}
+                        className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                          ROLE_LEVELS[e.minRole] >= 2
+                            ? 'bg-red-500/10 text-red-600'
+                            : ROLE_LEVELS[e.minRole] === 1
+                              ? 'bg-blue-500/10 text-blue-600'
+                              : 'bg-muted text-muted-foreground'
+                        }`}
                       >
-                        {role}
+                        {ROLE_LABELS[e.minRole]}
                       </span>
                     </td>
                   </tr>

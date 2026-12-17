@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AppLogo from '@/components/ui/AppLogo';
+import { canAccess } from '@/lib/routeAccess';
 import {
   LayoutDashboard,
   Package,
@@ -13,7 +14,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ShoppingCart,
-  Database,
   SlidersHorizontal,
   ShoppingBasket,
   BellRing,
@@ -32,7 +32,6 @@ import {
   BookOpen,
   Rocket,
   Search,
-  Clock,
   Settings2,
   History,
   Bookmark,
@@ -75,8 +74,6 @@ interface NavItem {
   group?: string;
   minRole?: 'viewer' | 'analyst' | 'admin' | 'master_admin';
 }
-
-const ROLE_LEVELS = { viewer: 0, analyst: 1, admin: 2, master_admin: 3 };
 
 const navItems: NavItem[] = [
   {
@@ -336,30 +333,6 @@ const navItems: NavItem[] = [
     minRole: 'analyst',
   },
   {
-    id: 'nav-inflation',
-    label: 'Inflação',
-    href: '/product-price-detail',
-    icon: <TrendingUp size={18} />,
-    group: 'analise',
-    minRole: 'viewer',
-  },
-  {
-    id: 'nav-chains',
-    label: 'Redes',
-    href: '/',
-    icon: <ShoppingCart size={18} />,
-    group: 'analise',
-    minRole: 'viewer',
-  },
-  {
-    id: 'nav-reports',
-    label: 'Relatórios',
-    href: '/',
-    icon: <BarChart3 size={18} />,
-    group: 'analise',
-    minRole: 'viewer',
-  },
-  {
     id: 'nav-exportar-relatorios',
     label: 'Exportar Relatórios',
     href: '/exportar-relatorios',
@@ -414,22 +387,6 @@ const navItems: NavItem[] = [
     icon: <Activity size={18} />,
     group: 'sistema',
     minRole: 'analyst',
-  },
-  {
-    id: 'nav-scan-timeline',
-    label: 'Linha do Tempo',
-    href: '/scan-timeline',
-    icon: <Clock size={18} />,
-    group: 'sistema',
-    minRole: 'viewer',
-  },
-  {
-    id: 'nav-catalog',
-    label: 'Catálogo',
-    href: '/',
-    icon: <Database size={18} />,
-    group: 'sistema',
-    minRole: 'viewer',
   },
   {
     id: 'nav-alerts',
@@ -658,10 +615,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   const groups = ['principal', 'analise', 'sistema', 'config'];
 
-  const isVisible = (item: NavItem) => {
-    if (!item.minRole || !role) return true;
-    return ROLE_LEVELS[role] >= ROLE_LEVELS[item.minRole];
-  };
+  // fonte única de acesso (src/lib/routeAccess.ts); perfil ainda não carregado = só o nível mais baixo
+  const isVisible = (item: NavItem) => canAccess(role, item.href);
 
   return (
     <aside
