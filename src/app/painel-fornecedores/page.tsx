@@ -442,16 +442,24 @@ export default function PainelFornecedoresPage() {
     setLoading(true);
     setError(null);
     const supabase = createClient();
-    const { data, error: rpcErr } = await supabase.rpc('get_supplier_panel_products', {
-      p_only_portfolio: portfolioOnly,
-    });
-    if (rpcErr) {
-      setError(rpcErr.message);
-      setProducts([]);
-      setLoading(false);
-      return;
+    // o PostgREST corta cada resposta em 1000 linhas: pagina até acabar (antes a tela mostrava só os 1000 primeiros por nome)
+    const PAGE = 1000;
+    const rows: PanelRow[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error: rpcErr } = await supabase
+        .rpc('get_supplier_panel_products', { p_only_portfolio: portfolioOnly })
+        .range(from, from + PAGE - 1);
+      if (rpcErr) {
+        setError(rpcErr.message);
+        setProducts([]);
+        setLoading(false);
+        return;
+      }
+      const page = (data ?? []) as PanelRow[];
+      rows.push(...page);
+      if (page.length < PAGE) break;
     }
-    const mapped = ((data ?? []) as PanelRow[]).map(mapPanelRow);
+    const mapped = rows.map(mapPanelRow);
     setProducts(mapped);
     setSelectedProductId((prev) =>
       prev && mapped.some((p) => p.id === prev) ? prev : (mapped[0]?.id ?? '')
@@ -540,10 +548,18 @@ export default function PainelFornecedoresPage() {
     if (n === 0) return { totalProducts: 0, avgSpread: null, risingCount: 0, avgCoverage: 0 };
     // spread só existe com >= 2 redes: produto com 1 rede não entra na média (antes entrava como 0%)
     const multi = products.filter((p) => p.coverageCount >= 2 && p.minPrice > 0);
-    const spreadSum = multi.reduce((sum, p) => sum + p.spread / p.minPrice, 0);
+    // mediana: a média é puxada por poucos produtos com preço muito diferente entre redes
+    const spreads = multi.map((p) => p.spread / p.minPrice).sort((a, b) => a - b);
+    const mid = Math.floor(spreads.length / 2);
+    const medianSpread =
+      spreads.length === 0
+        ? 0
+        : spreads.length % 2
+          ? spreads[mid]
+          : (spreads[mid - 1] + spreads[mid]) / 2;
     return {
       totalProducts: n,
-      avgSpread: multi.length > 0 ? ((spreadSum / multi.length) * 100).toFixed(1) : null,
+      avgSpread: multi.length > 0 ? (medianSpread * 100).toFixed(1) : null,
       risingCount: products.filter((p) => p.trend === 'up').length,
       avgCoverage: Math.round(
         (products.reduce((s, p) => s + p.coverageCount / p.totalChains, 0) / n) * 100
@@ -650,7 +666,7 @@ export default function PainelFornecedoresPage() {
               sub: portfolioOnly ? 'no seu portfólio' : 'com preços coletados',
             },
             {
-              label: 'Spread Médio',
+              label: 'Spread Mediano',
               value: kpis.avgSpread === null ? '—' : `${kpis.avgSpread}%`,
               icon: <ArrowUpDown size={18} className="text-warning" />,
               sub: 'entre menor e maior preço (produtos em 2+ redes)',
