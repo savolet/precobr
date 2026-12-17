@@ -21,6 +21,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { searchRank } from '@/lib/searchText';
 
 interface Product {
   id: string;
@@ -92,7 +93,7 @@ function formatPrice(v: number | null) {
   return `R$ ${v.toFixed(2).replace('.', ',')}`;
 }
 
-function sortResults(results: Product[], sort: SortOption): Product[] {
+function sortResults(results: Product[], sort: SortOption, query = ''): Product[] {
   const arr = [...results];
   switch (sort) {
     case 'price_rise':
@@ -103,6 +104,8 @@ function sortResults(results: Product[], sort: SortOption): Product[] {
       return arr.sort((a, b) => Math.abs(a.weekly_change ?? 0) - Math.abs(b.weekly_change ?? 0));
     case 'name_asc':
     default:
+      // com texto digitado: por relevância (nome que começa com a busca primeiro), não alfabética
+      if (query.trim()) return searchRank(arr, query, (p) => [p.name, p.brand]);
       return arr.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   }
 }
@@ -280,11 +283,13 @@ function BuscaContent() {
         .select(
           'id, name, brand, category, subcategory, ean, unit, avg_price, min_price, max_price, weekly_change, cheapest_chain, product_status'
         )
-        .limit(200);
+        .limit(1000);
 
       // arquivado = fora do catálogo (admin enxerga por RLS, a busca não deve listar)
       q = q.neq('product_status', 'archived');
-      if (nameQuery.trim()) q = q.ilike('name', `%${nameQuery.trim()}%`);
+      // todas as palavras precisam aparecer no nome, em qualquer ordem (antes: frase exata)
+      for (const tk of nameQuery.trim().split(/\s+/).filter(Boolean))
+        q = q.ilike('name', `%${tk.replace(/[%,()]/g, ' ')}%`);
       if (ean.trim()) q = q.ilike('ean', `%${ean.trim()}%`);
       if (category) q = q.eq('category', category);
       if (minPrice) q = q.gte('avg_price', parseFloat(minPrice));
@@ -293,7 +298,7 @@ function BuscaContent() {
 
       const { data, error } = await q;
       const raw = !error && data ? (data as Product[]) : [];
-      setResults(sortResults(raw, sort));
+      setResults(sortResults(raw, sort, nameQuery));
       setLoading(false);
 
       // ── Feature 1: Auto-search external chains when no results found ──
@@ -319,7 +324,7 @@ function BuscaContent() {
     try {
       const added = await addExternalProductsToDB(externalFound, chains);
       if (added.length > 0) {
-        setResults(sortResults(added, sort));
+        setResults(sortResults(added, sort, query));
         setExternalAdded(true);
         setExternalFound([]);
       } else {
@@ -342,7 +347,9 @@ function BuscaContent() {
 
   // Re-sort in-place when sort changes without re-fetching
   useEffect(() => {
-    setResults((prev) => sortResults(prev, sort));
+    setResults((prev) => sortResults(prev, sort, query));
+    // só reordena quando o critério muda; incluir `query` reordenaria a lista a cada tecla
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sort]);
 
   const hasActiveFilters = ean || category || chain || minPrice || maxPrice;

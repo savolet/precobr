@@ -34,6 +34,7 @@ import {
   updateSubscriptionGateStatus,
 } from '@/lib/services/dbService';
 import { logAuditEvent } from '@/lib/auditLogger';
+import { matchesSearch } from '@/lib/searchText';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient } from '@/lib/supabase/client';
 import { runGlobalScan, type GlobalScanSummary } from '@/lib/services/globalScan';
@@ -410,12 +411,8 @@ function AdminGerenciarContent() {
   }
 
   const enabledCount = chains.filter((c) => c.enabled).length;
-  const filteredProducts = products.filter(
-    (p) =>
-      !productSearch ||
-      p.name.toLowerCase().includes(productSearch.toLowerCase()) ||
-      (p.ean && p.ean.includes(productSearch)) ||
-      (p.category && p.category.toLowerCase().includes(productSearch.toLowerCase()))
+  const filteredProducts = products.filter((p) =>
+    matchesSearch(productSearch, [p.name, p.ean, p.category])
   );
 
   if (loading) {

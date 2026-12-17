@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { csvCell } from '@/lib/csv';
+import { matchesSearch } from '@/lib/searchText';
 import AppLayout from '@/components/AppLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -530,11 +531,7 @@ export default function PainelFornecedoresPage() {
   const filtered = useMemo(
     () =>
       products.filter((p) => {
-        const q = search.toLowerCase();
-        const matchSearch =
-          p.name.toLowerCase().includes(q) ||
-          p.brand.toLowerCase().includes(q) ||
-          p.ean.includes(search);
+        const matchSearch = matchesSearch(search, [p.name, p.brand, p.ean]);
         const matchCat = categoryFilter === 'Todos' || p.category === categoryFilter;
         return matchSearch && matchCat;
       }),

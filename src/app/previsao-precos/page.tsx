@@ -164,15 +164,12 @@ export default function PrevisaoPrecosPage() {
       return;
     }
     const handle = setTimeout(async () => {
-      const safe = q.replace(/[%,()]/g, ' ');
-      const { data } = await supabase
-        .from('products')
-        .select('id, name, category, unit, ean')
-        .neq('product_status', 'archived')
-        .not('ean', 'is', null)
-        .ilike('name', `%${safe}%`)
-        .order('name')
-        .limit(30);
+      // busca única no servidor: todas as palavras, sem acento, ordenada por relevância antes do limite
+      const { data } = await supabase.rpc('search_products', {
+        p_query: q,
+        p_limit: 30,
+        p_with_ean: true,
+      });
       setProducts((data ?? []) as Product[]);
     }, 250);
     return () => clearTimeout(handle);

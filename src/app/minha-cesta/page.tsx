@@ -25,6 +25,8 @@ import {
   Info,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { searchRank } from '@/lib/searchText';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface Product {
@@ -107,16 +109,11 @@ export default function MinhaCestaPage() {
     return sum + (item.product.avg_price ?? 0) * item.quantity;
   }, 0);
 
-  const filteredProducts = products
-    .filter((p) => {
-      const q = searchQuery.toLowerCase();
-      return (
-        p.name.toLowerCase().includes(q) ||
-        (p.brand ?? '').toLowerCase().includes(q) ||
-        (p.category ?? '').toLowerCase().includes(q)
-      );
-    })
-    .filter((p) => !items.some((i) => i.product_id === p.id));
+  const filteredProducts = searchRank(products, searchQuery, (p) => [
+    p.name,
+    p.brand,
+    p.category,
+  ]).filter((p) => !items.some((i) => i.product_id === p.id));
 
   const loadData = useCallback(async () => {
     if (!user) return;
@@ -200,11 +197,17 @@ export default function MinhaCestaPage() {
       }
 
       // Load all products for search
-      const { data: productsData } = await supabase
-        .from('products')
-        .select('id, name, brand, category, unit, avg_price, weekly_change')
-        .order('name', { ascending: true });
-      setProducts(productsData ?? []);
+      // paginado: o PostgREST corta em 1000 linhas e o catálogo tem mais que isso
+      const productsData = await fetchAllRows<Product>((from, to) =>
+        supabase
+          .from('products')
+          .select('id, name, brand, category, unit, avg_price, weekly_change')
+          .neq('product_status', 'archived')
+          .order('name', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to)
+      );
+      setProducts(productsData);
     } finally {
       setLoading(false);
     }

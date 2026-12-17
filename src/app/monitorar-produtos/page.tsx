@@ -36,6 +36,7 @@ import {
 } from '@/lib/services/dbService';
 import { createClient } from '@/lib/supabase/client';
 import { buildFullProductName } from '@/lib/priceContext';
+import { searchRank } from '@/lib/searchText';
 
 interface ProductPriceSummary {
   product_id: string;
@@ -179,15 +180,12 @@ export default function MonitorarProdutosPage() {
       setSearchingProducts(true);
       const all = await fetchProducts();
       if (all) {
-        const q = productSearch.toLowerCase();
-        const filtered = (all as Product[])
-          .filter(
-            (p) =>
-              p.name?.toLowerCase().includes(q) ||
-              p.brand?.toLowerCase().includes(q) ||
-              p.category?.toLowerCase().includes(q)
-          )
-          .slice(0, 8);
+        const filtered = searchRank(
+          all as Product[],
+          productSearch,
+          (p) => [p.name, p.brand, p.category],
+          8
+        );
         setProductResults(filtered);
       }
       setSearchingProducts(false);

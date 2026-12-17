@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { csvCell } from '@/lib/csv';
+import { matchesSearch } from '@/lib/searchText';
 import AppLayout from '@/components/AppLayout';
 import RoleGuard from '@/components/RoleGuard';
 import {
@@ -178,8 +179,7 @@ function AlertasContent() {
       if (chainFilter && a.chain_name !== chainFilter) return false;
 
       // Product search
-      if (productSearch && !a.product_name.toLowerCase().includes(productSearch.toLowerCase()))
-        return false;
+      if (productSearch && !matchesSearch(productSearch, [a.product_name])) return false;
 
       return true;
     });

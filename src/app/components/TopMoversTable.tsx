@@ -1,6 +1,7 @@
 'use client';
 
 import { csvChange } from '@/lib/formatChange';
+import { matchesSearch } from '@/lib/searchText';
 import { ariaSort } from '@/lib/a11y';
 import React, { useState, useEffect } from 'react';
 import { csvCell } from '@/lib/csv';
@@ -128,13 +129,7 @@ export default function TopMoversTable({
   };
 
   const filtered = products
-    .filter(
-      (p) =>
-        (p.name ?? '').toLowerCase().includes(search.toLowerCase()) ||
-        (p.brand ?? '').toLowerCase().includes(search.toLowerCase()) ||
-        (p.category ?? '').toLowerCase().includes(search.toLowerCase()) ||
-        (p.ean ?? '').includes(search)
-    )
+    .filter((p) => matchesSearch(search, [p.name, p.brand, p.category, p.ean]))
     .sort((a, b) => {
       const va = a[sortKey];
       const vb = b[sortKey];

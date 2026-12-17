@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { searchRank } from '@/lib/searchText';
 import {
   Plus,
   Trash2,
@@ -65,10 +66,9 @@ export default function ShoppingListInput({ onOptimize, onReset, submitted, curr
     loadCatalog();
   }, []);
 
-  const filteredCatalog = catalog.filter((item) => {
-    const q = searchQuery.toLowerCase();
-    return item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
-  });
+  const filteredCatalog = searchQuery.trim()
+    ? searchRank(catalog, searchQuery, (item) => [item.name, item.category])
+    : catalog;
 
   const isInList = useCallback((itemId: string) => list.some((l) => l.itemId === itemId), [list]);
 
