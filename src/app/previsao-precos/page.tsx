@@ -27,12 +27,15 @@ import {
 } from 'recharts';
 
 import { clickOnKey } from '@/lib/a11y';
+import { fetchAllRows } from '@/lib/fetchAllRows';
+import { forecastNextWeek, forecastDay, toDaily, MIN_DAYS } from '@/lib/priceForecast';
 // ── Types ─────────────────────────────────────────────────────
 interface Product {
   id: string;
   name: string;
   category: string | null;
   unit: string | null;
+  ean: string | null;
 }
 
 interface Chain {
@@ -46,7 +49,6 @@ interface PricePoint {
   date: string;
   price: number;
   chain_id: string;
-  chain_name: string;
 }
 
 interface ForecastResult {
@@ -54,13 +56,22 @@ interface ForecastResult {
   chain_name: string;
   chain_color: string;
   last_price: number;
+  last_day: string;
   predicted_price: number;
   lower_bound: number;
   upper_bound: number;
   pct_change: number;
   trend: 'up' | 'down' | 'stable';
-  confidence: number;
+  r2: number | null;
   data_points: number;
+  jump_day: string | null;
+  clamped: boolean;
+}
+
+interface SkippedChain {
+  chain_id: string;
+  chain_name: string;
+  reason: string;
 }
 
 interface ChartPoint {
@@ -72,52 +83,13 @@ interface ChartPoint {
   isForecast?: boolean;
 }
 
-// ── Linear regression helper ──────────────────────────────────
-function linearRegression(values: number[]): { slope: number; intercept: number; r2: number } {
-  const n = values.length;
-  if (n < 2) return { slope: 0, intercept: values[0] ?? 0, r2: 0 };
-  const xs = values.map((_, i) => i);
-  const meanX = xs.reduce((a, b) => a + b, 0) / n;
-  const meanY = values.reduce((a, b) => a + b, 0) / n;
-  const ssXX = xs.reduce((a, x) => a + (x - meanX) ** 2, 0);
-  const ssXY = xs.reduce((a, x, i) => a + (x - meanX) * (values[i] - meanY), 0);
-  const slope = ssXX === 0 ? 0 : ssXY / ssXX;
-  const intercept = meanY - slope * meanX;
-  const ssRes = values.reduce((a, y, i) => a + (y - (slope * i + intercept)) ** 2, 0);
-  const ssTot = values.reduce((a, y) => a + (y - meanY) ** 2, 0);
-  const r2 = ssTot === 0 ? 1 : 1 - ssRes / ssTot;
-  return { slope, intercept, r2 };
+interface HistoryRow {
+  price: number | string;
+  scanned_at: string;
+  chain_id: string;
 }
 
-function computeForecast(points: PricePoint[], chain: Chain): ForecastResult | null {
-  const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date));
-  if (sorted.length < 3) return null;
-  const prices = sorted.map((p) => p.price);
-  const { slope, intercept, r2 } = linearRegression(prices);
-  const n = prices.length;
-  const predicted = Math.max(0.01, slope * n + intercept);
-  const lastPrice = prices[prices.length - 1];
-  const pctChange = ((predicted - lastPrice) / lastPrice) * 100;
-  const stdDev = Math.sqrt(
-    prices.reduce((a, p, i) => a + (p - (slope * i + intercept)) ** 2, 0) / n
-  );
-  const margin = stdDev * 1.5;
-  const trend: 'up' | 'down' | 'stable' =
-    Math.abs(pctChange) < 0.5 ? 'stable' : pctChange > 0 ? 'up' : 'down';
-  return {
-    chain_id: chain.id,
-    chain_name: chain.name,
-    chain_color: chain.color,
-    last_price: lastPrice,
-    predicted_price: predicted,
-    lower_bound: Math.max(0.01, predicted - margin),
-    upper_bound: predicted + margin,
-    pct_change: pctChange,
-    trend,
-    confidence: Math.min(0.99, Math.max(0.5, r2)),
-    data_points: n,
-  };
-}
+const dayLabel = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 // ── Formatters ────────────────────────────────────────────────
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -167,113 +139,136 @@ export default function PrevisaoPrecosPage() {
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Load products and chains on mount
+  const [skipped, setSkipped] = useState<SkippedChain[]>([]);
+
+  // Redes ativas (uma vez) e total de produtos com preço
   useEffect(() => {
     async function load() {
       setLoadingProducts(true);
-      let prodsData: Product[] | null = null;
-      let chsData: Chain[] | null = null;
-      const [prodsResult, chsResult] = await Promise.all([
-        supabase.from('products').select('id, name, category, unit').order('name').limit(200),
-        supabase
-          .from('supermarket_chains')
-          .select('id, name, short_name, color')
-          .eq('enabled', true)
-          .order('name'),
-      ]);
-      prodsData = prodsResult.data;
-      chsData = chsResult.data;
-      setProducts(prodsData ?? []);
+      const { data: chsData } = await supabase
+        .from('supermarket_chains')
+        .select('id, name, short_name, color')
+        .eq('enabled', true)
+        .order('name');
       setChains(chsData ?? []);
       setLoadingProducts(false);
     }
     load();
   }, [supabase]);
 
-  const filteredProducts = products.filter((p) =>
-    p.name.toLowerCase().includes(productSearch.toLowerCase())
-  );
+  // Busca no servidor (antes só os 200 primeiros produtos por nome eram pesquisáveis)
+  useEffect(() => {
+    const q = productSearch.trim();
+    if (q.length < 2 || (selectedProduct && selectedProduct.name === productSearch)) {
+      setProducts([]);
+      return;
+    }
+    const handle = setTimeout(async () => {
+      const safe = q.replace(/[%,()]/g, ' ');
+      const { data } = await supabase
+        .from('products')
+        .select('id, name, category, unit, ean')
+        .neq('product_status', 'archived')
+        .not('ean', 'is', null)
+        .ilike('name', `%${safe}%`)
+        .order('name')
+        .limit(30);
+      setProducts((data ?? []) as Product[]);
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [productSearch, selectedProduct, supabase]);
+
+  const filteredProducts = products;
 
   const runForecast = useCallback(
     async (product: Product) => {
       setLoading(true);
       setError(null);
       setForecasts([]);
+      setSkipped([]);
       setChartData([]);
 
       try {
-        // Fetch last 12 weeks of price data for this product
-        const twelveWeeksAgo = new Date();
-        twelveWeeksAgo.setDate(twelveWeeksAgo.getDate() - 84);
-        const dateStr = twelveWeeksAgo.toISOString().split('T')[0];
-
-        const { data, error: fetchErr } = await supabase
-          .from('chain_prices')
-          .select('price, scanned_at, chain_id, supermarket_chains(id, name, short_name, color)')
-          .eq('product_id', product.id)
-          .gte('scanned_at', dateStr)
-          .order('scanned_at', { ascending: true });
-
-        if (fetchErr) throw fetchErr;
-
-        if (!data || data.length === 0) {
+        if (!product.ean) {
           setError(
-            'Sem dados históricos suficientes para este produto. São necessários pelo menos 3 registros de preço.'
+            'Este produto não tem código de barras (EAN); não dá para garantir o mesmo item entre as leituras.'
           );
           setLoading(false);
           return;
         }
+        // 12 semanas de leituras do MESMO item (EAN do produto) em chain_price_history; chain_prices só guarda o preço atual
+        const since = new Date();
+        since.setDate(since.getDate() - 84);
+        const rows = await fetchAllRows<HistoryRow>((from, to) =>
+          supabase
+            .from('chain_price_history')
+            .select('price, scanned_at, chain_id')
+            .eq('product_id', product.id)
+            .eq('ean', product.ean as string)
+            .gt('price', 0)
+            .gte('scanned_at', since.toISOString())
+            .order('scanned_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(from, to)
+        );
 
-        // Group by chain
-        const byChain: Record<string, PricePoint[]> = {};
-        for (const row of data) {
-          const chain = Array.isArray(row.supermarket_chains)
-            ? row.supermarket_chains[0]
-            : row.supermarket_chains;
-          if (!chain) continue;
-          if (!byChain[row.chain_id]) byChain[row.chain_id] = [];
-          byChain[row.chain_id].push({
-            date: row.scanned_at ? row.scanned_at.split('T')[0] : '',
-            price: Number(row.price),
-            chain_id: row.chain_id,
-            chain_name: chain.name,
-          });
+        if (rows.length === 0) {
+          setError('Sem leituras de preço deste item nas últimas 12 semanas.');
+          setLoading(false);
+          return;
         }
 
+        const byChain: Record<string, HistoryRow[]> = {};
+        for (const row of rows) (byChain[row.chain_id] ??= []).push(row);
+
         const results: ForecastResult[] = [];
-        for (const [chainId, points] of Object.entries(byChain)) {
+        const skippedList: SkippedChain[] = [];
+        const history: PricePoint[] = [];
+        for (const [chainId, chainRows] of Object.entries(byChain)) {
           const chain = chains.find((c) => c.id === chainId);
           if (!chain) continue;
-          const fc = computeForecast(points, chain);
-          if (fc) results.push(fc);
+          const daily = toDaily(
+            chainRows.map((x) => ({ scanned_at: x.scanned_at, price: Number(x.price) }))
+          );
+          for (const d of daily) history.push({ date: d.day, price: d.price, chain_id: chainId });
+          const out = forecastNextWeek(daily);
+          if (!out.ok) {
+            skippedList.push({ chain_id: chainId, chain_name: chain.name, reason: out.reason });
+            continue;
+          }
+          const f = out.forecast;
+          results.push({
+            chain_id: chainId,
+            chain_name: chain.name,
+            chain_color: chain.color,
+            last_price: f.lastPrice,
+            last_day: f.lastDay,
+            predicted_price: f.predicted,
+            lower_bound: f.lower,
+            upper_bound: f.upper,
+            pct_change: f.pctChange,
+            trend: f.trend,
+            r2: f.r2,
+            data_points: f.days,
+            jump_day: f.jumpDay,
+            clamped: f.clampedAtZero,
+          });
         }
 
         results.sort((a, b) => a.predicted_price - b.predicted_price);
         setForecasts(results);
-        setPriceHistory(
-          data.map((r) => {
-            const chain = Array.isArray(r.supermarket_chains)
-              ? r.supermarket_chains[0]
-              : r.supermarket_chains;
-            return {
-              date: r.scanned_at ? r.scanned_at.split('T')[0] : '',
-              price: Number(r.price),
-              chain_id: r.chain_id,
-              chain_name: chain?.name ?? '',
-            };
-          })
-        );
+        setSkipped(skippedList);
+        setPriceHistory(history);
+        if (results.length === 0) {
+          setError(
+            `Nenhuma rede tem histórico suficiente para prever (mínimo ${MIN_DAYS} dias de preço sem mudança brusca).`
+          );
+        }
 
-        // Build chart data for selected chain (or first chain)
         const targetChainId =
           selectedChainId === 'all' ? (results[0]?.chain_id ?? '') : selectedChainId;
-        // buildChartData reads `scan_date`; the query returns `scanned_at` (passing raw rows made scan_date undefined).
         buildChartData(
-          data.map((r) => ({
-            price: Number(r.price),
-            scan_date: r.scanned_at ? String(r.scanned_at).split('T')[0] : '',
-            chain_id: r.chain_id,
-          })),
+          history.map((h) => ({ price: h.price, scan_date: h.date, chain_id: h.chain_id })),
           results,
           targetChainId
         );
@@ -297,29 +292,28 @@ export default function PrevisaoPrecosPage() {
 
     const forecast = results.find((r) => r.chain_id === chainId);
 
-    const historical: ChartPoint[] = chainPoints.slice(-8).map((p) => ({
-      label: new Date(p.scan_date + 'T00:00:00').toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-      }),
+    const historical: ChartPoint[] = chainPoints.slice(-30).map((p) => ({
+      label: dayLabel(p.scan_date),
       price: p.price,
     }));
 
-    const nextWeek = new Date();
-    nextWeek.setDate(nextWeek.getDate() + 7);
-    const nextLabel = nextWeek.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-
-    const forecastPoint: ChartPoint = forecast
-      ? {
-          label: `${nextLabel} ▶`,
-          predicted: forecast.predicted_price,
-          lower: forecast.lower_bound,
-          upper: forecast.upper_bound,
-          isForecast: true,
-        }
-      : { label: `${nextLabel} ▶`, isForecast: true };
-
-    setChartData([...historical, forecastPoint]);
+    if (!forecast) {
+      setChartData(historical);
+      return;
+    }
+    const nextLabel = dayLabel(forecastDay(forecast.last_day, 7));
+    // o ponto previsto sai do último preço real, para a linha tracejada ligar
+    if (historical.length > 0) historical[historical.length - 1].predicted = forecast.last_price;
+    setChartData([
+      ...historical,
+      {
+        label: `${nextLabel} ▶`,
+        predicted: forecast.predicted_price,
+        lower: forecast.lower_bound,
+        upper: forecast.upper_bound,
+        isForecast: true,
+      },
+    ]);
   }
 
   useEffect(() => {
@@ -351,12 +345,13 @@ export default function PrevisaoPrecosPage() {
                 <h1 className="page-title">Previsão de Preços</h1>
               </div>
               <p className="text-sm text-muted-foreground">
-                Previsão para a próxima semana usando regressão linear sobre histórico de preços.
+                Tendência de preço do mesmo item (mesmo EAN) em cada rede, projetada 7 dias à frente
+                por reta sobre os preços diários.
               </p>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-lg">
               <Info size={13} />
-              <span>Baseado nos últimos 12 semanas</span>
+              <span>Baseado nas últimas 12 semanas</span>
             </div>
           </div>
 
@@ -379,7 +374,7 @@ export default function PrevisaoPrecosPage() {
                     id="previsao-selecionar-produto"
                     type="text"
                     className="input-base pl-9"
-                    placeholder="Buscar produto por nome..."
+                    placeholder="Buscar produto por nome (mín. 2 letras)..."
                     value={productSearch}
                     onChange={(e) => {
                       setProductSearch(e.target.value);
@@ -404,7 +399,7 @@ export default function PrevisaoPrecosPage() {
                 )}
               </div>
 
-              {showProductDropdown && filteredProducts.length > 0 && (
+              {showProductDropdown && (loadingProducts || filteredProducts.length > 0) && (
                 <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg z-20 max-h-56 overflow-y-auto scrollbar-thin">
                   {loadingProducts ? (
                     <div className="p-4 text-center text-sm text-muted-foreground">
@@ -637,9 +632,7 @@ export default function PrevisaoPrecosPage() {
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-muted-foreground">
-                            Previsão próx. semana
-                          </span>
+                          <span className="text-xs text-muted-foreground">Previsão em 7 dias</span>
                           <span
                             className={`text-sm font-bold tabular-nums ${
                               f.trend === 'up'
@@ -674,7 +667,9 @@ export default function PrevisaoPrecosPage() {
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-muted-foreground">Intervalo (95%)</span>
+                          <span className="text-xs text-muted-foreground">
+                            Intervalo de previsão (95%)
+                          </span>
                           <span className="text-xs text-muted-foreground tabular-nums">
                             {fmt(f.lower_bound)} – {fmt(f.upper_bound)}
                           </span>
@@ -683,18 +678,20 @@ export default function PrevisaoPrecosPage() {
 
                       <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
                         <span className="text-xs text-muted-foreground">
-                          {f.data_points} registros
+                          {f.data_points} dias de preço
+                          {f.jump_day ? ` (desde ${dayLabel(f.jump_day)})` : ''}
+                          {f.clamped ? ' · previsão limitada a R$ 0,01' : ''}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs text-muted-foreground">Confiança</span>
+                          <span className="text-xs text-muted-foreground">Ajuste (R²)</span>
                           <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                             <div
                               className="h-full bg-primary rounded-full"
-                              style={{ width: `${f.confidence * 100}%` }}
+                              style={{ width: `${(f.r2 ?? 0) * 100}%` }}
                             />
                           </div>
                           <span className="text-xs font-semibold text-foreground">
-                            {Math.round(f.confidence * 100)}%
+                            {f.r2 === null ? '—' : `${Math.round(f.r2 * 100)}%`}
                           </span>
                         </div>
                       </div>
@@ -703,14 +700,38 @@ export default function PrevisaoPrecosPage() {
                 </div>
               </div>
 
+              {skipped.length > 0 && (
+                <div className="card p-4 text-sm">
+                  <h3 className="font-semibold text-foreground mb-2">Redes sem previsão</h3>
+                  <ul className="space-y-1 text-xs text-muted-foreground">
+                    {skipped.map((k) => (
+                      <li key={k.chain_id}>
+                        <span className="font-medium text-foreground">{k.chain_name}:</span>{' '}
+                        {k.reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {forecasts.some((f) => f.jump_day) && (
+                <p className="text-xs text-muted-foreground">
+                  Redes com mudança brusca de preço usam só os dias depois dela (indicado no
+                  cartão).
+                </p>
+              )}
+
               {/* Methodology note */}
               <div className="flex items-start gap-3 p-4 bg-info/5 border border-info/20 rounded-xl text-xs text-muted-foreground">
                 <Info size={14} className="flex-shrink-0 mt-0.5 text-info" />
                 <div>
-                  <strong className="text-foreground">Metodologia:</strong> Regressão linear simples
-                  sobre os últimos 12 semanas de preços coletados. O intervalo de confiança é
-                  calculado com base no desvio padrão dos resíduos (±1,5σ). Previsões com menos de 5
-                  pontos de dados têm menor confiabilidade.
+                  <strong className="text-foreground">Metodologia:</strong> reta de mínimos
+                  quadrados sobre o último preço de cada dia do MESMO item (mesmo EAN) em cada rede,
+                  nas últimas 12 semanas. Só entram os dias depois da última mudança brusca de preço
+                  (20% ou mais entre dias seguidos), pois uma reta sobre um degrau de promoção gera
+                  previsão absurda. Mínimo de {MIN_DAYS} dias de preço por rede; sem isso a rede
+                  aparece abaixo como &ldquo;sem previsão&rdquo;. O intervalo é de predição de 95%
+                  (t de Student) e o R² mostra o quanto a reta explica a série (— = preço
+                  constante). É uma extrapolação de tendência, não uma previsão de mercado.
                 </div>
               </div>
             </>
