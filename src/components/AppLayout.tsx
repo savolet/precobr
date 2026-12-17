@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Sidebar from './Sidebar';
 import NotificationsBell from './NotificationsBell';
+import PageHelp from './PageHelp';
 import ToastNotifications from './ToastNotifications';
 import { useEngagementTracking } from '@/hooks/useEngagementTracking';
 import { useAuth } from '@/contexts/AuthContext';
@@ -76,7 +77,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
       >
         {/* Top bar with notifications bell */}
         <div className="sticky top-0 z-30 flex justify-end px-6 py-2 bg-background/80 backdrop-blur-sm border-b border-border">
-          <NotificationsBell />
+          <div className="flex items-center gap-2">
+            <PageHelp />
+            <NotificationsBell />
+          </div>
         </div>
         {children}
       </main>

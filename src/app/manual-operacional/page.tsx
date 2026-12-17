@@ -3792,6 +3792,25 @@ export default function ManualOperacionalPage() {
 
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            52-B. Ajuda em cada tela (ícone &quot;?&quot;)
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Toda tela tem um ícone <strong>?</strong> no canto superior direito (nas telas sem barra
+            superior, como o login, ele fica flutuante no canto). Ao passar o mouse, focar com o
+            teclado ou tocar, abre a caixa <strong>&quot;O que é esta página&quot;</strong> com: o
+            que a tela faz, observações de leitura (por exemplo, quando aparece &quot;dados
+            insuficientes&quot;), <strong>quem pode abrir</strong> e um link para este manual.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            O campo &quot;quem pode abrir&quot; vem da mesma tabela que monta o menu e bloqueia o
+            acesso por endereço, então nunca diverge dele. Os textos ficam em{' '}
+            <code>src/lib/pageHelp.ts</code>; um teste automático falha se uma tela for criada sem
+            texto de ajuda.
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
             52-A. Previsão de Demanda
           </h2>
           <p className="text-sm text-muted-foreground mb-4">

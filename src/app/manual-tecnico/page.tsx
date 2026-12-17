@@ -959,6 +959,8 @@ public.set_updated_at() → TRIGGER (BEFORE UPDATE)`}</pre>
 Fonte única: src/lib/routeAccess.ts (ROUTE_ACCESS)
   - menu lateral (Sidebar.canAccess)  - bloqueio por URL (middleware.ts)
   - tabelas do manual operacional     - teste: tests/routeAccess.test.ts
+  - ajuda "?" de cada tela (PageHelp: "quem pode abrir"); textos em src/lib/pageHelp.ts,
+    teste: tests/pageHelp.test.ts (toda página precisa de texto)
 Perfil ainda não carregado = só o nível viewer. Rota fora da
 tabela = viewer. Prefixo: a entrada mais específica vence.
 Varredura manual (/api/trigger-scan, trigger-full-scan, stop-scans

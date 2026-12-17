@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import ChunkErrorHandler from '@/components/ChunkErrorHandler';
+import FloatingPageHelp from '@/components/FloatingPageHelp';
 import '../styles/tailwind.css';
 
 // Inter is loaded at RUNTIME by the browser (stylesheet link below) instead of being downloaded
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body style={{ fontFamily: FONT_STACK }} suppressHydrationWarning>
         <ChunkErrorHandler />
         <AuthProvider>{children}</AuthProvider>
+        <FloatingPageHelp />
         <Toaster
           position="bottom-right"
           toastOptions={{
