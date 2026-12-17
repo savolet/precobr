@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import type { AnomalySeverity, AnomalyStatus, TimeRange } from '../page';
 
 interface AnomalyRow {
@@ -101,24 +102,37 @@ export default function AnomalyTable({
     const since = new Date();
     since.setDate(since.getDate() - DAYS[timeRange]);
 
-    let query = supabase
-      .from('anomaly_detections')
-      .select(
-        'id, detected_at, current_price, baseline_price, seasonal_expected_price, pct_deviation, z_score, severity, anomaly_status, detection_method, notes, products(name, category, unit), supermarket_chains(name, short_name, color)'
-      )
-      .neq('detection_method', 'demo_seed')
-      .gte('detected_at', since.toISOString())
-      .order('detected_at', { ascending: false });
+    // paginado: uma resposta do PostgREST é limitada a ~1000 linhas (90 dias já passa de 500)
+    const buildPage = (from: number, to: number) => {
+      let query = supabase
+        .from('anomaly_detections')
+        .select(
+          'id, detected_at, current_price, baseline_price, seasonal_expected_price, pct_deviation, z_score, severity, anomaly_status, detection_method, notes, products(name, category, unit), supermarket_chains(name, short_name, color)'
+        )
+        .neq('detection_method', 'demo_seed')
+        .gte('detected_at', since.toISOString())
+        .order('detected_at', { ascending: false })
+        .order('id', { ascending: true });
 
-    if (severityFilter !== 'all') query = query.eq('severity', severityFilter);
-    if (statusFilter !== 'all') query = query.eq('anomaly_status', statusFilter);
-    if (chainFilter) query = query.eq('chain_id', chainFilter);
+      if (severityFilter !== 'all') query = query.eq('severity', severityFilter);
+      if (statusFilter !== 'all') query = query.eq('anomaly_status', statusFilter);
+      if (chainFilter) query = query.eq('chain_id', chainFilter);
+      return query.range(from, to);
+    };
 
-    const { data, error: fetchErr } = await query;
-    if (fetchErr) {
-      setError(fetchErr.message);
-    } else {
-      setRows((data ?? []) as unknown as AnomalyRow[]);
+    try {
+      const data = await fetchAllRows<AnomalyRow>(
+        buildPage as unknown as (
+          from: number,
+          to: number
+        ) => PromiseLike<{
+          data: AnomalyRow[] | null;
+          error: { message: string } | null;
+        }>
+      );
+      setRows(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao carregar anomalias');
     }
     setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey re-creates the callback on purpose (realtime refresh trigger)

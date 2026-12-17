@@ -2266,8 +2266,9 @@ export default function ManualOperacionalPage() {
             preços dos últimos 30 dias. É anomalia quando o desvio é grande (|z| de 4 ou mais), a
             variação é de 15% ou mais e o preço acabou de mudar (5% ou mais desde a coleta
             anterior). Casos de embalagem trocada no cadastro aparecem como salto de preço: marque
-            como <strong>Descartada</strong> ou <strong>Confirmada</strong>. Ainda não há análise de
-            sazonalidade, porque o histórico tem pouco mais de um mês.
+            como <strong>Descartada</strong> ou <strong>Confirmada</strong>. Produto arquivado não
+            gera anomalia, e as que estavam abertas foram dispensadas automaticamente (com nota).
+            Ainda não há análise de sazonalidade, porque o histórico tem pouco mais de um mês.
           </p>
           <h3 className="text-base font-semibold mb-3">Componentes</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
