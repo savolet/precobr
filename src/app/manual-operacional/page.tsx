@@ -1962,31 +1962,46 @@ export default function ManualOperacionalPage() {
             28. Watchlist (Lista de Acompanhamento)
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            <strong>Rota:</strong> <code>/watchlist</code> | <strong>Role mínimo:</strong> Analyst
+            <strong>Rota:</strong> <code>/watchlist</code> (menu: Lista de Observação) |{' '}
+            <strong>Role mínimo:</strong> Viewer
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Lista personalizada de produtos que o usuário deseja monitorar com atenção especial. Os
-            produtos da watchlist também aparecem como widget no Dashboard Principal.
+            Lista pessoal de produtos que você acompanha, com preço atual por rede e alertas de
+            mínimo/máximo. É a mesma lista do Monitor de Produtos (seção 52) e os primeiros itens
+            aparecem como widget no Painel. Cada usuário vê apenas a sua.
           </p>
           <h3 className="text-base font-semibold mb-3">Como Gerenciar a Watchlist</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>
-              Acesse <strong>Watchlist</strong> na sidebar
+              Para <strong>adicionar</strong>: abra o produto (Busca ou Detalhe de Produto) e use o
+              botão de lista de observação no cabeçalho, ou use o painel &quot;Adicionar
+              Produto&quot; do Monitor de Produtos (seção 52). Esta tela só lista e edita.
             </li>
             <li>
-              Clique em <strong>&quot;Adicionar Produto&quot;</strong>
+              Acesse <strong>Lista de Observação</strong> na sidebar
             </li>
-            <li>Busque e selecione o produto desejado</li>
             <li>
-              Opcionalmente, defina um <strong>preço-alvo</strong> para notificação
+              No sino do card, defina o <strong>preço mínimo</strong> e/ou o <strong>máximo</strong>{' '}
+              (o mínimo não pode ser maior que o máximo)
             </li>
-            <li>O produto aparecerá na lista com preço atual, variação e status</li>
-            <li>Clique no ícone de lixeira para remover um produto da watchlist</li>
+            <li>
+              O card mostra a média, o menor e o maior preço entre as redes com preço atual, e as 5
+              redes mais baratas
+            </li>
+            <li>Clique na lixeira para remover o produto da lista</li>
           </ol>
-          <h3 className="text-base font-semibold mb-3">Alertas de Preço-Alvo</h3>
+          <h3 className="text-base font-semibold mb-3">Alertas de preço</h3>
+          <p className="text-sm text-muted-foreground mb-3">
+            O alerta é verificado <strong>quando você abre esta tela</strong> (ou o Monitor de
+            Produtos). Dispara se alguma rede tem preço menor ou igual ao mínimo, ou maior ou igual
+            ao máximo. Só contam preços{' '}
+            <strong>em estoque, lidos nos últimos 14 dias e maiores que zero</strong>, em todas as
+            redes. O produto fica marcado como disparado até você dispensar.{' '}
+            <strong>Não há e-mail nem verificação em segundo plano.</strong>
+          </p>
           <p className="text-sm text-muted-foreground">
-            Quando um produto da watchlist atinge o preço-alvo configurado, o sistema dispara uma
-            notificação toast e registra o evento nos alertas.
+            Produto que nenhuma rede vendeu nos últimos 14 dias aparece como &quot;Sem preço
+            atual&quot;, sem média nem variação (não se mostra preço antigo como se fosse atual).
           </p>
         </section>
 
@@ -3702,25 +3717,27 @@ export default function ManualOperacionalPage() {
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
             <strong>Rota:</strong> <code>/monitorar-produtos</code> | <strong>Role mínimo:</strong>{' '}
-            Analyst
+            Viewer
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Tela dedicada para salvar produtos específicos em uma lista de monitoramento, configurar
-            alertas de preço personalizados (mínimo e máximo em R$) por produto, e receber
-            notificações quando os limiares são cruzados.
+            Tela para escolher produtos do catálogo, ver o preço atual em cada rede e configurar
+            alertas de preço (mínimo e máximo em R$) por produto. Usa a mesma lista da Lista de
+            Observação (seção 28) e as mesmas regras de preço atual e de alerta.
           </p>
 
           <h3 className="text-base font-semibold mb-3">Funcionalidades Principais</h3>
           <ul className="text-sm text-muted-foreground space-y-3 list-disc pl-5 mb-6">
             <li>
-              <strong>Adicionar produto ao monitoramento:</strong> Painel de busca inline permite
-              pesquisar e adicionar qualquer produto do catálogo à lista de monitoramento com um
+              <strong>Adicionar produto ao monitoramento:</strong> o painel de busca inline pesquisa
+              no catálogo inteiro (todas as palavras, sem acento, por relevância) e adiciona com um
               clique.
             </li>
             <li>
               <strong>Configurar alertas de preço por produto:</strong> Para cada produto
-              monitorado, defina um preço mínimo (R$) e/ou máximo (R$). O sistema dispara um alerta
-              quando o preço sai da faixa configurada.
+              monitorado, defina um preço mínimo (R$) e/ou máximo (R$). O alerta dispara quando
+              alguma rede tem preço ≤ mínimo ou ≥ máximo. Só contam preços em estoque, lidos nos
+              últimos 14 dias, de todas as redes. A verificação acontece ao abrir a tela; não há
+              e-mail nem verificação em segundo plano.
             </li>
             <li>
               <strong>Banners de alerta disparados:</strong> Quando um limiar é cruzado, um banner
@@ -3728,8 +3745,9 @@ export default function ManualOperacionalPage() {
               ser dispensado individualmente.
             </li>
             <li>
-              <strong>Breakdown de preços por rede:</strong> Cada produto monitorado exibe uma
-              tabela com o preço atual em cada rede, permitindo comparação rápida.
+              <strong>Breakdown de preços por rede:</strong> cada card mostra a média, o menor e o
+              maior preço entre as redes com preço atual e as 5 redes mais baratas. Produto sem
+              preço nos últimos 14 dias mostra &quot;Sem preço atual&quot;, sem média nem variação.
             </li>
           </ul>
 
@@ -3789,8 +3807,8 @@ export default function ManualOperacionalPage() {
             <li>
               Defina o <strong>preço mínimo</strong> e/ou <strong>preço máximo</strong> em R$
             </li>
-            <li>Salve — o alerta ficará ativo e será verificado a cada varredura</li>
-            <li>Quando o preço sair da faixa, um banner de alerta aparecerá na tela</li>
+            <li>Salve — o alerta fica ativo e é verificado cada vez que você abre a tela</li>
+            <li>Se algum preço cruzar o limite, o card fica marcado até você dispensar</li>
           </ol>
 
           <h3 className="text-base font-semibold mb-3">
@@ -3817,24 +3835,32 @@ export default function ManualOperacionalPage() {
                   <td className="p-3 border border-border">
                     Alertas de faixa de preço (min/max R$)
                   </td>
-                  <td className="p-3 border border-border">Acompanhamento com preço-alvo único</td>
+                  <td className="p-3 border border-border">
+                    Mesma lista e mesmos alertas (mín/máx R$); só acompanha e edita
+                  </td>
                 </tr>
                 <tr className="bg-muted/20">
                   <td className="p-3 border border-border">Alertas</td>
-                  <td className="p-3 border border-border">Banners inline na tela + notificação</td>
-                  <td className="p-3 border border-border">Widget no dashboard + notificação</td>
+                  <td className="p-3 border border-border">
+                    Verificados ao abrir a tela; banner no card
+                  </td>
+                  <td className="p-3 border border-border">
+                    Verificados ao abrir a tela; widget no Painel mostra os 6 primeiros itens
+                  </td>
                 </tr>
                 <tr>
                   <td className="p-3 border border-border">Breakdown</td>
                   <td className="p-3 border border-border">Preços por rede para cada produto</td>
-                  <td className="p-3 border border-border">Preço médio e variação</td>
+                  <td className="p-3 border border-border">
+                    Mesmo cálculo: média, menor, maior e 5 redes mais baratas
+                  </td>
                 </tr>
                 <tr className="bg-muted/20">
                   <td className="p-3 border border-border">Filtros</td>
                   <td className="p-3 border border-border">
                     Por status de alerta (todos/com alerta/disparados)
                   </td>
-                  <td className="p-3 border border-border">Lista simples</td>
+                  <td className="p-3 border border-border">Sem filtros; não adiciona produtos</td>
                 </tr>
               </tbody>
             </table>

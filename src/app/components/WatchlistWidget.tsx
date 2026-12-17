@@ -12,7 +12,11 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { fetchWatchlist, type WatchlistItem } from '@/lib/services/dbService';
+import {
+  fetchWatchlist,
+  fetchWatchlistPriceSummaries,
+  type WatchlistItem,
+} from '@/lib/services/dbService';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -89,11 +93,8 @@ export default function WatchlistWidget() {
         const top = watchlist.slice(0, 6);
         const productIds = top.map((w) => w.product_id);
 
-        // Fetch current avg prices for these products
-        const { data: products } = await supabase
-          .from('products')
-          .select('id, avg_price')
-          .in('id', productIds);
+        // Preço atual = média das redes com preço válido (em estoque, recente); null = sem preço atual
+        const summaries = await fetchWatchlistPriceSummaries(productIds);
 
         // Fetch latest anomaly per product (open/reviewed only for relevance)
         const { data: anomalies } = await supabase
@@ -105,10 +106,6 @@ export default function WatchlistWidget() {
           .order('detected_at', { ascending: false });
 
         // Build lookup maps
-        const priceMap: Record<string, number | null> = {};
-        (products ?? []).forEach((p: { id: string; avg_price: number | null }) => {
-          priceMap[p.id] = p.avg_price;
-        });
 
         const anomalyMap: Record<string, AnomalyInfo> = {};
         (anomalies ?? []).forEach(
@@ -130,7 +127,7 @@ export default function WatchlistWidget() {
 
         const enriched: EnrichedItem[] = top.map((w) => ({
           ...w,
-          current_price: priceMap[w.product_id] ?? null,
+          current_price: summaries[w.product_id]?.avg_price ?? null,
           latestAnomaly: anomalyMap[w.product_id] ?? null,
         }));
 

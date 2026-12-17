@@ -30,20 +30,19 @@ import {
   updateWatchlistAlert,
   dismissWatchlistAlert,
   checkAndFlagWatchlistAlerts,
-  fetchProducts,
+  fetchWatchlistPriceSummaries,
   addToWatchlist,
   type WatchlistItem,
 } from '@/lib/services/dbService';
 import { createClient } from '@/lib/supabase/client';
 import { buildFullProductName } from '@/lib/priceContext';
-import { searchRank } from '@/lib/searchText';
+import {
+  parseAlertInput,
+  validateAlertThresholds,
+  type WatchlistPriceSummary,
+} from '@/lib/watchlistPrices';
 
-interface ProductPriceSummary {
-  product_id: string;
-  avg_price: number | null;
-  weekly_change: number | null;
-  chain_prices: { chain_name: string; price: number; color?: string }[];
-}
+type ProductPriceSummary = WatchlistPriceSummary;
 
 interface AlertEditState {
   productId: string;
@@ -56,7 +55,7 @@ interface Product {
   name: string;
   category: string | null;
   brand: string | null;
-  avg_price: number | null;
+  ean?: string | null;
 }
 
 type FilterMode = 'all' | 'with_alert' | 'triggered';
@@ -96,6 +95,7 @@ export default function MonitorarProdutosPage() {
   const [removing, setRemoving] = useState<string | null>(null);
   const [alertEdit, setAlertEdit] = useState<AlertEditState | null>(null);
   const [savingAlert, setSavingAlert] = useState<string | null>(null);
+  const [alertError, setAlertError] = useState<string | null>(null);
   const [dismissing, setDismissing] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -113,44 +113,9 @@ export default function MonitorarProdutosPage() {
     setItems(data ?? []);
 
     if (data && data.length > 0) {
-      const supabase = createClient();
       const productIds = data.map((d) => d.product_id);
-      const summaries: Record<string, ProductPriceSummary> = {};
-
-      const { data: products } = await supabase
-        .from('products')
-        .select('id, avg_price, weekly_change')
-        .in('id', productIds);
-
-      const { data: chainPrices } = await supabase
-        .from('chain_prices')
-        .select('product_id, price, supermarket_chains(name, color)')
-        .in('product_id', productIds)
-        .order('price', { ascending: true });
-
-      for (const pid of productIds) {
-        const prod = products?.find((p) => p.id === pid);
-        const chains = (chainPrices ?? [])
-          .filter((cp) => cp.product_id === pid)
-          .map((cp) => {
-            const chain = cp.supermarket_chains as unknown as {
-              name?: string;
-              color?: string;
-            } | null;
-            return {
-              chain_name: chain?.name ?? 'N/A',
-              price: Number(cp.price),
-              color: chain?.color ?? '#6B7280',
-            };
-          });
-
-        summaries[pid] = {
-          product_id: pid,
-          avg_price: prod?.avg_price ?? null,
-          weekly_change: prod?.weekly_change ?? null,
-          chain_prices: chains.slice(0, 5),
-        };
-      }
+      // todas as redes com preço válido (em estoque, recente, > 0): o alerta olha todas, não só as 5 mais baratas
+      const summaries = await fetchWatchlistPriceSummaries(productIds);
       setPriceSummaries(summaries);
 
       const chainPricesMap: Record<string, { chain_name: string; price: number }[]> = {};
@@ -178,16 +143,14 @@ export default function MonitorarProdutosPage() {
     }
     const timer = setTimeout(async () => {
       setSearchingProducts(true);
-      const all = await fetchProducts();
-      if (all) {
-        const filtered = searchRank(
-          all as Product[],
-          productSearch,
-          (p) => [p.name, p.brand, p.category],
-          8
-        );
-        setProductResults(filtered);
-      }
+      // busca única no servidor (todas as palavras, sem acento, por relevância, sobre o catálogo inteiro)
+      const supabase = createClient();
+      const { data } = await supabase.rpc('search_products', {
+        p_query: productSearch.trim(),
+        p_limit: 12,
+        p_with_ean: false,
+      });
+      setProductResults((data ?? []) as Product[]);
       setSearchingProducts(false);
     }, 300);
     return () => clearTimeout(timer);
@@ -199,6 +162,7 @@ export default function MonitorarProdutosPage() {
       product_id: product.id,
       product_name: product.name,
       product_category: product.category,
+      product_ean: product.ean ?? null,
     });
     if (result) {
       await loadWatchlist();
@@ -217,6 +181,7 @@ export default function MonitorarProdutosPage() {
   }
 
   function openAlertEdit(item: WatchlistItem) {
+    setAlertError(null);
     setAlertEdit({
       productId: item.product_id,
       minVal: item.alert_min != null ? String(item.alert_min) : '',
@@ -226,11 +191,15 @@ export default function MonitorarProdutosPage() {
 
   async function saveAlert() {
     if (!alertEdit) return;
+    const minNum = parseAlertInput(alertEdit.minVal);
+    const maxNum = parseAlertInput(alertEdit.maxVal);
+    const invalid = validateAlertThresholds(minNum, maxNum);
+    if (invalid) {
+      setAlertError(invalid);
+      return;
+    }
+    setAlertError(null);
     setSavingAlert(alertEdit.productId);
-    const minNum =
-      alertEdit.minVal.trim() !== '' ? parseFloat(alertEdit.minVal.replace(',', '.')) : null;
-    const maxNum =
-      alertEdit.maxVal.trim() !== '' ? parseFloat(alertEdit.maxVal.replace(',', '.')) : null;
     const ok = await updateWatchlistAlert(alertEdit.productId, minNum, maxNum);
     if (ok) {
       setItems((prev) =>
@@ -240,9 +209,11 @@ export default function MonitorarProdutosPage() {
             : i
         )
       );
+      setAlertEdit(null);
+    } else {
+      setAlertError('Não foi possível salvar o alerta. Tente novamente.');
     }
     setSavingAlert(null);
-    setAlertEdit(null);
   }
 
   async function handleDismiss(productId: string) {
@@ -377,11 +348,6 @@ export default function MonitorarProdutosPage() {
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {[product.brand, product.category].filter(Boolean).join(' · ')}
-                            {product.avg_price != null && (
-                              <span className="ml-2 text-primary font-medium">
-                                {formatPrice(product.avg_price)}
-                              </span>
-                            )}
                           </p>
                         </div>
                         {isAlreadyAdded ? (
@@ -572,8 +538,9 @@ export default function MonitorarProdutosPage() {
               {filteredItems.map((item) => {
                 const summary = priceSummaries[item.product_id];
                 const chains = summary?.chain_prices ?? [];
-                const minPrice = chains.length > 0 ? Math.min(...chains.map((c) => c.price)) : null;
-                const maxPrice = chains.length > 0 ? Math.max(...chains.map((c) => c.price)) : null;
+                const minPrice = summary?.min_price ?? null;
+                const maxPrice = summary?.max_price ?? null;
+                const shownChains = chains.slice(0, 5);
                 const isEditing = alertEdit?.productId === item.product_id;
                 const hasAlert = item.alert_min != null || item.alert_max != null;
 
@@ -717,6 +684,11 @@ export default function MonitorarProdutosPage() {
                             </p>
                           </div>
                         </div>
+                        {alertError && (
+                          <p role="alert" className="text-xs text-danger mb-2">
+                            {alertError}
+                          </p>
+                        )}
                         <div className="flex items-center gap-2">
                           <button
                             onClick={saveAlert}
@@ -737,21 +709,31 @@ export default function MonitorarProdutosPage() {
                             <button
                               onClick={async () => {
                                 setSavingAlert(item.product_id);
-                                await updateWatchlistAlert(item.product_id, null, null);
-                                setItems((prev) =>
-                                  prev.map((i) =>
-                                    i.product_id === item.product_id
-                                      ? {
-                                          ...i,
-                                          alert_min: null,
-                                          alert_max: null,
-                                          alert_triggered: false,
-                                        }
-                                      : i
-                                  )
+                                const removed = await updateWatchlistAlert(
+                                  item.product_id,
+                                  null,
+                                  null
                                 );
+                                if (removed) {
+                                  setItems((prev) =>
+                                    prev.map((i) =>
+                                      i.product_id === item.product_id
+                                        ? {
+                                            ...i,
+                                            alert_min: null,
+                                            alert_max: null,
+                                            alert_triggered: false,
+                                          }
+                                        : i
+                                    )
+                                  );
+                                  setAlertEdit(null);
+                                } else {
+                                  setAlertError(
+                                    'Não foi possível remover o alerta. Tente novamente.'
+                                  );
+                                }
                                 setSavingAlert(null);
-                                setAlertEdit(null);
                               }}
                               disabled={savingAlert === item.product_id}
                               className="btn-ghost text-xs py-1 px-3 h-7 text-danger hover:bg-danger/10 ml-auto disabled:opacity-50"
@@ -792,7 +774,10 @@ export default function MonitorarProdutosPage() {
                     {/* Price summary */}
                     <div className="px-5 py-3 border-b border-border flex items-center gap-4">
                       <div>
-                        <p className="text-xs text-muted-foreground metric-label">Média</p>
+                        <p className="text-xs text-muted-foreground metric-label">
+                          Média entre {summary?.chain_count ?? 0} rede
+                          {(summary?.chain_count ?? 0) === 1 ? '' : 's'}
+                        </p>
                         <p className="text-lg font-bold tabular-nums text-foreground">
                           {formatPrice(summary?.avg_price ?? null)}
                         </p>
@@ -821,11 +806,12 @@ export default function MonitorarProdutosPage() {
                     <div className="px-5 py-3 flex-1">
                       {chains.length === 0 ? (
                         <p className="text-xs text-muted-foreground italic">
-                          Sem dados de preço disponíveis
+                          Sem preço atual: nenhuma rede com este produto em estoque nos últimos 14
+                          dias.
                         </p>
                       ) : (
                         <div className="space-y-1.5">
-                          {chains.map((c) => {
+                          {shownChains.map((c) => {
                             const isCheapest =
                               minPrice !== null && c.price === minPrice && chains.length > 1;
                             const isExpensive =
@@ -866,6 +852,14 @@ export default function MonitorarProdutosPage() {
                               </div>
                             );
                           })}
+                          {chains.length > shownChains.length && (
+                            <p className="text-[10px] text-muted-foreground pt-1">
+                              + {chains.length - shownChains.length} rede
+                              {chains.length - shownChains.length === 1 ? '' : 's'} mais cara
+                              {chains.length - shownChains.length === 1 ? '' : 's'} (a maior está em
+                              “Maior” acima)
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
@@ -897,10 +891,11 @@ export default function MonitorarProdutosPage() {
             <div className="mt-8 flex items-start gap-3 px-4 py-3 rounded-lg bg-muted/40 border border-border">
               <BellRing size={15} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground leading-relaxed">
-                <span className="font-medium text-foreground">Como funcionam as notificações:</span>{' '}
-                Os alertas são verificados automaticamente durante as varreduras de preço semanais.
-                Quando um preço cruzar o limite definido, o produto será marcado como disparado aqui
-                e você receberá uma notificação no sistema.{' '}
+                <span className="font-medium text-foreground">Como funcionam os alertas:</span> O
+                alerta é verificado quando você abre esta tela (ou a Lista de Observação), com os
+                preços atuais: em estoque, lidos nos últimos 14 dias, em todas as redes. Se algum
+                preço cruzar o limite, o produto fica marcado como disparado aqui até você
+                dispensar. Não há aviso por e-mail nem verificação em segundo plano.{' '}
                 <Link href="/alertas-preco" className="text-primary hover:underline">
                   Configurar alertas avançados →
                 </Link>

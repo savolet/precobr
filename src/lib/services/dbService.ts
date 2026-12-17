@@ -3,6 +3,11 @@
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllRows, fetchAllRowsResult } from '@/lib/fetchAllRows';
 import { buildComparison, type PriceRow } from '@/lib/cestaComparison';
+import {
+  summarizeWatchlistPrices,
+  type RawChainPrice,
+  type WatchlistPriceSummary,
+} from '@/lib/watchlistPrices';
 
 function isSchemaError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -1863,6 +1868,62 @@ export async function checkAndFlagWatchlistAlerts(
     }
   }
   return triggered;
+}
+
+/**
+ * Preços atuais (em estoque, recentes, > 0) dos produtos monitorados, todas as redes.
+ * Regras em src/lib/watchlistPrices.ts. Usado pelo Monitor, pela Lista de Observação e pelo widget.
+ */
+export async function fetchWatchlistPriceSummaries(
+  productIds: string[]
+): Promise<Record<string, WatchlistPriceSummary>> {
+  if (productIds.length === 0) return {};
+  const supabase = createClient();
+  const { data: products } = await supabase
+    .from('products')
+    .select('id, weekly_change')
+    .in('id', productIds);
+  const weeklyById: Record<string, number | null> = {};
+  for (const p of products ?? []) {
+    weeklyById[p.id as string] = p.weekly_change == null ? null : Number(p.weekly_change);
+  }
+  const rows = await fetchAllRows<{
+    id: string;
+    product_id: string;
+    price: number;
+    in_stock: boolean | null;
+    scanned_at: string | null;
+    supermarket_chains: { name?: string; color?: string } | null;
+  }>((from, to) =>
+    supabase
+      .from('chain_prices')
+      .select('id, product_id, price, in_stock, scanned_at, supermarket_chains(name, color)')
+      .in('product_id', productIds)
+      .order('id')
+      .range(from, to)
+      .then((r) => ({
+        data: r.data as unknown as
+          | {
+              id: string;
+              product_id: string;
+              price: number;
+              in_stock: boolean | null;
+              scanned_at: string | null;
+              supermarket_chains: { name?: string; color?: string } | null;
+            }[]
+          | null,
+        error: r.error,
+      }))
+  );
+  const raw: RawChainPrice[] = rows.map((r) => ({
+    product_id: r.product_id,
+    price: r.price,
+    in_stock: r.in_stock,
+    scanned_at: r.scanned_at,
+    chain_name: r.supermarket_chains?.name ?? null,
+    color: r.supermarket_chains?.color ?? null,
+  }));
+  return summarizeWatchlistPrices(productIds, raw, weeklyById);
 }
 
 // ── Chain Prices for Product Detail ──────────────────────────
