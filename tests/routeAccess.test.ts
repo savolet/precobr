@@ -48,7 +48,10 @@ test('sem caminho duplicado na tabela', () => {
 });
 
 test('todo item do menu lateral tem o mesmo perfil mínimo da fonte única', () => {
-  const src = readFileSync(new URL('../src/components/Sidebar.tsx', import.meta.url), 'utf-8');
+  const src = readFileSync(
+    new URL('../src/components/Sidebar.tsx', import.meta.url),
+    'utf-8'
+  ).replace(/\r\n/g, '\n'); // independe do fim de linha do checkout
   const blocks = src.split(/\n {2}\{\n {4}id: 'nav-/).slice(1);
   assert.ok(blocks.length > 30); // sanidade: o parser achou os itens do menu
   for (const b of blocks) {
@@ -62,7 +65,10 @@ test('todo item do menu lateral tem o mesmo perfil mínimo da fonte única', () 
 });
 
 test('menu não repete o mesmo href (cada página aparece uma vez)', () => {
-  const src = readFileSync(new URL('../src/components/Sidebar.tsx', import.meta.url), 'utf-8');
+  const src = readFileSync(
+    new URL('../src/components/Sidebar.tsx', import.meta.url),
+    'utf-8'
+  ).replace(/\r\n/g, '\n'); // independe do fim de linha do checkout
   const hrefs = [...src.matchAll(/\n {4}href: '([^']+)'/g)].map((m) => m[1]);
   const dup = hrefs.filter((h, i) => hrefs.indexOf(h) !== i);
   assert.deepEqual(dup, []);
