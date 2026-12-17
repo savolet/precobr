@@ -159,7 +159,7 @@ export default function NotificationsBell() {
 
           <div className="px-4 py-2.5 border-t border-border bg-muted/30">
             <Link
-              href="/alertas-preco"
+              href="/alertas"
               onClick={() => setOpen(false)}
               className="text-xs text-primary hover:underline font-medium"
             >

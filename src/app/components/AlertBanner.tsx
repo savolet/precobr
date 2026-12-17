@@ -55,7 +55,7 @@ export default function AlertBanner() {
         )}
       </div>
       <Link
-        href="/alertas-disparados"
+        href="/alertas"
         className="flex items-center gap-1 text-xs font-semibold text-danger hover:underline flex-shrink-0"
       >
         Ver todos

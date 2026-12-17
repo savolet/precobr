@@ -896,7 +896,7 @@ export default function MonitorarProdutosPage() {
                 preços atuais: em estoque, lidos nos últimos 14 dias, em todas as redes. Se algum
                 preço cruzar o limite, o produto fica marcado como disparado aqui até você
                 dispensar. Não há aviso por e-mail nem verificação em segundo plano.{' '}
-                <Link href="/alertas-preco" className="text-primary hover:underline">
+                <Link href="/configurar-alertas" className="text-primary hover:underline">
                   Configurar alertas avançados →
                 </Link>
               </p>

@@ -210,8 +210,8 @@ export default function ManualOperacionalPage() {
               ['7', 'Cesta Básica DIEESE'],
               ['8', 'Comparação IBGE'],
               ['9', 'Análise por Marcas'],
-              ['10', 'Alertas de Preço'],
-              ['11', 'Alertas Disparados'],
+              ['10', 'Alertas de Preço (unificado a Configurar Alertas)'],
+              ['11', 'Alertas Disparados (unificado à Central de Alertas)'],
               ['12', 'Configurar Alertas (Limiares)'],
               ['13', 'Exportar Relatórios'],
               ['14', 'Trilha de Auditoria'],
@@ -744,7 +744,7 @@ export default function ManualOperacionalPage() {
             </li>
             <li>
               <strong>Banner de Alerta:</strong> Exibido quando há alertas não dispensados. Clique
-              para ir a Alertas Disparados.
+              para ir à Central de Alertas.
             </li>
           </ul>
           <h3 className="text-base font-semibold mb-3">Layouts Personalizados</h3>
@@ -974,21 +974,21 @@ export default function ManualOperacionalPage() {
         {/* Section 10 */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
-            10. Alertas de Preço
+            10. Alertas de Preço (unificado a Configurar Alertas)
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            <strong>Rota:</strong> <code>/alertas-preco</code> | <strong>Role mínimo:</strong>{' '}
-            Analyst
+            <strong>Rota:</strong> <code>/configurar-alertas</code> (a antiga{' '}
+            <code>/alertas-preco</code> redireciona para cá) | <strong>Role mínimo:</strong> Analyst
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Cria os <strong>limites de alerta</strong> (a mesma lista de Configurar Alertas, seção
-            12) e mostra o histórico dos alertas que dispararam. Não há envio por SMS nem por
-            e-mail: os alertas aparecem nas telas Central de Alertas e Alertas Disparados.
+            Cria os <strong>limites de alerta</strong> (é a mesma tela da seção 12). Não há envio
+            por SMS nem por e-mail: os alertas que disparam aparecem na Central de Alertas (seção
+            11).
           </p>
           <h3 className="text-base font-semibold mb-3">Como criar um limite</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>
-              Acesse <strong>Alertas de Preço</strong> na sidebar (grupo Sistema) e crie um novo
+              Acesse <strong>Configurar Alertas</strong> na sidebar (grupo Sistema) e crie um novo
               limite
             </li>
             <li>
@@ -1019,10 +1019,11 @@ export default function ManualOperacionalPage() {
         {/* Section 11 */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
-            11. Alertas Disparados
+            11. Alertas Disparados (unificado à Central de Alertas)
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            <strong>Rota:</strong> <code>/alertas-disparados</code> | <strong>Role mínimo:</strong>{' '}
+            <strong>Rota:</strong> <code>/alertas</code> (Central de Alertas; a antiga{' '}
+            <code>/alertas-disparados</code> redireciona para cá) | <strong>Role mínimo:</strong>{' '}
             Analyst
           </p>
           <p className="text-sm text-muted-foreground mb-6">
@@ -1065,7 +1066,7 @@ export default function ManualOperacionalPage() {
         {/* Section 12 */}
         <section className="mb-12 print-page-break">
           <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
-            12. Configurar Alertas (Limiares)
+            12. Configurar Alertas (Limiares) — mesma tela da seção 10
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
             <strong>Rota:</strong> <code>/configurar-alertas</code> | <strong>Role mínimo:</strong>{' '}
@@ -1170,7 +1171,7 @@ export default function ManualOperacionalPage() {
               semanais
             </li>
             <li>
-              <strong>Alertas Disparados:</strong> Histórico completo de alertas com detalhes de
+              <strong>Central de Alertas:</strong> Histórico completo de alertas com detalhes de
               variação
             </li>
             <li>
@@ -1528,7 +1529,7 @@ export default function ManualOperacionalPage() {
               Verifique o <strong>Sino de Notificações</strong> — há alertas não lidos?
             </li>
             <li>
-              Acesse <strong>Alertas Disparados</strong> e revise os alertas do dia
+              Acesse <strong>Central de Alertas</strong> e revise os alertas do dia
             </li>
             <li>
               Verifique <strong>Inflação Diária</strong> para acompanhar variações do dia

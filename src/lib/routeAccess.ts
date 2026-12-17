@@ -80,8 +80,6 @@ export const ROUTE_ACCESS: RouteAccess[] = [
   r('/historico-varreduras', 'analyst', 'Histórico de Desempenho', 'Sistema'),
   r('/scan-triggers', 'analyst', 'Gatilhos de Varredura', 'Sistema'),
   r('/operacoes', 'analyst', 'Operações de Scraping', 'Sistema'),
-  r('/alertas-preco', 'analyst', 'Alertas de Preço', 'Sistema'),
-  r('/alertas-disparados', 'analyst', 'Alertas Disparados', 'Sistema'),
   r('/alertas', 'analyst', 'Central de Alertas', 'Sistema'),
   r('/configurar-alertas', 'analyst', 'Configurar Alertas', 'Sistema'),
   r('/detector-duplicados', 'analyst', 'Detector de Duplicados', 'Sistema'),

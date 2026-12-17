@@ -380,22 +380,6 @@ const navItems: NavItem[] = [
     minRole: 'analyst',
   },
   {
-    id: 'nav-alerts',
-    label: 'Alertas de Preço',
-    href: '/alertas-preco',
-    icon: <BellRing size={18} />,
-    group: 'sistema',
-    minRole: 'analyst',
-  },
-  {
-    id: 'nav-alertas-disparados',
-    label: 'Alertas Disparados',
-    href: '/alertas-disparados',
-    icon: <Siren size={18} />,
-    group: 'sistema',
-    minRole: 'analyst',
-  },
-  {
     id: 'nav-alertas',
     label: 'Central de Alertas',
     href: '/alertas',
