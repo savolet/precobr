@@ -87,3 +87,19 @@ test('repeatSalesFromRows: sem linhas devolve vazio; linhas com razão inválida
   ]);
   assert.ok(r.results.every((x) => x.index === null));
 });
+
+test('periodEnd e isPeriodOpen: fim de cada janela e período em andamento', async () => {
+  const { periodEnd, isPeriodOpen } = await import('../src/lib/inflation/indexView.ts');
+  assert.equal(periodEnd('2026-12-14', 'week'), '2026-12-20');
+  assert.equal(periodEnd('2026-12-01', 'month'), '2026-12-31');
+  assert.equal(periodEnd('2026-02-01', 'month'), '2026-02-28');
+  assert.equal(periodEnd('2026-12-16', 'fortnight'), '2026-12-31');
+  assert.equal(periodEnd('2026-12-01', 'fortnight'), '2026-12-15');
+  assert.equal(periodEnd('2026-10-01', 'quarter'), '2026-12-31');
+  assert.equal(periodEnd('2026-07-01', 'semester'), '2026-12-31');
+  assert.equal(periodEnd('2026-01-01', 'year'), '2026-12-31');
+  assert.equal(periodEnd('2026-12-17', 'day'), '2026-12-17');
+  assert.equal(isPeriodOpen('2026-12-14', 'week', '2026-12-17'), true);
+  assert.equal(isPeriodOpen('2026-12-07', 'week', '2026-12-17'), false);
+  assert.equal(isPeriodOpen('2026-12-17', 'day', '2026-12-17'), true);
+});

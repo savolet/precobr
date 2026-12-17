@@ -2667,6 +2667,12 @@ export default function ManualOperacionalPage() {
               meses sem produtos em comum (linha verde).
             </li>
             <li>
+              O primeiro período pode começar antes da primeira coleta e o último pode estar em
+              andamento (marcado na tabela): o índice usa só os dias com preço. Se um período
+              intermediário não tem produtos suficientes, os períodos seguintes também ficam sem
+              índice (a cadeia se interrompe), em vez de emendar números não comparáveis.
+            </li>
+            <li>
               Período com poucos produtos comparáveis aparece como &quot;dados insuficientes&quot;,
               nunca como número. O servidor impõe pisos de privacidade: quem não é Admin nunca vê
               índice construído com poucas compras.

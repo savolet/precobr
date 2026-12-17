@@ -83,6 +83,48 @@ export function toPoints(rows: IndexRow[], maWindow = 0): IndexPoint[] {
   });
 }
 
+/** Último dia (YYYY-MM-DD) do período que começa em `bucket`, conforme a janela. */
+export function periodEnd(bucket: string, g: Granularity): string {
+  const [y, m, d] = bucket.slice(0, 10).split('-').map(Number);
+  const start = new Date(Date.UTC(y, m - 1, d));
+  const next = new Date(start);
+  switch (g) {
+    case 'day':
+      next.setUTCDate(next.getUTCDate() + 1);
+      break;
+    case 'week':
+      next.setUTCDate(next.getUTCDate() + 7);
+      break;
+    case 'fortnight':
+      // quinzenas: dia 1 a 15 e dia 16 ao fim do mês
+      if (d <= 15) next.setUTCDate(16);
+      else {
+        next.setUTCMonth(next.getUTCMonth() + 1);
+        next.setUTCDate(1);
+      }
+      break;
+    case 'month':
+      next.setUTCMonth(next.getUTCMonth() + 1);
+      break;
+    case 'quarter':
+      next.setUTCMonth(next.getUTCMonth() + 3);
+      break;
+    case 'semester':
+      next.setUTCMonth(next.getUTCMonth() + 6);
+      break;
+    case 'year':
+      next.setUTCFullYear(next.getUTCFullYear() + 1);
+      break;
+  }
+  next.setUTCDate(next.getUTCDate() - 1);
+  return next.toISOString().slice(0, 10);
+}
+
+/** O período ainda não terminou em `today` (YYYY-MM-DD): o índice dele usa dados parciais. */
+export function isPeriodOpen(bucket: string, g: Granularity, today: string): boolean {
+  return periodEnd(bucket, g) >= today;
+}
+
 /** Variação acumulada (%) entre o primeiro e o último ponto com índice. null se não houver dois pontos. */
 export function accumulatedPct(points: IndexPoint[]): number | null {
   const valid = points.filter((p) => p.index !== null);

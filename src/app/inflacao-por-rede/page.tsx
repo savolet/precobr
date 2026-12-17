@@ -19,6 +19,7 @@ import {
   accumulatedPct,
   CONFIDENCE_LABEL,
   GRANULARITY_LABEL,
+  isPeriodOpen,
   repeatSalesFromRows,
   toPoints,
   type Granularity,
@@ -203,6 +204,10 @@ export default function InflacaoPorRedePage() {
 
   const acc = accumulatedPct(points);
   const validPoints = points.filter((p) => p.index !== null).length;
+  // período em andamento: usa só os dias já coletados (compara com o período anterior completo)
+  const today = new Date().toISOString().slice(0, 10);
+  const lastPoint = points[points.length - 1];
+  const lastOpen = !!lastPoint && isPeriodOpen(lastPoint.bucket, granularity, today);
   const chainName = chains.find((c) => c.id === chain)?.name ?? '';
 
   return (
@@ -290,7 +295,9 @@ export default function InflacaoPorRedePage() {
               É o índice da <strong>cesta de produtos que o PreçoBR observa nesta rede</strong>,
               comparando o mesmo produto entre períodos; <strong>não é a inflação do Brasil</strong>
               . Períodos com poucos produtos comparáveis aparecem como &quot;dados
-              insuficientes&quot; em vez de um número.
+              insuficientes&quot; em vez de um número. O primeiro período pode começar antes da
+              primeira coleta e o último pode estar em andamento: nos dois casos o índice usa só os
+              dias com preço.
               {source === 'coleta' &&
                 ' Preços da coleta vêm do site da rede (região padrão do site), não necessariamente do preço da loja.'}
               {source === 'nfe' &&
@@ -313,6 +320,7 @@ export default function InflacaoPorRedePage() {
               <p className="text-2xl font-bold text-foreground tabular-nums">{fmtPct(acc)}</p>
               <p className="text-xs text-muted-foreground">
                 {chainName}, janela {GRANULARITY_LABEL[granularity].toLowerCase()}
+                {acc !== null && lastOpen ? ' (inclui o período em andamento)' : ''}
               </p>
             </div>
             <div className="card p-4">
@@ -327,8 +335,15 @@ export default function InflacaoPorRedePage() {
             <div className="card p-4">
               <p className="metric-label">Último índice</p>
               <p className="text-2xl font-bold text-foreground tabular-nums">
-                {fmtIdx([...points].reverse().find((p) => p.index !== null)?.index ?? null)}
+                {validPoints < 2
+                  ? '—'
+                  : fmtIdx([...points].reverse().find((p) => p.index !== null)?.index ?? null)}
               </p>
+              {validPoints < 2 && (
+                <p className="text-xs text-muted-foreground">
+                  Dados insuficientes: só há o período-base (100).
+                </p>
+              )}
             </div>
           </div>
 
@@ -363,7 +378,7 @@ export default function InflacaoPorRedePage() {
                     <Line
                       type="monotone"
                       dataKey="indice"
-                      name="Índice (cadeia de Jevons)"
+                      name="Índice (base 100)"
                       stroke="#2563eb"
                       strokeWidth={2}
                       dot={{ r: 3 }}
@@ -433,6 +448,11 @@ export default function InflacaoPorRedePage() {
                     <tr key={p.bucket} className="border-b border-border/60">
                       <th scope="row" className="py-2 pr-4 text-left font-medium text-foreground">
                         {fmtDate(p.bucket, granularity)}
+                        {isPeriodOpen(p.bucket, granularity, today) && (
+                          <span className="ml-2 text-xs font-normal text-muted-foreground">
+                            (em andamento)
+                          </span>
+                        )}
                       </th>
                       <td className="py-2 px-3 text-right tabular-nums">{fmtIdx(p.index)}</td>
                       <td className="py-2 px-3 text-right tabular-nums">{fmtPct(p.stepPct)}</td>
