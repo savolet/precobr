@@ -1,311 +1,179 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import DataNotice from '@/components/DataNotice';
+import { createClient } from '@/lib/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
+import { formatBRL } from '@/lib/formatBRL';
 import {
-  TrendingDown,
-  BarChart2,
-  Store,
-  ArrowDownRight,
-  Info,
-  Filter,
-  Download,
-  RefreshCw,
-} from 'lucide-react';
+  compareWholesale,
+  isWholesaleName,
+  summarizeByChain,
+  type PriceRow,
+} from '@/lib/wholesaleCoverage';
+import { Store, Download, RefreshCw, Info } from 'lucide-react';
 
-interface WholesaleProduct {
+interface Chain {
   id: string;
   name: string;
-  category: string;
-  unit: string;
-  retailAvg: number;
-  wholesalePrice: number;
-  wholesaleChain: string;
-  savings: number;
-  savingsPct: number;
-  minQty: number;
-  available: boolean;
+  enabled: boolean;
 }
-
-interface WholesaleChain {
+interface Product {
   id: string;
   name: string;
-  type: 'atacado' | 'hipermarket';
-  region: string;
-  avgSavings: number;
-  productCount: number;
-  color: string;
+  category: string | null;
 }
 
-const WHOLESALE_CHAINS: WholesaleChain[] = [
-  {
-    id: 'atacadao',
-    name: 'Atacadão',
-    type: 'atacado',
-    region: 'Nacional',
-    avgSavings: 18.4,
-    productCount: 312,
-    color: 'bg-red-500',
-  },
-  {
-    id: 'assai',
-    name: 'Assaí Atacadista',
-    type: 'atacado',
-    region: 'Nacional',
-    avgSavings: 16.9,
-    productCount: 287,
-    color: 'bg-green-600',
-  },
-  {
-    id: 'makro',
-    name: 'Makro',
-    type: 'atacado',
-    region: 'Nacional',
-    avgSavings: 15.2,
-    productCount: 245,
-    color: 'bg-blue-600',
-  },
-  {
-    id: 'sam',
-    name: "Sam's Club",
-    type: 'hipermarket',
-    region: 'Nacional',
-    avgSavings: 14.1,
-    productCount: 198,
-    color: 'bg-blue-800',
-  },
-  {
-    id: 'tenda',
-    name: 'Tenda Atacado',
-    type: 'atacado',
-    region: 'Sul/Sudeste',
-    avgSavings: 17.3,
-    productCount: 221,
-    color: 'bg-orange-500',
-  },
-];
-
-const PRODUCTS: WholesaleProduct[] = [
-  {
-    id: '1',
-    name: 'Arroz Tipo 1 5kg',
-    category: 'Grãos',
-    unit: 'fardo 10kg',
-    retailAvg: 49.8,
-    wholesalePrice: 38.9,
-    wholesaleChain: 'atacadao',
-    savings: 10.9,
-    savingsPct: 21.9,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '2',
-    name: 'Feijão Carioca 1kg',
-    category: 'Grãos',
-    unit: 'fardo 10kg',
-    retailAvg: 89.0,
-    wholesalePrice: 68.5,
-    wholesaleChain: 'assai',
-    savings: 20.5,
-    savingsPct: 23.0,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '3',
-    name: 'Óleo de Soja 900ml',
-    category: 'Óleos',
-    unit: 'caixa 20un',
-    retailAvg: 159.8,
-    wholesalePrice: 124.0,
-    wholesaleChain: 'makro',
-    savings: 35.8,
-    savingsPct: 22.4,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '4',
-    name: 'Açúcar Cristal 5kg',
-    category: 'Açúcar',
-    unit: 'fardo 10kg',
-    retailAvg: 59.9,
-    wholesalePrice: 44.5,
-    wholesaleChain: 'atacadao',
-    savings: 15.4,
-    savingsPct: 25.7,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '5',
-    name: 'Farinha de Trigo 5kg',
-    category: 'Farinhas',
-    unit: 'fardo 10kg',
-    retailAvg: 44.9,
-    wholesalePrice: 35.2,
-    wholesaleChain: 'assai',
-    savings: 9.7,
-    savingsPct: 21.6,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '6',
-    name: 'Leite Integral 1L',
-    category: 'Laticínios',
-    unit: 'caixa 12un',
-    retailAvg: 95.88,
-    wholesalePrice: 79.9,
-    wholesaleChain: 'tenda',
-    savings: 15.98,
-    savingsPct: 16.7,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '7',
-    name: 'Macarrão Espaguete 500g',
-    category: 'Massas',
-    unit: 'caixa 20un',
-    retailAvg: 79.8,
-    wholesalePrice: 58.0,
-    wholesaleChain: 'makro',
-    savings: 21.8,
-    savingsPct: 27.3,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '8',
-    name: 'Café Torrado 500g',
-    category: 'Bebidas',
-    unit: 'caixa 10un',
-    retailAvg: 149.9,
-    wholesalePrice: 118.0,
-    wholesaleChain: 'sam',
-    savings: 31.9,
-    savingsPct: 21.3,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '9',
-    name: 'Sal Refinado 1kg',
-    category: 'Temperos',
-    unit: 'fardo 30un',
-    retailAvg: 59.7,
-    wholesalePrice: 42.0,
-    wholesaleChain: 'atacadao',
-    savings: 17.7,
-    savingsPct: 29.6,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '10',
-    name: 'Sabão em Pó 1kg',
-    category: 'Limpeza',
-    unit: 'caixa 12un',
-    retailAvg: 107.88,
-    wholesalePrice: 84.0,
-    wholesaleChain: 'assai',
-    savings: 23.88,
-    savingsPct: 22.1,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '11',
-    name: 'Detergente 500ml',
-    category: 'Limpeza',
-    unit: 'caixa 24un',
-    retailAvg: 71.76,
-    wholesalePrice: 52.8,
-    wholesaleChain: 'tenda',
-    savings: 18.96,
-    savingsPct: 26.4,
-    minQty: 1,
-    available: true,
-  },
-  {
-    id: '12',
-    name: 'Papel Higiênico 30m 12un',
-    category: 'Higiene',
-    unit: 'fardo 4pcts',
-    retailAvg: 159.6,
-    wholesalePrice: 124.0,
-    wholesaleChain: 'makro',
-    savings: 35.6,
-    savingsPct: 22.3,
-    minQty: 1,
-    available: true,
-  },
-];
-
-const CATEGORIES = [
-  'Todos',
-  'Grãos',
-  'Óleos',
-  'Açúcar',
-  'Farinhas',
-  'Laticínios',
-  'Massas',
-  'Bebidas',
-  'Temperos',
-  'Limpeza',
-  'Higiene',
-];
-
-const CHAIN_COLORS: Record<string, string> = {
-  atacadao: 'text-red-600 bg-red-50',
-  assai: 'text-green-700 bg-green-50',
-  makro: 'text-blue-700 bg-blue-50',
-  sam: 'text-blue-900 bg-blue-50',
-  tenda: 'text-orange-600 bg-orange-50',
-};
-
-const CHAIN_NAMES: Record<string, string> = {
-  atacadao: 'Atacadão',
-  assai: 'Assaí',
-  makro: 'Makro',
-  sam: "Sam's Club",
-  tenda: 'Tenda',
-};
+const MAX_AGE_DAYS = 14;
 
 export default function CoberturaAtacadoPage() {
-  const [selectedCategory, setSelectedCategory] = useState('Todos');
-  const [selectedChain, setSelectedChain] = useState('todos');
-  const [sortBy, setSortBy] = useState<'savings' | 'savingsPct' | 'name'>('savingsPct');
+  const supabase = useMemo(() => createClient(), []);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [chains, setChains] = useState<Chain[]>([]);
+  const [prices, setPrices] = useState<PriceRow[]>([]);
+  const [products, setProducts] = useState<Record<string, Product>>({});
+  const [chainFilter, setChainFilter] = useState('todos');
+  const [search, setSearch] = useState('');
 
-  const filtered = PRODUCTS.filter(
-    (p) => selectedCategory === 'Todos' || p.category === selectedCategory
-  )
-    .filter((p) => selectedChain === 'todos' || p.wholesaleChain === selectedChain)
-    .sort((a, b) => {
-      if (sortBy === 'name') return a.name.localeCompare(b.name);
-      if (sortBy === 'savings') return b.savings - a.savings;
-      return b.savingsPct - a.savingsPct;
-    });
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data: ch, error: chErr } = await supabase
+        .from('supermarket_chains')
+        .select('id, name, enabled')
+        .order('name');
+      if (chErr) throw new Error(chErr.message);
+      setChains((ch ?? []) as Chain[]);
 
-  const avgSavings = PRODUCTS.reduce((sum, p) => sum + p.savingsPct, 0) / PRODUCTS.length;
-  const _totalSavings = PRODUCTS.reduce((sum, p) => sum + p.savings, 0);
-  const bestChain = WHOLESALE_CHAINS.reduce(
-    (best, c) => (c.avgSavings > best.avgSavings ? c : best),
-    WHOLESALE_CHAINS[0]
+      const rows = await fetchAllRows<PriceRow>((from, to) =>
+        supabase
+          .from('chain_prices')
+          .select('product_id, chain_id, price, in_stock, scanned_at')
+          .order('id')
+          .range(from, to)
+      );
+      setPrices(rows);
+
+      const wholesaleIds = new Set(
+        ((ch ?? []) as Chain[]).filter((c) => isWholesaleName(c.name)).map((c) => c.id)
+      );
+      const ids = Array.from(
+        new Set(rows.filter((r) => wholesaleIds.has(r.chain_id)).map((r) => r.product_id))
+      );
+      const map: Record<string, Product> = {};
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data: ps, error: pErr } = await supabase
+          .from('products')
+          .select('id, name, category')
+          .in('id', ids.slice(i, i + 100));
+        if (pErr) throw new Error(pErr.message);
+        (ps ?? []).forEach((p) => (map[p.id] = p as Product));
+      }
+      setProducts(map);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const wholesale = useMemo(() => chains.filter((c) => isWholesaleName(c.name)), [chains]);
+  const wholesaleIds = useMemo(() => new Set(wholesale.map((c) => c.id)), [wholesale]);
+  const chainName = useMemo(
+    () => Object.fromEntries(chains.map((c) => [c.id, c.name])) as Record<string, string>,
+    [chains]
   );
+
+  const comparison = useMemo(
+    () => compareWholesale(prices, wholesaleIds, { maxAgeDays: MAX_AGE_DAYS }),
+    [prices, wholesaleIds]
+  );
+  const summary = useMemo(
+    () =>
+      summarizeByChain(
+        comparison,
+        wholesale.map((c) => c.id)
+      ),
+    [comparison, wholesale]
+  );
+
+  const coverage = useMemo(() => {
+    const cutoff = Date.now() - MAX_AGE_DAYS * 86_400_000;
+    return wholesale.map((c) => {
+      const mine = prices.filter((p) => p.chain_id === c.id);
+      const recent = mine.filter(
+        (p) => p.in_stock && p.price > 0 && new Date(p.scanned_at).getTime() >= cutoff
+      );
+      const last = mine.reduce((m, p) => (p.scanned_at > m ? p.scanned_at : m), '');
+      const s = summary.find((x) => x.chain_id === c.id);
+      return {
+        chain: c,
+        total: mine.length,
+        recent: recent.length,
+        last,
+        comparable: s?.products ?? 0,
+        meanDiffPct: s?.meanDiffPct ?? null,
+      };
+    });
+  }, [wholesale, prices, summary]);
+
+  const withPrices = coverage.filter((c) => c.recent > 0).length;
+  const enabledCount = wholesale.filter((c) => c.enabled).length;
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return comparison
+      .filter((c) => chainFilter === 'todos' || c.chain_id === chainFilter)
+      .filter((c) => !q || (products[c.product_id]?.name ?? '').toLowerCase().includes(q))
+      .sort((a, b) => a.diffPct - b.diffPct);
+  }, [comparison, chainFilter, search, products]);
+
+  const exportCsv = () => {
+    const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+    const lines = [
+      [
+        'Produto',
+        'Categoria',
+        'Rede de atacado',
+        'Preço atacado',
+        'Média varejo',
+        'Redes de varejo',
+        'Diferença %',
+      ]
+        .map(esc)
+        .join(';'),
+      ...rows.map((r) =>
+        [
+          products[r.product_id]?.name ?? '',
+          products[r.product_id]?.category ?? '',
+          chainName[r.chain_id] ?? '',
+          r.wholesalePrice.toFixed(2).replace('.', ','),
+          r.retailMean.toFixed(2).replace('.', ','),
+          r.retailChains,
+          r.diffPct.toFixed(1).replace('.', ','),
+        ]
+          .map(esc)
+          .join(';')
+      ),
+    ];
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cobertura-atacado.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
 
   return (
     <AppLayout>
       <div className="p-6 max-w-7xl mx-auto space-y-6">
-        <DataNotice tone="demo" title="Dados ilustrativos">
-          Esta tela usa listas fixas no código (redes de atacado, economia média e número de
-          produtos) e não consulta preços de atacado: ainda não existe coleta de preços dos
-          atacadistas. Os valores servem apenas como exemplo da funcionalidade.
-        </DataNotice>
-        {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -313,276 +181,184 @@ export default function CoberturaAtacadoPage() {
               <h1 className="page-title">Cobertura de Atacado</h1>
             </div>
             <p className="text-sm text-muted-foreground">
-              Comparação de preços entre varejo e atacado — Atacadão, Assaí, Makro e outros
+              Quais redes de atacado temos preços coletados e como esses preços se comparam ao
+              varejo, produto a produto
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-muted text-muted-foreground hover:text-foreground text-sm transition-colors">
-              <RefreshCw size={14} />
+            <button
+              onClick={load}
+              disabled={loading}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-muted text-muted-foreground hover:text-foreground text-sm transition-colors disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
               Atualizar
             </button>
-            <button className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm hover:opacity-90 transition-opacity">
+            <button
+              onClick={exportCsv}
+              disabled={rows.length === 0}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
               <Download size={14} />
-              Exportar
+              Exportar CSV
             </button>
           </div>
         </div>
 
-        {/* KPI Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="card p-4">
-            <p className="text-xs text-muted-foreground mb-1">Economia Média</p>
-            <p className="text-2xl font-bold text-success">{avgSavings.toFixed(1)}%</p>
-            <p className="text-xs text-muted-foreground mt-1">vs. preço varejo</p>
-          </div>
-          <div className="card p-4">
-            <p className="text-xs text-muted-foreground mb-1">Redes Monitoradas</p>
-            <p className="text-2xl font-bold text-foreground">{WHOLESALE_CHAINS.length}</p>
-            <p className="text-xs text-muted-foreground mt-1">atacadistas ativos</p>
-          </div>
-          <div className="card p-4">
-            <p className="text-xs text-muted-foreground mb-1">Produtos Comparados</p>
-            <p className="text-2xl font-bold text-foreground">{PRODUCTS.length}</p>
-            <p className="text-xs text-muted-foreground mt-1">itens da cesta básica</p>
-          </div>
-          <div className="card p-4">
-            <p className="text-xs text-muted-foreground mb-1">Melhor Rede</p>
-            <p className="text-lg font-bold text-primary">{bestChain.name}</p>
-            <p className="text-xs text-success mt-1">↓ {bestChain.avgSavings}% em média</p>
-          </div>
-        </div>
+        {error && (
+          <DataNotice tone="stale" title="Não foi possível carregar os dados">
+            {error}
+          </DataNotice>
+        )}
 
-        {/* Wholesale Chains Overview */}
-        <div className="card p-5">
-          <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
-            <BarChart2 size={16} className="text-primary" />
-            Redes Atacadistas — Visão Geral
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {WHOLESALE_CHAINS.map((chain) => (
-              <button
-                key={chain.id}
-                onClick={() => setSelectedChain(selectedChain === chain.id ? 'todos' : chain.id)}
-                className={`p-3 rounded-xl border-2 text-left transition-all duration-150 ${
-                  selectedChain === chain.id
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border bg-card hover:border-primary/40'
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <div className={`w-3 h-3 rounded-full ${chain.color}`} />
-                  <span className="text-xs font-semibold text-foreground">{chain.name}</span>
-                </div>
-                <p className="text-xl font-bold text-success">-{chain.avgSavings}%</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {chain.productCount} produtos
-                </p>
-                <p className="text-xs text-muted-foreground">{chain.region}</p>
-              </button>
-            ))}
-          </div>
-        </div>
+        {!loading && !error && wholesale.length > 0 && (
+          <DataNotice
+            tone="partial"
+            title={`Cobertura parcial: ${withPrices} de ${wholesale.length} redes de atacado têm preços recentes`}
+          >
+            {enabledCount} das {wholesale.length} redes de atacado cadastradas estão habilitadas,
+            mas só as que aparecem com preços na tabela abaixo foram coletadas nos últimos{' '}
+            {MAX_AGE_DAYS} dias. As demais ficam sem comparação até haver coleta; nenhum valor é
+            estimado.
+          </DataNotice>
+        )}
 
-        {/* Info banner */}
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200">
-          <Info size={16} className="text-blue-600 mt-0.5 flex-shrink-0" />
-          <p className="text-xs text-blue-700">
-            <strong>Como funciona:</strong> Os preços de atacado são coletados nas unidades físicas
-            e sites das redes. A comparação é feita com o preço médio do varejo tradicional
-            (supermercados). Preços por embalagem de atacado — verifique a quantidade mínima antes
-            de comprar.
-          </p>
-        </div>
-
-        {/* Filters */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Filter size={13} />
-            <span>Categoria:</span>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {CATEGORIES.map((cat) => (
-              <button
-                aria-pressed={selectedCategory === cat}
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
-                  selectedCategory === cat
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">Ordenar:</span>
-            <select
-              aria-label="Ordenar por"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'savings' | 'savingsPct' | 'name')}
-              className="text-xs border border-border rounded-lg px-2 py-1.5 bg-card text-foreground"
-            >
-              <option value="savingsPct">% Economia</option>
-              <option value="savings">R$ Economia</option>
-              <option value="name">Nome</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Products Table */}
-        <div className="card overflow-hidden">
+        <section className="bg-card border border-border rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-foreground mb-4">Cobertura por rede</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/50">
-                  <th
-                    scope="col"
-                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Produto
-                  </th>
-                  <th
-                    scope="col"
-                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Categoria
-                  </th>
-                  <th
-                    scope="col"
-                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Preço Varejo
-                  </th>
-                  <th
-                    scope="col"
-                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Preço Atacado
-                  </th>
-                  <th
-                    scope="col"
-                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Rede
-                  </th>
-                  <th
-                    scope="col"
-                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Economia R$
-                  </th>
-                  <th
-                    scope="col"
-                    className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Economia %
-                  </th>
-                  <th
-                    scope="col"
-                    className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground"
-                  >
-                    Embalagem
-                  </th>
+                <tr className="text-xs text-muted-foreground text-left border-b border-border">
+                  <th className="py-2 pr-4">Rede</th>
+                  <th className="py-2 pr-4">Situação</th>
+                  <th className="py-2 pr-4 text-right">Preços recentes</th>
+                  <th className="py-2 pr-4 text-right">Produtos comparáveis</th>
+                  <th className="py-2 pr-4 text-right">Diferença média vs. varejo</th>
+                  <th className="py-2 text-right">Última coleta</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((product, idx) => (
-                  <tr
-                    key={product.id}
-                    className={`border-b border-border/50 hover:bg-muted/30 transition-colors ${idx % 2 === 0 ? '' : 'bg-muted/10'}`}
-                  >
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-foreground text-xs">{product.name}</span>
+                {coverage.map((c) => (
+                  <tr key={c.chain.id} className="border-b border-border/50">
+                    <td className="py-2 pr-4 font-medium text-foreground">{c.chain.name}</td>
+                    <td className="py-2 pr-4 text-xs">
+                      {c.recent > 0
+                        ? 'Com preços'
+                        : c.chain.enabled
+                          ? 'Habilitada, sem preços coletados'
+                          : 'Desabilitada'}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="text-xs text-muted-foreground">{product.category}</span>
+                    <td className="py-2 pr-4 text-right">{c.recent}</td>
+                    <td className="py-2 pr-4 text-right">{c.comparable}</td>
+                    <td className="py-2 pr-4 text-right font-semibold">
+                      {c.meanDiffPct === null
+                        ? 'dados insuficientes'
+                        : `${c.meanDiffPct > 0 ? '+' : ''}${c.meanDiffPct.toFixed(1).replace('.', ',')}%`}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <span className="text-xs text-muted-foreground line-through">
-                        R$ {product.retailAvg.toFixed(2)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span className="text-sm font-bold text-success">
-                        R$ {product.wholesalePrice.toFixed(2)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${CHAIN_COLORS[product.wholesaleChain] || 'text-foreground bg-muted'}`}
-                      >
-                        {CHAIN_NAMES[product.wholesaleChain] || product.wholesaleChain}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span className="text-xs font-semibold text-success flex items-center justify-end gap-0.5">
-                        <ArrowDownRight size={12} />
-                        R$ {product.savings.toFixed(2)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span
-                        className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                          product.savingsPct >= 25
-                            ? 'bg-success/15 text-success'
-                            : product.savingsPct >= 15
-                              ? 'bg-yellow-100 text-yellow-700'
-                              : 'bg-muted text-muted-foreground'
-                        }`}
-                      >
-                        -{product.savingsPct.toFixed(1)}%
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-xs text-muted-foreground">{product.unit}</span>
+                    <td className="py-2 text-right text-xs text-muted-foreground">
+                      {c.last ? new Date(c.last).toLocaleDateString('pt-BR') : '—'}
                     </td>
                   </tr>
                 ))}
+                {!loading && coverage.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-6 text-center text-muted-foreground">
+                      Nenhuma rede de atacado cadastrada.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-3 border-t border-border bg-muted/30 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">
-              {filtered.length} produtos exibidos
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Economia total na seleção:{' '}
-              <strong className="text-success">
-                R$ {filtered.reduce((s, p) => s + p.savings, 0).toFixed(2)}
-              </strong>
-            </span>
-          </div>
-        </div>
+          <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+            <Info size={14} className="mt-0.5 flex-shrink-0" />
+            Diferença negativa = o atacado está mais barato que a média do mesmo produto no varejo.
+            É o preço de prateleira do mesmo item (não de fardo ou caixa); só entram produtos
+            vendidos em 3 ou mais redes de varejo, em estoque e com preço lido nos últimos{' '}
+            {MAX_AGE_DAYS} dias.
+          </p>
+        </section>
 
-        {/* Savings Chart by Chain */}
-        <div className="card p-5">
-          <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
-            <TrendingDown size={16} className="text-success" />
-            Economia Média por Rede Atacadista
-          </h2>
-          <div className="space-y-3">
-            {WHOLESALE_CHAINS.sort((a, b) => b.avgSavings - a.avgSavings).map((chain) => (
-              <div key={chain.id} className="flex items-center gap-3">
-                <div className="w-28 text-xs font-medium text-foreground truncate">
-                  {chain.name}
-                </div>
-                <div className="flex-1 h-6 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className={`h-full ${chain.color} opacity-80 rounded-full flex items-center justify-end pr-2 transition-all duration-500`}
-                    style={{ width: `${(chain.avgSavings / 25) * 100}%` }}
-                  >
-                    <span className="text-xs font-bold text-white">{chain.avgSavings}%</span>
-                  </div>
-                </div>
-                <div className="w-20 text-xs text-muted-foreground text-right">
-                  {chain.productCount} itens
-                </div>
-              </div>
-            ))}
+        <section className="bg-card border border-border rounded-xl p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="text-sm font-semibold text-foreground">
+              Produtos comparados ({rows.length})
+            </h2>
+            <div className="flex items-center gap-2">
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar produto"
+                aria-label="Buscar produto"
+                className="px-3 py-1.5 rounded-lg border border-border bg-background text-sm"
+              />
+              <select
+                value={chainFilter}
+                onChange={(e) => setChainFilter(e.target.value)}
+                aria-label="Filtrar por rede de atacado"
+                className="px-3 py-1.5 rounded-lg border border-border bg-background text-sm"
+              >
+                <option value="todos">Todas as redes</option>
+                {coverage
+                  .filter((c) => c.comparable > 0)
+                  .map((c) => (
+                    <option key={c.chain.id} value={c.chain.id}>
+                      {c.chain.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
           </div>
-        </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs text-muted-foreground text-left border-b border-border">
+                  <th className="py-2 pr-4">Produto</th>
+                  <th className="py-2 pr-4">Rede</th>
+                  <th className="py-2 pr-4 text-right">Atacado</th>
+                  <th className="py-2 pr-4 text-right">Média do varejo</th>
+                  <th className="py-2 text-right">Diferença</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(0, 200).map((r) => (
+                  <tr key={`${r.product_id}-${r.chain_id}`} className="border-b border-border/50">
+                    <td className="py-2 pr-4 text-foreground">
+                      {products[r.product_id]?.name ?? 'Produto'}
+                    </td>
+                    <td className="py-2 pr-4 text-xs text-muted-foreground">
+                      {chainName[r.chain_id]}
+                    </td>
+                    <td className="py-2 pr-4 text-right">{formatBRL(r.wholesalePrice)}</td>
+                    <td className="py-2 pr-4 text-right">
+                      {formatBRL(r.retailMean)}
+                      <span className="text-[10px] text-muted-foreground"> ({r.retailChains})</span>
+                    </td>
+                    <td
+                      className={`py-2 text-right font-semibold ${r.diffPct < 0 ? 'text-green-600' : 'text-red-600'}`}
+                    >
+                      {r.diffPct > 0 ? '+' : ''}
+                      {r.diffPct.toFixed(1).replace('.', ',')}%
+                    </td>
+                  </tr>
+                ))}
+                {!loading && rows.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                      Dados insuficientes: nenhum produto de atacado com 3 ou mais redes de varejo
+                      para comparar nos filtros atuais.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {rows.length > 200 && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Mostrando os 200 primeiros de {rows.length}; o CSV exporta todos.
+            </p>
+          )}
+        </section>
       </div>
     </AppLayout>
   );

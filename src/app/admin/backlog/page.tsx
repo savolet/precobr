@@ -126,7 +126,7 @@ const FEATURES: BacklogFeature[] = [
     description:
       'Comparação de preços entre varejo e atacado — Atacadão, Assaí, Makro e outros atacadistas.',
     evidence:
-      'A tela usa listas fixas no código e mostra o aviso de dados ilustrativos; wholesale_prices tem 0 linhas e nada coleta preço de atacado.',
+      "17/12: a tela deixou de usar listas fixas e lê chain_prices (Atacadão: 16 produtos comparáveis; Assaí, Tenda, Fort e as demais redes de atacado: 0 preços). Falta coletar essas redes (catálogo público bloqueado ou inexistente); Makro e Sam's Club nem estão cadastrados.",
     category: 'Inteligência',
     priority: 'high',
     status: 'pending',

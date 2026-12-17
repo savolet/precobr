@@ -232,6 +232,7 @@ export default function ManualOperacionalPage() {
               ['29', '★ NOVO — Relatórios de Salário'],
               ['29.1', 'Relatório Mensal por E-mail'],
               ['29.2', 'Score de Competitividade'],
+              ['29.3', 'Cobertura de Atacado'],
               ['30', '★ NOVO — Planejador de Orçamento'],
               ['31', '★ NOVO — Cesta Otimizada'],
               ['32', '★ NOVO — Detector de Anomalias'],
@@ -2089,6 +2090,39 @@ export default function ManualOperacionalPage() {
             <li>
               Recalculado todo dia pela rotina de dados derivados; o aviso &ldquo;Scores
               desatualizados&rdquo; aparece se parar.
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            29.3 Cobertura de Atacado
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/cobertura-atacado</code> | <strong>Role mínimo:</strong>{' '}
+            Viewer
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Mostra de quais redes de atacado (Atacadão, Assaí, Tenda, Fort etc.) já temos preços
+            coletados e como eles se comparam ao varejo. Tem duas partes: a tabela de cobertura por
+            rede e a lista de produtos comparados, com busca, filtro por rede e exportação em CSV.
+          </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              <strong>Cobertura por rede:</strong> situação (com preços, habilitada sem preços,
+              desabilitada), preços recentes, produtos comparáveis e data da última coleta. Rede sem
+              preços aparece com &ldquo;dados insuficientes&rdquo;, nunca com percentual estimado.
+            </li>
+            <li>
+              <strong>Comparação:</strong> preço do produto no atacado contra a média do{' '}
+              <strong>mesmo produto</strong> nas redes de varejo (mínimo 3 redes), só com preços em
+              estoque dos últimos 14 dias. Diferença negativa = atacado mais barato. É o preço de
+              prateleira do item, não o de fardo ou caixa.
+            </li>
+            <li>
+              Hoje só o Atacadão tem preços coletados; as demais redes de atacado estão cadastradas,
+              mas sem coleta (catálogo online bloqueado ou inexistente). Antes de 17/12/2026 esta
+              tela mostrava valores fixos de exemplo, que foram removidos.
             </li>
           </ul>
         </section>
