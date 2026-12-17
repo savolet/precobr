@@ -1871,24 +1871,38 @@ export default function ManualOperacionalPage() {
             Viewer
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Previsão de tendências de preços para as próximas semanas com base em modelos
-            estatísticos aplicados ao histórico de variações.
+            Projeta o preço de <strong>7 dias à frente</strong> do mesmo item (mesmo EAN) em cada
+            rede, por uma reta de mínimos quadrados sobre o último preço de cada dia nas últimas 12
+            semanas. É uma extrapolação de tendência, não uma previsão de mercado.
           </p>
           <h3 className="text-base font-semibold mb-3">Como Usar</h3>
           <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
             <li>
-              Selecione o <strong>produto</strong> ou categoria para previsão
+              Busque o <strong>produto</strong> pelo nome (mínimo 2 letras; a busca é no catálogo
+              inteiro, só produtos com código de barras)
             </li>
             <li>
-              Escolha o <strong>horizonte de previsão</strong> (4, 8 ou 12 semanas)
+              Veja o gráfico (últimos 30 dias de preço + ponto previsto) e escolha a rede nos botões
             </li>
-            <li>Visualize o gráfico de previsão com intervalo de confiança</li>
-            <li>Analise os fatores de risco identificados pelo modelo</li>
-            <li>Use as previsões para planejar compras e ajustar limiares de alerta</li>
+            <li>
+              Cada cartão mostra último preço, previsão em 7 dias, variação esperada, intervalo de
+              previsão de 95% e o R² (quanto a reta explica a série; — = preço constante)
+            </li>
           </ol>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              Mínimo de 7 dias de preço por rede; sem isso a rede aparece em &ldquo;Redes sem
+              previsão&rdquo; com o motivo.
+            </li>
+            <li>
+              Mudança brusca de preço (20% ou mais entre dias seguidos) corta a série: só os dias
+              depois dela entram, para a reta não extrapolar um degrau de promoção.
+            </li>
+            <li>A previsão nunca fica abaixo de R$ 0,01 (o cartão avisa quando isso acontece).</li>
+          </ul>
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm text-amber-700">
-            <strong>⚠️ Atenção:</strong> As previsões são estimativas baseadas em dados históricos.
-            Eventos externos (crises, safras, câmbio) podem causar desvios significativos.
+            <strong>⚠️ Atenção:</strong> o histórico real começa em 31/10/2026 (poucas semanas), e
+            eventos externos (promoções, safras, câmbio) causam desvios que a reta não enxerga.
           </div>
         </section>
 
