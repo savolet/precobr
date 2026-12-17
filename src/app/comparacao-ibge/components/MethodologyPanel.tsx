@@ -18,8 +18,14 @@ const METHODOLOGY: MethodologyItem[] = [
     impact: 'alto',
   },
   {
+    dimension: 'Preço em R$ de referência',
+    precobr: 'Média entre redes do menor preço do item em cada rede (coleta da cesta básica)',
+    ibge: 'O IPCA publica variações percentuais e pesos, não preços em R$; a referência em R$ é digitada por um administrador e exige fonte',
+    impact: 'alto',
+  },
+  {
     dimension: 'Frequência de coleta',
-    precobr: 'Semanal (varredura automatizada)',
+    precobr: 'Diária (varredura automatizada; a cesta básica tem coleta própria)',
     ibge: 'Mensal (coleta manual em pontos fixos)',
     impact: 'alto',
   },

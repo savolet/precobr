@@ -88,6 +88,15 @@ export default function IbgeReferenceEditor({
       const { data: auth } = await supabase.auth.getUser();
       if (!auth?.user) throw new Error('Não autenticado');
 
+      const hasPrices = Object.values(values).some(
+        (v) => v.trim() !== '' && Number.isFinite(parseBrNumber(v)) && parseBrNumber(v) > 0
+      );
+      if (hasPrices && note.trim().length < 5) {
+        throw new Error(
+          'Informe a fonte dos preços de referência (campo Fonte / observação): sem fonte o preço não é rastreável.'
+        );
+      }
+
       const rows = Object.entries(values)
         .filter(
           ([, v]) => v.trim() !== '' && Number.isFinite(parseBrNumber(v)) && parseBrNumber(v) > 0
@@ -208,12 +217,14 @@ export default function IbgeReferenceEditor({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-foreground">Fonte / observação</span>
+              <span className="text-xs font-medium text-foreground">
+                Fonte / observação (obrigatória ao salvar preços)
+              </span>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Ex.: IBGE SIDRA, tabela 7060"
+                placeholder="Ex.: pesquisa própria de 12/2026 em 5 lojas (obrigatória para preços)"
                 className="input-base"
               />
             </label>

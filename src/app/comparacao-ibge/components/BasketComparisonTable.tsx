@@ -79,8 +79,8 @@ export default function BasketComparisonTable({
           <div>
             <h2 className="section-header">Tabela Comparativa por Item</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Preço PrecoBR (média das redes) vs. IBGE/IPCA · {basket?.items.length ?? 0} itens ·{' '}
-              {selectedQuarter}
+              Preço PrecoBR (média entre redes do menor preço do item em cada rede) vs. referência
+              IBGE/IPCA · {basket?.items.length ?? 0} itens · {selectedQuarter}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">

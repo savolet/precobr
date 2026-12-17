@@ -887,12 +887,29 @@ export default function ManualOperacionalPage() {
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
             <strong>Rota:</strong> <code>/comparacao-ibge</code> | <strong>Role mínimo:</strong>{' '}
-            Viewer
+            Analyst
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Compara a inflação calculada pelo PrecoBR com o IPCA oficial do IBGE, permitindo
-            identificar divergências e validar a metodologia.
+            Compara o PrecoBR com o IPCA oficial do IBGE, permitindo identificar divergências e
+            validar a metodologia. Há duas comparações independentes:
           </p>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <strong>Variação mensal por item (dado do IBGE real):</strong> para cada item do IPCA
+              com mapeamento <em>confirmado</em>, compara a variação oficial do mês com a variação
+              dos nossos preços do mesmo produto (mesmo EAN) na mesma rede, média geométrica, com
+              mínimo de 20 pares em 3 redes e janela de pelo menos 14 dias. Os mapeamentos entre
+              item IBGE e produtos nascem como &ldquo;proposto&rdquo; e um administrador os confirma
+              na própria seção; sem confirmados, nada é comparado.
+            </li>
+            <li>
+              <strong>Cesta por estrato e trimestre (referência manual):</strong> o IPCA não publica
+              preços em R$, só variações. Os preços de referência são digitados por um administrador
+              e a fonte é obrigatória ao salvar. Sem referência cadastrada, as telas mostram
+              &ldquo;sem referência&rdquo;, nunca zero. O preço PrecoBR usado é a média entre redes
+              do menor preço do item em cada rede.
+            </li>
+          </ul>
           <h3 className="text-base font-semibold mb-3">Componentes</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
             <li>
