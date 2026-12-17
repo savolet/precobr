@@ -12,6 +12,7 @@ export interface DailyPoint {
 
 export const MIN_DAYS = 7;
 export const JUMP_PCT = 0.2;
+export const MAX_STALE_DAYS = 7; // última leitura mais velha que isso: o preço pode já ter mudado, não projeta
 
 export type ForecastOutcome =
   | { ok: true; forecast: Forecast }
@@ -59,8 +60,22 @@ export function toDaily(rows: { scanned_at: string; price: number }[]): DailyPoi
     .map(([day, v]) => ({ day, price: v.price }));
 }
 
-export function forecastNextWeek(daily: DailyPoint[], horizonDays = 7): ForecastOutcome {
+export function forecastNextWeek(
+  daily: DailyPoint[],
+  horizonDays = 7,
+  today: string = new Date().toISOString().slice(0, 10)
+): ForecastOutcome {
   const pts = [...daily].sort((a, b) => a.day.localeCompare(b.day));
+  if (pts.length > 0) {
+    const staleDays = Math.round(dayNumber(today) - dayNumber(pts[pts.length - 1].day));
+    if (staleDays > MAX_STALE_DAYS) {
+      return {
+        ok: false,
+        days: pts.length,
+        reason: `última leitura de preço em ${pts[pts.length - 1].day} (há ${staleDays} dias; máximo ${MAX_STALE_DAYS})`,
+      };
+    }
+  }
   if (pts.length < MIN_DAYS) {
     return {
       ok: false,
