@@ -6,6 +6,7 @@ import DataNotice from '@/components/DataNotice';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { formatBRL } from '@/lib/formatBRL';
+import { csvCell } from '@/lib/csv';
 import {
   compareWholesale,
   isWholesaleName,
@@ -136,7 +137,6 @@ export default function CoberturaAtacadoPage() {
   }, [comparison, chainFilter, search, products]);
 
   const exportCsv = () => {
-    const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const lines = [
       [
         'Produto',
@@ -147,7 +147,7 @@ export default function CoberturaAtacadoPage() {
         'Redes de varejo',
         'Diferença %',
       ]
-        .map(esc)
+        .map(csvCell)
         .join(';'),
       ...rows.map((r) =>
         [
@@ -159,7 +159,7 @@ export default function CoberturaAtacadoPage() {
           r.retailChains,
           r.diffPct.toFixed(1).replace('.', ','),
         ]
-          .map(esc)
+          .map(csvCell)
           .join(';')
       ),
     ];

@@ -302,8 +302,7 @@ function AlertasContent() {
       'Rótulo',
       'Status',
     ];
-    const escape = (v: string | number | null | undefined) =>
-      `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const escape = (v: string | number | null | undefined) => csvCell(v);
     const statusLabel = (a: TriggeredAlert) =>
       a.dismissed ? 'Arquivado' : a.acknowledged ? 'Reconhecido' : 'Pendente';
     const rows = filteredAlerts.map((a) =>

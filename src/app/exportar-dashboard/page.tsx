@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { logAuditEvent } from '@/lib/auditLogger';
+import { csvCell } from '@/lib/csv';
 
 // ── Types ─────────────────────────────────────────────────────
 interface ExportSection {
@@ -87,9 +88,7 @@ function _rowsToCSV(rows: Record<string, string>[]): string {
   if (!rows.length) return '';
   const headers = Object.keys(rows[0]);
   const headerLine = headers.map((h) => `"${h}"`).join(';');
-  const dataLines = rows.map((row) =>
-    headers.map((h) => `"${(row[h] ?? '').replace(/"/g, '""')}"`).join(';')
-  );
+  const dataLines = rows.map((row) => headers.map((h) => csvCell(row[h] ?? '')).join(';'));
   return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
 }
 

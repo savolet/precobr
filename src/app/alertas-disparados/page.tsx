@@ -309,10 +309,7 @@ function AlertasDisparadosContent() {
       'Status',
     ];
 
-    const escape = (v: string | number | null | undefined) => {
-      const s = v === null || v === undefined ? '' : String(v);
-      return `"${s.replace(/"/g, '""')}"`;
-    };
+    const escape = (v: string | number | null | undefined) => csvCell(v);
 
     const csvRows = rows.map((a) => {
       const thresholdDisplay =
