@@ -836,10 +836,45 @@ export default function ManualOperacionalPage() {
             </li>
           </ul>
           <h3 className="text-base font-semibold mb-3">Itens da Cesta Básica Monitorados</h3>
-          <p className="text-sm text-muted-foreground">
-            Carne, leite, feijão, arroz, farinha, batata, legumes, tomate, pão, café, banana,
-            açúcar, óleo, manteiga e outros itens conforme definição DIEESE para a região.
+          <p className="text-sm text-muted-foreground mb-3">
+            São 13 itens DIEESE: carne bovina (músculo), leite, feijão, arroz, farinha de trigo,
+            batata, tomate, pão francês, café, banana, açúcar, óleo de soja e manteiga. Hoje{' '}
+            <strong>12 têm preço coletado</strong>; a banana não, porque o item da cesta é por dúzia
+            e não há conversão dúzia-kg definida.
           </p>
+          <h3 className="text-base font-semibold mb-3">Como o preço é coletado</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              Uma coleta diária dedicada (função <code>cesta-basket-scan</code>, 18:00 UTC, em 4
+              blocos de redes) busca cada item por texto no catálogo online de cada rede. Antes, os
+              preços vinham só do catálogo geral, que cobria 5 a 8 itens por rede e excluía de
+              propósito hortifruti, carne e padaria.
+            </li>
+            <li>
+              Preço do item = <strong>menor preço</strong> entre os produtos que atendem à
+              especificação (ex.: arroz branco tipo 1), normalizado por kg, litro ou embalagem
+              padrão (café 500 g, óleo 900 ml, manteiga 200 g). Mediana não serve: mede a mistura de
+              marcas de cada loja.
+            </li>
+            <li>
+              Carne, batata, tomate e pão francês só valem quando a loja vende{' '}
+              <strong>por kg</strong>; isso descarta molho de tomate, batata chips e limpador
+              &ldquo;Mr Músculo&rdquo;.
+            </li>
+            <li>
+              Valor fora de faixa contra a mediana entre redes é descartado; o item precisa de 3
+              redes para entrar. O comparativo usa só os itens que todas as redes comparadas têm.
+            </li>
+            <li>
+              A série começou em 17/12/2026. A variação mensal só aparece quando houver coleta de 25
+              a 35 dias atrás (a partir de 11/01/2027); até lá fica &ldquo;sem comparação&rdquo;,
+              nunca comparada com o método antigo.
+            </li>
+            <li>
+              Só redes com catálogo online público e coletável entram (hoje 10). Redes sem catálogo
+              ou que bloqueiam a coleta ficam de fora e isso aparece na cobertura.
+            </li>
+          </ul>
         </section>
 
         {/* Section 8 */}
@@ -3886,7 +3921,7 @@ export default function ManualOperacionalPage() {
                   ],
                   [
                     'Parcial',
-                    'O dado é real, mas incompleto; o aviso diz o que falta (Cesta Básica: 8 de 13 itens; Marcas: só 30 dias)',
+                    'O dado é real, mas incompleto; o aviso diz o que falta (Cesta Básica: 12 de 13 itens, sem banana; Marcas: só 30 dias)',
                   ],
                 ]?.map(([a, b], i) => (
                   <tr key={i} className={i % 2 === 0 ? '' : 'bg-muted/20'}>

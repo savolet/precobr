@@ -71,3 +71,97 @@ test('out-of-stock and non-positive prices are ignored', () => {
 test('empty input is safe', () => {
   assert.deepEqual(buildComparison([]), { chainIds: [], commonItemIds: [], mergedInto: {} });
 });
+
+test('cobertura real de 17/12: 10 redes com 7-12 itens => fica com 6 redes e 8 itens comuns (antes: 3 itens)', () => {
+  const sets: Record<string, string[]> = {
+    giassi: [
+      'acucar',
+      'arroz',
+      'batata',
+      'cafe',
+      'carne',
+      'farinha',
+      'feijao',
+      'leite',
+      'manteiga',
+      'oleo',
+      'pao',
+      'tomate',
+    ],
+    gbarbosa: [
+      'acucar',
+      'arroz',
+      'batata',
+      'cafe',
+      'carne',
+      'farinha',
+      'feijao',
+      'manteiga',
+      'oleo',
+      'pao',
+      'tomate',
+    ],
+    prezunic: [
+      'acucar',
+      'arroz',
+      'batata',
+      'cafe',
+      'carne',
+      'farinha',
+      'feijao',
+      'manteiga',
+      'oleo',
+      'pao',
+      'tomate',
+    ],
+    supernosso: [
+      'acucar',
+      'arroz',
+      'batata',
+      'cafe',
+      'farinha',
+      'feijao',
+      'leite',
+      'manteiga',
+      'oleo',
+      'pao',
+      'tomate',
+    ],
+    zaffari: [
+      'acucar',
+      'arroz',
+      'batata',
+      'cafe',
+      'carne',
+      'farinha',
+      'leite',
+      'manteiga',
+      'oleo',
+      'pao',
+      'tomate',
+    ],
+    savegnago: [
+      'acucar',
+      'arroz',
+      'cafe',
+      'carne',
+      'farinha',
+      'feijao',
+      'leite',
+      'manteiga',
+      'oleo',
+      'tomate',
+    ],
+    atacadao: ['acucar', 'batata', 'carne', 'farinha', 'feijao', 'manteiga', 'pao', 'tomate'],
+    bistek: ['acucar', 'arroz', 'cafe', 'farinha', 'feijao', 'leite', 'manteiga', 'oleo'],
+    muffato: ['acucar', 'arroz', 'cafe', 'farinha', 'feijao', 'manteiga', 'oleo', 'tomate'],
+    oba: ['acucar', 'cafe', 'farinha', 'feijao', 'leite', 'manteiga', 'oleo'],
+  };
+  const data = Object.entries(sets).flatMap(([c, items]) =>
+    rows(c, Object.fromEntries(items.map((i) => [i, 5])))
+  );
+  const r = buildComparison(data);
+  assert.ok(r.commonItemIds.length >= 6, `base comum ${r.commonItemIds.length}`);
+  assert.ok(!r.chainIds.includes('oba'));
+  assert.ok(r.chainIds.length >= 5);
+});

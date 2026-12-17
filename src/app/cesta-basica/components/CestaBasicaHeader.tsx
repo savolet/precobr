@@ -150,10 +150,11 @@ export default function CestaBasicaHeader() {
       {itemsWithPrice < items.length && (
         <div className="mb-5">
           <DataNotice tone="partial" title="Cesta parcial: só parte dos itens tem preço coletado">
-            {itemsWithPrice} de {items.length} itens têm preço real (o catálogo coletado não inclui
-            hortifruti, carne nem pão francês). Os totais e o ranking comparam as redes apenas nos{' '}
-            {comparableItems.length} itens que todas elas têm, em preço por kg, litro ou embalagem
-            padrão; por isso não equivalem à cesta DIEESE completa.
+            {itemsWithPrice} de {items.length} itens têm preço real. A banana não é coletada (o item
+            da cesta é por dúzia e não há conversão para kg definida), e nem toda rede vende todos
+            os outros. Os totais e o ranking comparam as redes apenas nos {comparableItems.length}{' '}
+            itens que todas as redes comparadas têm, pelo menor preço do item em preço por kg, litro
+            ou embalagem padrão; por isso não equivalem à cesta DIEESE completa.
             {mergedChains.length > 0 &&
               ` Redes com preços idênticos foram agrupadas (${mergedChains.join(', ')}).`}
           </DataNotice>

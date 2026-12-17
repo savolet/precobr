@@ -3710,7 +3710,12 @@ RLS: leitura para authenticated; escrita somente master_admin (has_min_role)`}</
                   [
                     '19:10',
                     'refresh_cesta_basica_prices()',
-                    '20261204140000 e 170000: recalcula a cesta de chain_prices (8 itens, tamanho normalizado, mediana por rede); só substitui se houver 20 ou mais linhas',
+                    '20261217100000 (substitui 20261204140000/170000): recalcula a cesta de cesta_basica_coletas (12 itens, menor preço do item por rede, faixa 0,5-2x a mediana entre redes, 3 redes por item; prev mês = coleta de 25-35 dias, mesmo método); só substitui se houver 20 ou mais linhas',
+                  ],
+                  [
+                    '18:00-18:30',
+                    'cesta-basket-scan (4 blocos)',
+                    '20261217100000: edge function que busca os itens da cesta por texto (ft=) em cada rede VTEX e grava via ingest_cesta_coletas() em cesta_basica_coletas; regras em supabase/functions/_shared/cestaCollect.ts (testadas)',
                   ],
                   [
                     '19:20',

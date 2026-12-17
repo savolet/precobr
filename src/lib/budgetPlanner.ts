@@ -4,7 +4,7 @@
  * Fatos do banco (cesta_basica_chain_prices, ver migração 20261204140000):
  *  - o preço de cada item vem normalizado: kg e L por unidade; café por 500 g, óleo por 900 ml, manteiga por 200 g;
  *  - `quantity` do item é a quantidade MENSAL da cesta DIEESE, na unidade do item (6 kg, 7,5 L, 600 g, 900 ml, 750 g...);
- *  - só alguns itens têm preço real (hoje 8 de 13); cada rede cobre um subconjunto.
+ *  - 12 dos 13 itens têm preço coletado (banana é por dúzia, sem conversão); cada rede cobre um subconjunto.
  * Por isso: custo mensal do item = preço × quantidade ÷ tamanho-base do preço, e redes só se comparam nos itens que
  * TODAS as redes comparadas têm (src/lib/cestaComparison.ts). Somar "o que cada rede tem" faria a rede com menos itens
  * parecer a mais barata; somar preço unitário sem quantidade não é custo mensal e não pode ser confrontado com orçamento.

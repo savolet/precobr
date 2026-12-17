@@ -1,8 +1,8 @@
 /**
  * Which chains can be compared fairly in the basic basket, and on which items.
  *
- * Real prices cover only some items per chain (the catalog has 8 of the 13 DIEESE items, and not every chain sells all of
- * them). Summing "whatever each chain has" makes a chain with fewer items look cheaper, so totals are only comparable over
+ * Real prices cover only some items per chain (the dedicated collection reaches 12 of the 13 DIEESE items; banana is per dozen and
+ * has no kg conversion; not every chain sells all of them). Summing "whatever each chain has" makes a chain with fewer items look cheaper, so totals are only comparable over
  * the items that EVERY compared chain has.
  *
  * Rules:
@@ -40,7 +40,8 @@ export function buildComparison(
   opts: ComparisonOptions = {}
 ): Comparison {
   const minItems = opts.minItems ?? 4;
-  const minCommon = opts.minCommon ?? 3;
+  // 6 (era 3): com a coleta dedicada (12 itens/rede) redes de hortifruti/atacado sem os básicos derrubavam a base comum para 3 itens
+  const minCommon = opts.minCommon ?? 6;
   const maxChains = opts.maxChains ?? 10;
 
   const byChain = new Map<string, Map<string, number>>();
