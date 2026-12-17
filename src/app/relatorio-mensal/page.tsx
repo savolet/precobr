@@ -12,7 +12,6 @@ import {
   Send,
   Calendar,
   TrendingUp,
-  TrendingDown,
   ShoppingCart,
   RefreshCw,
   Info,
@@ -263,20 +262,14 @@ export default function RelatorioMensalPage() {
               {
                 key: 'include_top_movers',
                 label: 'Maiores altas e quedas',
-                desc: 'Top 5 produtos com maior variação no mês',
+                desc: 'Top 5 altas e top 5 quedas: mesmo produto na mesma rede, variações de 2% a 20%',
                 icon: <TrendingUp size={16} className="text-red-500" />,
               },
               {
                 key: 'include_cheapest_chains',
                 label: 'Redes mais baratas',
-                desc: 'Ranking das redes com menor preço médio',
+                desc: 'Ranking das redes comparando cada produto com a média do mesmo produto nas demais redes',
                 icon: <ShoppingCart size={16} className="text-blue-500" />,
-              },
-              {
-                key: 'include_price_variations',
-                label: 'Variações de preço',
-                desc: 'Resumo geral das variações mensais',
-                icon: <TrendingDown size={16} className="text-green-500" />,
               },
             ].map(({ key, label, desc, icon }) => (
               <label

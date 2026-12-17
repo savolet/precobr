@@ -230,6 +230,7 @@ export default function ManualOperacionalPage() {
               ['27', '★ NOVO — Previsão de Preços'],
               ['28', '★ NOVO — Watchlist (Lista de Acompanhamento)'],
               ['29', '★ NOVO — Relatórios de Salário'],
+              ['29.1', 'Relatório Mensal por E-mail'],
               ['30', '★ NOVO — Planejador de Orçamento'],
               ['31', '★ NOVO — Cesta Otimizada'],
               ['32', '★ NOVO — Detector de Anomalias'],
@@ -2013,6 +2014,41 @@ export default function ManualOperacionalPage() {
             </li>
             <li>
               <strong>ExportPDFButton:</strong> Exporta o relatório completo em PDF.
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            29.1 Relatório Mensal por E-mail
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/relatorio-mensal</code> | <strong>Role mínimo:</strong>{' '}
+            Viewer
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Tela para assinar ou cancelar o e-mail mensal e escolher o que ele traz. O envio é feito
+            pela função <code>send-monthly-report</code>; o administrador pode pedir um preview para
+            o próprio e-mail.
+          </p>
+          <h3 className="text-base font-semibold mb-3">O que o e-mail traz e como é calculado</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              <strong>Maiores altas e quedas:</strong> mesmo produto na mesma rede. Compara a média
+              das leituras de 30 a 60 dias atrás com a última leitura dos últimos 30 dias. Só entram
+              variações de 2% a 20% (acima disso quase sempre é troca de embalagem ou erro de
+              cadastro) e produtos com pelo menos 2 leituras no período anterior.
+            </li>
+            <li>
+              <strong>Redes mais baratas:</strong> índice de preço. Cada produto é comparado com a
+              média do mesmo produto nas redes que o vendem (mínimo 3 redes); o índice da rede é a
+              média dessas relações, e negativo significa abaixo da média. Redes com menos de 30
+              produtos comparáveis ficam de fora, e a cobertura é mostrada. Não se faz média de
+              preços de produtos diferentes, porque cada rede teria uma cesta diferente.
+            </li>
+            <li>
+              Sem dados comparáveis suficientes, o e-mail diz &ldquo;dados insuficientes&rdquo; em
+              vez de listar números não confiáveis.
             </li>
           </ul>
         </section>
