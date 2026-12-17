@@ -32,7 +32,7 @@ test.describe('visitante sem login', () => {
     // Se uma rota nova for criada, inclua-a em e2e/routes.ts.
     expect(
       PUBLIC_PAGES.length + RESTRICTED_CARD_PAGES.length + ADMIN_PAGES.length + LOGGED_PAGES.length
-    ).toBe(66);
+    ).toBe(67);
   });
 });
 
