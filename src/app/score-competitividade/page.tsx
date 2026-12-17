@@ -53,6 +53,7 @@ interface AggregatedChain {
   chain_name: string;
   avg_score: number;
   categories: Record<string, number>;
+  products: number;
   rank: number;
 }
 
@@ -173,12 +174,14 @@ export default function ScoreCompetitividadePage() {
   const chainRanking: AggregatedChain[] = React.useMemo(() => {
     const map: Record<
       string,
-      { total: number; count: number; categories: Record<string, number> }
+      { total: number; count: number; products: number; categories: Record<string, number> }
     > = {};
     scores.forEach((s) => {
-      if (!map[s.chain_name]) map[s.chain_name] = { total: 0, count: 0, categories: {} };
+      if (!map[s.chain_name])
+        map[s.chain_name] = { total: 0, count: 0, products: 0, categories: {} };
       map[s.chain_name].total += s.score;
       map[s.chain_name].count += 1;
+      map[s.chain_name].products = Math.max(map[s.chain_name].products, s.product_count);
       map[s.chain_name].categories[s.category] = s.score;
     });
     return Object.entries(map)
@@ -186,6 +189,7 @@ export default function ScoreCompetitividadePage() {
         chain_name,
         avg_score: v.count > 0 ? v.total / v.count : 0,
         categories: v.categories,
+        products: v.products,
         rank: 0,
       }))
       .sort((a, b) => b.avg_score - a.avg_score)
@@ -205,7 +209,10 @@ export default function ScoreCompetitividadePage() {
   const radarData = radarCategories.map((cat) => {
     const entry: Record<string, string | number> = { category: cat };
     top3.forEach((chain) => {
-      entry[chain.chain_name] = parseFloat((chain.categories[cat] ?? 50).toFixed(1));
+      // sem dado na categoria = lacuna (null), nunca uma nota neutra inventada
+      const v = chain.categories[cat];
+      entry[chain.chain_name] =
+        v === undefined ? (null as unknown as number) : parseFloat(v.toFixed(1));
     });
     return entry;
   });
@@ -253,6 +260,14 @@ export default function ScoreCompetitividadePage() {
                 Atualizar
               </button>
             </div>
+
+            <p className="text-xs text-muted-foreground bg-muted/40 border border-border rounded-lg px-3 py-2 leading-relaxed">
+              Como é calculado: cada produto da rede é comparado com a média do mesmo produto nas
+              redes que o vendem (só preços em estoque dos últimos 14 dias, em 3 ou mais redes). A
+              nota vai de 0 a 100: 50 = preço igual à média; cada 1% abaixo da média soma 2,5
+              pontos. Redes com poucos produtos comparáveis (menos de 30 no geral, 10 por categoria
+              ou estado) não entram, para não classificar com base em amostra pequena.
+            </p>
 
             {/* KPI Strip */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -435,6 +450,9 @@ export default function ScoreCompetitividadePage() {
                               }}
                             >
                               {getScoreLabel(chain.avg_score)}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground w-20 text-right flex-shrink-0">
+                              {chain.products} produtos
                             </span>
                           </div>
                         ))}

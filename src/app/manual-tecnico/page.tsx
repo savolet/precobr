@@ -3705,7 +3705,7 @@ RLS: leitura para authenticated; escrita somente master_admin (has_min_role)`}</
                   [
                     '18:50',
                     'refresh_scan_derived_data()',
-                    '20261204130000: scores de competitividade e alertas de cartel; timeout 10 min; sem o DELETE do histórico',
+                    '20261204130000 + 20261217300000: scores de competitividade (v2: índice vs média do mesmo produto, preços de 14 dias, 3+ redes, mínimo 30/10 produtos, nota absoluta 50 = média, +2,5 pt por 1% abaixo) e alertas de cartel; timeout 10 min; sem o DELETE do histórico',
                   ],
                   [
                     '19:10',

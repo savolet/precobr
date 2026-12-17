@@ -231,6 +231,7 @@ export default function ManualOperacionalPage() {
               ['28', '★ NOVO — Watchlist (Lista de Acompanhamento)'],
               ['29', '★ NOVO — Relatórios de Salário'],
               ['29.1', 'Relatório Mensal por E-mail'],
+              ['29.2', 'Score de Competitividade'],
               ['30', '★ NOVO — Planejador de Orçamento'],
               ['31', '★ NOVO — Cesta Otimizada'],
               ['32', '★ NOVO — Detector de Anomalias'],
@@ -2049,6 +2050,45 @@ export default function ManualOperacionalPage() {
             <li>
               Sem dados comparáveis suficientes, o e-mail diz &ldquo;dados insuficientes&rdquo; em
               vez de listar números não confiáveis.
+            </li>
+          </ul>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
+            29.2 Score de Competitividade
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            <strong>Rota:</strong> <code>/score-competitividade</code> |{' '}
+            <strong>Role mínimo:</strong> Viewer
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Mostra quais redes praticam preços abaixo ou acima da média do mercado, no geral ou por
+            categoria e estado. Há três visões: ranking (barras e classificação), radar (top 3 por
+            categoria) e mapa de calor.
+          </p>
+          <h3 className="text-base font-semibold mb-3">Como o score é calculado</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
+            <li>
+              Cada produto da rede é dividido pela média do <strong>mesmo produto</strong> nas redes
+              que o vendem; o índice da rede é a média dessas relações. Só entram preços em estoque
+              lidos nos últimos 14 dias, de produtos vendidos em 3 ou mais redes; relações fora de
+              0,4 a 2,5 são descartadas como erro de cadastro.
+            </li>
+            <li>
+              <strong>Nota de 0 a 100, absoluta:</strong> 50 = preço igual à média das redes; cada
+              1% abaixo da média soma 2,5 pontos (100 = 20% ou mais abaixo; 0 = 20% ou mais acima).
+              Faixas: 80+ Excelente, 65+ Bom, 50+ Regular, 35+ Fraco. Antes a nota era relativa
+              (melhor rede = 100, pior = 0), o que fazia diferença de 1% parecer enorme.
+            </li>
+            <li>
+              Redes com poucos produtos comparáveis (menos de 30 no geral; menos de 10 por categoria
+              ou estado) ficam fora do ranking, e a quantidade de produtos aparece ao lado de cada
+              rede. Categoria sem dado fica em branco no radar, sem nota inventada.
+            </li>
+            <li>
+              Recalculado todo dia pela rotina de dados derivados; o aviso &ldquo;Scores
+              desatualizados&rdquo; aparece se parar.
             </li>
           </ul>
         </section>
