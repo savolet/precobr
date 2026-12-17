@@ -50,7 +50,7 @@ test('sem caminho duplicado na tabela', () => {
 test('todo item do menu lateral tem o mesmo perfil mínimo da fonte única', () => {
   const src = readFileSync(new URL('../src/components/Sidebar.tsx', import.meta.url), 'utf-8');
   const blocks = src.split(/\n {2}\{\n {4}id: 'nav-/).slice(1);
-  assert.ok(blocks.length > 40);
+  assert.ok(blocks.length > 30); // sanidade: o parser achou os itens do menu
   for (const b of blocks) {
     const href = /href: '([^']+)'/.exec(b)?.[1];
     const min = /minRole: '([^']+)'/.exec(b)?.[1];

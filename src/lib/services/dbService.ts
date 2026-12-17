@@ -1872,7 +1872,7 @@ export async function checkAndFlagWatchlistAlerts(
 
 /**
  * Preços atuais (em estoque, recentes, > 0) dos produtos monitorados, todas as redes.
- * Regras em src/lib/watchlistPrices.ts. Usado pelo Monitor, pela Lista de Observação e pelo widget.
+ * Regras em src/lib/watchlistPrices.ts. Usado pelo Monitor de Produtos e pelo widget do Painel.
  */
 export async function fetchWatchlistPriceSummaries(
   productIds: string[]

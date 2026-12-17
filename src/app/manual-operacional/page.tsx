@@ -228,7 +228,7 @@ export default function ManualOperacionalPage() {
               ['25', '★ NOVO — Variação Geográfica de Preços'],
               ['26', '★ NOVO — Volatilidade de Preços'],
               ['27', '★ NOVO — Previsão de Preços'],
-              ['28', '★ NOVO — Watchlist (Lista de Acompanhamento)'],
+              ['28', 'Lista de Observação (unificada ao Monitor de Produtos)'],
               ['29', '★ NOVO — Relatórios de Salário'],
               ['29.1', 'Relatório Mensal por E-mail'],
               ['29.2', 'Score de Competitividade'],
@@ -1954,54 +1954,15 @@ export default function ManualOperacionalPage() {
           </ul>
         </section>
 
-        <section className="mb-12">
-          <div className="inline-block bg-green-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest">
-            Novo na v2.0
-          </div>
+        <section className="mb-12 print-page-break">
           <h2 className="text-2xl font-bold text-primary border-b border-border pb-2 mb-6">
-            28. Watchlist (Lista de Acompanhamento)
+            28. Lista de Observação (unificada ao Monitor de Produtos)
           </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            <strong>Rota:</strong> <code>/watchlist</code> (menu: Lista de Observação) |{' '}
-            <strong>Role mínimo:</strong> Viewer
-          </p>
-          <p className="text-sm text-muted-foreground mb-6">
-            Lista pessoal de produtos que você acompanha, com preço atual por rede e alertas de
-            mínimo/máximo. É a mesma lista do Monitor de Produtos (seção 52) e os primeiros itens
-            aparecem como widget no Painel. Cada usuário vê apenas a sua.
-          </p>
-          <h3 className="text-base font-semibold mb-3">Como Gerenciar a Watchlist</h3>
-          <ol className="text-sm text-muted-foreground space-y-2 list-decimal pl-5 mb-6">
-            <li>
-              Para <strong>adicionar</strong>: abra o produto (Busca ou Detalhe de Produto) e use o
-              botão de lista de observação no cabeçalho, ou use o painel &quot;Adicionar
-              Produto&quot; do Monitor de Produtos (seção 52). Esta tela só lista e edita.
-            </li>
-            <li>
-              Acesse <strong>Lista de Observação</strong> na sidebar
-            </li>
-            <li>
-              No sino do card, defina o <strong>preço mínimo</strong> e/ou o <strong>máximo</strong>{' '}
-              (o mínimo não pode ser maior que o máximo)
-            </li>
-            <li>
-              O card mostra a média, o menor e o maior preço entre as redes com preço atual, e as 5
-              redes mais baratas
-            </li>
-            <li>Clique na lixeira para remover o produto da lista</li>
-          </ol>
-          <h3 className="text-base font-semibold mb-3">Alertas de preço</h3>
-          <p className="text-sm text-muted-foreground mb-3">
-            O alerta é verificado <strong>quando você abre esta tela</strong> (ou o Monitor de
-            Produtos). Dispara se alguma rede tem preço menor ou igual ao mínimo, ou maior ou igual
-            ao máximo. Só contam preços{' '}
-            <strong>em estoque, lidos nos últimos 14 dias e maiores que zero</strong>, em todas as
-            redes. O produto fica marcado como disparado até você dispensar.{' '}
-            <strong>Não há e-mail nem verificação em segundo plano.</strong>
-          </p>
           <p className="text-sm text-muted-foreground">
-            Produto que nenhuma rede vendeu nos últimos 14 dias aparece como &quot;Sem preço
-            atual&quot;, sem média nem variação (não se mostra preço antigo como se fosse atual).
+            A antiga tela <code>/watchlist</code> foi unificada ao Monitor de Produtos (seção 52): é
+            a mesma lista, com os mesmos alertas. O endereço antigo redireciona para{' '}
+            <code>/monitorar-produtos</code>. Os primeiros itens da lista continuam aparecendo no
+            widget do Painel.
           </p>
         </section>
 
@@ -3811,65 +3772,11 @@ export default function ManualOperacionalPage() {
             <li>Se algum preço cruzar o limite, o card fica marcado até você dispensar</li>
           </ol>
 
-          <h3 className="text-base font-semibold mb-3">
-            Diferença entre Monitor de Produtos e Watchlist
-          </h3>
-          <div className="overflow-x-auto mb-6">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-muted">
-                  <th scope="col" className="text-left p-3 font-semibold border border-border">
-                    Aspecto
-                  </th>
-                  <th scope="col" className="text-left p-3 font-semibold border border-border">
-                    Monitor de Produtos
-                  </th>
-                  <th scope="col" className="text-left p-3 font-semibold border border-border">
-                    Watchlist
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="text-muted-foreground">
-                <tr>
-                  <td className="p-3 border border-border">Foco</td>
-                  <td className="p-3 border border-border">
-                    Alertas de faixa de preço (min/max R$)
-                  </td>
-                  <td className="p-3 border border-border">
-                    Mesma lista e mesmos alertas (mín/máx R$); só acompanha e edita
-                  </td>
-                </tr>
-                <tr className="bg-muted/20">
-                  <td className="p-3 border border-border">Alertas</td>
-                  <td className="p-3 border border-border">
-                    Verificados ao abrir a tela; banner no card
-                  </td>
-                  <td className="p-3 border border-border">
-                    Verificados ao abrir a tela; widget no Painel mostra os 6 primeiros itens
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3 border border-border">Breakdown</td>
-                  <td className="p-3 border border-border">Preços por rede para cada produto</td>
-                  <td className="p-3 border border-border">
-                    Mesmo cálculo: média, menor, maior e 5 redes mais baratas
-                  </td>
-                </tr>
-                <tr className="bg-muted/20">
-                  <td className="p-3 border border-border">Filtros</td>
-                  <td className="p-3 border border-border">
-                    Por status de alerta (todos/com alerta/disparados)
-                  </td>
-                  <td className="p-3 border border-border">Sem filtros; não adiciona produtos</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
           <h3 className="text-base font-semibold mb-3">Acesso e Navegação</h3>
           <p className="text-sm text-muted-foreground">
             O Monitor de Produtos está acessível no grupo <strong>Principal</strong> da sidebar com
-            o item <strong>&quot;Monitor de Produtos&quot;</strong>. Requer role mínimo{' '}
+            o item <strong>&quot;Monitor de Produtos&quot;</strong>. Substitui a antiga Lista de
+            Observação (o endereço <code>/watchlist</code> redireciona para cá). Requer role mínimo{' '}
             <strong>Analyst</strong>.
           </p>
         </section>

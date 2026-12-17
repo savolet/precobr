@@ -153,7 +153,7 @@ export default function WatchlistWidget() {
           {items.length > 0 && <span className="badge-info text-xs">{items.length}</span>}
         </div>
         <Link
-          href="/watchlist"
+          href="/monitorar-produtos"
           className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
         >
           Ver todos
@@ -247,7 +247,7 @@ export default function WatchlistWidget() {
       {items.length > 0 && (
         <div className="px-5 py-3 border-t border-border bg-muted/30">
           <Link
-            href="/watchlist"
+            href="/monitorar-produtos"
             className="flex items-center justify-center gap-1.5 text-xs text-primary font-medium hover:underline"
           >
             <Bookmark size={12} />

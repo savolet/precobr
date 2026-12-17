@@ -45,7 +45,6 @@ export const ROUTE_ACCESS: RouteAccess[] = [
   r('/api-publica', 'viewer', 'API Pública', 'Principal'),
   r('/api-planos', 'viewer', 'API — Planos de Acesso', 'Principal'),
   r('/busca', 'viewer', 'Busca de Produtos', 'Principal'),
-  r('/watchlist', 'viewer', 'Lista de Observação', 'Principal'),
   r('/monitorar-produtos', 'viewer', 'Monitor de Produtos', 'Principal'),
   r('/product-price-detail', 'viewer', 'Produtos', 'Principal'),
   r('/cesta-basica', 'viewer', 'Cesta Básica', 'Principal'),
