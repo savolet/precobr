@@ -56,33 +56,33 @@ export default function PageHelp({ floating = false }: { floating?: boolean }) {
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
         onFocus={() => setOpen(true)}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/50"
       >
-        <HelpCircle size={18} aria-hidden="true" />
+        <HelpCircle size={24} strokeWidth={2.25} aria-hidden="true" />
       </button>
       {open && (
         <div
           id={id}
           role="tooltip"
-          className="absolute right-0 top-full z-50 mt-1 w-80 max-w-[90vw] rounded-lg border border-border bg-card p-4 text-left shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 w-96 max-w-[90vw] rounded-lg border border-border bg-card p-4 text-left shadow-lg"
         >
           <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             O que é esta página
           </p>
-          <p className="text-sm text-foreground">{help.purpose}</p>
+          <p className="text-base leading-snug text-foreground">{help.purpose}</p>
           {help.notes && help.notes.length > 0 && (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted-foreground">
               {help.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-xs text-muted-foreground">
+          <p className="mt-3 text-sm text-muted-foreground">
             <span className="font-medium text-foreground">Quem pode abrir:</span> {who}
           </p>
           <Link
             href="/manual-operacional"
-            className="mt-2 inline-block text-xs text-primary hover:underline"
+            className="mt-2 inline-block text-sm text-primary hover:underline"
           >
             Ver no manual operacional →
           </Link>
