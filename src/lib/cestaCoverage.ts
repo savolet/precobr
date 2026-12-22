@@ -35,7 +35,8 @@ export const CHAIN_COVERAGE_NOTES: Record<string, string> = {
   'chain-bretas-go':
     'O site próprio não vende online (a loja virtual aponta para iFood e 99): o catálogo existe, mas sem preço.',
   'chain-comper-go': 'A loja online do Comper não tem unidade em Goiás (só DF, MS, MT e SC).',
-  'chain-fort-atacadista-ms': 'A loja online do Fort Atacadista não tem unidade no MS (só RS, SC e SP).',
+  'chain-fort-atacadista-ms':
+    'A loja online do Fort Atacadista não tem unidade no MS (só RS, SC e SP).',
   'chain-carrefour': 'O catálogo online bloqueia a coleta automática (Cloudflare).',
   'chain-assai': 'Site sem API pública de catálogo (plataforma Magento).',
   'chain-gpa': 'Plataforma própria do GPA, ainda sem coletor.',

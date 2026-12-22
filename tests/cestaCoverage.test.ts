@@ -13,7 +13,11 @@ const items = [
   { id: 'cb-feijao', name: 'Feijão' },
   { id: 'cb-banana', name: 'Banana' },
 ];
-const chain = (id: string, short: string): CoverageChain => ({ id, name: short, short_name: short });
+const chain = (id: string, short: string): CoverageChain => ({
+  id,
+  name: short,
+  short_name: short,
+});
 
 test('toda rede habilitada aparece, inclusive a sem nenhum preço', () => {
   const rows = buildCoverage(
@@ -49,20 +53,37 @@ test('ordena da mais completa para a menos completa', () => {
     ],
     [chain('a', 'A'), chain('b', 'B'), chain('c', 'C')]
   );
-  assert.deepEqual(rows.map((r) => r.chain.id), ['b', 'a', 'c']);
+  assert.deepEqual(
+    rows.map((r) => r.chain.id),
+    ['b', 'a', 'c']
+  );
 });
 
 test('sem preço: usa o motivo verificado da rede; sem motivo conhecido, diz que não foi investigado', () => {
-  const rows = buildCoverage(items, [], [chain('chain-bretas-go', 'Bretas'), chain('chain-nova', 'Nova')]);
-  assert.equal(rows.find((r) => r.chain.id === 'chain-bretas-go')!.note, CHAIN_COVERAGE_NOTES['chain-bretas-go']);
+  const rows = buildCoverage(
+    items,
+    [],
+    [chain('chain-bretas-go', 'Bretas'), chain('chain-nova', 'Nova')]
+  );
+  assert.equal(
+    rows.find((r) => r.chain.id === 'chain-bretas-go')!.note,
+    CHAIN_COVERAGE_NOTES['chain-bretas-go']
+  );
   assert.equal(rows.find((r) => r.chain.id === 'chain-nova')!.note, UNINVESTIGATED_NOTE);
 });
 
 test('rede que coleta normalmente não recebe nota', () => {
-  const rows = buildCoverage(items, [{ item_id: 'cb-arroz', chain_id: 'a', in_stock: true }], [chain('a', 'A')]);
+  const rows = buildCoverage(
+    items,
+    [{ item_id: 'cb-arroz', chain_id: 'a', in_stock: true }],
+    [chain('a', 'A')]
+  );
   assert.equal(rows[0].note, null);
 });
 
 test('sem itens não quebra', () => {
-  assert.deepEqual(buildCoverage([], [], [chain('a', 'A')]).map((r) => [r.covered, r.total]), [[0, 0]]);
+  assert.deepEqual(
+    buildCoverage([], [], [chain('a', 'A')]).map((r) => [r.covered, r.total]),
+    [[0, 0]]
+  );
 });

@@ -96,7 +96,12 @@ export function useCestaBasicaData(): CestaBasicaData {
             .map((c) => ({ id: c.id, name: c.name, short_name: c.short_name, color: c.color }))
         );
         setEnabledChains(
-          allChains.map((c) => ({ id: c.id, name: c.name, short_name: c.short_name, color: c.color }))
+          allChains.map((c) => ({
+            id: c.id,
+            name: c.name,
+            short_name: c.short_name,
+            color: c.color,
+          }))
         );
         setCommonIds(cmp.commonItemIds);
         setMergedChains(Object.keys(cmp.mergedInto).map((id) => byId.get(id)?.short_name ?? id));

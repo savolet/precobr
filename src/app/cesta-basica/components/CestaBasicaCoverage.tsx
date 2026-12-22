@@ -15,7 +15,10 @@ export default function CestaBasicaCoverage() {
     [items, chainPrices, enabledChains]
   );
   const itemNotes = useMemo(
-    () => items.filter((i) => ITEM_COVERAGE_NOTES[i.id]).map((i) => ({ name: i.name, note: ITEM_COVERAGE_NOTES[i.id] })),
+    () =>
+      items
+        .filter((i) => ITEM_COVERAGE_NOTES[i.id])
+        .map((i) => ({ name: i.name, note: ITEM_COVERAGE_NOTES[i.id] })),
     [items]
   );
 
@@ -31,17 +34,24 @@ export default function CestaBasicaCoverage() {
       <div className="px-5 py-4 border-b border-border">
         <h2 className="section-header">Cobertura por rede</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {withPrice} de {rows.length} redes habilitadas têm preço · {complete} com os {items.length} itens completos.
-          Onde falta, mostramos o motivo: nunca preenchemos com valor de outro estado ou estimado.
+          {withPrice} de {rows.length} redes habilitadas têm preço · {complete} com os{' '}
+          {items.length} itens completos. Onde falta, mostramos o motivo: nunca preenchemos com
+          valor de outro estado ou estimado.
         </p>
       </div>
       <div className="overflow-x-auto scrollbar-thin">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/30 text-left text-muted-foreground">
-              <th scope="col" className="px-5 py-3 font-medium">Rede</th>
-              <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">Itens com preço</th>
-              <th scope="col" className="px-5 py-3 font-medium">O que falta e por quê</th>
+              <th scope="col" className="px-5 py-3 font-medium">
+                Rede
+              </th>
+              <th scope="col" className="px-3 py-3 font-medium whitespace-nowrap">
+                Itens com preço
+              </th>
+              <th scope="col" className="px-5 py-3 font-medium">
+                O que falta e por quê
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -60,7 +70,9 @@ export default function CestaBasicaCoverage() {
                   </td>
                   <td className="px-5 py-3 text-xs text-muted-foreground">
                     {r.note && <div className="mb-1 text-foreground">{r.note}</div>}
-                    {r.covered > 0 && r.missing.length > 0 && <div>Sem preço: {r.missing.join(', ')}.</div>}
+                    {r.covered > 0 && r.missing.length > 0 && (
+                      <div>Sem preço: {r.missing.join(', ')}.</div>
+                    )}
                     {r.covered === r.total && !r.note && <span>Completa.</span>}
                   </td>
                 </tr>

@@ -1,7 +1,11 @@
 // Adaptador do catálogo osuper (Comper/Fort) -> formato VTEX das regras da cesta. Hits no formato real da API (sense.osuper.com.br).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CESTA_RULES, extractReadings, aggregateChain } from '../supabase/functions/_shared/cestaCollect.ts';
+import {
+  CESTA_RULES,
+  extractReadings,
+  aggregateChain,
+} from '../supabase/functions/_shared/cestaCollect.ts';
 import {
   OSUPER_STORES,
   osuperSearchUrl,
@@ -29,14 +33,19 @@ test('osuperSearchUrl: rede, loja e termo codificado', () => {
 });
 
 test('pacote: preço normalizado pela regra da cesta (arroz 5 kg a 22,90 -> 4,58/kg)', () => {
-  const r = extractReadings(rule('cb-arroz'), osuperToVtex([hit('Arroz Branco Dallas Tipo 1 Polido 5kg', 22.9)]));
+  const r = extractReadings(
+    rule('cb-arroz'),
+    osuperToVtex([hit('Arroz Branco Dallas Tipo 1 Polido 5kg', 22.9)])
+  );
   assert.equal(r.length, 1);
   assert.equal(r[0].price, 4.58);
 });
 
 test('promoção: usa o preço promocional quando existe; senão o preço normal', () => {
   const promo = hit('Arroz Branco Tipo 1 1kg', 8, { pricing: { price: 8, promotionalPrice: 6.5 } });
-  const semPromo = hit('Arroz Branco Tipo 1 1kg', 8, { pricing: { price: 8, promotionalPrice: 0 } });
+  const semPromo = hit('Arroz Branco Tipo 1 1kg', 8, {
+    pricing: { price: 8, promotionalPrice: 0 },
+  });
   assert.equal(extractReadings(rule('cb-arroz'), osuperToVtex([promo]))[0].price, 6.5);
   assert.equal(extractReadings(rule('cb-arroz'), osuperToVtex([semPromo]))[0].price, 8);
 });
@@ -48,18 +57,32 @@ test('sem estoque ou sem preço: descartado (nunca vira preço zero)', () => {
 });
 
 test('peso variável (tomate): só vale quando vendido por KG (saleUnit KG); por unidade/bandeja é descartado', () => {
-  assert.equal(extractReadings(rule('cb-tomate'), osuperToVtex([hit('Tomate', 7.9, { saleUnit: 'KG' })])).length, 1);
-  assert.equal(extractReadings(rule('cb-tomate'), osuperToVtex([hit('Tomate', 7.9, { saleUnit: 'UN' })])).length, 0);
+  assert.equal(
+    extractReadings(rule('cb-tomate'), osuperToVtex([hit('Tomate', 7.9, { saleUnit: 'KG' })]))
+      .length,
+    1
+  );
+  assert.equal(
+    extractReadings(rule('cb-tomate'), osuperToVtex([hit('Tomate', 7.9, { saleUnit: 'UN' })]))
+      .length,
+    0
+  );
 });
 
 test('falsos positivos continuam de fora (molho de tomate, arroz integral)', () => {
   const molho = osuperToVtex([hit('Molho de Tomate Pomarola 340g', 3, { saleUnit: 'UN' })]);
   assert.equal(extractReadings(rule('cb-tomate'), molho).length, 0);
-  assert.equal(extractReadings(rule('cb-arroz'), osuperToVtex([hit('Arroz Integral Tipo 1 1kg', 7)])).length, 0);
+  assert.equal(
+    extractReadings(rule('cb-arroz'), osuperToVtex([hit('Arroz Integral Tipo 1 1kg', 7)])).length,
+    0
+  );
 });
 
 test('agregação: menor preço do item na rede', () => {
-  const prods = osuperToVtex([hit('Arroz Branco Marca A 5kg', 30), hit('Arroz Branco Marca B 1kg', 4.5)]);
+  const prods = osuperToVtex([
+    hit('Arroz Branco Marca A 5kg', 30),
+    hit('Arroz Branco Marca B 1kg', 4.5),
+  ]);
   const rows = aggregateChain('chain-comper-ms', extractReadings(rule('cb-arroz'), prods));
   assert.equal(rows.length, 1);
   assert.equal(rows[0].price, 4.5);
@@ -75,7 +98,11 @@ test('lojas: só redes com loja online no estado cadastrado (Comper MS e Fort SC
 });
 
 test('leite integral: aceita marca/UHT entre "leite" e "integral" e continua barrando os falsos positivos', () => {
-  const aceitos = ['Leite Itambé Integral 1 Litro', 'Leite Aurora Uht Integral 1 Litro', 'Leite UHT Integral Leitíssimo Garrafa 1l'];
+  const aceitos = [
+    'Leite Itambé Integral 1 Litro',
+    'Leite Aurora Uht Integral 1 Litro',
+    'Leite UHT Integral Leitíssimo Garrafa 1l',
+  ];
   for (const n of aceitos)
     assert.equal(extractReadings(rule('cb-leite'), osuperToVtex([hit(n, 5.5)])).length, 1, n);
   const barrados = [
