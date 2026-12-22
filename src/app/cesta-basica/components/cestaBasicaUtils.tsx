@@ -40,6 +40,8 @@ export interface CestaBasicaData {
   mergedChains: string[];
   chainPrices: ChainPrice[];
   chains: Chain[];
+  /** TODAS as redes habilitadas (inclusive as sem preço); base do quadro de cobertura */
+  enabledChains: Chain[];
   loading: boolean;
   error: string | null;
 }
@@ -48,6 +50,7 @@ export function useCestaBasicaData(): CestaBasicaData {
   const [items, setItems] = useState<CestaItem[]>([]);
   const [chainPrices, setChainPrices] = useState<ChainPrice[]>([]);
   const [chains, setChains] = useState<Chain[]>([]);
+  const [enabledChains, setEnabledChains] = useState<Chain[]>([]);
   const [commonIds, setCommonIds] = useState<string[]>([]);
   const [mergedChains, setMergedChains] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -92,6 +95,9 @@ export function useCestaBasicaData(): CestaBasicaData {
             .filter((c): c is NonNullable<typeof c> => !!c)
             .map((c) => ({ id: c.id, name: c.name, short_name: c.short_name, color: c.color }))
         );
+        setEnabledChains(
+          allChains.map((c) => ({ id: c.id, name: c.name, short_name: c.short_name, color: c.color }))
+        );
         setCommonIds(cmp.commonItemIds);
         setMergedChains(Object.keys(cmp.mergedInto).map((id) => byId.get(id)?.short_name ?? id));
       } catch (e: unknown) {
@@ -112,6 +118,7 @@ export function useCestaBasicaData(): CestaBasicaData {
     mergedChains,
     chainPrices,
     chains,
+    enabledChains,
     loading,
     error,
   };

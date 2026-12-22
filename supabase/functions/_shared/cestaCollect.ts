@@ -89,7 +89,8 @@ export const CESTA_RULES: CestaRule[] = [
   {
     item_id: 'cb-leite',
     terms: ['leite integral', 'leite uht integral'],
-    rx: /^leite (uht )?integral|^leite longa vida integral/,
+    // até 3 palavras (marca/UHT) entre "leite" e "integral": "Leite Itambé Integral", "Leite Aurora Uht Integral"; exclusões abaixo barram desnatado, em pó, condensado etc.
+    rx: /^leite( \S+){0,3} integral|^leite longa vida integral/,
     excl: /condensado|creme|(^| )po( |$)|desnat|semi|coco|aveia|soja|amendoa|zero|lactose|fermentado|achocolat|formula|organico|a2|cabra/,
     kind: 'packaged',
     basis: 'l',

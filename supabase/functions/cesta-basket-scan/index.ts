@@ -1,4 +1,4 @@
-// cesta-basket-scan: coleta diária dos 13 itens da cesta básica DIEESE em cada rede (busca por texto no catálogo VTEX).
+// cesta-basket-scan: coleta diária dos 13 itens da cesta básica DIEESE em cada rede (busca por texto no catálogo VTEX; Comper MS e Fort SC pela API do osuper).
 // Lógica de regras/normalização em ../_shared/cestaCollect.ts (testada em tests/cestaCollect.test.ts).
 // Grava o MENOR preço normalizado de cada item/rede em cesta_basica_coletas via RPC ingest_cesta_coletas;
 // o refresh_cesta_basica_prices() (cron 19:10 UTC) transforma isso em cesta_basica_chain_prices.
@@ -6,11 +6,20 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { DISCOVERY_CHAINS, STORE_CATALOGS } from '../_shared/storeHosts.ts';
 import {
+  OSUPER_MAX_PAGES,
+  OSUPER_PAGE_SIZE,
+  OSUPER_STORES,
+  osuperHits,
+  osuperSearchUrl,
+  osuperToVtex,
+} from '../_shared/osuperCatalog.ts';
+import {
   CESTA_RULES,
   aggregateChain,
   extractReadings,
   searchUrl,
   type Reading,
+  type VtexProduct,
 } from '../_shared/cestaCollect.ts';
 
 declare const Deno: {
@@ -140,12 +149,16 @@ Deno.serve(async (req: Request) => {
     return json({ success: false, error: `Erro ao listar redes: ${chainErr.message}` }, 500);
   const enabledIds = new Set((enabled ?? []).map((c: { id: string }) => c.id));
   const seenHosts = new Set<string>();
-  const all: { id: string; host: string }[] = [];
+  // kind 'vtex': catálogo VTEX (host); kind 'osuper': plataforma osuper (Comper/Fort), loja fixa por estado
+  const all: { id: string; host: string; kind: 'vtex' | 'osuper' }[] = [];
   for (const id of DISCOVERY_CHAINS) {
     const host = STORE_CATALOGS[id];
     if (!host || !enabledIds.has(id) || seenHosts.has(host)) continue;
     seenHosts.add(host);
-    all.push({ id, host });
+    all.push({ id, host, kind: 'vtex' });
+  }
+  for (const id of Object.keys(OSUPER_STORES)) {
+    if (enabledIds.has(id)) all.push({ id, host: OSUPER_STORES[id].origin, kind: 'osuper' });
   }
   const mine = bodyChainId
     ? all.filter((c) => c.id === bodyChainId)
@@ -165,19 +178,39 @@ Deno.serve(async (req: Request) => {
       for (const term of rule.terms) {
         if (Date.now() - startedAt > DEADLINE_MS) break outer;
         try {
-          const res = await fetch(searchUrl(chain.host, term), {
-            headers: BROWSER_HEADERS,
-            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-          });
-          if (res.status === 401 || res.status === 403 || res.status === 429) {
-            blocked = `HTTP ${res.status}`;
-            break outer;
-          }
-          if (res.ok || res.status === 206) {
-            const data = await res.json().catch(() => []);
-            readings.push(...extractReadings(rule, Array.isArray(data) ? data : []));
-          } else {
-            failures++;
+          const osu = chain.kind === 'osuper' ? OSUPER_STORES[chain.id] : null;
+          // osuper pagina (12 por página, até OSUPER_MAX_PAGES); VTEX traz tudo numa chamada
+          for (let page = 0; page < (osu ? OSUPER_MAX_PAGES : 1); page++) {
+            if (page > 0) await sleep(MIN_GAP_MS);
+            const res = await fetch(
+              osu
+                ? osuperSearchUrl(osu.company, osu.store, term, page * OSUPER_PAGE_SIZE)
+                : searchUrl(chain.host, term),
+              {
+                headers: osu ? { ...BROWSER_HEADERS, Origin: osu.origin } : BROWSER_HEADERS,
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+              }
+            );
+            if (res.status === 401 || res.status === 403 || res.status === 429) {
+              blocked = `HTTP ${res.status}`;
+              break outer;
+            }
+            if (!(res.ok || res.status === 206)) {
+              failures++;
+              break;
+            }
+            const data = await res.json().catch(() => null);
+            let hasNext = false;
+            let products: VtexProduct[] = [];
+            if (osu) {
+              const parsed = osuperHits(data);
+              products = osuperToVtex(parsed.hits);
+              hasNext = parsed.hasNext;
+            } else if (Array.isArray(data)) {
+              products = data;
+            }
+            readings.push(...extractReadings(rule, products));
+            if (!hasNext) break;
           }
         } catch {
           failures++;
