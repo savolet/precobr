@@ -92,11 +92,13 @@ export default function StateComparisonChart({
       if (levels === null) throw new Error('Não foi possível calcular o nível de preço');
       const byState: Record<string, { sum: number; items: number; chains: number }> = {};
       for (const l of levels) {
-        if (!l.state) continue;
-        const e = (byState[l.state] ??= { sum: 0, items: 0, chains: 0 });
-        e.sum += l.index / 100;
-        e.items += l.itemsCompared;
-        e.chains += 1;
+        // rede de vários estados (Muffato PR+SP, Oba SP+DF+GO) conta em cada estado onde atua
+        for (const st of l.states) {
+          const e = (byState[st] ??= { sum: 0, items: 0, chains: 0 });
+          e.sum += l.index / 100;
+          e.items += l.itemsCompared;
+          e.chains += 1;
+        }
       }
 
       const result: StateRow[] = selectedStates

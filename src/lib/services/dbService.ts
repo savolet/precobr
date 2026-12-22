@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllRows, fetchAllRowsResult } from '@/lib/fetchAllRows';
+import { chainStatesIn, stateOrReachFilter } from '@/lib/chainStates';
 import { buildComparison, type PriceRow } from '@/lib/cestaComparison';
 import {
   summarizeWatchlistPrices,
@@ -1605,6 +1606,8 @@ export interface ChainPriceIndexRow {
   chainName: string;
   shortName: string;
   state: string;
+  /** Estados selecionados em que a rede atua (state + reach_states); redes de vários estados repetem o mesmo índice em cada um. */
+  states: string[];
   /** Base 100 = mediana entre redes, comparando o MESMO item (EAN) em >= 3 redes. */
   index: number;
   /** Itens iguais comparados (a rede só aparece com >= 30). */
@@ -1625,13 +1628,13 @@ export async function fetchChainPriceIndex(
   try {
     let chainsQuery = supabase
       .from('supermarket_chains')
-      .select('id, name, short_name, color, state')
+      .select('id, name, short_name, color, state, reach_states')
       .eq('enabled', true);
     if (region && region !== 'Nacional') {
       chainsQuery = chainsQuery.eq('coverage_region', region);
     }
     if (states && states.length > 0) {
-      chainsQuery = chainsQuery.in('state', states);
+      chainsQuery = chainsQuery.or(stateOrReachFilter(states));
     }
 
     const [chainsRes, levelRes] = await Promise.all([
@@ -1672,7 +1675,11 @@ export async function fetchChainPriceIndex(
           chainId: r.chain_id,
           chainName: c.name,
           shortName: c.short_name ?? c.name,
-          state: c.state ?? '',
+          state:
+            (states && states.length > 0 ? chainStatesIn(c, states)[0] : undefined) ??
+            c.state ??
+            '',
+          states: states && states.length > 0 ? chainStatesIn(c, states) : c.state ? [c.state] : [],
           index: Math.round(Number(r.indice) * 1000) / 10,
           itemsCompared: Number(r.itens ?? 0),
           color: r.cor ?? c.color ?? '#6B7280',

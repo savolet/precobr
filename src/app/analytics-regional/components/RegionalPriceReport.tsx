@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { ariaSort } from '@/lib/a11y';
 import { createClient } from '@/lib/supabase/client';
+import { chainStatesIn, stateOrReachFilter } from '@/lib/chainStates';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { FileText, ArrowUp, ArrowDown, Minus, ChevronDown, ChevronUp } from 'lucide-react';
@@ -70,13 +71,14 @@ export default function RegionalPriceReport({
       // Get chains for selected states
       const { data: chains, error: chainsErr } = await supabase
         .from('supermarket_chains')
-        .select('id, state')
+        .select('id, state, reach_states')
         .eq('enabled', true)
-        .in('state', selectedStates);
+        .or(stateOrReachFilter(selectedStates));
       if (chainsErr) throw new Error(chainsErr.message);
 
-      const chainStateMap: Record<string, string> = {};
-      for (const c of chains ?? []) chainStateMap[c.id] = c.state ?? '';
+      // rede de vários estados (Muffato PR+SP, Oba SP+DF+GO) entra em cada estado selecionado onde atua
+      const chainStateMap: Record<string, string[]> = {};
+      for (const c of chains ?? []) chainStateMap[c.id] = chainStatesIn(c, selectedStates);
       const chainIds = Object.keys(chainStateMap);
 
       if (chainIds.length === 0) {
@@ -126,8 +128,8 @@ export default function RegionalPriceReport({
       for (const p of prices ?? []) {
         const prod = p.products as { name: string; category: string } | null;
         if (!prod) continue;
-        const state = chainStateMap[p.chain_id];
-        if (!state) continue;
+        const pStates = chainStateMap[p.chain_id];
+        if (!pStates || pStates.length === 0) continue;
         if (!productMap[p.product_id]) {
           productMap[p.product_id] = {
             name: prod.name,
@@ -135,8 +137,11 @@ export default function RegionalPriceReport({
             byState: {},
           };
         }
-        if (!productMap[p.product_id].byState[state]) productMap[p.product_id].byState[state] = [];
-        productMap[p.product_id].byState[state].push(Number(p.price));
+        for (const state of pStates) {
+          if (!productMap[p.product_id].byState[state])
+            productMap[p.product_id].byState[state] = [];
+          productMap[p.product_id].byState[state].push(Number(p.price));
+        }
       }
 
       const result: ProductRow[] = Object.entries(productMap).map(([id, data]) => {

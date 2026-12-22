@@ -13,6 +13,7 @@ import {
   Store,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { chainStatesIn, stateOrReachFilter } from '@/lib/chainStates';
 import { logAuditEvent } from '@/lib/auditLogger';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { escapeHtml } from '@/lib/escapeHtml';
@@ -80,17 +81,19 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
     const [chainsRes, rawPrices] = await Promise.all([
       supabase
         .from('supermarket_chains')
-        .select('name, state, stores')
+        .select('name, state, reach_states, stores')
         .eq('enabled', true)
-        .in('state', selectedStates)
-        .order('state'),
+        .or(stateOrReachFilter(selectedStates))
+        .order('name'),
       fetchAllRows<Record<string, unknown>>(
         (from, to) =>
           supabase
             .from('chain_prices')
-            .select('price, products(name, category), supermarket_chains!inner(name, state)')
+            .select(
+              'price, products(name, category), supermarket_chains!inner(name, state, reach_states)'
+            )
             .eq('in_stock', true)
-            .in('supermarket_chains.state', selectedStates)
+            .or(stateOrReachFilter(selectedStates), { referencedTable: 'supermarket_chains' })
             .order('id')
             .range(from, to) as unknown as PromiseLike<{
             data: Record<string, unknown>[] | null;
@@ -99,7 +102,11 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
       ),
     ]);
 
-    results.chains = (chainsRes.data ?? []) as typeof results.chains;
+    results.chains = (chainsRes.data ?? []).map((c) => ({
+      name: c.name,
+      state: chainStatesIn(c, selectedStates).join('/') || (c.state ?? ''),
+      stores: c.stores ?? 0,
+    })) as typeof results.chains;
 
     const prices: {
       chain_name: string;
@@ -115,7 +122,15 @@ export default function ExportRegionalReport({ selectedStates }: ExportRegionalR
         price: Number(r.price),
         product_name: ((r.products as Record<string, unknown>)?.name as string) ?? '',
         category: ((r.products as Record<string, unknown>)?.category as string) ?? '',
-        state: ((r.supermarket_chains as Record<string, unknown>)?.state as string) ?? '',
+        state:
+          chainStatesIn(
+            (r.supermarket_chains ?? {}) as {
+              state?: string | null;
+              reach_states?: string[] | null;
+            },
+            selectedStates
+          ).join('/') ||
+          (((r.supermarket_chains as Record<string, unknown>)?.state as string) ?? ''),
       });
     }
     results.prices = prices;

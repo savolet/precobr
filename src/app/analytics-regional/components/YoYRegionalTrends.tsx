@@ -15,6 +15,7 @@ import {
   Legend,
 } from 'recharts';
 import { createClient } from '@/lib/supabase/client';
+import { chainStatesIn, stateOrReachFilter } from '@/lib/chainStates';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { TrendingUp, TrendingDown, Minus, Calendar } from 'lucide-react';
@@ -148,13 +149,14 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
       // Get chains for selected states
       const { data: chains, error: chainsErr } = await supabase
         .from('supermarket_chains')
-        .select('id, state')
+        .select('id, state, reach_states')
         .eq('enabled', true)
-        .in('state', selectedStates);
+        .or(stateOrReachFilter(selectedStates));
       if (chainsErr) throw new Error(chainsErr.message);
 
-      const chainStateMap: Record<string, string> = {};
-      for (const c of chains ?? []) chainStateMap[c.id] = c.state ?? '';
+      // rede de vários estados (Muffato PR+SP, Oba SP+DF+GO) entra em cada estado selecionado onde atua
+      const chainStateMap: Record<string, string[]> = {};
+      for (const c of chains ?? []) chainStateMap[c.id] = chainStatesIn(c, selectedStates);
       const chainIds = Object.keys(chainStateMap);
 
       if (chainIds.length === 0) {
@@ -200,15 +202,17 @@ export default function YoYRegionalTrends({ selectedStates, refreshKey }: YoYReg
 
       for (const p of prices ?? []) {
         if (!p.price_prev_year) continue;
-        const state = chainStateMap[p.chain_id];
-        if (!state) continue;
+        const pStates = chainStateMap[p.chain_id];
+        if (!pStates || pStates.length === 0) continue;
         const item = p.cesta_basica_items as { name: string; category: string } | null;
         const cat = item?.category ?? 'Outros';
 
-        if (!byState[state]) byState[state] = { current: [], prev: [], chainIds: new Set() };
-        byState[state].current.push(Number(p.price));
-        byState[state].prev.push(Number(p.price_prev_year));
-        byState[state].chainIds.add(p.chain_id);
+        for (const state of pStates) {
+          if (!byState[state]) byState[state] = { current: [], prev: [], chainIds: new Set() };
+          byState[state].current.push(Number(p.price));
+          byState[state].prev.push(Number(p.price_prev_year));
+          byState[state].chainIds.add(p.chain_id);
+        }
 
         if (!byCat[cat]) byCat[cat] = { current: [], prev: [] };
         byCat[cat].current.push(Number(p.price));

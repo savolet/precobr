@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { ariaSort } from '@/lib/a11y';
 import { createClient } from '@/lib/supabase/client';
 import { fetchChainPriceIndex } from '@/lib/services/dbService';
+import { chainStatesIn, stateOrReachFilter } from '@/lib/chainStates';
 import DataErrorState from '@/components/ui/DataErrorState';
 import { ArrowUp, ArrowDown, MapPin } from 'lucide-react';
 
@@ -46,9 +47,9 @@ export default function RegionalChainsTable({
       const [chainsRes, stats] = await Promise.all([
         supabase
           .from('supermarket_chains')
-          .select('id, name, short_name, state, stores, color')
+          .select('id, name, short_name, state, reach_states, stores, color')
           .eq('enabled', true)
-          .in('state', selectedStates),
+          .or(stateOrReachFilter(selectedStates)),
         fetchChainPriceIndex(null, selectedStates),
       ]);
       if (chainsRes.error) throw new Error(chainsRes.error.message);
@@ -61,7 +62,7 @@ export default function RegionalChainsTable({
           id: c.id,
           name: c.name,
           shortName: c.short_name ?? c.name,
-          state: c.state ?? '—',
+          state: chainStatesIn(c, selectedStates).join('/') || (c.state ?? '—'),
           stores: c.stores ?? 0,
           // nível de preço relativo (mesmos itens entre redes; 1,00 = mediana). 0 = sem itens comparáveis suficientes
           avgPrice: lv ? lv.index / 100 : 0,
@@ -256,6 +257,12 @@ export default function RegionalChainsTable({
               })}
             </tbody>
           </table>
+          {sorted.some((r) => r.state.includes('/')) && (
+            <p className="px-5 py-3 text-xs text-muted-foreground border-t border-border">
+              Redes com mais de um estado (ex.: PR/SP) têm uma única loja virtual: o mesmo nível de
+              preço vale para todos os estados em que atuam, não é preço medido por estado.
+            </p>
+          )}
         </div>
       )}
     </div>

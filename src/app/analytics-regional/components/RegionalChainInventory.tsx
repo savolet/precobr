@@ -15,6 +15,7 @@ import {
   Database,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { operatingStates, stateOrReachFilter } from '@/lib/chainStates';
 import { logAuditEvent } from '@/lib/auditLogger';
 
 interface RegionalChainInventoryProps {
@@ -108,11 +109,13 @@ export default function RegionalChainInventory({
       const supabase = createClient();
       let query = supabase
         .from('supermarket_chains')
-        .select('id, name, state, coverage_region, headquarters_city, stores, enabled, last_scan')
+        .select(
+          'id, name, state, reach_states, coverage_region, headquarters_city, stores, enabled, last_scan'
+        )
         .order('name');
 
       if (selectedStates.length > 0) {
-        query = query.in('state', selectedStates);
+        query = query.or(stateOrReachFilter(selectedStates));
       }
 
       const { data, error } = await query.limit(200);
@@ -121,7 +124,9 @@ export default function RegionalChainInventory({
       const mapped: ChainEntry[] = (data ?? []).map((c: Record<string, unknown>) => ({
         id: String(c.id),
         name: String(c.name ?? ''),
-        state: String(c.state ?? '—'),
+        state:
+          (c.state as string | null) ??
+          (operatingStates({ reach_states: c.reach_states as string[] | null }).join('/') || '—'),
         coverage_region: String(c.coverage_region ?? ''),
         headquarters_city: String(c.headquarters_city ?? ''),
         store_count: Number(c.stores ?? 0),

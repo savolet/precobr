@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { MapPin, Store, TrendingUp, BarChart2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchChainPriceIndex } from '@/lib/services/dbService';
+import { stateOrReachFilter } from '@/lib/chainStates';
 
 interface KPI {
   label: string;
@@ -36,7 +37,7 @@ export default function RegionalKPIStrip({ selectedStates, refreshKey }: Regiona
           .from('supermarket_chains')
           .select('id, name, state, stores')
           .eq('enabled', true)
-          .in('state', selectedStates),
+          .or(stateOrReachFilter(selectedStates)),
         fetchChainPriceIndex(null, selectedStates),
       ]);
 
