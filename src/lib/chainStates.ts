@@ -35,3 +35,39 @@ export function stateOrReachFilter(states: string[]): string {
 export function isMultiState(chain: ChainStateInfo): boolean {
   return operatingStates(chain).length > 1;
 }
+
+/**
+ * Estados do Norte e Nordeste (exceto BA) sem fonte de preços liberada para coleta. Verificado em 22/12/2026:
+ * as redes com loja online achadas (Nordestão RN e Pinheiro CE na Vipcommerce, Mateus em 11 estados) exigem chave de
+ * visitante embutida no site, e o robots.txt das lojas veda busca e catálogo; sem autorização das redes, não coletamos.
+ * Os demais estados sem preço (MG, ES, MT, MS...) só ainda não têm rede coletada, por isso não entram aqui.
+ */
+export const STATES_WITHOUT_PUBLIC_SOURCE = [
+  'AM',
+  'PA',
+  'RO',
+  'AC',
+  'RR',
+  'AP',
+  'TO',
+  'PE',
+  'CE',
+  'MA',
+  'PB',
+  'RN',
+  'AL',
+  'SE',
+  'PI',
+];
+
+/** Separa os estados selecionados sem preço medido em "sem fonte liberada" e "ainda sem rede coletada". */
+export function explainMissingStates(
+  selected: string[],
+  withData: string[]
+): { noSource: string[]; notCollected: string[] } {
+  const missing = selected.filter((s) => !withData.includes(s));
+  return {
+    noSource: missing.filter((s) => STATES_WITHOUT_PUBLIC_SOURCE.includes(s)),
+    notCollected: missing.filter((s) => !STATES_WITHOUT_PUBLIC_SOURCE.includes(s)),
+  };
+}

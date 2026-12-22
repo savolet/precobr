@@ -6,6 +6,8 @@ import {
   chainStatesIn,
   stateOrReachFilter,
   isMultiState,
+  explainMissingStates,
+  STATES_WITHOUT_PUBLIC_SOURCE,
 } from '../src/lib/chainStates.ts';
 
 const muffato = { state: null, reach_states: ['PR', 'SP'] };
@@ -41,4 +43,13 @@ test('isMultiState', () => {
   assert.equal(isMultiState(muffato), true);
   assert.equal(isMultiState(zaffari), false);
   assert.equal(isMultiState(nacional), false);
+});
+
+test('explainMissingStates separa "sem fonte liberada" de "ainda sem rede coletada"', () => {
+  const r = explainMissingStates(['PR', 'MG', 'CE', 'RN', 'BA'], ['PR', 'BA']);
+  assert.deepEqual(r.noSource, ['CE', 'RN']);
+  assert.deepEqual(r.notCollected, ['MG']);
+  assert.deepEqual(explainMissingStates(['PR'], ['PR']), { noSource: [], notCollected: [] });
+  // BA tem rede coletada (G.Barbosa) e não entra na lista de sem fonte
+  assert.ok(!STATES_WITHOUT_PUBLIC_SOURCE.includes('BA'));
 });

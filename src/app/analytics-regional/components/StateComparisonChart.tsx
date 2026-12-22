@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { fetchChainPriceIndex } from '@/lib/services/dbService';
 import DataErrorState from '@/components/ui/DataErrorState';
+import { explainMissingStates } from '@/lib/chainStates';
 
 interface StateComparisonChartProps {
   selectedStates: string[];
@@ -74,6 +75,10 @@ export default function StateComparisonChart({
   refreshKey,
 }: StateComparisonChartProps) {
   const [data, setData] = useState<StateRow[]>([]);
+  const [missing, setMissing] = useState<{ noSource: string[]; notCollected: string[] }>({
+    noSource: [],
+    notCollected: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -112,6 +117,12 @@ export default function StateComparisonChart({
         .sort((a, b) => b.avgPrice - a.avgPrice);
 
       setData(result);
+      setMissing(
+        explainMissingStates(
+          selectedStates,
+          result.map((r) => r.state)
+        )
+      );
     } catch (e: unknown) {
       setError((e as Error)?.message ?? 'Erro ao carregar comparação por estado');
     } finally {
@@ -185,6 +196,23 @@ export default function StateComparisonChart({
             </Bar>
           </BarChart>
         </ResponsiveContainer>
+      )}
+      {!loading && !error && (missing.noSource.length > 0 || missing.notCollected.length > 0) && (
+        <div className="mt-3 space-y-1 text-xs text-muted-foreground border-t border-border pt-3">
+          {missing.notCollected.length > 0 && (
+            <p>
+              <strong>Sem preço medido ainda:</strong> {missing.notCollected.join(', ')} — nenhuma
+              rede desses estados está sendo coletada.
+            </p>
+          )}
+          {missing.noSource.length > 0 && (
+            <p>
+              <strong>Sem fonte liberada:</strong> {missing.noSource.join(', ')} — as redes com loja
+              online nessa região não permitem coleta automática do catálogo; só entram com
+              autorização delas.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

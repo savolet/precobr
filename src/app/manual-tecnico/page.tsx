@@ -4086,6 +4086,29 @@ select has_function_privilege('authenticated','public.claim_due_scheduled_export
               Nacionais: Assaí, Atacadão, Carrefour, GPA.
             </li>
             <li>
+              <strong>Tela regional (22/12/2026):</strong> o filtro por estado usa{' '}
+              <code>state</code> OU <code>reach_states</code> (<code>src/lib/chainStates.ts</code>).
+              Muffato (PR/SP), Oba (SP/GO/DF) e Savegnago (SP) aparecem em cada estado onde atuam;
+              as de loja virtual única repetem o mesmo índice por estado e a tabela avisa. Os
+              estados selecionados sem preço aparecem abaixo do gráfico: &quot;sem preço medido
+              ainda&quot; (nenhuma rede coletada) ou &quot;sem fonte liberada&quot; (Norte e
+              Nordeste exceto BA).
+            </li>
+            <li>
+              <strong>Osuper por estado (cesta):</strong> Comper MS/MT/DF/SC e Fort SC/RS/SP, uma
+              loja de referência por estado (<code>_shared/osuperCatalog.ts</code>). O osuper não
+              traz EAN, então alimenta só a cesta, não o índice regional. Sem loja no estado, sem
+              preço (Comper GO, Fort PR, Fort MS).
+            </li>
+            <li>
+              <strong>Norte/Nordeste, pesquisa de 22/12/2026:</strong> Nordestão (RN) e Pinheiro
+              (CE) usam a plataforma Vipcommerce, e o Mateus (11 estados) usa API própria com busca
+              via Algolia. Todos exigem chave embutida no site; o <code>robots.txt</code> das lojas
+              Vipcommerce veda <code>/busca</code>, <code>/filtro</code> e as rotas de catálogo, e
+              não há termos de uso publicados. Decisão: não coletar sem autorização das redes (ver
+              pendências).
+            </li>
+            <li>
               <strong>Vínculo e categorias:</strong> índice único{' '}
               <code>uq_catalog_items_legacy_product</code>, <code>catalog_category_rules</code> +{' '}
               <code>catalog_item_category()</code>, fusão por EAN em{' '}
