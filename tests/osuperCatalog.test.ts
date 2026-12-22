@@ -93,8 +93,40 @@ test('hits inválidos não quebram', () => {
   assert.deepEqual(osuperToVtex([{} as OsuperHit, { name: 'X' } as OsuperHit]).length, 1);
 });
 
-test('lojas: só redes com loja online no estado cadastrado (Comper MS e Fort SC); GO e Fort MS ficam de fora', () => {
-  assert.deepEqual(Object.keys(OSUPER_STORES).sort(), ['chain-comper-ms', 'chain-fort-atacadista']);
+test('lojas: uma loja por estado; GO, Fort PR e Fort MS (sem loja virtual no estado) ficam de fora', () => {
+  assert.deepEqual(Object.keys(OSUPER_STORES).sort(), [
+    'chain-comper-df',
+    'chain-comper-ms',
+    'chain-comper-mt',
+    'chain-comper-sc',
+    'chain-fort-rs',
+    'chain-fort-sc',
+    'chain-fort-sp',
+  ]);
+});
+
+test('lojas: o estado do id bate com a loja (conferido pelo endereço em 22/12/2026) e não há loja repetida por rede', () => {
+  // 'chain-comper-mt' -> MT; cidade/UF de cada loja vem do searchActiveStores do próprio site
+  const verificadas: Record<string, string> = {
+    '335/1584': 'MS',
+    '335/1590': 'MT',
+    '335/1587': 'DF',
+    '335/1613': 'SC',
+    '334/1638': 'SC',
+    '334/1694': 'RS',
+    '334/1637': 'SP',
+  };
+  const vistas = new Set<string>();
+  for (const [id, cfg] of Object.entries(OSUPER_STORES)) {
+    const key = `${cfg.company}/${cfg.store}`;
+    assert.equal(
+      verificadas[key],
+      id.split('-').pop()?.toUpperCase(),
+      `${id} aponta para loja de outro estado`
+    );
+    assert.ok(!vistas.has(key), `loja repetida: ${key}`);
+    vistas.add(key);
+  }
 });
 
 test('leite integral: aceita marca/UHT entre "leite" e "integral" e continua barrando os falsos positivos', () => {

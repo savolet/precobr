@@ -16,19 +16,20 @@ export interface OsuperHit {
 }
 
 /**
- * Loja-vitrine de cada rede do PreçoBR no osuper. Só entram redes que TÊM loja online no estado cadastrado:
- * - chain-comper-ms  -> Comper, Campo Grande/MS (loja 1584)
- * - chain-fort-atacadista -> Fort Atacadista, Santa Catarina (loja 1638, São José/SC; o cadastro da rede diz PR, mas o Fort online só tem SC/RS/SP)
- * Sem loja no estado (NÃO preencher com outro estado): chain-comper-go (Comper online só em DF/MS/MT/SC),
- * chain-fort-atacadista-ms (Fort online só em RS/SC/SP).
+ * Loja virtual de referência de cada rede-estado do PreçoBR no osuper (cada loja tem preço próprio; usamos UMA por estado,
+ * a da capital ou da maior cidade com loja virtual ativa, conferida em 22/12/2026 pelo endereço no próprio site).
+ * Comper online: DF, MS, MT, SC. Fort Atacadista online: RS, SC, SP. NÃO preencher estado sem loja (nada de copiar de outro estado):
+ * chain-comper-go (Comper não tem loja virtual em GO), chain-fort-atacadista (cadastro PR; Fort online não tem loja no PR)
+ * e chain-fort-atacadista-ms (sem loja no MS) ficam fora.
  */
 export const OSUPER_STORES: Record<string, { company: number; store: number; origin: string }> = {
-  'chain-comper-ms': { company: 335, store: 1584, origin: 'https://www.comper.com.br' },
-  'chain-fort-atacadista': {
-    company: 334,
-    store: 1638,
-    origin: 'https://www.fortatacadista.com.br',
-  },
+  'chain-comper-ms': { company: 335, store: 1584, origin: 'https://www.comper.com.br' }, // Campo Grande/MS
+  'chain-comper-mt': { company: 335, store: 1590, origin: 'https://www.comper.com.br' }, // Cuiabá/MT
+  'chain-comper-df': { company: 335, store: 1587, origin: 'https://www.comper.com.br' }, // Brasília/DF
+  'chain-comper-sc': { company: 335, store: 1613, origin: 'https://www.comper.com.br' }, // Itajaí/SC
+  'chain-fort-sc': { company: 334, store: 1638, origin: 'https://www.fortatacadista.com.br' }, // São José/SC
+  'chain-fort-rs': { company: 334, store: 1694, origin: 'https://www.fortatacadista.com.br' }, // Porto Alegre/RS
+  'chain-fort-sp': { company: 334, store: 1637, origin: 'https://www.fortatacadista.com.br' }, // São Paulo/SP
 };
 
 // A API só filtra pelo termo com size <= 20 (acima disso devolve o catálogo inteiro, ~22 mil itens): usamos 12, como o site.

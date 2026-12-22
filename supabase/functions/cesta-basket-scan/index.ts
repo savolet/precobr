@@ -5,6 +5,7 @@
 // Auth = mesmo padrão de price-scan-by-category: cron com X-Scan-Secret + usuário de serviço (admin); início manual só Master Admin.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { DISCOVERY_CHAINS, STORE_CATALOGS } from '../_shared/storeHosts.ts';
+import { assignChunks } from '../_shared/cestaChunks.ts';
 import {
   OSUPER_MAX_PAGES,
   OSUPER_PAGE_SIZE,
@@ -29,7 +30,9 @@ declare const Deno: {
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-const TOTAL_CHUNKS = 4;
+const TOTAL_CHUNKS = 6; // 6 crons (18:00 a 18:50 UTC), antes do refresh das 19:10 UTC
+const WEIGHT_VTEX = 1; // ~15 s por rede
+const WEIGHT_OSUPER = 3; // ~40 s por rede (paginada)
 const REQUEST_TIMEOUT_MS = 8000;
 const MIN_GAP_MS = 600;
 const DEADLINE_MS = 100_000; // a plataforma mata a função em ~150 s
@@ -150,19 +153,20 @@ Deno.serve(async (req: Request) => {
   const enabledIds = new Set((enabled ?? []).map((c: { id: string }) => c.id));
   const seenHosts = new Set<string>();
   // kind 'vtex': catálogo VTEX (host); kind 'osuper': plataforma osuper (Comper/Fort), loja fixa por estado
-  const all: { id: string; host: string; kind: 'vtex' | 'osuper' }[] = [];
+  const all: { id: string; host: string; kind: 'vtex' | 'osuper'; weight: number }[] = [];
   for (const id of DISCOVERY_CHAINS) {
     const host = STORE_CATALOGS[id];
     if (!host || !enabledIds.has(id) || seenHosts.has(host)) continue;
     seenHosts.add(host);
-    all.push({ id, host, kind: 'vtex' });
+    all.push({ id, host, kind: 'vtex', weight: WEIGHT_VTEX });
   }
   for (const id of Object.keys(OSUPER_STORES)) {
-    if (enabledIds.has(id)) all.push({ id, host: OSUPER_STORES[id].origin, kind: 'osuper' });
+    if (enabledIds.has(id))
+      all.push({ id, host: OSUPER_STORES[id].origin, kind: 'osuper', weight: WEIGHT_OSUPER });
   }
   const mine = bodyChainId
     ? all.filter((c) => c.id === bodyChainId)
-    : all.filter((_, i) => i % TOTAL_CHUNKS === chunk);
+    : (assignChunks(all, TOTAL_CHUNKS)[chunk] ?? []);
 
   const report: Record<string, unknown>[] = [];
   let written = 0;
