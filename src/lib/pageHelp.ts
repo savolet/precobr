@@ -61,7 +61,13 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
   },
   '/meus-gastos': {
     purpose:
-      'Seus gastos a partir das notas fiscais que você importou, por segmento (inclui farmácia) e por ano.',
+      'Seus gastos a partir das notas fiscais que você importou, por segmento (inclui farmácia) e por ano, mais Pix e dinheiro e um mapa apurado.',
+    notes: [
+      'Itens que não consegui classificar aparecem em "Itens para classificar": a categoria que você escolher vale para todas as notas.',
+      'Pix e dinheiro: lance à mão ou importe o extrato (PDF, OFX ou CSV, lido no seu navegador). Antes de aceitar, comparo com o mês anterior e o posterior e você decide sobre possíveis duplicatas.',
+      'Categoria: escolha Supermercado, Farmácia ou Outras categorias, ou adicione uma nova em qualquer um dos três.',
+      'O mapa apurado soma notas, Pix e dinheiro por mês, trimestre, semestre ou ano, e mostra quanto está sem categoria.',
+    ],
   },
   '/importar-nfe': {
     purpose:

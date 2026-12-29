@@ -2589,6 +2589,36 @@ export default function ManualOperacionalPage() {
               &quot;Outros&quot;).
             </li>
             <li>
+              <strong>Itens para classificar:</strong> o que as regras não conseguem decidir aparece
+              numa fila. Escolha uma categoria existente ou crie uma; vale para todas as suas notas,
+              as de agora e as futuras.
+            </li>
+            <li>
+              <strong>Pix e dinheiro:</strong> lance um gasto à mão ou importe o extrato do banco
+              (PDF, OFX ou CSV). O arquivo é lido no seu navegador e não é enviado; só as linhas que
+              você aceitar são gravadas, sem CPF, CNPJ, telefone ou e-mail. Linhas que não dá para
+              ler com segurança (sem sinal de débito, valor e saldo juntos) são contadas e nunca
+              adivinhadas. Saque não é gasto: o gasto é quando você paga com o dinheiro.
+            </li>
+            <li>
+              <strong>Duplicidade:</strong> antes de aceitar, comparo com o mês do gasto, o anterior
+              e o posterior (notas e outros lançamentos). Valor igual e nome parecido é indicado
+              como provável duplicata; você decide. Nada é descartado sozinho, e o que você marcar
+              como duplicata fica guardado para o mesmo extrato não perguntar de novo.
+            </li>
+            <li>
+              <strong>Escolher a categoria:</strong> primeiro o tipo (Supermercado, Farmácia ou
+              Outras categorias), depois a categoria dentro dele. &quot;Adicionar categoria&quot;
+              cria uma nova em qualquer um dos três tipos.
+            </li>
+            <li>
+              <strong>Mapa apurado:</strong> soma notas, Pix e dinheiro por categoria,
+              estabelecimento e cidade/UF, em visão mensal, trimestral, semestral ou anual. A aba
+              &quot;Qualidade do dado&quot; mostra a parte documentada por nota fiscal e a parte
+              ainda sem categoria. Pix e dinheiro não têm cidade e aparecem em &quot;Sem
+              local&quot;.
+            </li>
+            <li>
               <strong>Inflação por categoria:</strong> compara o mesmo produto entre meses nas suas
               notas. Com poucas comparações a tela diz &quot;dados insuficientes&quot; em vez de um
               número.

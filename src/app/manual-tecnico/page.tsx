@@ -4032,6 +4032,43 @@ select has_function_privilege('authenticated','public.claim_due_scheduled_export
             ); <code>my_segments</code> lista os segmentos com notas. O escopo <code>casa</code>{' '}
             soma só o que cada membro compartilha e nunca identifica o membro.
           </p>
+          <h3 className="text-base font-semibold mb-3">Categorias, Pix/dinheiro e mapa apurado</h3>
+          <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5 mb-6">
+            <li>
+              <code>segment_category(segmento, ncm, nome)</code>: escolha do usuário (
+              <code>spending_item_overrides</code>) &gt; cache <code>segment_category_cache</code>{' '}
+              &gt; cálculo (<code>segment_category_compute</code>: NCM de 4+ dígitos, regras de{' '}
+              <code>segment_keyword_rules</code> com a palavra mais à esquerda vencendo, capítulo do
+              NCM, &quot;Outros&quot;). O cache existe porque o PostgreSQL guarda só 32 regex
+              compiladas: com 63 regras, 1.648 itens levavam 41,9 s (estouro do timeout); com cache,
+              0,3 s. É preenchido pelo cron <code>category-cache-fill</code> e limpo por gatilho ao
+              editar regras ou mapa.
+            </li>
+            <li>
+              <code>manual_spendings</code> (RLS própria): data, valor, descrição já higienizada no
+              navegador (sem CPF/CNPJ/telefone/e-mail), forma, categoria, fonte,{' '}
+              <code>ref_externa</code> (índice único por usuário, evita reimportar o mesmo extrato)
+              e <code>status</code> (<code>aceito</code> ou <code>duplicata</code>). O arquivo do
+              extrato nunca é enviado: OFX, CSV e PDF (pdf.js) são lidos no cliente em{' '}
+              <code>src/lib/spending/statement.ts</code>.
+            </li>
+            <li>
+              Duplicidade em <code>src/lib/spending/duplicates.ts</code> (TypeScript, testável; o
+              banco não tem <code>pg_trgm</code>): janela mês anterior a posterior, valor igual no
+              centavo; &quot;provável&quot; com nome semelhante (&ge; 0,5), &quot;possível&quot; com
+              nome diferente a até 3 dias. Fonte de comparação: <code>my_dup_pool</code>.
+            </li>
+            <li>
+              <code>my_spending_map(p_year)</code> devolve o grão (fonte, mês, categoria,
+              estabelecimento, município, UF); a agregação mensal a anual é feita em{' '}
+              <code>src/lib/spending/spendingMap.ts</code> em centavos inteiros. Conferido: a soma
+              das notas no mapa é igual à das telas de supermercado e farmácia.
+            </li>
+            <li>
+              <code>my_category_groups()</code> alimenta o seletor de 3 grupos; categorias
+              adicionadas pelo usuário ficam em <code>user_custom_categories</code> (RLS própria).
+            </li>
+          </ul>
           <h3 className="text-base font-semibold mb-3">Isolamento dos agregados compartilhados</h3>
           <p className="text-sm text-muted-foreground mb-4">
             <code>price_observations</code> (fonte <code>nfe</code>, reconstruída do zero toda

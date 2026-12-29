@@ -58,8 +58,7 @@ const SERVICE_CATS = [
   'Impostos, taxas e tarifas',
   'Doações',
 ];
-const mergeCats = (a: string[]) =>
-  [...new Set([...SERVICE_CATS, ...a])].sort((x, y) => x.localeCompare(y, 'pt-BR'));
+const sortPt = (a: string[]) => [...new Set(a)].sort((x, y) => x.localeCompare(y, 'pt-BR'));
 
 /** Palavras óbvias no texto do extrato; o resto fica para você escolher. */
 function suggestFromText(desc: string): string {
@@ -91,58 +90,119 @@ async function readFileText(f: File): Promise<string> {
   }
 }
 
+type Grupo = 'supermercado' | 'farmacia' | 'outras';
+type Groups = Record<Grupo, string[]>;
+const GRUPO_LABEL: Record<Grupo, string> = {
+  supermercado: 'Supermercado',
+  farmacia: 'Farmácia',
+  outras: 'Outras categorias',
+};
+const ADD = '__add__';
+const allCats = (g: Groups) => [...g.supermercado, ...g.farmacia, ...g.outras];
+
+/** Seleção em 2 passos: grupo (Supermercado, Farmácia, Outras categorias, Adicionar) e, dentro dele, a categoria. */
 function CategoryPicker({
   id,
   value,
-  cats,
+  groups,
   onChange,
+  onAdd,
 }: {
   id: string;
   value: string;
-  cats: string[];
+  groups: Groups;
   onChange: (v: string) => void;
+  onAdd: (grupo: Grupo, nome: string) => Promise<string>;
 }) {
-  const [novo, setNovo] = useState(false);
+  const fromValue =
+    (Object.keys(GRUPO_LABEL) as Grupo[]).find((g) => groups[g].includes(value)) ?? '';
+  const [pick, setPick] = useState<Grupo | typeof ADD | ''>('');
+  const [addTo, setAddTo] = useState<Grupo>('outras');
   const [txt, setTxt] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const mode = pick || fromValue;
+  const clean = cleanCategoryName(txt);
+
   return (
     <div className="flex flex-col gap-1">
       <select
         id={id}
-        aria-label="Categoria"
-        value={novo ? NOVA : value}
+        aria-label="Tipo de categoria"
+        value={mode}
         onChange={(e) => {
-          if (e.target.value === NOVA) {
-            setNovo(true);
-            onChange('');
-          } else {
-            setNovo(false);
-            onChange(e.target.value);
-          }
+          const v = e.target.value as Grupo | typeof ADD | '';
+          setPick(v);
+          setErr(null);
+          if (v !== '' && v !== ADD && !groups[v].includes(value)) onChange('');
         }}
         className="input-base"
       >
         <option value="">Escolher…</option>
-        {cats.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-        <option value={NOVA}>➕ Nova categoria…</option>
+        <option value="supermercado">Supermercado</option>
+        <option value="farmacia">Farmácia</option>
+        <option value="outras">Outras categorias</option>
+        <option value={ADD}>➕ Adicionar categoria</option>
       </select>
-      {novo && (
-        <input
-          type="text"
-          aria-label="Nome da nova categoria"
-          maxLength={60}
-          value={txt}
-          placeholder="Ex.: Comida japonesa"
-          onChange={(e) => {
-            setTxt(e.target.value);
-            const clean = cleanCategoryName(e.target.value);
-            onChange(clean ? (findExistingCategory(clean, cats) ?? clean) : '');
-          }}
+      {value && !fromValue && mode !== ADD && (
+        <span className="text-xs text-muted-foreground">Categoria atual: {value}</span>
+      )}
+      {mode !== '' && mode !== ADD && (
+        <select
+          aria-label={`Categoria de ${GRUPO_LABEL[mode]}`}
+          value={groups[mode].includes(value) ? value : ''}
+          onChange={(e) => onChange(e.target.value)}
           className="input-base"
-        />
+        >
+          <option value="">Escolher categoria…</option>
+          {groups[mode].map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      )}
+      {mode === ADD && (
+        <div className="flex flex-col gap-1 rounded border border-border p-2">
+          <select
+            aria-label="Adicionar em"
+            value={addTo}
+            onChange={(e) => setAddTo(e.target.value as Grupo)}
+            className="input-base"
+          >
+            <option value="supermercado">em Supermercado</option>
+            <option value="farmacia">em Farmácia</option>
+            <option value="outras">em Outras categorias</option>
+          </select>
+          <input
+            type="text"
+            aria-label="Nome da nova categoria"
+            maxLength={60}
+            value={txt}
+            placeholder="Ex.: Pet shop"
+            onChange={(e) => setTxt(e.target.value)}
+            className="input-base"
+          />
+          <button
+            type="button"
+            className="btn-secondary text-xs"
+            disabled={!clean}
+            onClick={() => {
+              setErr(null);
+              void onAdd(addTo, clean ?? '')
+                .then((nome) => {
+                  onChange(nome);
+                  setTxt('');
+                  setPick('');
+                })
+                .catch((e: unknown) =>
+                  setErr(e instanceof Error ? e.message : 'Falha ao adicionar')
+                );
+            }}
+          >
+            Adicionar e usar
+          </button>
+          {err && <span className="text-xs text-red-600">{err}</span>}
+        </div>
       )}
     </div>
   );
@@ -198,7 +258,11 @@ export default function LancamentosPixDinheiro({
   year: number;
   onChanged?: () => void;
 }) {
-  const [cats, setCats] = useState<string[]>([]);
+  const [groups, setGroups] = useState<Groups>({
+    supermercado: [],
+    farmacia: [],
+    outras: [...SERVICE_CATS],
+  });
   const [list, setList] = useState<Lancamento[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -226,12 +290,20 @@ export default function LancamentosPixDinheiro({
           .lte('data_gasto', `${year}-12-31`)
           .order('data_gasto', { ascending: false })
           .limit(500),
-        supabase.rpc('my_categories', { p_segmento: 'supermercado' }),
+        supabase.rpc('my_category_groups'),
       ]);
       const err = a.error ?? b.error;
       if (err) throw new Error(err.message);
       setList((a.data ?? []) as Lancamento[]);
-      setCats(mergeCats(((b.data ?? []) as { category: string }[]).map((r) => r.category)));
+      const g: Groups = { supermercado: [], farmacia: [], outras: [...SERVICE_CATS] };
+      for (const r of (b.data ?? []) as { grupo: Grupo; category: string }[]) {
+        if (r.grupo in g) g[r.grupo].push(r.category);
+      }
+      setGroups({
+        supermercado: sortPt(g.supermercado),
+        farmacia: sortPt(g.farmacia),
+        outras: sortPt(g.outras),
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar os lançamentos');
     }
@@ -240,6 +312,20 @@ export default function LancamentosPixDinheiro({
   useEffect(() => {
     void load();
   }, [load]);
+
+  const addCategory = async (grupo: Grupo, nome: string): Promise<string> => {
+    const existing = findExistingCategory(nome, allCats(groups));
+    if (existing) return existing;
+    const supabase = createClient();
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) throw new Error('Faça login para adicionar categorias.');
+    const { error: err } = await supabase
+      .from('user_custom_categories')
+      .insert({ user_id: u.user.id, grupo, nome });
+    if (err && err.code !== '23505') throw new Error(err.message);
+    setGroups((g) => ({ ...g, [grupo]: sortPt([...g[grupo], nome]) }));
+    return nome;
+  };
 
   const insertManual = async (cand: Candidate) => {
     const supabase = createClient();
@@ -542,7 +628,13 @@ export default function LancamentosPixDinheiro({
         </div>
         <div>
           <span className="metric-label mb-1 block">Categoria (opcional)</span>
-          <CategoryPicker id="l-cat" value={cat} cats={cats} onChange={setCat} />
+          <CategoryPicker
+            id="l-cat"
+            value={cat}
+            groups={groups}
+            onAdd={addCategory}
+            onChange={setCat}
+          />
         </div>
         <button type="submit" disabled={busy} className="btn-primary text-sm">
           Verificar e lançar
@@ -612,7 +704,13 @@ export default function LancamentosPixDinheiro({
               <span className="metric-label mb-1 block">
                 Mesma categoria para todas as linhas ainda sem categoria
               </span>
-              <CategoryPicker id="bulk-cat" value={bulk} cats={cats} onChange={setBulk} />
+              <CategoryPicker
+                id="bulk-cat"
+                value={bulk}
+                groups={groups}
+                onAdd={addCategory}
+                onChange={setBulk}
+              />
             </div>
             <button
               type="button"
@@ -666,7 +764,8 @@ export default function LancamentosPixDinheiro({
                       <CategoryPicker
                         id={`c-${r.key}`}
                         value={r.categoria}
-                        cats={cats}
+                        groups={groups}
+                        onAdd={addCategory}
                         onChange={(v) => upd(r.key, { categoria: v })}
                       />
                     </td>
