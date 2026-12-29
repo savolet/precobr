@@ -278,6 +278,7 @@ export default function LancamentosPixDinheiro({
   const [review, setReview] = useState<ReviewRow[] | null>(null);
   const [resumo, setResumo] = useState<string>('');
   const [bulk, setBulk] = useState('');
+  const [showList, setShowList] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -833,9 +834,17 @@ export default function LancamentosPixDinheiro({
         <div>
           <p className="text-xs text-muted-foreground mb-2">
             {list.length} lançamentos em {year}; contam como gasto {formatBRL(total)} (duplicatas
-            não entram).
+            não entram).{' '}
+            <button
+              type="button"
+              aria-expanded={showList}
+              className="text-primary underline"
+              onClick={() => setShowList((v) => !v)}
+            >
+              {showList ? 'Ocultar lançamentos' : 'Ver lançamentos'}
+            </button>
           </p>
-          <div className="overflow-x-auto">
+          <div className={showList ? 'overflow-x-auto' : 'hidden'}>
             <table className="w-full text-sm">
               <tbody className="divide-y divide-border">
                 {list.map((l) => (
