@@ -24,6 +24,7 @@ import {
 } from '@/lib/inflation/spendingView';
 import { parseSegmentParam, segmentLabel, sortSegments, type Segment } from '@/lib/segments';
 import ItensParaClassificar from './ItensParaClassificar';
+import LancamentosPixDinheiro from './LancamentosPixDinheiro';
 
 interface SegmentRow {
   segmento: string;
@@ -263,6 +264,10 @@ function MeusGastosContent() {
 
           {segmentsLoaded && !noSegments && (
             <ItensParaClassificar year={year} segmento={segmento} onChanged={() => void load()} />
+          )}
+
+          {segmentsLoaded && !noSegments && segmento === 'supermercado' && (
+            <LancamentosPixDinheiro year={year} />
           )}
 
           {empty && !error && (
