@@ -23,6 +23,7 @@ import {
   type MonthlyRow,
 } from '@/lib/inflation/spendingView';
 import { parseSegmentParam, segmentLabel, sortSegments, type Segment } from '@/lib/segments';
+import AceiteFarmacia from './AceiteFarmacia';
 import ItensParaClassificar from './ItensParaClassificar';
 import LancamentosPixDinheiro from './LancamentosPixDinheiro';
 import MapaApurado from './MapaApurado';
@@ -262,6 +263,15 @@ function MeusGastosContent() {
             >
               {error}
             </div>
+          )}
+
+          {segmentsLoaded && !noSegments && segmento === 'farmacia' && (
+            <AceiteFarmacia
+              onChanged={() => {
+                void load();
+                setMapKey((k) => k + 1);
+              }}
+            />
           )}
 
           {segmentsLoaded && !noSegments && (

@@ -4065,6 +4065,14 @@ select has_function_privilege('authenticated','public.claim_due_scheduled_export
               das notas no mapa é igual à das telas de supermercado e farmácia.
             </li>
             <li>
+              Farmácia (dado de saúde): <code>segment_category</code> devolve &quot;Gasto com
+              farmácia&quot; para todo item do segmento enquanto{' '}
+              <code>user_pharmacy_consent.detalhar</code> for falso (padrão); com aceite, usa as
+              regras de farmácia. A escolha manual do usuário por item continua valendo. Limite: no
+              escopo <code>casa</code> o aceite aplicado é o de quem consulta; tornar por dono da
+              nota antes de abrir a casa.
+            </li>
+            <li>
               <code>my_category_groups()</code> alimenta o seletor de 3 grupos; categorias
               adicionadas pelo usuário ficam em <code>user_custom_categories</code> (RLS própria).
             </li>

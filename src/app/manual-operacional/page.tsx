@@ -2612,6 +2612,13 @@ export default function ManualOperacionalPage() {
               cria uma nova em qualquer um dos três tipos.
             </li>
             <li>
+              <strong>Farmácia e privacidade:</strong> o nome de um remédio pode revelar uma
+              condição de saúde. Por padrão, todo gasto de farmácia aparece como &quot;Gasto com
+              farmácia&quot;, sem identificar produto. Só depois do seu aceite (botão na tela de
+              Farmácia) os itens são separados em Medicamentos, Higiene pessoal e as demais
+              categorias. Você pode desfazer o aceite quando quiser.
+            </li>
+            <li>
               <strong>Mapa apurado:</strong> soma notas, Pix e dinheiro por categoria,
               estabelecimento e cidade/UF, em visão mensal, trimestral, semestral ou anual. A aba
               &quot;Qualidade do dado&quot; mostra a parte documentada por nota fiscal e a parte

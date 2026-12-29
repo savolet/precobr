@@ -66,6 +66,7 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
       'Itens que não consegui classificar aparecem em "Itens para classificar": a categoria que você escolher vale para todas as notas.',
       'Pix e dinheiro: lance à mão ou importe o extrato (PDF, OFX ou CSV, lido no seu navegador). Antes de aceitar, comparo com o mês anterior e o posterior e você decide sobre possíveis duplicatas.',
       'Categoria: escolha Supermercado, Farmácia ou Outras categorias, ou adicione uma nova em qualquer um dos três.',
+      'Farmácia: por padrão todo gasto aparece como "Gasto com farmácia", sem identificar produto. Só com a sua autorização (na própria tela) os remédios e itens aparecem por categoria.',
       'O mapa apurado soma notas, Pix e dinheiro por mês, trimestre, semestre ou ano, e mostra quanto está sem categoria.',
     ],
   },
