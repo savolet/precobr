@@ -325,6 +325,7 @@ export function parsePdfStatement(lines: string[]): ParsedStatement {
   let ignoredCredits = 0;
   let unreadable = 0;
   let currentDate = '';
+  let lastText = ''; // layout em linhas separadas (data / descrição / valor): a descrição vem na linha anterior ao valor
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, ' ').trim();
     if (!line) continue;
@@ -332,7 +333,10 @@ export function parsePdfStatement(lines: string[]): ParsedStatement {
     const body = found ? found.rest : line;
     if (found) currentDate = found.iso;
     const monies = body.match(MONEY_RE) ?? [];
-    if (monies.length === 0) continue; // cabeçalho, data solta, texto: ruído
+    if (monies.length === 0) {
+      if (body.trim()) lastText = body.trim(); // pode ser a descrição do valor que vem na próxima linha
+      continue;
+    }
     if (!currentDate || /\b(saldo|total|limite)\b/.test(plain(body))) {
       if (!/\b(saldo|total|limite)\b/.test(plain(body))) unreadable++;
       continue; // linha de saldo/total não é movimento
@@ -342,7 +346,11 @@ export function parsePdfStatement(lines: string[]): ParsedStatement {
       continue;
     }
     const amtRaw = monies[0] ?? '';
-    const desc = body.replace(amtRaw, ' ');
+    let desc = body.replace(amtRaw, ' ');
+    if (!desc.trim() && lastText) desc = lastText;
+    lastText = '';
+    // o Itaú termina a descrição com a data curta colada ("NILZA P23/12"): é ruído
+    desc = desc.replace(/\s*\d{2}\/\d{2}\s*$/, '');
     const t = plain(desc);
     let amt = parseMoneyCell(amtRaw);
     if (!Number.isFinite(amt) || amt === 0) {

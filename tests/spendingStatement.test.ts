@@ -154,3 +154,31 @@ test('PDF: CPF no texto não vira valor nem vaza para a descrição', () => {
   assert.equal(r.rows[0].valor, 12.5);
   assert.equal(r.rows[0].descricao.includes('123.456'), false);
 });
+
+test('PDF (layout Itaú: data, descrição e valor em linhas separadas; dados fictícios)', () => {
+  const r = parsePdfStatement([
+    '23/12/2026',
+    'PIX TRANSF MARIA E23/12',
+    '-420,00',
+    '22/12/2026',
+    'PIX QRS Padaria Pago 22/12',
+    '-85,18',
+    '22/12/2026',
+    'PIX TRANSF LOJA X22/12',
+    '-1.050,00',
+    '18/12/2026',
+    'PIX QRS TESTE I18/12',
+    '-0,50',
+  ]);
+  assert.deepEqual(
+    r.rows.map((x) => [x.data, x.valor, x.descricao]),
+    [
+      ['2026-12-23', 420, 'PIX TRANSF MARIA E'],
+      ['2026-12-22', 85.18, 'PIX QRS Padaria Pago'],
+      ['2026-12-22', 1050, 'PIX TRANSF LOJA X'],
+      ['2026-12-18', 0.5, 'PIX QRS TESTE I'],
+    ]
+  );
+  assert.equal(r.unreadable, 0);
+  assert.ok(r.rows.every((x) => x.tipo === 'pix'));
+});
