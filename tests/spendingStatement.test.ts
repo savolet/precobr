@@ -182,3 +182,23 @@ test('PDF (layout Itaú: data, descrição e valor em linhas separadas; dados fi
   assert.equal(r.unreadable, 0);
   assert.ok(r.rows.every((x) => x.tipo === 'pix'));
 });
+
+test('PDF Itaú "extrato Pix / lançamentos": tabela em uma linha por lançamento, com cabeçalho cheio de datas (fictício)', () => {
+  const r = parsePdfStatement([
+    'extrato Pix / lançamentos',
+    'período de visualização: últimos 15 dias - de 14/12/2026 a 29/12/2026 emitido em: 29/12/2026 12:46:02',
+    'data lançamentos valor (R$)',
+    '23/12/2026 PIX TRANSF MARIA E23/12 -420,00',
+    '22/12/2026 PIX QRS Padaria Pago 22/12 -85,18',
+    '15/12/2026 PIX TRANSF LOJA X15/12 -1.050,00',
+  ]);
+  assert.deepEqual(
+    r.rows.map((x) => [x.data, x.valor, x.descricao]),
+    [
+      ['2026-12-23', 420, 'PIX TRANSF MARIA E'],
+      ['2026-12-22', 85.18, 'PIX QRS Padaria Pago'],
+      ['2026-12-15', 1050, 'PIX TRANSF LOJA X'],
+    ]
+  );
+  assert.equal(r.unreadable, 0);
+});

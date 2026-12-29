@@ -41,6 +41,37 @@ interface ReviewRow extends StatementRow {
 }
 
 const NOVA = '__nova__';
+
+// Categorias para gastos que NÃO são de supermercado (Pix/dinheiro). Misturam-se às do supermercado na lista.
+const SERVICE_CATS = [
+  'Serviços diversos',
+  'Transferências para pessoas',
+  'Delivery e restaurantes',
+  'Transporte e combustível',
+  'Moradia e manutenção',
+  'Contas da casa (luz, água, internet)',
+  'Saúde e consultas',
+  'Educação',
+  'Lazer e cultura',
+  'Vestuário e calçados',
+  'Compras online',
+  'Impostos, taxas e tarifas',
+  'Doações',
+];
+const mergeCats = (a: string[]) =>
+  [...new Set([...SERVICE_CATS, ...a])].sort((x, y) => x.localeCompare(y, 'pt-BR'));
+
+/** Palavras óbvias no texto do extrato; o resto fica para você escolher. */
+function suggestFromText(desc: string): string {
+  const t = desc
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  if (/\b(ifood|rappi|uber ?eats)\b/.test(t)) return 'Delivery e restaurantes';
+  if (/\b(uber|99 ?pop|posto|combustivel)\b/.test(t)) return 'Transporte e combustível';
+  if (/\bpix transf\b/.test(t)) return 'Transferências para pessoas';
+  return '';
+}
 const fmtDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const todayIso = () => {
   const d = new Date();
@@ -176,6 +207,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
   // extrato
   const [review, setReview] = useState<ReviewRow[] | null>(null);
   const [resumo, setResumo] = useState<string>('');
+  const [bulk, setBulk] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -193,7 +225,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
       const err = a.error ?? b.error;
       if (err) throw new Error(err.message);
       setList((a.data ?? []) as Lancamento[]);
-      setCats(((b.data ?? []) as { category: string }[]).map((r) => r.category));
+      setCats(mergeCats(((b.data ?? []) as { category: string }[]).map((r) => r.category)));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar os lançamentos');
     }
@@ -313,7 +345,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
             ...r,
             key: r.ref,
             include: r.tipo !== 'saque',
-            categoria: sg && sg !== 'Outros' ? sg : '',
+            categoria: sg && sg !== 'Outros' ? sg : suggestFromText(r.descricao),
             matches: dups.get(r.ref) ?? [],
             decisao: '',
           };
@@ -565,6 +597,28 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
             {resumo}. Saques ficam desmarcados: saque não é gasto, o gasto é quando você paga com o
             dinheiro.
           </p>
+          <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-3">
+            <div>
+              <span className="metric-label mb-1 block">
+                Mesma categoria para todas as linhas ainda sem categoria
+              </span>
+              <CategoryPicker id="bulk-cat" value={bulk} cats={cats} onChange={setBulk} />
+            </div>
+            <button
+              type="button"
+              className="btn-secondary text-sm"
+              disabled={!bulk}
+              onClick={() =>
+                setReview((rs) =>
+                  rs
+                    ? rs.map((r) => (r.include && !r.categoria ? { ...r, categoria: bulk } : r))
+                    : rs
+                )
+              }
+            >
+              Aplicar às linhas sem categoria
+            </button>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -644,9 +698,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
             <button
               type="button"
               className="btn-primary text-sm"
-              disabled={
-                busy || blockers.n === 0 || blockers.semDecisao > 0 || blockers.semCategoria > 0
-              }
+              disabled={busy || blockers.n === 0 || blockers.semDecisao > 0}
               onClick={() => void confirmImport()}
             >
               Lançar {blockers.n} {blockers.n === 1 ? 'linha' : 'linhas'}
@@ -661,7 +713,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
             )}
             {blockers.semCategoria > 0 && (
               <span className="text-xs text-amber-700">
-                Falta escolher a categoria de {blockers.semCategoria} linha(s).
+                {blockers.semCategoria} linha(s) ficarão “sem categoria” (você classifica depois).
               </span>
             )}
           </div>
