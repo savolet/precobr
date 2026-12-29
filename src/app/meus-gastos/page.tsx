@@ -23,6 +23,7 @@ import {
   type MonthlyRow,
 } from '@/lib/inflation/spendingView';
 import { parseSegmentParam, segmentLabel, sortSegments, type Segment } from '@/lib/segments';
+import ItensParaClassificar from './ItensParaClassificar';
 
 interface SegmentRow {
   segmento: string;
@@ -258,6 +259,10 @@ function MeusGastosContent() {
             >
               {error}
             </div>
+          )}
+
+          {segmentsLoaded && !noSegments && (
+            <ItensParaClassificar year={year} segmento={segmento} onChanged={() => void load()} />
           )}
 
           {empty && !error && (
