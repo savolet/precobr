@@ -31,6 +31,10 @@ export default function ItensParaClassificar({ year, segmento, onChanged }: Prop
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [all, setAll] = useState(false);
+  const [allPick, setAllPick] = useState('');
+  const [allNovo, setAllNovo] = useState('');
+  const [allBusy, setAllBusy] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -89,6 +93,45 @@ export default function ItensParaClassificar({ year, segmento, onChanged }: Prop
     setBusy(null);
   };
 
+  const saveAll = async () => {
+    let category: string | null = null;
+    if (allPick === NOVA) {
+      const clean = cleanCategoryName(allNovo);
+      if (!clean) {
+        setError('Escreva um nome de categoria com 2 a 60 caracteres (e diferente de "Outros").');
+        return;
+      }
+      category = findExistingCategory(clean, cats) ?? clean;
+    } else if (allPick) {
+      category = allPick;
+    }
+    if (!category) {
+      setError('Escolha a categoria que vale para todos os itens.');
+      return;
+    }
+    setAllBusy(true);
+    setError(null);
+    try {
+      const supabase = createClient();
+      for (const it of items) {
+        const { error: err } = await supabase.rpc('set_item_category', {
+          p_name_key: it.name_key,
+          p_category: category,
+        });
+        if (err) throw new Error(err.message);
+      }
+      setAll(false);
+      setAllPick('');
+      setAllNovo('');
+      await load();
+      onChanged();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao gravar a categoria');
+      await load();
+    }
+    setAllBusy(false);
+  };
+
   if (!loaded) return null;
   if (!error && items.length === 0) return null;
 
@@ -115,6 +158,69 @@ export default function ItensParaClassificar({ year, segmento, onChanged }: Prop
           {error}
         </div>
       )}
+      <div className="mb-3 rounded-lg border border-border p-3 space-y-2">
+        <label className="inline-flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={all}
+            onChange={(e) => setAll(e.target.checked)}
+            aria-label="Atribuir a mesma categoria a todos os itens"
+          />
+          Atribuir a mesma categoria a todos os itens desta lista ({items.length})
+        </label>
+        {all && (
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <label htmlFor="cat-todos" className="metric-label mb-1 block">
+                Categoria para todos
+              </label>
+              <select
+                id="cat-todos"
+                value={allPick}
+                onChange={(e) => setAllPick(e.target.value)}
+                className="input-base"
+              >
+                <option value="">Escolher…</option>
+                {cats.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+                <option value={NOVA}>➕ Nova categoria…</option>
+              </select>
+            </div>
+            {allPick === NOVA && (
+              <div>
+                <label htmlFor="nova-todos" className="metric-label mb-1 block">
+                  Nome da nova categoria
+                </label>
+                <input
+                  id="nova-todos"
+                  type="text"
+                  maxLength={60}
+                  value={allNovo}
+                  onChange={(e) => setAllNovo(e.target.value)}
+                  className="input-base"
+                  placeholder="Ex.: Comida japonesa"
+                />
+              </div>
+            )}
+            <button
+              type="button"
+              className="btn-primary text-sm"
+              disabled={allBusy || !allPick}
+              onClick={() => void saveAll()}
+            >
+              {allBusy ? 'Salvando…' : `Salvar para os ${items.length} itens`}
+            </button>
+          </div>
+        )}
+        {all && items.length >= 60 && (
+          <p className="text-xs text-muted-foreground">
+            A lista mostra até 60 itens por vez; se sobrarem, repita depois de salvar.
+          </p>
+        )}
+      </div>
       <ul className="divide-y divide-border">
         {items.map((it) => {
           const choice = pick[it.name_key] ?? '';
