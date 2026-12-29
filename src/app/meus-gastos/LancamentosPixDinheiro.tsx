@@ -191,7 +191,13 @@ async function fetchPool(dates: string[]): Promise<PoolItem[]> {
   }));
 }
 
-export default function LancamentosPixDinheiro({ year }: { year: number }) {
+export default function LancamentosPixDinheiro({
+  year,
+  onChanged,
+}: {
+  year: number;
+  onChanged?: () => void;
+}) {
   const [cats, setCats] = useState<string[]>([]);
   const [list, setList] = useState<Lancamento[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -256,6 +262,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
     setPending(null);
     setInfo('Gasto lançado.');
     await load();
+    onChanged?.();
   };
 
   const submitManual = async (e: React.FormEvent) => {
@@ -419,6 +426,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
       );
       setReview(null);
       await load();
+      onChanged?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao gravar o extrato');
     }
@@ -430,12 +438,14 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
     const { error: err } = await supabase.from('manual_spendings').update({ status }).eq('id', id);
     if (err) setError(err.message);
     else await load();
+    onChanged?.();
   };
   const remove = async (id: string) => {
     const supabase = createClient();
     const { error: err } = await supabase.from('manual_spendings').delete().eq('id', id);
     if (err) setError(err.message);
     else await load();
+    onChanged?.();
   };
 
   const total = list.filter((l) => l.status === 'aceito').reduce((s, l) => s + Number(l.valor), 0);

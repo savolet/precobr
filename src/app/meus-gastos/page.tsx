@@ -25,6 +25,7 @@ import {
 import { parseSegmentParam, segmentLabel, sortSegments, type Segment } from '@/lib/segments';
 import ItensParaClassificar from './ItensParaClassificar';
 import LancamentosPixDinheiro from './LancamentosPixDinheiro';
+import MapaApurado from './MapaApurado';
 
 interface SegmentRow {
   segmento: string;
@@ -62,6 +63,7 @@ function MeusGastosContent() {
   const searchParams = useSearchParams();
   const segParam = searchParams.get('segmento');
   const [year, setYear] = useState(thisYear);
+  const [mapKey, setMapKey] = useState(0);
   const [segments, setSegments] = useState<Segment[]>([]);
   const [segmentsLoaded, setSegmentsLoaded] = useState(false);
   const [monthly, setMonthly] = useState<MonthlyRow[]>([]);
@@ -263,12 +265,21 @@ function MeusGastosContent() {
           )}
 
           {segmentsLoaded && !noSegments && (
-            <ItensParaClassificar year={year} segmento={segmento} onChanged={() => void load()} />
+            <ItensParaClassificar
+              year={year}
+              segmento={segmento}
+              onChanged={() => {
+                void load();
+                setMapKey((k) => k + 1);
+              }}
+            />
           )}
 
           {segmentsLoaded && !noSegments && segmento === 'supermercado' && (
-            <LancamentosPixDinheiro year={year} />
+            <LancamentosPixDinheiro year={year} onChanged={() => setMapKey((k) => k + 1)} />
           )}
+
+          {segmentsLoaded && !noSegments && <MapaApurado year={year} refreshKey={mapKey} />}
 
           {empty && !error && (
             <div className="card p-8 text-center text-sm text-muted-foreground">
