@@ -102,3 +102,55 @@ test('parseStatement escolhe OFX ou CSV pelo conteúdo', () => {
   assert.equal(parseStatement(OFX).rows.length, 3);
   assert.equal(parseStatement('Data;Valor;Descrição\n01/12/2026;-5,00;PIX X').rows.length, 1);
 });
+
+import { parsePdfStatement } from '../src/lib/spending/statement.ts';
+
+test('PDF: data na própria linha, sinal negativo, e crédito ignorado', () => {
+  const r = parsePdfStatement([
+    'Extrato Conta Corrente',
+    '03/12/2026 PIX ENVIADO MERCADO EXEMPLO -45,90',
+    '04/12/2026 PIX RECEBIDO FULANO TESTE 1.200,00',
+    '05/12/2026 SAQUE CAIXA 24H -200,00',
+  ]);
+  assert.deepEqual(
+    r.rows.map((x) => [x.data, x.valor, x.tipo]),
+    [
+      ['2026-12-03', 45.9, 'pix'],
+      ['2026-12-05', 200, 'saque'],
+    ]
+  );
+  assert.equal(r.ignoredCredits, 1);
+  assert.equal(r.unreadable, 0);
+});
+
+test('PDF: data em linha de cabeçalho vale para as linhas seguintes; mês por extenso', () => {
+  const r = parsePdfStatement([
+    '29 DEZ 2026',
+    'Transferência enviada pelo Pix PADARIA FICTICIA R$ 12,50',
+    'Compra no débito LOJA TESTE R$ 8,00',
+  ]);
+  assert.deepEqual(
+    r.rows.map((x) => [x.data, x.valor]),
+    [
+      ['2026-12-29', 12.5],
+      ['2026-12-29', 8],
+    ]
+  );
+});
+
+test('PDF: sem sentido claro ou com valor+saldo na linha NÃO é adivinhado (vira ilegível)', () => {
+  const r = parsePdfStatement([
+    '10/12/2026 MOVIMENTO QUALQUER 50,00',
+    '11/12/2026 PIX ENVIADO LOJA X 30,00 1.970,00',
+    '12/12/2026 SALDO DO DIA 2.000,00',
+  ]);
+  assert.equal(r.rows.length, 0);
+  assert.equal(r.unreadable, 2);
+});
+
+test('PDF: CPF no texto não vira valor nem vaza para a descrição', () => {
+  const r = parsePdfStatement(['06/12/2026 PIX ENVIADO 123.456.789-09 PADARIA FICTICIA -12,50']);
+  assert.equal(r.rows.length, 1);
+  assert.equal(r.rows[0].valor, 12.5);
+  assert.equal(r.rows[0].descricao.includes('123.456'), false);
+});

@@ -272,3 +272,105 @@ export function parseCsv(text: string): ParsedStatement {
 export function parseStatement(text: string): ParsedStatement {
   return /<STMTTRN>/i.test(text) ? parseOfx(text) : parseCsv(text);
 }
+
+// ── PDF (texto já extraído em linhas, no navegador) ──────────────────────────────────────────────────────────────────
+// Layouts de banco variam. Regra de ouro: só aceita a linha se data, valor E sentido (saída/entrada) estiverem claros.
+// Qualquer dúvida (2+ valores na linha, sem sinal nem palavra de sentido, sem ano) vira "ilegível": errar VALOR é pior que perguntar.
+const MONTHS: Record<string, number> = {
+  jan: 1,
+  fev: 2,
+  mar: 3,
+  abr: 4,
+  mai: 5,
+  jun: 6,
+  jul: 7,
+  ago: 8,
+  set: 9,
+  out: 10,
+  nov: 11,
+  dez: 12,
+};
+const MONEY_RE =
+  /(?:[-−–]\s*)?(?:R\$\s*)?(?:[-−–]\s*)?\d{1,3}(?:\.\d{3})*,\d{2}(?:\s*[DC]\b)?|(?:[-−–]\s*)?(?:R\$\s*)?\d+,\d{2}(?:\s*[DC]\b)?/g;
+const DATE_RES: { re: RegExp; make: (m: RegExpExecArray, year: number) => string }[] = [
+  { re: /\b(\d{2})[/.](\d{2})[/.](\d{4})\b/, make: (m) => `${m[3]}-${m[2]}-${m[1]}` },
+  { re: /\b(\d{2})[/.](\d{2})[/.](\d{2})\b(?![/.\d])/, make: (m) => `20${m[3]}-${m[2]}-${m[1]}` },
+  {
+    re: /\b(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s+(\d{4})\b/i,
+    make: (m) =>
+      `${m[3]}-${String(MONTHS[m[2].toLowerCase()]).padStart(2, '0')}-${m[1].padStart(2, '0')}`,
+  },
+];
+const OUT_WORDS =
+  /\b(enviad[oa]|pagamento|pago|compra|debito|saque|tarifa|transferencia enviada|pix enviado|boleto)\b/;
+const IN_WORDS =
+  /\b(recebid[oa]|credito|deposito|estorno|rendimento|salario|transferencia recebida|pix recebido|reembolso)\b/;
+
+function findDate(line: string): { iso: string; rest: string } | null {
+  for (const d of DATE_RES) {
+    const m = d.re.exec(line);
+    if (!m) continue;
+    const iso = d.make(m, 0);
+    if (isValidDate(iso))
+      return {
+        iso,
+        rest: (line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length)).trim(),
+      };
+  }
+  return null;
+}
+
+export function parsePdfStatement(lines: string[]): ParsedStatement {
+  const rows: StatementRow[] = [];
+  let ignoredCredits = 0;
+  let unreadable = 0;
+  let currentDate = '';
+  for (const raw of lines) {
+    const line = raw.replace(/\s+/g, ' ').trim();
+    if (!line) continue;
+    const found = findDate(line);
+    const body = found ? found.rest : line;
+    if (found) currentDate = found.iso;
+    const monies = body.match(MONEY_RE) ?? [];
+    if (monies.length === 0) continue; // cabeçalho, data solta, texto: ruído
+    if (!currentDate || /\b(saldo|total|limite)\b/.test(plain(body))) {
+      if (!/\b(saldo|total|limite)\b/.test(plain(body))) unreadable++;
+      continue; // linha de saldo/total não é movimento
+    }
+    if (monies.length > 1) {
+      unreadable++; // valor e saldo na mesma linha: não adivinho qual é qual
+      continue;
+    }
+    const amtRaw = monies[0] ?? '';
+    const desc = body.replace(amtRaw, ' ');
+    const t = plain(desc);
+    let amt = parseMoneyCell(amtRaw);
+    if (!Number.isFinite(amt) || amt === 0) {
+      unreadable++;
+      continue;
+    }
+    if (amt > 0 && !/\bC\s*$/i.test(amtRaw)) {
+      const out = OUT_WORDS.test(t);
+      const inn = IN_WORDS.test(t);
+      if (out === inn) {
+        unreadable++; // sem sinal e sem palavra de sentido (ou as duas): não sei se é saída
+        continue;
+      }
+      if (out) amt = -amt;
+    }
+    if (amt > 0) {
+      ignoredCredits++;
+      continue;
+    }
+    const descricao = sanitizeDescription(desc) || 'Sem descrição';
+    const valor = Math.round(Math.abs(amt) * 100) / 100;
+    rows.push({
+      data: currentDate,
+      valor,
+      descricao,
+      ref: stableRef([currentDate, valor, descricao]),
+      tipo: classify(desc),
+    });
+  }
+  return { rows: disambiguate(rows), ignoredCredits, unreadable };
+}

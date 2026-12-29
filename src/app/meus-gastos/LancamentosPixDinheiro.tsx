@@ -6,7 +6,13 @@ import { createClient } from '@/lib/supabase/client';
 import { formatBRL } from '@/lib/formatBRL';
 import { parseBrNumber } from '@/lib/parseBrNumber';
 import { cleanCategoryName, findExistingCategory } from '@/lib/spendingCategory';
-import { parseStatement, sanitizeDescription, type StatementRow } from '@/lib/spending/statement';
+import {
+  parsePdfStatement,
+  parseStatement,
+  sanitizeDescription,
+  type ParsedStatement,
+  type StatementRow,
+} from '@/lib/spending/statement';
 import {
   findDuplicates,
   windowRange,
@@ -249,10 +255,22 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
     setReview(null);
     setBusy(true);
     try {
-      const parsed = parseStatement(await readFileText(f));
+      let parsed: ParsedStatement;
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+        // o PDF é lido AQUI no navegador (pdf.js); o arquivo não é enviado a lugar nenhum
+        const { extractPdfLines } = await import('@/lib/fiscal/pdfText');
+        const lines = await extractPdfLines(f);
+        if (lines.join('').trim().length < 20)
+          throw new Error(
+            'Este PDF não tem texto (parece uma imagem escaneada ou está protegido). Baixe o extrato pelo app do banco em PDF original, ou em OFX/CSV.'
+          );
+        parsed = parsePdfStatement(lines);
+      } else {
+        parsed = parseStatement(await readFileText(f));
+      }
       if (parsed.rows.length === 0) {
         throw new Error(
-          'Não encontrei saídas neste arquivo. Use o extrato em OFX ou CSV (com colunas de data e valor).'
+          `Não encontrei saídas que eu consiga ler com segurança neste arquivo${parsed.unreadable ? ` (${parsed.unreadable} linhas ambíguas: sem sinal de débito ou com saldo na mesma linha)` : ''}. Tente o extrato em OFX ou CSV.`
         );
       }
       const supabase = createClient();
@@ -307,7 +325,9 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
           (parsed.ignoredCredits
             ? ` · ${parsed.ignoredCredits} entradas ignoradas (não são gasto)`
             : '') +
-          (parsed.unreadable ? ` · ${parsed.unreadable} linhas ilegíveis (confira o arquivo)` : '')
+          (parsed.unreadable
+            ? ` · ${parsed.unreadable} linhas que não consegui ler com segurança (confira o PDF; nada foi adivinhado)`
+            : '')
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao ler o extrato');
@@ -397,10 +417,10 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
             Pix e dinheiro
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Lance um gasto à mão ou importe o extrato do banco (OFX ou CSV). O arquivo é lido no seu
-            navegador e <strong>não é enviado</strong>: só as linhas que você aceitar são gravadas,
-            sem CPF, CNPJ, telefone ou e-mail. Antes de aceitar, comparo com o mês do gasto, o
-            anterior e o posterior; se achar valor igual e nome parecido, aviso e{' '}
+            Lance um gasto à mão ou importe o extrato do banco (PDF, OFX ou CSV). O arquivo é lido
+            no seu navegador e <strong>não é enviado</strong>: só as linhas que você aceitar são
+            gravadas, sem CPF, CNPJ, telefone ou e-mail. Antes de aceitar, comparo com o mês do
+            gasto, o anterior e o posterior; se achar valor igual e nome parecido, aviso e{' '}
             <strong>você decide</strong>. Estes lançamentos ainda não entram nos totais acima;
             entram no mapa apurado (próxima etapa).
           </p>
@@ -490,7 +510,7 @@ export default function LancamentosPixDinheiro({ year }: { year: number }) {
           Importar extrato
           <input
             type="file"
-            accept=".ofx,.csv,.txt"
+            accept=".pdf,.ofx,.csv,.txt"
             className="sr-only"
             onChange={(e) => {
               void onFile(e.target.files?.[0]);
