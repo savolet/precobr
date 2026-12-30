@@ -1,5 +1,6 @@
 'use client';
 
+import EnvioPorPedido from './EnvioPorPedido';
 import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { createClient } from '@/lib/supabase/client';
@@ -217,6 +218,8 @@ export default function RelatorioMensalPage() {
             </p>
           </div>
         </div>
+
+        <EnvioPorPedido />
 
         {/* Subscription toggle */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">

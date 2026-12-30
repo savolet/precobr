@@ -2028,6 +2028,17 @@ export default function ManualOperacionalPage() {
             pela função <code>send-monthly-report</code>; o administrador pode pedir um preview para
             o próprio e-mail.
           </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            <strong>Regra de envio (desde 30/12/2026):</strong> nenhum relatório é enviado sem
+            pedido do usuário. O resumo semanal vem desligado e só chega para quem o liga nesta
+            tela; o mensal, para quem assina; os agendamentos, para quem os criou. Qualquer usuário
+            pode clicar em <em>Enviar agora</em> e receber o relatório no próprio e-mail (intervalo
+            de 10 minutos). Se não há dados suficientes, nada é enviado e a tela explica. Todo
+            e-mail traz um link <em>Cancelar o recebimento</em> que funciona sem login (página{' '}
+            <code>/cancelar-email</code>) e o cabeçalho de cancelamento em um clique do próprio
+            programa de e-mail. O perfil mínimo de cada relatório está na tabela{' '}
+            <code>report_entitlements</code> (semanal e mensal: viewer; agendamento: analyst).
+          </p>
           <h3 className="text-base font-semibold mb-3">O que o e-mail traz e como é calculado</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-5">
             <li>

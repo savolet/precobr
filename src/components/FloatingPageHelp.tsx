@@ -8,6 +8,7 @@ import PageHelp from './PageHelp';
 const WITHOUT_APP_LAYOUT = [
   '/login',
   '/recuperar-senha',
+  '/cancelar-email',
   '/curso',
   '/tendencias-publicas',
   '/metodologia',

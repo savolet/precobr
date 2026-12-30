@@ -4,6 +4,7 @@
 export const PUBLIC_PAGES = [
   '/login',
   '/recuperar-senha',
+  '/cancelar-email',
   '/curso',
   '/tendencias-publicas',
   '/metodologia',

@@ -1,5 +1,10 @@
 import { serve } from 'https://deno.land/std@0.192.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import {
+  hasEnoughData,
+  listUnsubscribeHeaders,
+  unsubscribeFooterHtml,
+} from '../_shared/emailConsent.ts';
 
 declare const Deno: {
   env: { get(key: string): string | undefined };
@@ -38,6 +43,8 @@ interface Subscriber {
   include_price_variations: boolean;
   include_top_movers: boolean;
   include_cheapest_chains: boolean;
+  /** cancela sem login (link do e-mail); ausente em prévia/envio sob demanda sem inscrição */
+  unsubscribe_token?: string;
 }
 
 const escapeHtml = (v: string) =>
@@ -202,9 +209,12 @@ function buildEmailHtml(
           <td style="padding:16px 32px;background:#f9fafb;border-top:1px solid #e5e7eb;">
             <p style="margin:0;font-size:12px;color:#9ca3af;text-align:center;line-height:1.6;">
               PrecoBR · Monitoramento de Preços em Tempo Real<br>
-              Você está recebendo este e-mail porque se inscreveu no Relatório Mensal.<br>
-              <a href="https://precobr.com.br/relatorio-mensal" style="color:#6b7280;">Gerenciar preferências</a> · 
-              <a href="https://precobr.com.br/relatorio-mensal?unsubscribe=1" style="color:#6b7280;">Cancelar inscrição</a>
+              ${
+                subscriber.unsubscribe_token
+                  ? unsubscribeFooterHtml('monthly', subscriber.unsubscribe_token)
+                  : 'Envio sob demanda: você pediu este relatório agora. Nada será enviado sem um novo pedido seu.'
+              }<br>
+              <a href="https://precobr.com.br/relatorio-mensal" style="color:#6b7280;">Gerenciar preferências</a>
             </p>
           </td>
         </tr>
@@ -250,7 +260,114 @@ async function authorizeCaller(req: Request): Promise<Response | null> {
   });
 }
 
+const JSON_HEADERS = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+const reply = (o: unknown, status = 200) =>
+  new Response(JSON.stringify(o), { status, headers: JSON_HEADERS });
+
+// "Enviar agora": o PRÓPRIO usuário logado pede o relatório para o PRÓPRIO e-mail, se o perfil dele inclui este relatório
+// e se há dado suficiente. Não exige ser admin e não aceita outro destinatário.
+async function sendNow(req: Request): Promise<Response> {
+  const url = Deno.env.get('SUPABASE_URL')!;
+  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const resendKey = Deno.env.get('RESEND_API_KEY');
+  const authHeader = req.headers.get('Authorization') ?? '';
+  if (!anon || !authHeader.startsWith('Bearer ')) return reply({ error: 'Unauthorized' }, 401);
+  const {
+    data: { user },
+  } = await createClient(url, anon, {
+    global: { headers: { Authorization: authHeader } },
+  }).auth.getUser();
+  if (!user) return reply({ error: 'Unauthorized' }, 401);
+  if (!resendKey) return reply({ error: 'RESEND_API_KEY not configured' }, 500);
+
+  const sb = createClient(url, service);
+  const { data: allowed } = await sb.rpc('can_receive_report', {
+    p_user: user.id,
+    p_kind: 'monthly',
+  });
+  if (allowed !== true)
+    return reply(
+      { success: false, reason: 'not_entitled', message: 'Seu perfil não inclui este relatório.' },
+      403
+    );
+
+  const { rises, drops, chains } = await fetchReportData(sb);
+  if (!hasEnoughData([rises.length, drops.length, chains.length]))
+    return reply({
+      success: false,
+      sent: 0,
+      reason: 'insufficient_data',
+      message: 'Ainda não há dados suficientes para o relatório mensal.',
+    });
+
+  const { data: prof } = await sb
+    .from('user_profiles')
+    .select('email, full_name')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (!prof?.email) return reply({ error: 'Perfil sem e-mail' }, 400);
+  const { data: sub } = await sb
+    .from('monthly_email_subscriptions')
+    .select(
+      'last_sent_at, unsubscribe_token, include_price_variations, include_top_movers, include_cheapest_chains'
+    )
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (
+    sub?.last_sent_at &&
+    Date.now() - new Date(sub.last_sent_at as string).getTime() < 10 * 60 * 1000
+  )
+    return reply(
+      { success: false, reason: 'too_soon', message: 'Aguarde 10 minutos entre envios.' },
+      429
+    );
+
+  const now = new Date();
+  const reportMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const token = (sub?.unsubscribe_token as string | undefined) ?? undefined;
+  const html = buildEmailHtml(
+    {
+      user_id: user.id,
+      email: prof.email as string,
+      full_name: (prof.full_name as string | null) ?? null,
+      include_price_variations: sub?.include_price_variations ?? true,
+      include_top_movers: sub?.include_top_movers ?? true,
+      include_cheapest_chains: sub?.include_cheapest_chains ?? true,
+      unsubscribe_token: token,
+    },
+    rises,
+    drops,
+    chains,
+    reportMonth
+  );
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'PrecoBR <relatorios@mail.precobr.com.br>',
+      to: [prof.email],
+      subject: `📊 Relatório Mensal PrecoBR — ${reportMonth}`,
+      html,
+      ...(token ? { headers: listUnsubscribeHeaders(token) } : {}),
+    }),
+  });
+  if (res.ok && sub)
+    await sb
+      .from('monthly_email_subscriptions')
+      .update({ last_sent_at: now.toISOString() })
+      .eq('user_id', user.id);
+  return reply({ success: res.ok, sent: res.ok ? 1 : 0 }, res.ok ? 200 : 502);
+}
+
 serve(async (req) => {
+  if (req.method === 'POST') {
+    const peek = (await req
+      .clone()
+      .json()
+      .catch(() => ({}))) as { sendNow?: boolean };
+    if (peek?.sendNow === true) return await sendNow(req);
+  }
   if (req.method !== 'OPTIONS') {
     const __deny = await authorizeCaller(req);
     if (__deny) return __deny;
@@ -320,7 +437,7 @@ serve(async (req) => {
     const { data: subscribers, error: subError } = await supabase
       .from('monthly_email_subscriptions')
       .select(
-        'user_id, email, full_name, include_price_variations, include_top_movers, include_cheapest_chains'
+        'user_id, email, full_name, include_price_variations, include_top_movers, include_cheapest_chains, unsubscribe_token'
       )
       .eq('subscribed', true);
 
@@ -332,6 +449,11 @@ serve(async (req) => {
           headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
         }
       );
+    }
+
+    // Sem dado suficiente, não envia (nada de relatório vazio).
+    if (!hasEnoughData([rises.length, drops.length, chains.length])) {
+      return reply({ success: true, recipients: 0, sent: 0, reason: 'insufficient_data' });
     }
 
     // Create log entry
@@ -355,6 +477,12 @@ serve(async (req) => {
       await Promise.allSettled(
         batch.map(async (sub) => {
           try {
+            // só recebe quem tem perfil para este relatório
+            const { data: allowed } = await supabase.rpc('can_receive_report', {
+              p_user: sub.user_id,
+              p_kind: 'monthly',
+            });
+            if (allowed !== true) return;
             const html = buildEmailHtml(sub, rises, drops, chains, reportMonth);
             const monthLabel = new Date(reportMonth + '-15').toLocaleDateString('pt-BR', {
               month: 'long',
@@ -371,6 +499,9 @@ serve(async (req) => {
                 to: [sub.email],
                 subject: `📊 Relatório Mensal PrecoBR — ${monthLabel}`,
                 html,
+                ...(sub.unsubscribe_token
+                  ? { headers: listUnsubscribeHeaders(sub.unsubscribe_token) }
+                  : {}),
               }),
             });
             if (res.ok) {

@@ -189,8 +189,11 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
   },
   '/relatorio-mensal': {
     purpose:
-      'Prévia e envio do relatório mensal por e-mail: maiores altas e quedas do mês e ranking de redes.',
-    notes: ['Sem dados suficientes, o e-mail diz "dados insuficientes".'],
+      'Receber relatórios por e-mail só quando você pedir: resumo semanal (ligar/desligar), relatório mensal e "Enviar agora".',
+    notes: [
+      'Nada é enviado sem o seu pedido, e todo e-mail traz um link para cancelar com um clique, sem entrar na conta.',
+      'Sem dados suficientes, nada é enviado e a tela diz o motivo. O que você pode receber depende do seu perfil de acesso.',
+    ],
   },
   '/api-publica': {
     purpose: 'Documentação e teste da API pública de preços.',
@@ -291,12 +294,17 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
   '/recuperar-senha': {
     purpose: 'Recuperar o acesso: enviamos um link por e-mail para criar uma nova senha.',
   },
+  '/cancelar-email': {
+    purpose:
+      'Parar de receber um relatório por e-mail: confirme com um clique, sem precisar entrar na conta.',
+  },
 };
 
 /** Páginas que abrem sem login (conferido com e2e/routes.ts PUBLIC_PAGES). */
 export const PUBLIC_HELP_PATHS = [
   '/login',
   '/recuperar-senha',
+  '/cancelar-email',
   '/curso',
   '/tendencias-publicas',
   '/metodologia',

@@ -1071,9 +1071,21 @@ Concluir em poucos segundos indica falha ou chunks ignorados.`}</pre>
             <code>supabase/functions/send-weekly-summary/index.ts</code>
           </p>
           <p className="text-sm text-muted-foreground mb-4">
-            Edge Function para envio do resumo semanal de preços por email. Enviado automaticamente
-            após a varredura semanal para usuários com <code>weekly_summary_enabled=true</code> em{' '}
-            <code>user_alert_settings</code>.
+            Edge Function para envio do resumo semanal de preços por email. Desde 30/12/2026 só
+            envia para quem se inscreveu em <code>weekly_email_subscriptions</code> (padrão
+            desligado) e tem perfil pela função <code>can_receive_report</code>; o job{' '}
+            <code>weekly-email-summary-monday</code> está desativado até a função ser reimplantada.
+            Sem dados (altas, inflação, anomalias) nada é enviado. Cada e-mail leva o link{' '}
+            <code>/cancelar-email?t=&lt;token&gt;</code> (RPC <code>email_unsubscribe</code>, uuid
+            secreto, sem login) e os cabeçalhos <code>List-Unsubscribe</code> /{' '}
+            <code>List-Unsubscribe-Post</code> (RFC 8058, POST em{' '}
+            <code>/api/email/unsubscribe</code>). Corpo{' '}
+            <code>
+              {'{'}sendNow:true{'}'}
+            </code>{' '}
+            com o JWT do usuário envia só para ele (10 min entre envios). Regras comuns em{' '}
+            <code>supabase/functions/_shared/emailConsent.ts</code>, também usadas por{' '}
+            <code>send-monthly-report</code> e <code>send-scheduled-exports</code>.
           </p>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs mb-6">
             <pre>{`Conteúdo do Resumo Semanal:
