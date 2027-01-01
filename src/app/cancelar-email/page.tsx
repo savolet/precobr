@@ -8,6 +8,8 @@ const DONE: Record<string, string> = {
     'Pronto: você não receberá mais o Resumo Semanal. Para voltar a receber, ative-o em Relatório Mensal, quando quiser.',
   monthly:
     'Pronto: você não receberá mais o Relatório Mensal. Para voltar a receber, ative-o em Relatório Mensal, quando quiser.',
+  alert:
+    'Pronto: você não receberá mais alertas de preço por e-mail. Eles continuam aparecendo dentro do sistema.',
   export:
     'Pronto: este relatório agendado foi pausado e não será mais enviado. Você pode reativá-lo em Exportação Agendada.',
 };

@@ -1,12 +1,12 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { serve } from 'https://deno.land/std@0.192.0/http/server.ts';
+import { listUnsubscribeHeaders, unsubscribeFooterHtml } from '../_shared/emailConsent.ts';
 
 declare const Deno: {
   env: {
     get(key: string): string | undefined;
   };
 };
-
 
 // ── Authorization (added after the 2026-12 audit) ──────────────────────────────
 // Only the cron job (valid x-scan-secret) or a logged-in admin / master_admin may send e-mails.
@@ -17,55 +17,67 @@ function __safeEqual(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-type __Caller = { deny: Response | null; level: "cron" | "admin" | "analyst" | "none"; email?: string };
+type __Caller = {
+  deny: Response | null;
+  level: 'cron' | 'admin' | 'analyst' | 'none';
+  email?: string;
+};
 async function authorizeCaller(req: Request): Promise<__Caller> {
-  const secret = Deno.env.get("SCAN_CRON_SECRET") ?? "";
-  const provided = req.headers.get("x-scan-secret") ?? "";
-  if (secret && provided && __safeEqual(provided, secret)) return { deny: null, level: "cron" };
+  const secret = Deno.env.get('SCAN_CRON_SECRET') ?? '';
+  const provided = req.headers.get('x-scan-secret') ?? '';
+  if (secret && provided && __safeEqual(provided, secret)) return { deny: null, level: 'cron' };
 
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const url = Deno.env.get("SUPABASE_URL");
-  const anon = Deno.env.get("SUPABASE_ANON_KEY");
-  if (url && anon && authHeader.startsWith("Bearer ")) {
-    const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
-    const { data: { user } } = await userClient.auth.getUser();
+  const authHeader = req.headers.get('Authorization') ?? '';
+  const url = Deno.env.get('SUPABASE_URL');
+  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  if (url && anon && authHeader.startsWith('Bearer ')) {
+    const userClient = createClient(url, anon, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const {
+      data: { user },
+    } = await userClient.auth.getUser();
     if (user) {
-      const { data: isAdmin } = await userClient.rpc("has_min_role", { min_role: "admin" });
-      if (isAdmin === true) return { deny: null, level: "admin", email: user.email ?? undefined };
+      const { data: isAdmin } = await userClient.rpc('has_min_role', { min_role: 'admin' });
+      if (isAdmin === true) return { deny: null, level: 'admin', email: user.email ?? undefined };
       // Analysts trigger threshold-breach e-mails from the alerts screen, but may only notify THEMSELVES
       // (they cannot read other users' e-mails through RLS either); this blocks use as a spam relay.
-      const { data: isAnalyst } = await userClient.rpc("has_min_role", { min_role: "analyst" });
-      if (isAnalyst === true) return { deny: null, level: "analyst", email: user.email ?? undefined };
+      const { data: isAnalyst } = await userClient.rpc('has_min_role', { min_role: 'analyst' });
+      if (isAnalyst === true)
+        return { deny: null, level: 'analyst', email: user.email ?? undefined };
     }
   }
   return {
-    deny: new Response(JSON.stringify({ error: "Unauthorized" }), {
+    deny: new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
-      headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
+      headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' },
     }),
-    level: "none",
+    level: 'none',
   };
 }
 
 function esc(v: unknown): string {
-  return String(v ?? "")
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 serve(async (req) => {
-  let __caller: __Caller = { deny: null, level: "none" };
-  if (req.method !== "OPTIONS") {
+  let __caller: __Caller = { deny: null, level: 'none' };
+  if (req.method !== 'OPTIONS') {
     __caller = await authorizeCaller(req);
     if (__caller.deny) return __caller.deny;
   }
   // ✅ CORS preflight
-  if (req.method === "OPTIONS") {
-    return new Response("ok", {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', {
       headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "*",
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': '*',
       },
     });
   }
@@ -85,31 +97,54 @@ serve(async (req) => {
       thresholdType, // "pct" | "brl"
     } = body;
 
-    if (__caller.level === "analyst" && String(recipientEmail ?? "").toLowerCase() !== String(__caller.email ?? "").toLowerCase()) {
-      return new Response(JSON.stringify({ error: "Forbidden: analistas só podem enviar para o próprio e-mail" }), {
-        status: 403,
-        headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
+    if (
+      __caller.level === 'analyst' &&
+      String(recipientEmail ?? '').toLowerCase() !== String(__caller.email ?? '').toLowerCase()
+    ) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: analistas só podem enviar para o próprio e-mail' }),
+        {
+          status: 403,
+          headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+    if (!RESEND_API_KEY) {
+      throw new Error('RESEND_API_KEY not configured');
+    }
+
+    // Preferência do destinatário: quem cancelou pelo link não recebe mais (o alerta segue visível no sistema).
+    const sbSvc = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
+    const { data: gateRows } = await sbSvc.rpc('alert_email_gate', {
+      p_email: String(recipientEmail ?? ''),
+    });
+    const gate = (Array.isArray(gateRows) ? gateRows[0] : gateRows) as
+      | { allowed?: boolean; token?: string | null }
+      | undefined;
+    if (gate && gate.allowed === false) {
+      return new Response(JSON.stringify({ success: true, skipped: 'unsubscribed' }), {
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
       });
     }
+    const unsubToken = gate?.token ?? undefined;
+    const footerNote = unsubToken
+      ? unsubscribeFooterHtml('alert', unsubToken)
+      : 'Você está recebendo este e-mail porque configurou alertas de preço.';
 
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!RESEND_API_KEY) {
-      throw new Error("RESEND_API_KEY not configured");
-    }
+    let subject = '';
+    let htmlBody = '';
 
-    let subject = "";
-    let htmlBody = "";
+    const formatBRL = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+    const formatPct = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
 
-    const formatBRL = (v: number) =>
-      `R$ ${v.toFixed(2).replace(".", ",")}`;
-    const formatPct = (v: number) =>
-      `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
-
-    if (type === "threshold_breach") {
+    if (type === 'threshold_breach') {
       const changeLabel =
-        thresholdType === "pct"
-          ? formatPct(changePct)
-          : formatBRL(Math.abs(newPrice - oldPrice));
+        thresholdType === 'pct' ? formatPct(changePct) : formatBRL(Math.abs(newPrice - oldPrice));
 
       subject = `⚠️ Alerta de Preço Disparado: ${productName}`;
       htmlBody = `
@@ -130,7 +165,7 @@ serve(async (req) => {
         <!-- Body -->
         <tr>
           <td style="padding:32px;">
-            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${esc(recipientName)}</strong>` : ""},</p>
+            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${esc(recipientName)}</strong>` : ''},</p>
             <p style="margin:0 0 24px;color:#374151;font-size:15px;">
               Um limiar de preço foi atingido para o produto monitorado:
             </p>
@@ -139,7 +174,7 @@ serve(async (req) => {
               <tr>
                 <td style="padding:20px 24px;">
                   <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#111827;">${esc(productName)}</p>
-                  ${chainName ? `<p style="margin:0 0 16px;font-size:13px;color:#6b7280;">Rede: ${esc(chainName)}</p>` : ""}
+                  ${chainName ? `<p style="margin:0 0 16px;font-size:13px;color:#6b7280;">Rede: ${esc(chainName)}</p>` : ''}
                   <table width="100%" cellpadding="0" cellspacing="0">
                     <tr>
                       <td style="width:33%;text-align:center;padding:12px;background:#ffffff;border-radius:6px;margin-right:8px;">
@@ -162,9 +197,9 @@ serve(async (req) => {
               </tr>
             </table>
             <p style="margin:0 0 24px;color:#6b7280;font-size:13px;">
-              Limiar configurado: variação de <strong>${thresholdType === "pct" ? formatPct(thresholdValue) : formatBRL(thresholdValue)}</strong>
+              Limiar configurado: variação de <strong>${thresholdType === 'pct' ? formatPct(thresholdValue) : formatBRL(thresholdValue)}</strong>
             </p>
-            <a href="https://precobr1178.builtwithrocket.new/alertas-disparados"
+            <a href="https://precobr.com.br/alertas-disparados"
                style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;">
               Ver Alertas Disparados →
             </a>
@@ -175,7 +210,7 @@ serve(async (req) => {
           <td style="padding:16px 32px;background:#f9fafb;border-top:1px solid #e5e7eb;">
             <p style="margin:0;font-size:12px;color:#9ca3af;text-align:center;">
               PrecoBR · Monitoramento de Preços em Tempo Real<br>
-              Você está recebendo este e-mail porque configurou alertas de preço.
+              ${footerNote}
             </p>
           </td>
         </tr>
@@ -203,9 +238,9 @@ serve(async (req) => {
         </tr>
         <tr>
           <td style="padding:32px;">
-            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${esc(recipientName)}</strong>` : ""},</p>
+            <p style="margin:0 0 16px;color:#374151;font-size:15px;">Olá${recipientName ? `, <strong>${esc(recipientName)}</strong>` : ''},</p>
             <p style="margin:0 0 24px;color:#374151;font-size:15px;">
-              O produto <strong>${esc(productName)}</strong>${chainName ? ` na rede <strong>${esc(chainName)}</strong>` : ""} atingiu o limiar de variação configurado.
+              O produto <strong>${esc(productName)}</strong>${chainName ? ` na rede <strong>${esc(chainName)}</strong>` : ''} atingiu o limiar de variação configurado.
             </p>
             <table width="100%" cellpadding="0" cellspacing="0" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;margin-bottom:24px;">
               <tr>
@@ -215,11 +250,11 @@ serve(async (req) => {
                     Variação detectada: <strong style="color:#2563eb;">${formatPct(changePct)}</strong>
                     (limiar: ${formatPct(thresholdValue)})
                   </p>
-                  ${newPrice ? `<p style="margin:8px 0 0;font-size:14px;color:#374151;">Preço atual: <strong>${formatBRL(newPrice)}</strong></p>` : ""}
+                  ${newPrice ? `<p style="margin:8px 0 0;font-size:14px;color:#374151;">Preço atual: <strong>${formatBRL(newPrice)}</strong></p>` : ''}
                 </td>
               </tr>
             </table>
-            <a href="https://precobr1178.builtwithrocket.new/alertas-preco"
+            <a href="https://precobr.com.br/alertas-preco"
                style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;">
               Gerenciar Alertas →
             </a>
@@ -228,7 +263,8 @@ serve(async (req) => {
         <tr>
           <td style="padding:16px 32px;background:#f9fafb;border-top:1px solid #e5e7eb;">
             <p style="margin:0;font-size:12px;color:#9ca3af;text-align:center;">
-              PrecoBR · Monitoramento de Preços em Tempo Real
+              PrecoBR · Monitoramento de Preços em Tempo Real<br>
+              ${footerNote}
             </p>
           </td>
         </tr>
@@ -239,42 +275,40 @@ serve(async (req) => {
 </html>`;
     }
 
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: "PrecoBR <relatorios@mail.precobr.com.br>",
+        from: 'PrecoBR <relatorios@mail.precobr.com.br>',
         to: [recipientEmail],
         subject,
         html: htmlBody,
+        ...(unsubToken ? { headers: listUnsubscribeHeaders(unsubToken) } : {}),
       }),
     });
 
     const data = await res.json();
 
     if (!res.ok) {
-      throw new Error(data?.message ?? "Resend API error");
+      throw new Error(data?.message ?? 'Resend API error');
     }
 
     return new Response(JSON.stringify({ success: true, id: data.id }), {
       headers: {
-        "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
       },
     });
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: (error as Error).message }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-      }
-    );
+    return new Response(JSON.stringify({ error: (error as Error).message }), {
+      status: 500,
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+      },
+    });
   }
 });

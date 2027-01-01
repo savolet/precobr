@@ -44,3 +44,9 @@ test('dado suficiente: tudo zerado não envia', () => {
   assert.equal(hasEnoughData([0, 3]), true);
   assert.equal(hasEnoughData([]), false);
 });
+
+test('rodapé dos alertas de preço também leva o link de cancelamento', () => {
+  const html = unsubscribeFooterHtml('alert', TOKEN);
+  assert.ok(html.includes(unsubscribePageUrl(TOKEN)));
+  assert.ok(html.includes('os alertas de preço'));
+});

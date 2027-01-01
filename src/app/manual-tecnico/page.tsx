@@ -1064,6 +1064,13 @@ Concluir em poucos segundos indica falha ou chunks ignorados.`}</pre>
             Edge Function para envio de emails de alerta via Resend API. Suporta dois tipos de
             email: <code>threshold_breach</code> e <code>price_alert</code>.
           </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Desde 01/01/2027 cada e-mail traz o link de cancelamento (<code>/cancelar-email</code>)
+            e o cabeçalho <code>List-Unsubscribe</code>. A preferência fica em{' '}
+            <code>alert_email_preferences</code> (padrão ligado: criar o limiar já é o pedido); a
+            função consulta <code>alert_email_gate</code> antes de enviar e não envia a quem
+            cancelou. O alerta continua aparecendo dentro do sistema.
+          </p>
 
           <h3 className="text-lg font-semibold mb-4">7.4 send-weekly-summary</h3>
           <p className="text-sm text-muted-foreground mb-3">

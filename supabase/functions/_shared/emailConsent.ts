@@ -23,7 +23,8 @@ export function listUnsubscribeHeaders(token: string): Record<string, string> {
   };
 }
 
-const LABEL: Record<'weekly' | 'monthly' | 'export', string> = {
+const LABEL: Record<'weekly' | 'monthly' | 'export' | 'alert', string> = {
+  alert: 'os alertas de preço',
   weekly: 'o Resumo Semanal',
   monthly: 'o Relatório Mensal',
   export: 'este relatório agendado',
@@ -31,7 +32,7 @@ const LABEL: Record<'weekly' | 'monthly' | 'export', string> = {
 
 /** Rodapé HTML padrão: diz por que a pessoa recebe e dá o link de cancelamento. */
 export function unsubscribeFooterHtml(
-  kind: 'weekly' | 'monthly' | 'export',
+  kind: 'weekly' | 'monthly' | 'export' | 'alert',
   token: string
 ): string {
   const url = unsubscribePageUrl(token);
